@@ -3669,7 +3669,7 @@ const EVENTS=[
  [/^When your G unit \[Stride\](?: during your turn)?$/i,()=>({t:["gStride"]})],
  [/^When this unit is placed on \(VC\) by the \[RevolDress\] ability$/i,()=>({t:["place_vc"],by:"revol"})],
  [/^When your (?:unit|vanguard) is placed on \(VC\) by the \[RevolDress\] ability$/i,()=>({t:["vgRevol"]})],
- [/^When you play an order with Alchemagic$/i,()=>({t:["orderplayed"],alch:true})],
+ [/^When you (?:Alchemagic an order and play it|play (?:a normal |an )?order (?:with|by) Alchemagic)$/i,()=>({t:["orderplayed"],alch:true})],
  [/^When this card is Armed$/i,()=>({t:["armedCard"]})],
  [/^When this unit is Armed$/i,()=>({t:["vgArmed"]})],
  [/^When the unit Armed with this card attacks$/i,()=>({t:["armAttack"]})],
@@ -3736,7 +3736,7 @@ const EVENTS=[
  [/^When your opponent's rear-guard is placed by your Prison's ability$/i,()=>({t:["oppPrisonPlaced"]})],
  [/^When your other (?:grade (\d) or less )?unit is placed on \(RC\) from deck$/i,m=>({t:["rgPlaced"],other:true,fromZone:"deck",srcGradeLE:m[1]?+m[1]:null})],
  [/^When your other unit \[Stand\] by your card's ability$/i,()=>({t:["otherStand"],other:true})],
- [/^When you play a grade (\d) or greater normal order$/i,m=>({t:["orderplayed"],g:+m[1]})],
+ [/^When you play a grade (\d) or greater (normal )?order$/i,m=>({t:["orderplayed"],g:+m[1],normalOnly:!!m[2]})],
  [/^When this card is discarded from hand during your battle phase$/i,()=>({t:["discarded"],phase:"battle"})],
  [/^When your other unit is placed by your card's ability$/i,()=>({t:["rgPlaced"],other:true,byAbility:true})],
  [/^When you "Final Rush"$/i,()=>({t:["finalRush"]})],
@@ -3845,7 +3845,7 @@ const EVENTS=[
  [/^When this card is put (?:into|in) (?:the |your )?order zone$/i,()=>({t:["orderput"]})],
  [/^When this unit is placed by riding from "(.+)"$/i,m=>({t:["place_vc"],rodeFrom:m[1]})],
  [/^When this unit is rode upon by a grade (\d)(?: card)? with "(.+)" in its card name$/i,m=>({t:["rode"],byGrade:+m[1],byHas:m[2]})],
- [/^When you play (?:a normal order|an order)$/i,()=>({t:["orderplayed"]})],
+ [/^When you play (a normal order|an order)$/i,m=>({t:["orderplayed"],normalOnly:/normal/i.test(m[1])})],
  [/^When your vanguard with "(.+)" in its card name attacks$/i,m=>({t:["vgattack"],vgHas:m[1]})],
  [/^At the end of the battle (?:that )?this unit boosted a vanguard with "(.+)" in its card name$/i,m=>({t:["endboost"],boostedHas:m[1],boostedVg:true})],
  [/^At the end of the battle (?:that )?this unit boosted a vanguard$/i,()=>({t:["endboost"],boostedVg:true})],
@@ -4094,6 +4094,7 @@ const CONDS=[
  [/^if your bind zone has (\w+) or more face down cards$/i,m=>({t:"bindDownGE",n:numOf(m[1])})],
  [/^if your bind zone has (\w+) or more cards$/i,m=>({t:"bindGE",n:numOf(m[1])})],
  [/^if you retired (\w+) or less cards$/i,m=>({t:"ctxRetiredLE",n:numOf(m[1])})],
+ [/^if you retired (\w+)(?: or more)? cards?$/i,m=>({t:"ctxRetiredGE",n:numOf(m[1])})],
  [/^if you put (\w+) or more (?:Meteorite )?cards into (?:your )?drop for this cost$/i,m=>({t:"varCountGE",n:numOf(m[1])})],
  [/^if (\w+) or more Meteorite cards were put into drop for this cost$/i,m=>({t:"varCountGE",n:numOf(m[1])})],
  [/^if you put (\w+) or more$/i,m=>({t:"varCountGE",n:numOf(m[1])})],
@@ -4161,11 +4162,18 @@ const CONDS=[
  [/^if you have a grade (\d) rear-guard$/i,m=>({t:"rgGrade",g:+m[1]})],
  [/^if you have a rear-guard with "([^"]+)" in its card name$/i,m=>({t:"rgHas",s:m[1]})],
  [/^if you did not retire a card$/i,()=>({t:"ctxNotRetired"})],
- [/^if you (?:did )?Alchemagic(?: an order)? this turn$/i,()=>({t:"alch"})],
+ [/^if you (?:did )?Alchemagic(?: an order)?(?: and played it)? this turn$/i,()=>({t:"alch"})],
+ [/^if you played (?:a normal |an )?order (?:with|by) Alchemagic this turn$/i,()=>({t:"alch"})],
  [/^if (?:during|this is part of|it was) Alchemagic$/i,()=>({t:"ctxAlch"})],
  [/^if your vanguard is a \[Glitter\]$/i,()=>({t:"vgGlitter"})],
  [/^if you retired a card$/i,()=>({t:"ctxRetired"})],
- [/^if (\w+) or more of your opponent's cards are imprisoned in your Prison$/i,m=>({t:"prisonGE",n:numOf(m[1])})],
+ [/^if (?:your|an) opponent's card is imprisoned in your Prison$/i,()=>({t:"prisonGE",n:1})],
+ [/^if your opponent has (\w+) or more cards? imprisoned(?: in your Prison)?$/i,m=>({t:"prisonGE",n:numOf(m[1])})],
+ [/^if (\w+) or more (?:of your opponent's )?cards? are imprisoned(?: in your Prison)?$/i,m=>({t:"prisonGE",n:numOf(m[1])})],
+ [/^if you have a Prison in your Order Zone$/i,()=>({t:"hasPrison"})],
+ [/^if you did not imprison a card(?: this turn)?$/i,()=>({t:"ctxNotImprisoned"})],
+ [/^if (?:you imprisoned a card|a card was imprisoned(?: in your Prison)?(?: this turn)?)$/i,()=>({t:"ctxImprisoned"})],
+ [/^if your vanguard is (?:a )?grade (\d) or greater (?:unit |card )?with "([^"]+)" in its card name$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
  [/^if (\w+) or more cards are imprisoned$/i,m=>({t:"prisonGE",n:numOf(m[1])})],
  [/^if an opponent's card is imprisoned in your Prison$/i,()=>({t:"prisonGE",n:1})],
  [/^if (\w+) or less of your opponent's cards are imprisoned in your Prison$/i,m=>({t:"prisonLE",n:numOf(m[1])})],
@@ -4310,7 +4318,8 @@ const COSTS=[
  [/^put a card with the same card name as that card from order zone on the bottom of deck$/i,()=>({t:"orderSameNameBottom"})],
  [/^retire two of your grade 2 or less rear-guards$/i,()=>({t:"retireG2LE",n:2})],
  [/^put (?:a|one) rear-guard on the bottom of (?:the|your) deck$/i,()=>({t:"rgToBottom",n:1})],
- [/^Soul-Blast (\d+) cards? with "([^"]+)" in (?:its|their) card names?$/i,m=>({t:"sbHas",n:+m[1],has:m[2]})],
+ [/^Soul-Blast (\d+) (?:cards? )?with "([^"]+)" in (?:its|their) card names?$/i,m=>({t:"sbHas",n:+m[1],has:m[2]})],
+ [/^put a card with "([^"]+)" in its card name from (?:your )?soul into (?:your )?drop$/i,m=>({t:"sbHas",n:1,has:m[1]})],
  [/^return (?:a|one) rear-guard to (?:your )?hand$/i,()=>({t:"rgToHand",n:1})],
  [/^put (?:a|one) Product from (?:your )?order zone into (?:your )?drop$/i,()=>({t:"orderToDropOne",name:null})],
  [/^put (?:a|one) "([^"]+)" from (?:your )?order zone into (?:your )?drop$/i,m=>({t:"orderToDropOne",name:m[1]})],
@@ -4378,7 +4387,7 @@ const METRICS=[
  [/^cards? unlocked by this ability$/i,"ctxUnlocked"],[/^Research cards? in your order zone$/i,"research"],[/^\[Critical\] triggers in your bind zone$/i,"bindCrit"],[/^face up cards? in your G zone$/i,"gzUp"],[/^Calamity cards? with a different card name in your soul$/i,"soulCalamityNames"],[/^face down cards? in your bind zone$/i,"bindDown"],[/^(?:unit retired|card put into drop|\[Counter-Blast\] paid) for this cost$/i,"varCount"],[/^card your "Sealed Blaze Maiden, Bavsargra" is Armed with$/i,"arms"], [/^of your opponent's open \(RC\)$/i,"oppOpenRC"],[/^cards? in your damage zone$/i,"dmg"],[/^cards? in your soul$/i,"soul"],[/^cards? in your drop$/i,"drop"],
  [/^cards? in your bind zone$/i,"bind"],[/^of your other rear-guards$/i,"otherRg"],[/^of your rear-guards$/i,"rg"],[/^of your \[Stand\] rear-guards$/i,"standRg"],
  [/^of your opponent's rear-guards$/i,"oppRg"],[/^cards? in your hand$/i,"hand"],[/^of your units$/i,"units"],[/^cards? in your order zone$/i,"order"],
- [/^face up cards? in your damage zone$/i,"dmgUp"],[/^of this unit's originalDress$/i,"od"],[/^of your opponent's cards imprisoned in your Prison$/i,"prison"],[/^Arms cards? on your \(VC\)$/i,"arms"],[/^cards? on your \(VC\)$/i,"vcCards"],[/^Meteorite cards in your drop$/i,"metDrop"],[/^(?:of your )?Dragontree markers? on your \(RC\)$/i,"markers"],[/^of your Shadow Army tokens$/i,"shadow"]];
+ [/^face up cards? in your damage zone$/i,"dmgUp"],[/^of this unit's originalDress$/i,"od"],[/^(?:of your opponent's )?cards? imprisoned(?: in your Prison)?$/i,"prison"],[/^Arms cards? on your \(VC\)$/i,"arms"],[/^cards? on your \(VC\)$/i,"vcCards"],[/^Meteorite cards in your drop$/i,"metDrop"],[/^(?:of your )?Dragontree markers? on your \(RC\)$/i,"markers"],[/^of your Shadow Army tokens$/i,"shadow"]];
 function parseBuff(c){
  const m=c.match(/^(?:you may have )?(?:(this unit|it|that unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle))?$/i);
  if(!m)return null;
@@ -4421,7 +4430,8 @@ function parseStep0(c,opt,s){
  if(/^put this (?:card|unit) on the bottom of (?:the |your )?deck$/i.test(s))return{t:"self",to:"deckBottom"};
  if(/^put it into the drop$/i.test(s))return{t:"itTo",to:"drop"};
  if(/^drive ?([+-]) ?(\d+)$/i.test(s)){const mm=s.match(/([+-]) ?(\d+)/);return{t:"drive",who:"this",n:(mm[1]==="-"?-1:1)*+mm[2]}}
- if(/^call this card to (?:an open |a )?(?:(back row|front row) )?\(RC\)(?: with a Dragontree marker)?(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/(back|front)/i);return{t:"callSelf",back:!!(mm&&mm[1].toLowerCase()==="back"),rest:/rest/i.test(s)}}
+ if(/^call this card (?:from (?:your )?(?:drop|soul|hand|bind zone) )?to (?:an open |a )?(?:(back row|front row) )?\(RC\)(?: with a Dragontree marker)?(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/(back|front)/i);return{t:"callSelf",opt,back:!!(mm&&mm[1].toLowerCase()==="back"),rest:/rest/i.test(s)}}
+ if(/^play (?:it|that card)$/i.test(s))return{t:"playIt",opt};
  if(/^call up to (one|two|three) (Plant|Shadow Army|Momokke) tokens? to \(RC\)(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/up to (\w+) (Plant|Shadow Army|Momokke)/i);return{t:"token",kind:mm[2],n:numOf(mm[1]),upto:true,rest:/rest/i.test(s)}}
  if(/^call up to two tokens instead of one$/i.test(s))return{t:"token",kind:"Plant",n:1,upto:true};
  if(/^choose one of your opponent's front row rear-guard$/i.test(s))return{t:"choose",n:1,opp:true,row:"front",kind:"rear-guards"};
@@ -4474,7 +4484,7 @@ function parseStep0(c,opt,s){
  if(/^choose (?:up to )?(one|two) cards? instead of one$/i.test(s))return{t:"noop"};
  if(/^for every two cards in your damage zone$/i.test(s))return{t:"noop"};
  if(/^choose one of your rear-guards in the same column as this unit$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",col:true};
- if(/^it gets \+(\d+) instead of \+(\d+)$/i.test(s)){const mm=s.match(/\+(\d+) instead of \+(\d+)/i);return{t:"buff",who:"this",stats:[["power",+mm[1]-+mm[2]]],per:null,dur:"cont"}}
+ if(/^(?:it|this unit) gets ?\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i.test(s)){const mm=s.match(/\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?/i);return{t:"buff",who:"this",stats:[["power",+mm[1]-+mm[2]]],per:null,dur:mm[3]?(/turn/i.test(mm[3])?"turn":"battle"):null}}
  if(/^choose one of your Plant tokens$/i.test(s))return{t:"chooseToken",kind:"Plant"};
  if(/^that unit gets \[Power\] \+(\d+) until end of turn for every two order cards with different card names in total in your drop and bind zone$/i.test(s)){const mm=s.match(/\+(\d+)/);return{t:"buffItPerDiffOrder",n:+mm[1],div:2}}
  if(/^choose up to one from your drop$/i.test(s))return{t:"chooseMyZone",upto:true,n:1,desc:"normal unit",zone:"drop"};
@@ -4638,7 +4648,12 @@ function parseStep0(c,opt,s){
  if(/^swap their positions$/i.test(s))return{t:"doSwapIt"};
  if(/^call up to one Plant token to your back row center \(RC\)$/i.test(s))return{t:"tokenBC",kind:"Plant"};
  if(/^your opponent cannot call grade 1 or greater cards from (?:their )?hand to \(GC\)$/i.test(s))return{t:"noG1Guard"};
- if((m=s.match(/^(?:it|this unit) gets \[(Power|Shield)\] \+(\d+) instead of \+(\d+)$/i)))return{t:"buff",who:/this/i.test(s)?"this":"it",stats:[[m[1].toLowerCase(),+m[2]-+m[3]]],per:null,dur:"battle"};
+ if((m=s.match(/^(?:it|this unit|that unit) gets? ((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?:\/| and | & )?)+)(?: until (?:the )?end of (turn|that battle))? instead of ?(?:\[(?:Power|Shield|Critical)\] ?)?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i))){
+  const stats=[];let x;STAT.lastIndex=0;while((x=STAT.exec(m[1])))stats.push([x[1].toLowerCase(),(x[2]==="-"?-1:1)*+x[3]]);
+  if(stats.length&&stats[0][0]==="power")stats[0][1]-=+m[3];
+  const dur=m[2]||m[4];
+  return{t:"buff",who:/^this unit/i.test(s)?"this":"it",stats,per:null,dur:dur?(/turn/i.test(dur)?"turn":"battle"):"turn"};
+ }
  if((m=s.match(/^increase or decrease its drive to (\d+)(?: until end of turn)?$/i)))return{t:"driveTo",n:+m[1]};
  if(/^call it to \(RC\) or discard it$/i.test(s))return{t:"callOrDiscard"};
  if(/^choose up to one "Trickstar" and up to one <Prayer Dragon> unit from your drop$/i.test(s))return{t:"jhevaPick"};
@@ -4663,9 +4678,10 @@ function parseStep0(c,opt,s){
  }
  if(/^choose a card with the \[RevolDress\] ability from your soul$/i.test(s))return{t:"chooseSoulRevol"};
  if((m=s.match(/^choose (up to )?(?:a|one) cards? with "(.+)" in its card name from your hand$/i)))return{t:"chooseHandName",upto:!!m[1],has:m[2]};
- if((m=s.match(/^choose (up to )?(a|an|one|two|three|four|five) (.*?)from (?:your )?(soul|drop|hand|bind zone|order zone|damage zone)$/i))){
+ if((m=s.match(/^choose (up to )?(a|an|one|two|three|four|five) (.*?)from (?:your )?(soul|drop|hand|bind zone|order zone|damage zone)(?:\s+(with|without)\s+(.+))?$/i))){
   const zMap={soul:"soul",drop:"drop",hand:"hand","bind zone":"removed","order zone":"order","damage zone":"damage"};
-  return{t:"chooseMyZone",upto:!!m[1],n:numOf(m[2]),desc:m[3].trim(),zone:zMap[m[4].toLowerCase()]};
+  const dFull=(m[3].trim()+(m[5]?" "+m[5]+" "+m[6]:"")).trim();
+  return{t:"chooseMyZone",upto:!!m[1],n:numOf(m[2]),desc:dFull,zone:zMap[m[4].toLowerCase()]};
  }
  if((m=s.match(/^call (it|them) to (?:(?:your |an )?open |your |an )?(front row |back row )?(center )?(?:separate )?\(RC\)(?: in the same column as this unit)?(?: as \[(Stand|Rest)\])?$/i))){
   const rowVal=m[3]?"bc":(m[2]?m[2].trim().split(" ")[0].toLowerCase():null);
@@ -4758,11 +4774,11 @@ function parseStepOld(c,opt,s){
  if(/^put this unit into your G zone face up$/i.test(s))return{t:"unstride"};
  if(/^choose a card with the \[RevolDress\] ability from your soul$/i.test(s))return{t:"chooseSoulRevol"};
  if((m=s.match(/^this unit gets \[Power\] ?\+ ?(\d+)\/drive ?\+ ?(\d+) until end of turn$/i)))return{t:"buff",who:"this",stats:[["power",+m[1]]],per:null,dur:"turn",drive:+m[2]};
- if(/^imprisons? (it|them) in your Prison$/i.test(s))return{t:"imprisonIt"};
- if((m=s.match(/^your opponent chooses (a|one|two|three) (cards?|trigger units?|unit cards?) from their (hand|drop)$/i)))return{t:"oppChoose",n:numOf(m[1]),from:m[3].toLowerCase(),filter:/trigger/i.test(m[2])?"trigger":/unit/i.test(m[2])?"unit":null};
+ if(/^(?:imprisons?|put) (?:it|them|that unit|those units|that card|those cards) (?:in|into) your Prison$/i.test(s))return{t:"imprisonIt"};
+ if((m=s.match(/^your opponent chooses (a|an|one|two|three) (cards?|trigger units?|unit cards?|rear-guards?)(?: from their (hand|drop|soul|\(RC\)))?$/i)))return{t:"oppChoose",n:numOf(m[1]),from:m[3]?(m[3]==="(RC)"?"rg":m[3].toLowerCase()):(/rear-guard/i.test(m[2])?"rg":"hand"),filter:/trigger/i.test(m[2])?"trigger":/unit/i.test(m[2])?"unit":null};
  if((m=s.match(/^they choose (a|one|two) cards? from their (hand|drop)$/i)))return{t:"oppChoose",n:numOf(m[1]),from:m[2].toLowerCase(),filter:null};
  if(/^Imprison all of your opponent's back row rear-guards in your Prison$/i.test(s))return{t:"imprisonAll",row:"back"};
- if((m=s.match(/^choose (up to )?(a|one|two|three) unit cards? from your opponent's drop$/i)))return{t:"chooseOppDrop",n:numOf(m[2]),upto:!!m[1]};
+ if((m=s.match(/^choose (up to )?(a|an|one|two|three) (unit )?cards? from your opponent's drop$/i)))return{t:"chooseOppDrop",n:numOf(m[2]),upto:!!m[1],unitOnly:!!m[3]};
  if(/^(?:you may )?choose one of your opponent's (?:unit )?cards? imprisoned in your Prison$/i.test(s))return{t:"choosePrison",opt:/^you may/i.test(c)};
  if(/^put it into their drop$/i.test(s))return{t:"itTo",to:"drop"};
  if(/^your opponent puts that card into (?:their )?hand$/i.test(s))return{t:"itTo",to:"hand"};
@@ -4868,7 +4884,7 @@ function parseAbility(line){
   body=body.slice(0,ci)+"§COST"+(costs.length-1)+"§, "+post.replace(/^[,\s]+/,"").replace(/^and /i,"");
  }
  body=body.replace(/(?:until end of turn, )?the next time you would Alchemagic an order and play it(?: this turn)?, reduce that cost by \[Counter-Blast (\d)\]/i,"§ALCHRED$1§").replace(/until end of turn, the next time you would Alchemagic an order and play it, you may choose not to pay all of that cost's \[Soul-Blast\]/i,"§ALCHFREESB§");
- body=body.replace(/your opponent chooses (\w+) cards? each from their hand, rear-guards, and soul, and imprisons them in your Prison/i,"§OPPIMP$1§");
+ body=body.replace(/your opponent chooses (\w+) cards?(?: each)? from their hand, (?:(?:\w+ (?:of their )?)?rear-guards|\(RC\)), and (?:(?:\w+ cards? from their )?)?soul(?: each)?, and imprisons them in your Prison/i,"§OPPIMP$1§");
  body=body.replace(/when your opponent would call cards from (?:their )?hand to \(GC\), they must call (two|three) or more at the same time/gi,(_,w)=>"§GUARDMIN"+numOf(w)+"§");
  body=body.replace(/\s*\([^)]*$/,"").trim();
  const cl=splitClauses(body);
@@ -4925,7 +4941,7 @@ function parseAbility(line){
   }
   r.steps.push(st);
   if(st.assist){
-   let j=i+1;const INDEP=x=>{if(/§COST/.test(x))return false;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&p.who==="this")||p.t==="self")};
+   let j=i+1;const INDEP=x=>{if(/§COST/.test(x))return false;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&p.who==="this")||p.t==="self")};
    while(j<cl.length&&!INDEP(cl[j]))j++;
    st.text=cl.slice(i,j).join(", ");
    if(/§COST/.test(st.text)){r.manualRest=cl.slice(i).join(", ");r.steps.pop();break}
@@ -4964,22 +4980,54 @@ function parseContAll(line){ // -> list of {zones,row,conds,stats,per,kw}
 function parseCont(line){const l=parseContAll(line);return l.length?l[0]:null}
 /* auras: "[CONT](VC):All of your front row units get [Power] +5000." */
 const _ca=new Map();
-function parseAura(line){
+function parseAuraAll(line){
  if(_ca.has(line))return _ca.get(line);
- line=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
- let out=null;
- const m=line.match(/^\[CONT\]\s*(?:\((VC|RC|VC\/RC)\)|(Order Zone))\s*:\s*(.*?)[Aa]ll of your (opponent's )?(front row |back row )?(?:grade (\d) )?(units|rear-guards) get (?:\[Power\] ?([+-]) ?(\d+)|"(Boost|Intercept)")\.?$/);
- if(m){
-  const pre=m[3].trim().replace(/,\s*$/,"");const conds=[];let ok=true;
-  if(pre)for(const c of splitClauses(pre)){
-   if(/^during your turn$/i.test(c)){conds.push({t:"myTurn"});continue}
+ const clean=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
+ const out=[];
+ const hm=clean.match(/^\[CONT\]\s*(?:\((VC|RC|VC\/RC)\)|(Order Zone))\s*:\s*([\s\S]+)$/);
+ if(!hm){_ca.set(line,out);return out}
+ const zones=hm[2]?["Order"]:hm[1].split("/");
+ let body=hm[3].trim();
+ for(let g=0;g<3;g++)body=body.replace(/\s*[(（][^()（）]*[)）]\s*$/,"").trim();
+ const clauses=splitClauses(body);
+ let baseConds=[],curConds=[],lastMeta=null;
+ for(const c of clauses){
+  if(/^during your turn$/i.test(c)){baseConds.push({t:"myTurn"});continue}
+  if(/^during your opponent's turn$/i.test(c)){baseConds.push({t:"oppTurn"});continue}
+  if(/^if /i.test(c)){
    let hit=null;for(const[re,f]of CONDS){const mm=c.match(re);if(mm){hit=f(mm);break}}
-   if(hit)conds.push(hit);else ok=false;
+   if(hit){curConds.push(hit);continue}
+   out.length=0;break;
   }
-  if(ok)out={zones:m[2]?["Order"]:m[1].split("/"),conds,opp:!!m[4],row:m[5]?m[5].trim().split(" ")[0]:null,grade:m[6]!=null?+m[6]:null,kind:m[7],power:m[9]?(m[8]==="-"?-1:1)*+m[9]:0,kw:m[10]||null};
+  const m=c.match(/^(?:all of your (opponent's )?(front row |back row )?(?:grade (\d) )?(units|rear-guards)|this unit|they|it) gets? ((?:\[(?:Power|Critical|Shield)\] ?[+-] ?\d+(?:\/| and | & )?)+|"(Boost|Intercept)")(?: instead of ?(?:\[Power\] ?)?\+(\d+))?(?: for (each|every (\w+)) (.+?))?$/i);
+  if(m){
+   const isSelf=/^this unit\b/i.test(c);
+   const isRef=/^(?:they|it)\b/i.test(c);
+   const meta=isSelf?{selfOnly:true,opp:false,row:null,grade:null,kind:"units"}:(isRef&&lastMeta?lastMeta:{selfOnly:false,opp:!!m[1],row:m[2]?m[2].trim().split(" ")[0].toLowerCase():null,grade:m[3]!=null?+m[3]:null,kind:(m[4]||"units").toLowerCase()});
+   if(!isSelf&&!isRef)lastMeta=meta;
+   let power=0,crit=0,kw=m[6]||null,per=null;
+   if(!kw){
+    let x;STAT.lastIndex=0;
+    while((x=STAT.exec(m[5]))){
+     const v=(x[2]==="-"?-1:1)*+x[3];
+     if(x[1].toLowerCase()==="power")power+=v;
+     else if(x[1].toLowerCase()==="critical")crit+=v;
+    }
+   }
+   if(m[7])power-=+m[7];
+   if(m[8]){
+    let mhit=null;for(const[re,k]of METRICS)if(re.test(m[10].trim())){mhit=k;break}
+    if(mhit)per={metric:mhit,div:m[9]?numOf(m[9]):1};
+   }
+   out.push({zones,conds:[...baseConds,...curConds],...meta,power,crit,kw,per});
+   curConds=[];
+   continue;
+  }
+  out.length=0;break;
  }
  _ca.set(line,out);return out;
 }
+function parseAura(line){const l=parseAuraAll(line);return l.length?l[0]:null}
 /* [overDress] / [XoverDress] keyword line */
 function parseDress(line){
  line=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
@@ -5141,6 +5189,9 @@ function condSync(c,ctx){
   case"ctxRetired":return!!ctx.retired;
   case"prisonGE":return prisonCount(s)>=c.n;
   case"prisonLE":return prisonCount(s)<=c.n;
+  case"hasPrison":return hasPrison(s);
+  case"ctxImprisoned":return (ctx.imprisonedCount||0)>0||(P.imprisonedTurn||0)>0;
+  case"ctxNotImprisoned":return (ctx.imprisonedCount||0)===0;
   case"armsGE":return P.arms.length>=c.n;
   case"armsEQ":return P.arms.length===c.n;
   case"metGE":return P.order.filter(x=>raceHas(x,"Meteorite")).length>=c.n;
@@ -5204,6 +5255,7 @@ function condSync(c,ctx){
   case"bindDownGE":return P.removed.filter(x=>x.faceDown).length>=c.n;
   case"bindGE":return P.removed.length>=c.n;
   case"ctxRetiredLE":return(ctx.retiredCount||0)<=c.n;
+  case"ctxRetiredGE":return(ctx.retiredCount||0)>=c.n;
   case"varCountGE":return(ctx.varCount||ctx.orderDropCount||0)>=c.n;
   case"hitVgOrPersona":return(!!B&&!!B.hitVg)||P.personaRode;
   case"declaredMatch":return!!ctx.declaredMatch;
@@ -5417,21 +5469,31 @@ function contBonus(u,stat,where,s,k){
  }
  return t;
 }
-function auraFor(u,w){ // power and keywords given by other cards' "All of your ... get ..." abilities
- let pow=0;const kw={};
+function auraFor(u,w){ // power, critical, and keywords given by "All of your ... get ..." abilities
+ let pow=0,crit=0;const kw={};
  for(const t of[0,1]){
   const src=[...units(t).map(([k,x])=>[x,k==="VC"?"VC":"RC",k]),...G.p[t].order.map(x=>[x,"Order",null])];
   for(const[x,zone,k]of src)for(const l of linesOf(x)){
-   if(l[1]!=="C")continue;const a=parseAura(l);if(!a||!a.zones.includes(zone))continue;
-   if((t===w.s)===a.opp)continue;
-   if(a.kind==="rear-guards"&&w.k==="VC")continue;
-   if(a.row&&((a.row==="front")!==FRONT.includes(w.k)))continue;
-   if(a.grade!=null&&(cd(u).grade||0)!==a.grade)continue;
-   if(!a.conds.every(cn=>condSync(cn,{s:t,u:x,k})===true))continue;
-   pow+=a.power;if(a.kw)kw[a.kw]=true;
+   if(l[1]!=="C")continue;
+   const list=parseAuraAll(l);if(!list.length)continue;
+   for(const a of list){
+    if(!a.zones.includes(zone))continue;
+    if(a.selfOnly){if(x!==u)continue}
+    else{
+     if((t===w.s)===a.opp)continue;
+     if(a.kind==="rear-guards"&&w.k==="VC")continue;
+     if(a.row&&((a.row==="front")!==FRONT.includes(w.k)))continue;
+     if(a.grade!=null&&(cd(u).grade||0)!==a.grade)continue;
+    }
+    if(!a.conds.every(cn=>condSync(cn,{s:t,u:x,k})===true))continue;
+    const mul=a.per?Math.floor(metricVal(a.per.metric,{s:t,u:x,k})/a.per.div):1;
+    pow+=(a.power||0)*mul;
+    crit+=(a.crit||0)*mul;
+    if(a.kw)kw[a.kw]=true;
+   }
   }
  }
- return{pow,kw};
+ return{pow,crit,kw};
 }
 function hasKw(u,kw){
  if(u.locked)return false;
@@ -5462,7 +5524,7 @@ function unitPower(u){
  }
  return p;
 }
-function unitCrit(u){const c=cd(u),w=whereIs(u);const fg=(w&&w.k==="VC"&&G.turn===w.s)?(G.p[w.s].fightVgCrit||0):0;return Math.max(0,(c.crit==null?1:c.crit)+u.cr+u.bcr+fg+(w?contBonus(u,"critical",w.k==="VC"?"VC":"RC",w.s,w.k):0))}
+function unitCrit(u){const c=cd(u),w=whereIs(u);const fg=(w&&w.k==="VC"&&G.turn===w.s)?(G.p[w.s].fightVgCrit||0):0;return Math.max(0,(c.crit==null?1:c.crit)+u.cr+u.bcr+fg+(w?contBonus(u,"critical",w.k==="VC"?"VC":"RC",w.s,w.k)+auraFor(u,w).crit:0))}
 function guardShield(u,s){let sh=(cd(u).shield||0)+u.bsh+contBonus(u,"shield","GC",s,null);const O=G.p[1-s];if(O&&O.shieldMinusTrigIcons&&cd(u).trig&&O.removed.some(x=>cd(x).trig===cd(u).trig))sh=Math.max(0,sh-5000);return sh}
 function unitDrive(u){const w=whereIs(u);const stravTD=w&&w.k==="VC"&&G.turn===w.s&&cd(u).name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x"));const base=Math.max(cd(u).drive||1,(hasKw(u,"Triple Drive")||stravTD)?3:hasKw(u,"Twin Drive")?2:1);return Math.max(0,base+u.dr+(w?contBonus(u,"drive",w.k==="VC"?"VC":"RC",w.s,w.k):0))}
 
@@ -6023,7 +6085,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
  await fireAll(s,"ridestart");if(dead())return;
@@ -6073,10 +6135,13 @@ function waitNext(){return new Promise(r=>{G.next=()=>{G.next=null;r()};render()
 function sweep(){ // rule actions: prisoners are released to drop when their prison is gone (17.5.3)
  for(const s of[0,1])if(G.p[1-s].jail.length&&!hasPrison(s)){const J=G.p[1-s];log(`${SIDE[s]}ไม่มี Prison แล้ว การ์ดที่ถูกขัง ${J.jail.length} ใบลงดรอป`);J.drop.push(...J.jail);J.jail=[]}
 }
-function imprison(u,by){ // "by" imprisons card u (owned by the other player) - needs a Prison in by's order zone (17.5.1.1)
+function imprison(u,by,opts={}){ // "by" imprisons card u (owned by the other player) - needs a Prison in by's order zone (17.5.1.1)
  if(!hasPrison(by)){log(`${SIDE[by]}ไม่มี Prison ในโซนออเดอร์ จึงจับขัง ${cd(u).name} ไม่ได้`);return false}
  if(u.token){moveCard(u,"drop");return true}
- log(`${cd(u).name} ถูกจับขังใน Prison ของ${SIDE[by]}`);showArchFX("prison",{unlock:false});moveCard(u,"jail");return true;
+ G.p[by].imprisonedTurn=(G.p[by].imprisonedTurn||0)+1;
+ log(`${cd(u).name} ถูกจับขังใน Prison ของ${SIDE[by]}`);
+ if(!opts.silentFX)showArchFX("prison",{unlock:false,count:1});
+ moveCard(u,"jail");return true;
 }
 async function armCard(s,u){
  const P=G.p[s],a=armSide(u),vg=P.c.VC;
@@ -6229,27 +6294,70 @@ function orderAbility(c){
  const ls=orderLines(c).filter(l=>!/^\[(AUTO|ACT|CONT)\]/.test(l)&&!/^\w+ - \[(AUTO|ACT|CONT)\]/.test(l));if(!ls.length)return null;
  let cost="",cond="";const eff=[];
  for(const l of ls){
-  const lclean=l.replace(/^This card can be played from (?:the )?(?:soul|drop), and /i,"");
-  const m=lclean.match(/^Play this(?: card)?(?: with (\[COST\]\[.*?\]))?,? ?(?:(if .+?))?,? ?!\s*(.*)$/i);
-  const m2=l.match(/^(\[COST\]\[.*\]) to play this card!?$/i);
-  if(m2)cost=m2[1];
-  else if(m){if(m[1])cost=m[1];if(m[2])cond=m[2];if(m[3])eff.push(m[3])}else eff.push(l);
+  const lclean=l.replace(/^This card can be played from (?:the )?(?:soul|drop), and /i,"").trim();
+  const m2=lclean.match(/^(\[COST\]\[.+\]) to play this card!?$/i);
+  if(m2){cost=m2[1];continue}
+  const pm=lclean.match(/^Play this(?: card)?\b([^!]*)!\s*(.*)$/i);
+  if(pm){
+   let pre=pm[1].trim();
+   const rest=pm[2].trim();
+   const ci=pre.indexOf("[COST][");
+   if(ci>=0){
+    let d=0,j=ci+6;
+    for(;j<pre.length;j++){if(pre[j]==="[")d++;else if(pre[j]==="]"){d--;if(d===0)break}}
+    let end=j+1;
+    let tail=pre.slice(end);
+    let tm=tail.match(/^\s*&\s*\[[^\]]+\]/);
+    while(tm){end+=tm[0].length;tail=pre.slice(end);tm=tail.match(/^\s*&\s*\[[^\]]+\]/)}
+    cost=pre.slice(ci,end);
+    pre=(pre.slice(0,ci)+" "+pre.slice(end)).replace(/\bwith\b/i,"").replace(/^[,\s]+|[,\s]+$/g,"");
+   }
+   const im=pre.match(/(if .+)/i);
+   if(im)cond=im[1].replace(/,\s*$/,"").trim();
+   if(rest)eff.push(rest);
+  }else eff.push(lclean);
  }
  if(!eff.length&&!cost&&!cond)return null;
  return parseAbility("[ACT]:"+(cond?cond[0].toUpperCase()+cond.slice(1)+", ":"")+(cost?cost+(eff.length?", ":""):"")+eff.join(" "));
+}
+function applyAlchDiscount(P,items){
+ if(!items||!items.length)return[];
+ let out=items.map(x=>({...x}));
+ if(P.alchFree)out=out.filter(x=>x.t!=="sb");
+ if(P.alchRed){
+  let red=P.alchRed;
+  for(const x of out)if(x.t==="cb"&&red>0){const d=Math.min(x.n,red);x.n-=d;red-=d}
+  out=out.filter(x=>!(x.t==="cb"&&x.n<=0));
+ }
+ return out;
+}
+function alchOptions(s,u){ // normal orders in drop that the vanguard's Alchemagic ability allows to combine with u
+ const P=G.p[s],v=P.c.VC,c=cd(u);if(!v||c.type!=="Normal Order")return[];
+ const l=cd(v).body.find(x=>/(?:when you would play a normal order.*(?:bind|Alchemagic)|Alchemagic.*(?:bind|normal order))/i.test(x))
+  ||(cd(v).name.includes("Zorga")&&(cd(v).grade||0)>=3?"different card name":null);
+ if(!l)return[];
+ const diff=/different card name/i.test(l),same=/same card name/i.test(l);
+ return P.drop.filter(x=>x!==u&&cd(x).type==="Normal Order"&&(!diff||cd(x).name!==c.name)&&(!same||cd(x).name===c.name)&&!!orderAbility(cd(x)));
 }
 function canPlayOrder(s,u){
  const P=G.p[s],c=cd(u);if((c.grade||0)>vgGrade(s))return false;
  if(P.ordersPlayed>=1&&!(P.extraArms&&armSide(u)))return false;
  if(baseLines(u).some(l=>/^\[CONT\]:You cannot play this card/i.test(l)))return false;
- const a=orderAbility(c);if(a){if(a.conds.some(cn=>condSync(cn,{s,u})===false))return false;const cs=a.steps.find(x=>x.t==="cost");if(cs&&cs===a.steps[0]&&!canPay(cs.items,{s,u,where:"Order"}))return false}
+ const a=orderAbility(c);
+ if(a){
+  if(a.conds.some(cn=>condSync(cn,{s,u})===false))return false;
+  const cs=a.steps.find(x=>x.t==="cost");
+  if(cs&&cs===a.steps[0]&&!canPay(cs.items,{s,u,where:"Order"})){
+   const aOpts=(P.alchRed||P.alchFree)?alchOptions(s,u):[];
+   const okAlch=aOpts.some(b=>{
+    const m=mergeOrders(a,orderAbility(cd(b)));
+    const mcs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];
+    return !mcs.length||canPay(mcs,{s,u,where:"Order"});
+   });
+   if(!okAlch)return false;
+  }
+ }
  return true;
-}
-function alchOptions(s,u){ // normal orders in drop that the vanguard's Alchemagic ability allows to combine with u
- const P=G.p[s],v=P.c.VC,c=cd(u);if(!v||c.type!=="Normal Order")return[];
- const l=cd(v).body.find(x=>/When you would play a normal order, you can bind a normal order.*Alchemagic/i.test(x));if(!l)return[];
- const diff=/different card name/i.test(l),same=/same card name/i.test(l);
- return P.drop.filter(x=>cd(x).type==="Normal Order"&&(!diff||cd(x).name!==c.name)&&(!same||cd(x).name===c.name)&&!!orderAbility(cd(x)));
 }
 function mergeOrders(a,b){ // 7.44: B's cost after A's cost, B's text after A's text
  const ca=a.steps[0]&&a.steps[0].t==="cost"?a.steps[0].items:[],cb=b.steps[0]&&b.steps[0].t==="cost"?b.steps[0].items:[];
@@ -6276,7 +6384,11 @@ async function playOrder(s,u,alchB,fromZone){
  await fire("orderput",s,u,{where:"Order"});
  if(!G.over&&cd(u).type==="Set Order")for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("setOrderPut",s,x,{where:k==="VC"?"VC":"RC",k})}
  if(!G.over&&raceHas(u,"Research")){showArchFX("eva",{slash:false});for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("researchPut",s,x,{where:k==="VC"?"VC":"RC",k})}}
- if(c.type==="Normal Order")for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,alch:!!ctx.alch})}
+ const opMeta={alch:!!ctx.alch,ordGrade:c.grade||0,ordType:c.type};
+ if(c.type==="Normal Order"||c.type==="Set Order"){
+  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,...opMeta})}
+  for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("orderplayed",s,x,{where:"Drop",...opMeta})}
+ }
  if(c.type!=="Set Order"&&P.order.includes(u)){if(armSide(u))await armCard(s,u);else{P.order.splice(P.order.indexOf(u),1);P.drop.push(u)}}
  sweep();
  render();
@@ -6729,7 +6841,14 @@ async function botMain(s){
   if(G.over)return;
   const c=cd(u);if(isUnit(u)||c.type==="Blitz Order"||!canPlayOrder(s,u))continue;
   const oa=orderAbility(c);
-  if(c.type==="Set Order"||(oa&&oa.auto&&!oa.steps.some(x=>x.assist))){await playOrder(s,u);await pause(.5);break}
+  if(c.type==="Set Order"||(oa&&oa.auto&&!oa.steps.some(x=>x.assist))){
+   let B=null;
+   if(c.type==="Normal Order"){
+    const opts=alchOptions(s,u);
+    B=opts.find(o=>{const ob=orderAbility(cd(o));if(!ob||!ob.auto||ob.steps.some(x=>x.assist))return false;const m=mergeOrders(oa,ob);const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u,where:"Order"})})||null;
+   }
+   await playOrder(s,u,B);await pause(.5);break
+  }
  }
  // 2. Use Masque of Hydragrum from Drop if holding matching G3 Masques
  {const hydra=P.drop.find(x=>cd(x).name==="Masque of Hydragrum");
@@ -6876,6 +6995,8 @@ function evMatch(ev,ctx){
  if(ev.boostedHas&&!(G.battle&&cd(G.battle.att).name.includes(ev.boostedHas)))return false;
  if(ev.g!=null&&ctx.ev==="endDriveGrade"&&((ctx.driveMaxGrade||0)<ev.g))return false;
  if(ev.g!=null&&ctx.ev==="vgPlaced"&&((ctx.vgGrade||0)<ev.g))return false;
+ if(ev.g!=null&&ctx.ev==="orderplayed"&&((ctx.ordGrade||0)<ev.g))return false;
+ if(ev.normalOnly&&ctx.ev==="orderplayed"&&ctx.ordType&&ctx.ordType!=="Normal Order")return false;
  if(ev.other&&ctx.src===ctx.u)return false;
  if(ev.rg&&ctx.srcK==="VC")return false;
  if(ev.vgHasAny&&!(G.p[ctx.s].c.VC&&ev.vgHasAny.some(h=>cd(G.p[ctx.s].c.VC).name.includes(h))))return false;
@@ -7922,16 +8043,33 @@ async function runStep(st,ctx,a){
   case"oppImprisonEach":{
    const o=1-s,O=G.p[o],obot=G.cfg.bots[o];
    if(!hasPrison(s)){log(`${SIDE[s]}ไม่มี Prison ในโซนออเดอร์ จึงจับขังไม่ได้`);return true}
+   let totalImp=0;
    for(const z of["hand","rg","soul"]){
     let L=z==="hand"?O.hand.slice():z==="soul"?O.soul.slice():units(o).filter(x=>x[0]!=="VC").map(x=>x[1]);
     const got=[];
     for(let i=0;i<st.n&&L.length;i++){
      let x=obot?(z==="hand"?botDiscard(o,L):z==="rg"?L.slice().sort((p,q)=>unitPower(p)-unitPower(q))[0]:L[0]):await chooseHandCard(o,`สกิลของ ${name} (${SIDE[s]}): เลือกการ์ดของคุณจาก${z==="hand"?"มือ":z==="soul"?"โซล":"เรียร์การ์ด"} (${i+1}/${st.n}) เพื่อถูกจับขัง`,false,L);
      if(G.over)return false;if(!x||x==="back")x=L[0];got.push(x);L=L.filter(y=>y!==x)}
-    got.forEach(x=>imprison(x,s));
+    got.forEach(x=>{if(imprison(x,s,{silentFX:true}))totalImp++});
    }
+   if(totalImp>0){ctx.imprisonedCount=(ctx.imprisonedCount||0)+totalImp;showArchFX("prison",{unlock:false,count:totalImp})}
    render();return true}
   case"callSelf":{if(st.opt&&!(await yn(`คอล ${name} ลงสนาม?`)))return true;const z=["soul","hand","drop","removed","deck"].find(z=>P[z].includes(u));if(z)await callTo(s,u,z,null,st.back?BACK:null);return true}
+  case"playIt":{
+   const x=(ctx.it&&ctx.it[0])||null;if(!x)return true;
+   if(st.opt&&!(await yn(`เล่นออเดอร์ ${cd(x).name}?`)))return true;
+   const fz=["hand","drop","soul","removed","order"].find(zz=>P[zz].includes(x))||"drop";
+   let B=null;const opts=alchOptions(s,x);
+   if(opts.length){
+    if(bot){
+     const ok=opts.find(o=>{const m=mergeOrders(orderAbility(cd(x))||{steps:[],conds:[],text:"",auto:true},orderAbility(cd(o)));const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u:x,where:"Order"})});
+     if(ok)B=ok;
+    }else{
+     const r=await ask(`<h3>Alchemagic?</h3><p>เลือกนอร์มัลออเดอร์จากดรอปมารวมกับ ${esc(cd(x).name)} (ใบที่เลือกจะถูกไบนด์ คอสต์รวมกัน ผลต่อท้าย)</p><div class="mrow">${opts.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div><div class="mbtn"><button data-m="none">ไม่ใช้ Alchemagic</button></div>`,b=>b.dataset.m==="none"?"none":opts.find(y=>y.id===+b.dataset.id));
+     if(r&&r!=="none"){const m=mergeOrders(orderAbility(cd(x))||{steps:[],conds:[],text:"",auto:true},orderAbility(cd(r)));const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];if(!cs.length||canPay(cs,{s,u:x,where:"Order"}))B=r;else log("คอสต์รวมของ Alchemagic จ่ายไม่ได้ จึงเล่นแบบปกติ")}
+    }
+   }
+   await playOrder(s,x,B,fz);return true}
   case"chooseHandName":{const L=P.hand.filter(x=>cd(x).name.includes(st.has)&&isUnit(x));ctx.it=[];if(!L.length)return false;
    let x;if(bot)x=L[0];else x=await ask(`<h3>${esc(name)}: เลือกการ์ดจากมือ</h3><div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?`<div class="mbtn"><button data-m="none">ไม่เลือก</button></div>`:""}`,b=>b.dataset.m==="none"?"none":L.find(y=>y.id===+b.dataset.id));
    if(G.over||!x||x==="none")return false;ctx.it=[x];return true}
@@ -7942,13 +8080,15 @@ async function runStep(st,ctx,a){
   case"callIt":{const only=st.row==="bc"?["BC"]:st.row==="front"?["FL","FR"]:st.row==="back"?["BL","BC","BR"]:null;for(const x of(ctx.it||[]).slice()){if(G.over)break;const xs=sideOfCard(x),z=["hand","drop","soul","deck","removed","jail","scouted"].find(zz=>G.p[xs][zz].includes(x));if(z&&isUnit(x)){const ok=await callTo(xs,x,z,null,only);if(ok){(ctx.calledCards=ctx.calledCards||[]).push(x);if(st.rest)x.rest=true}}}return true}
   case"unstride":unstride(s);return true;
   case"manualText":if(!bot)await manualStep(name,st.text);return true;
-  case"imprisonIt":{for(const x of(ctx.it||[]).slice())imprison(x,s);return true}
-  case"imprisonAll":{for(const[k,x]of units(1-s))if(BACK.includes(k))imprison(x,s);return true}
+  case"imprisonIt":{const list=(ctx.it||[]).slice();let cnt=0;for(const x of list){if(imprison(x,s,{silentFX:list.length>1}))cnt++}if(cnt>0){ctx.imprisonedCount=(ctx.imprisonedCount||0)+cnt;if(list.length>1)showArchFX("prison",{unlock:false,count:cnt})}return true}
+  case"imprisonAll":{let cnt=0;for(const[k,x]of units(1-s))if(BACK.includes(k)){if(imprison(x,s,{silentFX:true}))cnt++}if(cnt>0){ctx.imprisonedCount=(ctx.imprisonedCount||0)+cnt;showArchFX("prison",{unlock:false,count:cnt})}return true}
   case"oppChoose":{
-   const o=1-s,O=G.p[o],obot=G.cfg.bots[o];let L=O[st.from].filter(x=>st.filter==="trigger"?!!cd(x).trig:st.filter==="unit"?isUnit(x):true);ctx.it=[];
-   for(let i=0;i<st.n&&L.length;i++){let x=obot?botDiscard(o,L):await chooseHandCard(o,`สกิลของ ${name} (${SIDE[s]}): เลือกการ์ดของคุณจาก${ZN[st.from]} 1 ใบ`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];ctx.it.push(x);L=L.filter(y=>y!==x)}
+   const o=1-s,O=G.p[o],obot=G.cfg.bots[o];
+   const srcArr=st.from==="rg"?units(o).filter(x=>x[0]!=="VC").map(x=>x[1]):(O[st.from]||[]);
+   let L=srcArr.filter(x=>st.filter==="trigger"?!!cd(x).trig:st.filter==="unit"?isUnit(x):true);ctx.it=[];
+   for(let i=0;i<st.n&&L.length;i++){let x=obot?(st.from==="rg"?L.slice().sort((p,q)=>unitPower(p)-unitPower(q))[0]:botDiscard(o,L)):await chooseHandCard(o,`สกิลของ ${name} (${SIDE[s]}): เลือกการ์ดของคุณจาก${st.from==="rg"?"เรียร์การ์ด":(ZN[st.from]||st.from)} 1 ใบ`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];ctx.it.push(x);L=L.filter(y=>y!==x)}
    return true}
-  case"chooseOppDrop":{const O=G.p[1-s];let L=O.drop.filter(isUnit);ctx.it=[];
+  case"chooseOppDrop":{const O=G.p[1-s];let L=st.unitOnly?O.drop.filter(isUnit):O.drop.slice();ctx.it=[];
    for(let i=0;i<st.n&&L.length;i++){let x=bot?L.slice().sort((a,b)=>(cd(b).grade||0)-(cd(a).grade||0))[0]:await ask(`<h3>${esc(name)}: เลือกยูนิตจากดรอปของฝ่ายตรงข้าม (${i+1}/${st.n})</h3><div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?`<div class="mbtn"><button data-m="none">ไม่เลือก</button></div>`:""}`,b=>b.dataset.m==="none"?"none":L.find(y=>y.id===+b.dataset.id));
     if(G.over)return false;if(!x||x==="none")break;ctx.it.push(x);L=L.filter(y=>y!==x)}
    return true}
@@ -8385,8 +8525,8 @@ function showArchFX(type,opts={},fromNet=false){
   wrap.innerHTML=`<div class="afx-jewel-ring">${cols.map((c,i)=>`<div class="afx-jewel" style="--jc:${c};--a:${i*(360/cols.length)}deg"></div>`).join("")}</div>`;
   SFX.epic();dur=950;
  }else if(type==="prison"){
-  wrap.innerHTML=`<div class="afx-cage${opts.unlock?" unlock":""}"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
-  SFX.guard();dur=880;
+  if(typeof VFX!=="undefined"&&VFX.prisonCage)VFX.prisonCage(!!opts.unlock,opts.count||1);
+  SFX.guard();dur=180;
  }else if(type==="overdress"){
   wrap.innerHTML=`<div class="afx-ring" style="--rc:#f97316;--rc2:#fde047"></div>`;
   for(let i=0;i<14;i++){const p=document.createElement("div");p.className="afx-part";p.style.cssText=`left:50%;top:50%;width:8px;height:8px;--pc:${i%2?"#fb923c":"#fef08a"};--dx:${((Math.random()-.5)*340)|0}px;--dy:${((Math.random()-.5)*280)|0}px`;wrap.appendChild(p)}
@@ -8415,8 +8555,9 @@ function showArchFX(type,opts={},fromNet=false){
  }else if(type==="alchemagic"){
   const imgA=opts.noA&&IMG[opts.noA]?`<div class="afx-alch-card left"><img src="${IMG[opts.noA]}" alt=""></div>`:"";
   const imgB=opts.noB&&IMG[opts.noB]?`<div class="afx-alch-card right"><img src="${IMG[opts.noB]}" alt=""></div>`:"";
-  wrap.innerHTML=`<div class="afx-ring" style="--rc:#10b981;--rc2:#a855f7"></div>${imgA}${imgB}<div class="afx-alch-burst"></div>`;
-  SFX.epic();setTimeout(()=>showCutin("ALCHEMAGIC!",opts.sub||"ผสานเวทออเดอร์ 2 ใบ!","dress"),420);dur=1250;
+  wrap.innerHTML=`${imgA}${imgB}`;
+  if(typeof VFX!=="undefined"&&VFX.alchemagicFusion)VFX.alchemagicFusion();
+  SFX.epic();setTimeout(()=>showCutin("ALCHEMAGIC!",opts.sub||"ผสานเวทออเดอร์ 2 ใบ!","alch"),520);dur=1300;
  }else if(type==="eva"){
   wrap.innerHTML=opts.slash?`<div class="afx-slash" style="--sc:#38bdf8;--sy:0px;--sa:-14deg"></div>`:`<div class="afx-scan"></div>`;
   SFX.draw();dur=720;
@@ -10373,7 +10514,7 @@ async function act(a,el,forceSide){
  if(a==="order"&&G.phase==="main"){G.sel=null;G.busy=true;try{
    let B=null;const opts=alchOptions(me,f.u);
    if(opts.length){const r=await ask(`<h3>Alchemagic?</h3><p>เลือกนอร์มัลออเดอร์จากดรอปมารวมกับ ${esc(cd(f.u).name)} (ใบที่เลือกจะถูกไบนด์ คอสต์รวมกัน ผลต่อท้าย)</p><div class="mrow">${opts.map(x=>mcard(x).replace('data-m="tg"','data-m="pick"')).join("")}</div><div class="mbtn"><button data-m="none">ไม่ใช้ Alchemagic</button></div>`,b=>b.dataset.m==="none"?"none":opts.find(x=>x.id===+b.dataset.id));
-    if(r&&r!=="none"){const m=mergeOrders(orderAbility(cd(f.u))||{steps:[],conds:[],text:"",auto:true},orderAbility(cd(r)));const cs=m.steps[0]&&m.steps[0].t==="cost"?m.steps[0]:null;if(!cs||canPay(cs.items,{s:me,u:f.u,where:"Order"}))B=r;else log("คอสต์รวมของ Alchemagic จ่ายไม่ได้ จึงเล่นแบบปกติ")}}
+    if(r&&r!=="none"){const m=mergeOrders(orderAbility(cd(f.u))||{steps:[],conds:[],text:"",auto:true},orderAbility(cd(r)));const cs=m.steps[0]&&m.steps[0].t==="cost"?m.steps[0]:null;const chk=cs?applyAlchDiscount(P0,cs.items):[];if(!chk.length||canPay(chk,{s:me,u:f.u,where:"Order"}))B=r;else log("คอสต์รวมของ Alchemagic จ่ายไม่ได้ จึงเล่นแบบปกติ")}}
    await playOrder(me,f.u,B)}finally{if(G){G.busy=false;render()}}return}
  if(a==="act"&&G.phase==="main"){
   const i=+el.dataset.i,ab=abilitiesOf(f.u).find(x=>x.i===i);if(!ab)return;
@@ -11065,6 +11206,144 @@ const VFX=(()=>{
      ctx.strokeStyle="#fde047";ctx.lineWidth=1.8;
      for(let j=0;j<4;j++){const an=j*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(an)*r*0.55,Math.sin(an)*r*0.55);ctx.lineTo(Math.cos(an)*r*1.18,Math.sin(an)*r*1.18);ctx.stroke()}
      ctx.restore();
+    }else if(fx.kind==="prisonCage"){
+     const unlock=fx.unlock;
+     const cw=Math.min(340,w*0.56),ch=Math.min(250,h*0.42);
+     const x0=fx.x-cw*0.5,y0=fx.y-ch*0.5;
+     const alpha=p<0.12?p/0.12:(p>0.78?Math.max(0,(1-p)/0.22):1);
+     const openT=unlock?Math.max(0,Math.min(1,(p-0.22)/0.56)):0;
+     const openEase=openT*openT*(3-2*openT);
+     const slide=openEase*cw*0.46;
+     const barCol=unlock?"#fde047":"#38bdf8";
+     const barCore=unlock?"#ffffff":"#e0f2fe";
+     const frameCol=unlock?"#f59e0b":"#0ea5e9";
+     ctx.save();
+     ctx.globalAlpha=alpha*0.92;
+     const bg=ctx.createRadialGradient(fx.x,fx.y,10,fx.x,fx.y,cw*0.6);
+     bg.addColorStop(0,unlock?"rgba(253,224,71,0.34)":"rgba(14,165,233,0.26)");
+     bg.addColorStop(1,"rgba(0,0,0,0)");
+     ctx.fillStyle=bg;ctx.fillRect(x0-30,y0-20,cw+60,ch+40);
+
+     const drawHalf=(isLeft)=>{
+      const sx=isLeft?-slide:slide;
+      const hx=isLeft?x0:fx.x;
+      const hw=cw*0.5;
+      ctx.save();ctx.translate(sx,0);
+      ctx.fillStyle=frameCol;
+      ctx.fillRect(hx,y0,hw,7);
+      ctx.fillRect(hx,y0+ch-7,hw,7);
+      ctx.fillStyle=barCore;
+      ctx.fillRect(hx,y0+2,hw,2);
+      ctx.fillRect(hx,y0+ch-5,hw,2);
+      const nBars=4;
+      for(let b=0;b<nBars;b++){
+       const bx=hx+(b+0.5)*(hw/nBars);
+       const dropP=unlock?1:Math.max(0,Math.min(1,(p-(b*0.035))/0.18));
+       const dropEase=1-Math.pow(1-dropP,3);
+       const bh=(ch-14)*dropEase;
+       ctx.fillStyle=barCol;
+       ctx.fillRect(bx-3.2,y0+7,6.4,bh);
+       ctx.fillStyle=barCore;
+       ctx.fillRect(bx-1.1,y0+7,2.2,bh);
+      }
+      const seamX=isLeft?(hx+hw-3):(hx-3);
+      ctx.fillStyle=frameCol;ctx.fillRect(seamX,y0,6,ch);
+      ctx.restore();
+     };
+     drawHalf(true);
+     drawHalf(false);
+
+     if(!unlock||p<0.32){
+      const lockA=unlock?Math.max(0,1-(p-0.16)/0.16):(p<0.2?0:Math.min(1,(p-0.2)/0.14));
+      if(lockA>0.02){
+       const sc=unlock?(1+(p-0.16)*2.4):(1.35-0.35*Math.min(1,(p-0.2)/0.15));
+       ctx.save();ctx.translate(fx.x,fx.y);ctx.scale(sc,sc);ctx.globalAlpha=alpha*lockA;
+       const lift=unlock?Math.min(10,(p-0.14)*60):0;
+       ctx.strokeStyle=barCore;ctx.lineWidth=4.2;
+       ctx.beginPath();ctx.arc(0,-10-lift,12,Math.PI,0);ctx.stroke();
+       ctx.fillStyle=unlock?"#f59e0b":"#0284c7";
+       ctx.strokeStyle=barCore;ctx.lineWidth=2.4;
+       ctx.beginPath();
+       if(ctx.roundRect)ctx.roundRect(-18,-10,36,28,5);
+       else ctx.rect(-18,-10,36,28);
+       ctx.fill();ctx.stroke();
+       ctx.fillStyle="#06101f";
+       ctx.beginPath();ctx.arc(0,1,4.2,0,Math.PI*2);ctx.fill();
+       ctx.fillRect(-2,2,4,9);
+       ctx.restore();
+      }
+     }
+     if(!fx.burstDone&&((!unlock&&p>=0.24)||(unlock&&p>=0.22))){
+      fx.burstDone=true;
+      addRing(fx.x,fx.y,unlock?"#fde047":"#38bdf8",unlock?125:95,3.2,0.44,true);
+      spawnBurst(fx.x,fx.y,unlock?"crit":"guard",unlock?24:16,unlock?1.05:0.8);
+      if(!unlock)camShake("sm");
+     }
+     ctx.restore();
+    }else if(fx.kind==="alchemagic"){
+     const cx=fx.x,cy=fx.y;
+     const maxR=Math.min(210,Math.min(w,h)*0.34);
+     const alpha=p<0.12?p/0.12:(p>0.78?Math.max(0,(1-p)/0.22):1);
+     const openP=Math.min(1,p/0.28);
+     const r=maxR*(0.35+0.65*(1-Math.pow(1-openP,3)));
+     ctx.save();
+     ctx.globalAlpha=alpha*0.92;
+     const mist=ctx.createRadialGradient(cx,cy,8,cx,cy,r*1.45);
+     mist.addColorStop(0,"rgba(16,185,129,0.42)");
+     mist.addColorStop(0.45,"rgba(147,51,234,0.28)");
+     mist.addColorStop(1,"rgba(0,0,0,0)");
+     ctx.fillStyle=mist;ctx.beginPath();ctx.arc(cx,cy,r*1.45,0,Math.PI*2);ctx.fill();
+
+     ctx.save();ctx.translate(cx,cy);ctx.rotate(p*2.6);
+     ctx.strokeStyle="#34d399";ctx.lineWidth=3;
+     ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+     ctx.strokeStyle="#6ee7b7";ctx.lineWidth=1.4;
+     ctx.setLineDash([12,7]);ctx.beginPath();ctx.arc(0,0,r*0.88,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     for(let j=0;j<12;j++){
+      const an=j*(Math.PI/6);
+      ctx.beginPath();ctx.moveTo(Math.cos(an)*r*0.88,Math.sin(an)*r*0.88);ctx.lineTo(Math.cos(an)*r*1.04,Math.sin(an)*r*1.04);ctx.stroke();
+     }
+     ctx.restore();
+
+     ctx.save();ctx.translate(cx,cy);ctx.rotate(-p*3.4);
+     ctx.strokeStyle="#c084fc";ctx.lineWidth=2.2;
+     for(let tri=0;tri<2;tri++){
+      ctx.beginPath();
+      for(let j=0;j<3;j++){
+       const an=j*(Math.PI*2/3)+(tri?Math.PI/3:0);
+       const px=Math.cos(an)*r*0.76,py=Math.sin(an)*r*0.76;
+       if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.closePath();ctx.stroke();
+     }
+     ctx.strokeStyle="#a855f7";ctx.lineWidth=1.5;
+     ctx.beginPath();ctx.arc(0,0,r*0.42,0,Math.PI*2);ctx.stroke();
+     ctx.restore();
+
+     if(p<0.64){
+      const sp=Math.max(0,Math.min(1,(p-0.06)/0.52));
+      const dist=r*1.25*(1-sp*sp);
+      const ang=sp*Math.PI*2.4;
+      const pts=[
+       {x:cx+Math.cos(ang)*dist,y:cy+Math.sin(ang)*dist,col:"#34d399"},
+       {x:cx+Math.cos(ang+Math.PI)*dist,y:cy+Math.sin(ang+Math.PI)*dist,col:"#c084fc"}
+      ];
+      for(const pt of pts){
+       const g=ctx.createRadialGradient(pt.x,pt.y,1,pt.x,pt.y,22);
+       g.addColorStop(0,"#ffffff");g.addColorStop(0.35,pt.col);g.addColorStop(1,"rgba(0,0,0,0)");
+       ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,22,0,Math.PI*2);ctx.fill();
+      }
+     }
+
+     if(!fx.burstDone&&p>=0.56){
+      fx.burstDone=true;
+      addRing(cx,cy,"#34d399",r*1.55,4.2,0.52,true);
+      addRing(cx,cy,"#c084fc",r*1.2,3.2,0.46,true);
+      spawnBurst(cx,cy,"heal",22,1.15);
+      spawnBurst(cx,cy,"dark",22,1.15);
+      camShake("sm");
+     }
+     ctx.restore();
     }
    }
    ctx.restore();
@@ -11212,7 +11491,17 @@ const VFX=(()=>{
    camShake("sm");
   },180);
  }
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon};
+  function prisonCage(unlock=false,count=1){
+  ensure();
+  const cx=window.innerWidth*0.5,cy=window.innerHeight*0.48;
+  customFX.push({kind:"prisonCage",x:cx,y:cy,unlock:!!unlock,count,life:0,maxLife:unlock?0.96:0.92,burstDone:false});
+ }
+  function alchemagicFusion(){
+  ensure();
+  const cx=window.innerWidth*0.5,cy=window.innerHeight*0.48;
+  customFX.push({kind:"alchemagic",x:cx,y:cy,life:0,maxLife:1.25,burstDone:false});
+ }
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,prisonCage,alchemagicFusion};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -11326,7 +11615,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v42";
+const APP_VER="v45";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
