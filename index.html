@@ -531,20 +531,25 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 }
 @keyframes smAuraPulse{from{transform:scale(.95);opacity:.78}to{transform:scale(1.08);opacity:1}}
 .sm-ace-art{
- position:relative;width:min(540px,86vw);height:min(76vh,640px);
- overflow:hidden;border-radius:18px;
- -webkit-mask-image:radial-gradient(ellipse 72% 76% at 50% 46%,#000 56%,rgba(0,0,0,.6) 76%,transparent 98%);
- mask-image:radial-gradient(ellipse 72% 76% at 50% 46%,#000 56%,rgba(0,0,0,.6) 76%,transparent 98%);
- filter:drop-shadow(0 0 38px var(--sm-gl,rgba(251,191,36,.9)));
+ position:relative;
+ width:min(310px,62vw,calc(56vh * 63 / 88));
+ aspect-ratio:63/88;height:auto;
+ margin-bottom:clamp(54px,9vh,96px);
+ overflow:hidden;border-radius:14px;
+ border:2.5px solid var(--sm-ln,#fbbf24);
+ background:#0b1220;
+ box-shadow:0 22px 60px rgba(0,0,0,.92),0 0 42px var(--sm-gl,rgba(251,191,36,.85)),inset 0 0 0 1px rgba(255,255,255,.35);
  animation:smArtPush 1.42s cubic-bezier(.16,1,.3,1) .34s forwards;
+ will-change:transform,filter;
 }
 .sm-ace-art img{
- width:100%;height:100%;object-fit:cover;object-position:50% 22%;
- transform:scale(1.42);display:block;
+ width:100%;height:100%;object-fit:cover;object-position:center;
+ transform:none;display:block;
+ image-rendering:auto;
 }
 .sm-ace-art::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.68) 48%,rgba(255,235,160,.36) 56%,transparent 74%);
+ background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.62) 48%,rgba(255,235,160,.32) 56%,transparent 74%);
  transform:translateX(-135%);
  animation:vfxSheen .75s ease-out .5s forwards;
 }
@@ -552,13 +557,13 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  0%{opacity:0}
  10%{opacity:1}
  78%{opacity:1;transform:scale(1)}
- 100%{opacity:0;transform:scale(.55)}
+ 100%{opacity:0;transform:scale(.72)}
 }
 @keyframes smArtPush{
- 0%{transform:scale(1.38) translateY(24px) rotateY(-12deg);filter:brightness(2.1) drop-shadow(0 0 42px var(--sm-gl))}
- 18%{transform:scale(.98) translateY(0) rotateY(2deg);filter:brightness(1.22) drop-shadow(0 0 36px var(--sm-gl))}
- 76%{transform:scale(1.08) translateY(-6px) rotateY(0deg);filter:brightness(1.05) drop-shadow(0 0 34px var(--sm-gl))}
- 100%{transform:scale(.7) translateY(0);filter:brightness(1.5)}
+ 0%{transform:scale(1.1) translateY(22px) rotateY(-14deg);filter:brightness(1.9)}
+ 18%{transform:scale(.97) translateY(0) rotateY(2deg);filter:brightness(1.16)}
+ 76%{transform:scale(1.03) translateY(-6px) rotateY(0deg);filter:brightness(1.04)}
+ 100%{transform:scale(.78) translateY(0);filter:brightness(1.3)}
 }
 
 /* Dramatic Diagonal Name & Chant Ribbon */
@@ -606,11 +611,11 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  border-radius:10px;overflow:hidden;pointer-events:none;
  border:2.5px solid var(--sm-ln,#fbbf24);
  box-shadow:0 16px 46px rgba(0,0,0,.9),0 0 38px var(--sm-gl,rgba(251,191,36,.95));
- opacity:0;transform:translate(-50%,-50%) scale(1.65);
+ opacity:0;transform:translate(-50%,-50%) scale(1.2);
  transition:left .32s cubic-bezier(.16,1,.3,1),top .32s cubic-bezier(.16,1,.3,1),transform .32s cubic-bezier(.16,1,.3,1),opacity .18s ease-out;
 }
 .sm-slam-card img{width:100%;height:100%;object-fit:cover;display:block}
-.sm-slam-card.show{opacity:1;transform:translate(-50%,-50%) scale(1.22)}
+.sm-slam-card.show{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
 .sm-slam-card.land{
  left:var(--tx,50%)!important;top:var(--ty,62%)!important;
  transform:translate(-50%,-50%) scale(.46)!important;
@@ -621,8 +626,8 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  font-size:11px;color:rgba(255,255,255,.52);letter-spacing:.08em;pointer-events:none;
 }
 @media(max-width:600px){
- .sm-ace-art{width:92vw;height:66vh}
- .sm-banner{bottom:38px;padding:10px 18px}
+ .sm-ace-art{width:min(248px,62vw,calc(50vh * 63 / 88));height:auto;margin-bottom:68px}
+ .sm-banner{bottom:34px;padding:10px 18px}
 }
 
 @keyframes ciSlide{
@@ -5061,7 +5066,7 @@ const speedMult=()=>!G||!G.cfg||!G.cfg.delay?1:Math.max(0.5,G.cfg.delay/450);
 const FXQ={until:0,ciUntil:0,ciChain:Promise.resolve()};
 function fxHold(ms){FXQ.until=Math.max(FXQ.until,performance.now()+ms)}
 function fxRelease(){FXQ.until=0;FXQ.ciUntil=0}
-async function fxWait(){const g=G;let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
+async function fxWait(){const g=G;if(typeof VOICE!=="undefined"&&VOICE.on)await VOICE.wait();let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
 const fxK=()=>1.4*Math.max(0.8,speedMult());
 const pause=async m=>{await fxWait();if(G&&G.cfg.delay)await sleep(G.cfg.delay*(m||1))};
 const SIDE=["คุณ","บอต"];
@@ -5857,32 +5862,56 @@ const VOICE={
    return{v:vs[0],matched:false};
   }
  },
+ _curPromise:Promise.resolve(),
+ wait(){return this._curPromise||Promise.resolve()},
  speakJa(text){
-  if(!window.speechSynthesis)return;
-  try{
-   speechSynthesis.cancel();
-   const u=new SpeechSynthesisUtterance(text);
-   u.lang="ja-JP";
-   const{v,matched}=this.pickJaVoice();
-   if(v)u.voice=v;
-   if(this.gender==="male"){
-    u.pitch=matched?0.95:0.68;u.rate=1.06;
-   }else{
-    u.pitch=matched?1.12:1.25;u.rate=1.08;
-   }
-   u.volume=0.95;
-   speechSynthesis.speak(u);
-  }catch(_){}
+  if(!window.speechSynthesis||!text)return Promise.resolve();
+  return new Promise(res=>{
+   let done=false;
+   const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};
+   const maxMs=Math.min(4800,Math.max(1500,text.length*150+700));
+   const tm=setTimeout(fin,maxMs);
+   try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP";
+    const{v,matched}=this.pickJaVoice();
+    if(v)u.voice=v;
+    if(this.gender==="male"){
+     u.pitch=matched?0.95:0.68;u.rate=1.06;
+    }else{
+     u.pitch=matched?1.12:1.25;u.rate=1.08;
+    }
+    u.volume=0.95;
+    u.onend=fin;u.onerror=fin;
+    speechSynthesis.speak(u);
+   }catch(_){fin()}
+  });
  },
  play(key,force=false){
-  if(!force&&!this.on)return;
+  if(!force&&!this.on)return Promise.resolve();
+  let p=Promise.resolve();
   if(this.urls[key]){
-   try{const a=new Audio(this.urls[key]);a.volume=0.95;a.play().catch(()=>{})}catch(_){}
-   return;
+   p=new Promise(res=>{
+    let done=false;
+    const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};
+    const tm=setTimeout(fin,5500);
+    try{
+     const a=new Audio(this.urls[key]);a.volume=0.95;
+     a.onended=fin;a.onerror=fin;
+     a.play().catch(fin);
+    }catch(_){fin()}
+   });
+  }else if(this.tts||force){
+   const c=VOICE_CUES.find(x=>x.k===key);
+   if(c)p=this.speakJa(c.jp);
   }
-  if(!this.tts&&!force)return;
-  const c=VOICE_CUES.find(x=>x.k===key);
-  if(c)this.speakJa(c.jp);
+  this._curPromise=p;
+  return p;
+ },
+ async playWait(key){
+  if(!this.on||(G&&G.quit))return;
+  await this.play(key,false);
  },
  async setBlob(key,blob){
   this.blobs[key]=blob;
@@ -6034,7 +6063,7 @@ async function startGame0(cfg){
  _lastPow.clear();
  for(const s of[0,1])G.p[s].c.VC.down=false;
  const v0=cd(G.p[0].c.VC).name,v1=cd(G.p[1].c.VC).name;
- SFX.epic();VOICE.play("standup");if(cfg.boss){showCutin(`👑 VS ${cfg.boss.name}`,`“${cfg.boss.quote}”`,cfg.boss.theme||"standup");log(`👑 Boss Challenge: ${cfg.boss.name} — “${cfg.boss.quote}”`)}else{showCutin("STAND UP! VANGUARD!",`${v0}  VS  ${v1}`,"standup")};
+ SFX.epic();await VOICE.playWait("standup");if(cfg.boss){showCutin(`👑 VS ${cfg.boss.name}`,`“${cfg.boss.quote}”`,cfg.boss.theme||"standup");log(`👑 Boss Challenge: ${cfg.boss.name} — “${cfg.boss.quote}”`)}else{showCutin("STAND UP! VANGUARD!",`${v0}  VS  ${v1}`,"standup")};
  pushFeed(0,"STAND UP!",v0,G.p[0].c.VC.no);pushFeed(1,"STAND UP!",v1,G.p[1].c.VC.no);
  log(`Stand Up! Vanguard! (${v0} vs ${v1})`);render();
  document.querySelectorAll('.cell[data-circ="VC"] .ch').forEach(el=>el.classList.add("vg-standup"));
@@ -6188,7 +6217,7 @@ async function doRide(s,u,from,disc,opts){
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}`);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();VOICE.play("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s});VOICE.play("revol");showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();await VOICE.playWait("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";await VOICE.playWait("revol");showArchFX("revol",{form:fm,side:s});showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await pause(.5);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
@@ -6256,7 +6285,7 @@ async function strideStep(s){
  pay.forEach(x=>moveCard(x,"drop"));
  const old=P.c.VC;P.gz.splice(P.gz.indexOf(g),1);resetUnit(g);g.down=false;g.rest=old.rest;
  P.heart.push(old);P.c.VC=g;
- SFX.epic();VOICE.play("stride");showSummonCutin(g,"STRIDE GENERATION!");log(`${SIDE[s]}สไตรด์ ${cd(g).name} ทับ ${cd(old).name} (ทิ้ง ${pay.map(x=>cd(x).name).join(", ")})`);render();try{VFX.rideImpact(s,4,"stride")}catch(e){}await pause(.6);
+ SFX.epic();await VOICE.playWait("stride");showSummonCutin(g,"STRIDE GENERATION!");log(`${SIDE[s]}สไตรด์ ${cd(g).name} ทับ ${cd(old).name} (ทิ้ง ${pay.map(x=>cd(x).name).join(", ")})`);render();try{VFX.rideImpact(s,4,"stride")}catch(e){}await pause(.6);
  for(const x of pay){if(G.over)break;await fire("discardStride",s,x,{where:"Drop"});if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop",phase:"ride"})}
  if(!G.over)await fire("gStride",s,old,{where:"VC",k:"VC"});
  if(!G.over)await fire("place_vc",s,g,{where:"VC",k:"VC",from:"gz"});
@@ -6379,7 +6408,7 @@ async function playOrder(s,u,alchB,fromZone){
    if(P.alchFree){items=items.filter(x=>x.t!=="sb");log("Alchemagic: ไม่ต้องจ่ายโซลบลาสต์ของออเดอร์นี้")}
    if(P.alchRed){for(const x of items)if(x.t==="cb"&&P.alchRed>0){const d=Math.min(x.n,P.alchRed);x.n-=d;P.alchRed-=d}items=items.filter(x=>!(x.t==="cb"&&x.n<=0));log("Alchemagic: ลดต้นทุนเคาน์เตอร์บลาสต์")}
    ab={...ab,steps:[...(items.length?[{t:"cost",items}]:[]),...ab.steps.slice(1)]};P.alchRed=0;P.alchFree=false}
-  VOICE.play("alch");showArchFX("alchemagic",{sub:`${c.name} + ${cd(alchB).name}`,noA:u.no,noB:alchB.no});log(`Alchemagic: รวม ${cd(alchB).name} (ไบนด์) เข้ากับ ${c.name}`)}}
+  await VOICE.playWait("alch");showArchFX("alchemagic",{sub:`${c.name} + ${cd(alchB).name}`,noA:u.no,noB:alchB.no});log(`Alchemagic: รวม ${cd(alchB).name} (ไบนด์) เข้ากับ ${c.name}`)}}
  if(ab)await runAbility(ab,-1,ctx);
  await fire("orderput",s,u,{where:"Order"});
  if(!G.over&&cd(u).type==="Set Order")for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("setOrderPut",s,x,{where:k==="VC"?"VC":"RC",k})}
@@ -6498,7 +6527,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(G.over){fin();return}
  const shieldNow=()=>PD.guard.reduce((t,u)=>t+guardShield(u,d),0)+B.extra;
  B.shield=shieldNow();
- if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)VOICE.play("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{VOICE.play("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
+ if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
  render();await pause(.9);
  // drive step (10.6) - vanguard or RG with Amartinoa
  if(ak==="VC"||PA.rgDrive||B.rgDriveThis){
@@ -6584,7 +6613,7 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
   if(us.length===1)return us[0][1];
   return(await chooseUnit(s,title,us))||P.c.VC;
  };
- const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(vMap[t])VOICE.play(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
+ const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
  if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x)x.cr+=1}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
@@ -6654,7 +6683,7 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
 }
 async function driveCheck(s,att,idx=1,tot=1){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);VOICE.play("drive");log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);await VOICE.playWait("drive");log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
  const prev=G.battle?(G.battle.driveCards=G.battle.driveCards||[]).slice():[];
  if(G.battle){if(c.trig)G.battle.driveTrigs++;if((c.grade||0)>G.battle.driveMaxGrade)G.battle.driveMaxGrade=c.grade||0;(G.battle.driveGrades=G.battle.driveGrades||[]).push(c.grade||0);G.battle.driveCards.push(u)}
  G.battle.trigZone=u;G.battle.trigSide=s;render();
@@ -6667,7 +6696,7 @@ async function driveCheck(s,att,idx=1,tot=1){
 }
 async function damageCheck(s){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);VOICE.play("damage");log(`${SIDE[s]}ดาเมจเช็ค: ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);await VOICE.playWait("damage");log(`${SIDE[s]}ดาเมจเช็ค: ${c.name}`);
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await revealCheck(s,u,"damage",1,1);if(G.over)return;
  await applyTrigger(s,u,false,null,true);if(G.over)return;
@@ -7178,7 +7207,7 @@ async function doOverDress(s,u,targets,circ){
  resetUnit(u);u.od=od;u.odType=d.x?"x":"over";
  const old=P.c[circ];if(old)moveCard(old,"drop");
  P.c[circ]=u;
- SFX.epic();showCutin(d.x?"XOVERDRESS!":"OVERDRESS!",cd(u).name,"dress");VOICE.play("overdress");showArchFX("overdress");log(`${SIDE[s]} ${d.x?"XoverDress":"overDress"} ${cd(u).name} ทับ ${targets.map(t=>cd(t).name).join(" + ")} ที่ ${circ}`);render();
+ SFX.epic();await VOICE.playWait("overdress");showCutin(d.x?"XOVERDRESS!":"OVERDRESS!",cd(u).name,"dress");showArchFX("overdress");log(`${SIDE[s]} ${d.x?"XoverDress":"overDress"} ${cd(u).name} ทับ ${targets.map(t=>cd(t).name).join(" + ")} ที่ ${circ}`);render();
  for(const t of targets){if(G.over)return;await fire("becameOD",s,t,{where:"OD",outer:u,k:circ})}
  await fire("place_rc",s,u,{where:"RC",k:circ,from:"hand",by:u.odType,phase:G.phase});
  for(const[k,x]of units(s)){if(G.over)break;if(x!==u&&whereIs(x))await fire("rgPlaced",s,x,{where:k==="VC"?"VC":"RC",k,src:u,by:u.odType})}
@@ -7606,7 +7635,7 @@ async function runStep(st,ctx,a){
   case"grantKwAll":{for(const[,x]of units(s))if(st.grade==null||unitGrade(x)===st.grade){x.kw=x.kw||{};x.kw[st.kw]=true}log(`${name}: ยูนิตเกรด ${st.grade} ทั้งหมดได้รับ "${st.kw}" จนจบเทิร์น`);return true}
   case"lookOpenRC":{const openN=5-units(1-s).filter(x=>x[0]!=="VC").length;if(openN<=0||!P.deck.length)return true;return await runStep({t:"look",n:openN,assist:true,text:st.text||`Look at ${openN} cards from top of deck`},ctx,a)}
   case"hexaorbTop":{const L=P.hand.filter(x=>cd(x).trig==="Critical"||cd(x).trig==="Front");if(!L.length)return true;const x=bot?L[0]:await chooseHandCard(s,`${name}: เลือก Critical/Front Trigger วางบนสุดของเด็ค`,false,L);if(x&&x!=="back"){moveCard(x,"deckTop");log(`${name}: วาง ${cd(x).name} ไว้บนสุดของเด็ค`)}return true}
-  case"ergerOD":{const tk=units(s).find(([k,x])=>k!=="VC"&&cd(x).name==="Trickstar");if(!tk||!P.hand.includes(u))return true;const[circ,t]=tk;P.hand.splice(P.hand.indexOf(u),1);resetUnit(u);u.od=[t,...(t.od||[])];u.odType="over";P.c[circ]=u;SFX.epic();VOICE.play("overdress");showArchFX("overdress");log(`${name}: overDress ทับ Trickstar ที่ ${circ} แบบสแตนด์!`);render();return true}
+  case"ergerOD":{const tk=units(s).find(([k,x])=>k!=="VC"&&cd(x).name==="Trickstar");if(!tk||!P.hand.includes(u))return true;const[circ,t]=tk;P.hand.splice(P.hand.indexOf(u),1);resetUnit(u);u.od=[t,...(t.od||[])];u.odType="over";P.c[circ]=u;SFX.epic();await VOICE.playWait("overdress");showArchFX("overdress");log(`${name}: overDress ทับ Trickstar ที่ ${circ} แบบสแตนด์!`);render();return true}
   case"esperaOD":{const L=P.drop.filter(x=>cd(x).name==="Trickstar"||hasODAbility(x));if(!L.length)return true;L.forEach(x=>{P.drop.splice(P.drop.indexOf(x),1);u.od.push(x)});log(`${name}: ดึง ${L.length} ใบจากดรอปเข้าเป็น originalDress!`);render();return true}
   case"tiersDriveTrig":{const B=G.battle;if(!B||!B.driveCards)return true;const hasT=t=>B.driveCards.some(x=>cd(x).trig===t);for(const tr of(st.tiers||[])){if((/Critical/i.test(tr.label)&&hasT("Critical"))||(/Front/i.test(tr.label)&&hasT("Front")))for(const sub of tr.steps)await runStep(sub,ctx,a)}return true}
   case"scPerDmg":{const n=Math.floor(P.damage.length/(st.div||2))*(st.n||1);if(n>0)await runStep({t:"sc",n},ctx,a);return true}
@@ -11615,7 +11644,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v45";
+const APP_VER="v47";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
