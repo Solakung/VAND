@@ -9,13 +9,16 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22D-Series%20Deck%20Lab%22%2C%20%22short_name%22%3A%20%22D-Lab%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%231b1f3a%22%2C%20%22theme_color%22%3A%20%22%231b1f3a%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A//www.w3.org/2000/svg%2527%2520viewBox%253D%25270%25200%252096%252096%2527%253E%253Crect%2520width%253D%252796%2527%2520height%253D%252796%2527%2520rx%253D%252718%2527%2520fill%253D%2527%25231b1f3a%2527/%253E%253Ctext%2520x%253D%252748%2527%2520y%253D%252762%2527%2520font-size%253D%252744%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527%2523f2c14e%2527%2520font-family%253D%2527sans-serif%2527%2520font-weight%253D%2527700%2527%253ED%253C/text%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D">
 <meta name="theme-color" content="#1b1f3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>D-Series Deck Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1218;--panel:#171c26;--panel2:#1e2531;--line:#2a3342;--fg:#e6eaf2;--mute:#8a95a9;--acc:#4fd1c5;--ok:#58d68d;--bad:#ff6b6b;--warn:#f5b041;
 --n-dragon:#e0533d;--n-dark:#8e5bd6;--n-keter:#e3b341;--n-brandt:#4a90e2;--n-stoi:#3fb27f;--n-lyrical:#f472b6;--n-other:#8a95a9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 "Prompt",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
 button:hover{border-color:var(--acc)}
@@ -1666,93 +1669,47 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 @keyframes armSlideR{from{opacity:0;transform:translateX(-28%) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
 
 
-/* =====================  FINAL RUSH & FINAL BURST FLAME FX (v17)  ===================== */
+/* =====================  v38: CHAKRA PETCH + PROMPT TYPOGRAPHY & CANVAS FIRE TORNADO  ===================== */
+header h1,.ar-brand,.lb-logo h1,.lb-btn .lb-txt b,.ar-turnbox,.ar-statpill,.dd-clash,.gd-num,
+.ch .pw,.ch .crb,.ch .grb,.phstep,.phturn,.sm-name,.sm-tag,.sm-ot-pow,.ci-t,.rv-top,.rv-badge,
+.ov-title,.pb-strip b,.ar-hud-stats span b,.net-code-box b{
+ font-family:"Chakra Petch","Prompt",system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+
 #play[data-aura="rush"]::after{
  opacity:1;
  background:
-  radial-gradient(ellipse at 50% 96%,rgba(251,146,60,.22) 0%,rgba(234,88,12,.10) 36%,transparent 68%),
-  radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(251,146,60,.16) 88%,rgba(194,65,12,.28) 100%);
- box-shadow:inset 0 0 65px rgba(251,146,60,.28);
+  radial-gradient(ellipse at 50% 96%,rgba(251,146,60,.20) 0%,rgba(234,88,12,.09) 36%,transparent 68%),
+  radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(251,146,60,.14) 88%,rgba(194,65,12,.25) 100%);
+ box-shadow:inset 0 0 60px rgba(251,146,60,.26);
  animation:rushEmber 3s ease-in-out infinite;
 }
-@keyframes rushEmber{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes rushEmber{0%,100%{opacity:.75}50%{opacity:1}}
 
-/* Full-screen Anime Flame Pillars Layer */
+/* Full-screen Canvas Rim Fire & Fire Tornado Layer */
 #flameLayer{
- position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;
- opacity:0;transition:opacity .45s ease;
+ position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden;
+ opacity:0;transition:opacity .35s ease;mix-blend-mode:screen;
 }
-#flameLayer.rush{opacity:.48}
-#flameLayer.burst{opacity:.92}
-
-.fl-pillar{
- position:absolute;bottom:-18px;width:clamp(56px,9vw,125px);height:62%;
- border-radius:46% 46% 12% 12%;
- filter:blur(9px);transform-origin:bottom center;mix-blend-mode:screen;
-}
-#flameLayer.rush .fl-pillar{
- height:36%;width:clamp(42px,6.5vw,84px);
- background:linear-gradient(0deg,rgba(234,88,12,.52) 0%,rgba(251,146,60,.28) 55%,transparent 100%);
- animation:flSwayRush 2.6s ease-in-out infinite alternate;
-}
-#flameLayer.burst .fl-pillar{
- height:66%;width:clamp(64px,10vw,136px);
- background:
-  radial-gradient(ellipse at 50% 92%,rgba(254,240,138,.92) 0%,rgba(249,115,22,.78) 42%,rgba(220,38,38,.42) 74%,transparent 100%);
- animation:flRoarBurst .68s ease-in-out infinite alternate;
-}
-.fl-pillar.p1{left:3%;animation-delay:0s}
-.fl-pillar.p2{left:14%;animation-delay:-.35s}
-.fl-pillar.p3{left:26%;animation-delay:-.7s}
-.fl-pillar.p4{right:26%;animation-delay:-.2s}
-.fl-pillar.p5{right:14%;animation-delay:-.55s}
-.fl-pillar.p6{right:3%;animation-delay:-.85s}
-
-@keyframes flSwayRush{
- 0%{transform:scaleX(.92) scaleY(.88) skewX(-2deg)}
- 100%{transform:scaleX(1.08) scaleY(1.06) skewX(2.5deg)}
-}
-@keyframes flRoarBurst{
- 0%{transform:scaleX(.9) scaleY(.92) skewX(-4deg);filter:blur(8px) brightness(1)}
- 50%{transform:scaleX(1.12) scaleY(1.12) skewX(3deg);filter:blur(10px) brightness(1.22)}
- 100%{transform:scaleX(.96) scaleY(1.04) skewX(-2deg);filter:blur(7px) brightness(1.08)}
-}
-
-/* Rising Ember Sparks */
-.fl-spark{
- position:absolute;bottom:6%;border-radius:50%;pointer-events:none;
- animation:flRise linear infinite;
-}
-#flameLayer.rush .fl-spark{
- width:4px;height:4px;background:#fdba74;box-shadow:0 0 8px #fb923c;
- animation-duration:2.8s;opacity:.65;
-}
-#flameLayer.burst .fl-spark{
- width:6px;height:6px;background:#fef08a;box-shadow:0 0 12px #f97316,0 0 20px #ef4444;
- animation-duration:1.35s;opacity:.95;
-}
-@keyframes flRise{
- 0%{transform:translateY(0) translateX(0) scale(1);opacity:0}
- 18%{opacity:1}
- 80%{opacity:.85}
- 100%{transform:translateY(-78vh) translateX(var(--dx,18px)) scale(.2);opacity:0}
-}
+#flameLayer.rush{opacity:.88}
+#flameLayer.burst{opacity:1}
+#flameCanvas{width:100%;height:100%;display:block}
 
 /* Playmat Rim Flame Glow during Final Rush / Final Burst */
-#play[data-aura="rush"] .ar-mat:not(.opp){
+#play[data-aura="rush"] .ar-mat:not(.opp),#play[data-aura="rush"] .ar-mat.fl-active{
  border-color:#fb923c;
- box-shadow:0 0 22px rgba(251,146,60,.35),inset 0 0 18px rgba(234,88,12,.16);
+ box-shadow:0 0 22px rgba(251,146,60,.45),inset 0 0 18px rgba(234,88,12,.2);
 }
-#play[data-aura="final"] .ar-mat:not(.opp){
+#play[data-aura="final"] .ar-mat:not(.opp),#play[data-aura="final"] .ar-mat.fl-active{
  border-color:#f97316;
- box-shadow:0 0 38px rgba(249,115,22,.72),0 0 64px rgba(220,38,38,.42),inset 0 0 28px rgba(251,146,60,.28);
- animation:matInferno .9s ease-in-out infinite alternate;
+ box-shadow:0 0 38px rgba(249,115,22,.78),0 0 68px rgba(220,38,38,.45),inset 0 0 28px rgba(251,146,60,.32);
+ animation:matInferno .85s ease-in-out infinite alternate;
 }
 @keyframes matInferno{
- 0%{box-shadow:0 0 32px rgba(249,115,22,.62),0 0 54px rgba(220,38,38,.36),inset 0 0 24px rgba(251,146,60,.24)}
- 100%{box-shadow:0 0 46px rgba(254,240,138,.82),0 0 78px rgba(239,68,68,.55),inset 0 0 34px rgba(251,146,60,.35)}
+ 0%{box-shadow:0 0 32px rgba(249,115,22,.65),0 0 56px rgba(220,38,38,.38),inset 0 0 24px rgba(251,146,60,.26)}
+ 100%{box-shadow:0 0 48px rgba(254,240,138,.85),0 0 80px rgba(239,68,68,.58),inset 0 0 34px rgba(251,146,60,.38)}
 }
-
 
 /* =====================  v19: ATTACK ARROWS, HAND TESTER & VICTORY SCREEN  ===================== */
 #arArrows{
@@ -8306,28 +8263,198 @@ function animatePowers(){
   if(!G||!G.p[+s]||!G.p[+s].c[k])_lastPow.delete(key);
  }
 }
-function renderFlamePillars(mode){
- const fl=$("#flameLayer");if(!fl)return;
- if(!mode){fl.className="";fl.innerHTML="";return}
- if(fl.className!==mode){
-  const pillars=['p1','p2','p3','p4','p5','p6'].map(c=>`<div class="fl-pillar ${c}"></div>`).join("");
-  const sparks=Array.from({length:mode==="burst"?16:7},(_,i)=>{
-   const left=((i*7.3+9)%82)+9;
-   const dx=((i%2===0?1:-1)*(12+(i*5)%24))+"px";
-   const del=(-(i*0.23)).toFixed(2)+"s";
-   return `<span class="fl-spark" style="left:${left}%;--dx:${dx};animation-delay:${del}"></span>`;
-  }).join("");
-  fl.innerHTML=pillars+sparks;
-  fl.className=mode;
+const FLAME_FX=(()=>{
+ let cv=null,ctx=null,raf=0,mode="",side=0,parts=[],sparks=[],shock=0,t=0;
+ function ensure(){
+  const fl=$("#flameLayer");if(!fl)return false;
+  if(!cv||!cv.isConnected){
+   fl.innerHTML='<canvas id="flameCanvas"></canvas>';
+   cv=$("#flameCanvas");
+   ctx=cv?cv.getContext("2d"):null;
+  }
+  if(!cv||!ctx)return false;
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  return true;
  }
-}
+ function getMatRect(){
+  const isBot=isOnline()?(side===mySide()):(side===0);
+  const sel=isBot?"#sMe .ar-mat, #sMe .mat":"#sOpp .ar-mat, #sOpp .mat";
+  const el=document.querySelector(sel);
+  if(el){const r=el.getBoundingClientRect();if(r.width>40&&r.height>40)return r}
+  const w=window.innerWidth,h=window.innerHeight;
+  return{left:w*0.18,right:w*0.82,top:h*0.48,bottom:h*0.86,width:w*0.64,height:h*0.38};
+ }
+ function spawnRim(r,isBurst){
+  const edge=Math.random();
+  let x,y,vx,vy;
+  if(edge<0.42){ // bottom rim
+   x=r.left+Math.random()*r.width;y=r.bottom-(Math.random()*5);
+   vx=(Math.random()-.5)*(isBurst?1.4:.7);vy=-(isBurst?2.8+Math.random()*3.4:1.4+Math.random()*1.8);
+  }else if(edge<0.68){ // left rim
+   x=r.left+(Math.random()*6-3);y=r.top+Math.random()*r.height;
+   vx=-(0.3+Math.random()*(isBurst?1.3:.6));vy=-(isBurst?2.6+Math.random()*3.2:1.2+Math.random()*1.6);
+  }else if(edge<0.94){ // right rim
+   x=r.right+(Math.random()*6-3);y=r.top+Math.random()*r.height;
+   vx=0.3+Math.random()*(isBurst?1.3:.6);vy=-(isBurst?2.6+Math.random()*3.2:1.2+Math.random()*1.6);
+  }else{ // subtle top rim tongues
+   x=r.left+Math.random()*r.width;y=r.top+(Math.random()*4);
+   vx=(Math.random()-.5)*0.8;vy=-(isBurst?1.8+Math.random()*2.2:0.9+Math.random()*1.1);
+  }
+  parts.push({x,y,vx,vy,sz:isBurst?11+Math.random()*16:7+Math.random()*10,life:1,dec:isBurst?0.028+Math.random()*0.022:0.032+Math.random()*0.024,hot:Math.random()});
+ }
+ function spawnSpark(x,y,isBurst){
+  sparks.push({x,y,vx:(Math.random()-.5)*(isBurst?3.6:1.6),vy:-(isBurst?3.2+Math.random()*4.8:1.4+Math.random()*2.2),life:1,dec:0.014+Math.random()*0.018,sz:isBurst?1.8+Math.random()*2.4:1.2+Math.random()*1.6});
+ }
+ function drawTornado(cx,baseY,hgt,baseW,isBurst,dir){
+  const segs=isBurst?26:16;
+  ctx.save();
+  // Outer turbulent fire vortex column
+  for(let i=0;i<segs;i++){
+   const f=i/segs,y=baseY-f*hgt;
+   const widen=baseW*(0.58+f*0.72);
+   const sway=Math.sin(t*(isBurst?7.5:4.2)-f*8.5)*widen*0.26*dir;
+   const rad=widen*(0.52+Math.sin(t*9+i)*0.12);
+   const alpha=(1-f*0.86)*(isBurst?0.42:0.24);
+   const g=ctx.createRadialGradient(cx+sway,y,rad*0.1,cx+sway,y,rad);
+   if(isBurst){
+    g.addColorStop(0,`rgba(255,250,205,${alpha*1.3})`);
+    g.addColorStop(0.38,`rgba(251,146,60,${alpha})`);
+    g.addColorStop(0.75,`rgba(220,38,38,${alpha*0.75})`);
+    g.addColorStop(1,"rgba(153,27,27,0)");
+   }else{
+    g.addColorStop(0,`rgba(253,186,116,${alpha})`);
+    g.addColorStop(0.55,`rgba(234,88,12,${alpha*0.78})`);
+    g.addColorStop(1,"rgba(180,30,10,0)");
+   }
+   ctx.fillStyle=g;
+   ctx.beginPath();
+   ctx.ellipse(cx+sway,y,rad*1.12,rad*0.72,0,0,Math.PI*2);
+   ctx.fill();
+  }
+  // Swirling helical spiral ribbons (Fire Tornado signature)
+  const ribbons=isBurst?3:2;
+  for(let rb=0;rb<ribbons;rb++){
+   ctx.beginPath();
+   const phase=t*(isBurst?8.5:4.5)+rb*(Math.PI*2/ribbons);
+   for(let s=0;s<=28;s++){
+    const f=s/28,y=baseY-f*hgt;
+    const amp=baseW*(0.45+f*0.65);
+    const sx=cx+Math.sin(f*10.5*dir-phase)*amp;
+    if(s===0)ctx.moveTo(sx,y);else ctx.lineTo(sx,y);
+   }
+   ctx.strokeStyle=rb===0?(isBurst?"rgba(254,249,195,0.68)":"rgba(253,186,116,0.36)"):(isBurst?"rgba(249,115,22,0.58)":"rgba(234,88,12,0.28)");
+   ctx.lineWidth=isBurst?(rb===0?3.4:5.5):(rb===0?2:3.2);
+   ctx.lineCap="round";
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+ function tick(){
+  if(!mode||$("#play").hidden){stop();return}
+  if(!ensure()){stop();return}
+  const w=window.innerWidth,h=window.innerHeight,isBurst=mode==="burst";
+  t+=0.016;
+  ctx.clearRect(0,0,w,h);
+  ctx.globalCompositeOperation="lighter";
+  const r=getMatRect();
+  // 1. Side Fire Tornado Pillars (Left & Right flanks)
+  const isMob=w<760;
+  const pW=isMob?(isBurst?28:18):(isBurst?54:32);
+  const pH=h*(isBurst?0.74:0.42);
+  const lx=isMob?14:Math.max(26,r.left-pW*0.75);
+  const rx=isMob?w-14:Math.min(w-26,r.right+pW*0.75);
+  drawTornado(lx,h+14,pH,pW,isBurst,1);
+  drawTornado(rx,h+14,pH,pW,isBurst,-1);
+  if(Math.random()<(isBurst?0.65:0.25)){
+   spawnSpark(lx+(Math.random()-.5)*pW,h-Math.random()*pH*0.7,isBurst);
+   spawnSpark(rx+(Math.random()-.5)*pW,h-Math.random()*pH*0.7,isBurst);
+  }
+  // 2. Playmat Rim Fire Particles
+  const addN=isBurst?(isMob?5:8):(isMob?2:4);
+  const maxP=isBurst?(isMob?85:130):(isMob?45:65);
+  for(let i=0;i<addN&&parts.length<maxP;i++)spawnRim(r,isBurst);
+  for(let i=parts.length-1;i>=0;i--){
+   const p=parts[i];
+   p.x+=p.vx+Math.sin(t*11+i)*0.45;
+   p.y+=p.vy;
+   p.life-=p.dec;
+   if(p.life<=0){parts.splice(i,1);continue}
+   const rad=p.sz*(0.45+p.life*0.65);
+   const a=p.life*(isBurst?0.62:0.42);
+   const g=ctx.createRadialGradient(p.x,p.y,rad*0.08,p.x,p.y,rad);
+   if(isBurst&&p.hot>0.45){
+    g.addColorStop(0,`rgba(255,252,220,${a*1.25})`);
+    g.addColorStop(0.4,`rgba(251,146,60,${a})`);
+    g.addColorStop(0.8,`rgba(220,38,38,${a*0.7})`);
+    g.addColorStop(1,"rgba(153,27,27,0)");
+   }else{
+    g.addColorStop(0,`rgba(254,215,170,${a})`);
+    g.addColorStop(0.45,`rgba(249,115,22,${a*0.85})`);
+    g.addColorStop(1,"rgba(185,28,28,0)");
+   }
+   ctx.fillStyle=g;
+   ctx.beginPath();
+   // Tapered flame tongue shape
+   ctx.moveTo(p.x,p.y-rad*1.45);
+   ctx.quadraticCurveTo(p.x+rad*0.85,p.y-rad*0.2,p.x,p.y+rad*0.75);
+   ctx.quadraticCurveTo(p.x-rad*0.85,p.y-rad*0.2,p.x,p.y-rad*1.45);
+   ctx.fill();
+  }
+  // 3. Swirling Ember Sparks
+  for(let i=sparks.length-1;i>=0;i--){
+   const sp=sparks[i];
+   sp.x+=sp.vx+Math.sin(t*8+i)*0.9;
+   sp.y+=sp.vy;
+   sp.life-=sp.dec;
+   if(sp.life<=0){sparks.splice(i,1);continue}
+   ctx.fillStyle=`rgba(254,240,138,${sp.life*0.95})`;
+   ctx.beginPath();ctx.arc(sp.x,sp.y,sp.sz*sp.life,0,Math.PI*2);ctx.fill();
+  }
+  // 4. Entry Burst Shockwave Ring
+  if(shock>0){
+   shock=Math.max(0,shock-0.045);
+   const prog=1-shock,cx=r.left+r.width/2,cy=r.top+r.height/2;
+   ctx.strokeStyle=`rgba(253,186,116,${shock*0.85})`;
+   ctx.lineWidth=6*shock+1;
+   ctx.beginPath();ctx.arc(cx,cy,prog*Math.max(w,h)*0.52,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalCompositeOperation="source-over";
+  raf=requestAnimationFrame(tick);
+ }
+ function set(m,s=0){
+  const fl=$("#flameLayer");if(!fl)return;
+  if(!m){stop();return}
+  const changed=mode!==m;
+  mode=m;side=s;
+  fl.className=m;
+  if(changed&&m==="burst"){
+   shock=1;
+   try{if(typeof VFX!=="undefined"&&VFX.camShake)VFX.camShake("lg")}catch(_){}
+  }
+  if(!raf&&ensure())raf=requestAnimationFrame(tick);
+ }
+ function stop(){
+  mode="";
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  parts=[];sparks=[];shock=0;
+  const fl=$("#flameLayer");if(fl){fl.className="";fl.innerHTML=""}
+  cv=null;ctx=null;
+ }
+ return{set,stop};
+})();
+function renderFlamePillars(mode,side=0){FLAME_FX.set(mode,side)}
 function updateArenaAura(){
  const pl=$("#play");if(!pl||!G)return;
- let aura="",flameMode="";
+ let aura="",flameMode="",flameSide=0;
  for(const s of[G.turn,1-G.turn]){
   const P=G.p[s],vc=P.c.VC?cd(P.c.VC):null;
-  if(P.states["Final Burst"])flameMode="burst";
-  else if(!flameMode&&P.states["Final Rush"])flameMode="rush";
+  if(P.states["Final Burst"]){flameMode="burst";flameSide=s}
+  else if(!flameMode&&P.states["Final Rush"]){flameMode="rush";flameSide=s}
   if(!vc)continue;
   if(!aura&&vc.name.includes("Masques"))aura="masques";
   else if(!aura&&vc.body.some(l=>/^\[RevolDress\]/.test(l))&&vc.name.includes("RevolForm"))aura="revol";
@@ -8343,9 +8470,8 @@ function updateArenaAura(){
   }
  }
  if(aura)pl.dataset.aura=aura;else delete pl.dataset.aura;
- renderFlamePillars(flameMode);
+ renderFlamePillars(flameMode,flameSide);
 }
-
 function shakeSide(s){
  const root=$(s===1?"#sOpp .ar-mat":"#sMe .ar-mat");if(!root)return;
  root.classList.remove("shake");void root.offsetWidth;root.classList.add("shake");
@@ -10199,7 +10325,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v37";
+const APP_VER="v38";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
