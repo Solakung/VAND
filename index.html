@@ -3322,7 +3322,7 @@ async function loadHostedCards(){
  const box=$("#loader .box"),origHTML=box?box.innerHTML:"";
  try{
   setLoaderUI("กำลังโหลดข้อมูลการ์ด","กำลังดึงไฟล์ cards.json…","ไม่ถึง 1 วินาที",null,"เข้าหน้าจัดเด็คได้ทันที ส่วนรูปการ์ดจะทยอยโหลดให้ในพื้นหลัง");
-  const res=await fetch("./cards.json");
+  const res=await fetch("./cards.json?v="+Date.now(),{cache:"no-store"});
   if(!res.ok){if(box)box.innerHTML=origHTML;return false}
   const raw=await res.json();
   if(!Array.isArray(raw)||!raw.length){if(box)box.innerHTML=origHTML;return false}
@@ -3331,6 +3331,24 @@ async function loadHostedCards(){
   $("#loader").hidden=true;
   return true;
  }catch(e){if(box)box.innerHTML=origHTML;return false}
+}
+async function syncHostedCards(){
+ if(!location.protocol.startsWith("http"))return false;
+ try{
+  const res=await fetch("./cards.json?v="+Date.now(),{cache:"no-store"});
+  if(!res.ok)return false;
+  const raw=await res.json();
+  if(!Array.isArray(raw)||!raw.length)return false;
+  if(raw.length!==RAW.length||raw[raw.length-1]?.card_no!==RAW[RAW.length-1]?.card_no){
+   const diff=raw.length-RAW.length;
+   await idbSet("cards",raw);
+   setCards(raw);
+   renderLobby();
+   flash(`✨ อัปเดตฐานข้อมูลการ์ดแล้ว (${raw.length.toLocaleString()} ใบ${diff>0?` · เพิ่มใหม่ +${diff}`:""})`);
+   return true;
+  }
+ }catch(e){}
+ return false;
 }
 async function loadHostedImgParts(){
  if(!location.protocol.startsWith("http"))return;
@@ -3394,6 +3412,7 @@ async function loadHostedImgParts(){
  }
  if(raw&&raw.length){
   setCards(raw);$("#loader").hidden=true;openLobby();
+  syncHostedCards();
   loadHostedImgParts();
  }else{showManualLoader();renderBuilder()}
 })();
@@ -10176,7 +10195,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v35";
+const APP_VER="v36";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
