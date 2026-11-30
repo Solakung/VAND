@@ -2085,12 +2085,14 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 
 /* =====================  v26: ANIME OP LOBBY + PLANET CRAY + MASTER DUEL MENU  ===================== */
 #lobby{
- position:fixed;inset:0;z-index:16;overflow:hidden;
+ position:fixed;inset:0;z-index:17;overflow:hidden;
  --lb-c:#38bdf8;--lb-c2:#2dd4bf;
  background:#04070f;
  display:flex;flex-direction:column;
  padding:max(14px,env(safe-area-inset-top,0px)) clamp(14px,3vw,36px) max(14px,env(safe-area-inset-bottom,0px));
 }
+#lobby.op-on{background:transparent}
+#lobby.op-on .lb-cray{opacity:0}
 #lobby[data-nat="Dragon Empire"]{--lb-c:#f97316;--lb-c2:#ef4444}
 #lobby[data-nat="Dark States"]{--lb-c:#a855f7;--lb-c2:#ec4899}
 #lobby[data-nat="Keter Sanctuary"]{--lb-c:#facc15;--lb-c2:#f59e0b}
@@ -3025,9 +3027,10 @@ const D_OPS=[
 ];
 let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn",true),lbOpMuted=true,lbRandNo=null;
 function stopLobbyOP(){
- const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap");
+ const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),lb=$("#lobby");
  if(slot)slot.innerHTML="";
  if(wrap){wrap.classList.add("off");wrap.classList.remove("audio-only")}
+ if(lb)lb.classList.remove("op-on");
 }
 function loadLobbyOP(forceNext=false,reloadMute=false){
  const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),nm=$("#lbOpName"),bt=$("#lbYtTog"),bm=$("#lbYtMute");
@@ -3035,8 +3038,9 @@ function loadLobbyOP(forceNext=false,reloadMute=false){
  if(bt)bt.textContent=lbOpOn?"🎬 OP: เปิด":"🪐 ดาวเครย์";
  if(bm)bm.textContent=lbOpMuted?"🔇 เสียง":"🔊 เสียง";
  if(!lbOpOn){stopLobbyOP();if(nm)nm.textContent="พื้นหลัง: ดาวเครย์";return}
- if($("#lobby").hidden){wrap.classList.add("audio-only");return}
+ if($("#lobby").hidden){wrap.classList.add("audio-only");$("#lobby").classList.remove("op-on");return}
  wrap.classList.remove("audio-only");
+ $("#lobby").classList.add("op-on");
  const hasIframe=!!slot.querySelector("iframe");
  if(lbOpIdx<0||forceNext){
   let n=Math.random()*D_OPS.length|0;
@@ -8601,8 +8605,8 @@ function buildSetup(){
  <div id="bossWrap" hidden style="display:flex;flex-direction:column;gap:8px">
   <label>ระดับความยากบอส
    <div class="boss-diff" id="bossDiff">
-    <button type="button" data-diff="normal" class="on">🟢 Normal (เด็คกล่อง SD/TD)</button>
-    <button type="button" data-diff="hard">🔥 Hard (เมต้า D-BT13 จัดเต็ม)</button>
+    <button type="button" data-diff="normal" class="on">🟢 Normal</button>
+    <button type="button" data-diff="hard">🔥 Hard</button>
    </div>
   </label>
   <label>เลือกบอสที่ต้องการท้าดวล<select id="stBoss"></select></label>
@@ -8661,7 +8665,7 @@ function buildSetup(){
    hardCore:[[/Lianorn Vivace/i,3],[/Lianorn/i,3],[/Resonance Dragon/i,4],[/Inlet Pulse Dragon/i,3],[/Roise|Roscia/i,3],[/Spiritual Body Condensation/i,2],[/Sylvan Horned Beast/i,4],[/Marching/i,4]]},
   {id:"michiru",name:"มิจิรุ ฮาซามะ",set:"D-TD02",nation:"Dark States",ace:"Drajeweled",hardAce:"Drajeweled Ignis & Masques",bgm:"RQadBPr6GJY",theme:"dark",
    quote:"น่าสนใจดีนี่... มาดูกันว่านายจะทนพลังอัญมณีทั้งสี่ของ Drajeweled ได้แค่ไหน!",
-   hardQuote:"เกรดทั้งสี่จงหลอมรวมเป็นหนึ่ง... พลังของนายจะเหลือ 1 ต่อหน้า Drajeweled Ignis!",
+   hardQuote:"เกรดทั้งสี่จงหลอมรวมเป็นหนึ่ง... พลังของนายจะเหลือ 0 ต่อหน้า Drajeweled Ignis!",
    hardRide:[null,null,null,/Demonic Jewel Dragon, Drajeweled/i],
    hardCore:[[/Drajeweled Ignis/i,4],[/Drajeweled Masques/i,2],[/Demonic Jewel Dragon, Drajeweled/i,2],[/Rockargour/i,4],[/Zamuug/i,4],[/Falcate Performer/i,4],[/Brainwash Swirler/i,3],[/Noctursio/i,3],[/Empousa/i,3]]},
   {id:"raika",name:"ไรกะ โคชิบะ",set:"D-TD03",nation:"Keter Sanctuary",ace:"Youthberk",hardAce:"Youthberk RevolForm: Full Blast",bgm:"KmolxaZhG48",theme:"keter",
@@ -10195,7 +10199,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v36";
+const APP_VER="v37";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
