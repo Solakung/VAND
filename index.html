@@ -2495,6 +2495,76 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  transform:translateX(-120%);animation:vfxSheen .75s ease-out .12s forwards;
 }
 @keyframes vfxSheen{to{transform:translateX(130%)}}
+/* =====================  v34: GUARD CALC, OVER TRIGGER 2.5D, BOSS & MOBILE POLISH  ===================== */
+/* Guard Calculator Pills */
+.gd-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px}
+.gd-pill{
+ font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;
+ background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.32);color:#cbd5e1;
+ font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.gd-pill.ok{border-color:#4ade80;color:#86efac;background:rgba(20,83,45,.45)}
+.gd-pill.warn{border-color:#fbbf24;color:#fde047;background:rgba(113,63,18,.45)}
+.gd-pill.bad{border-color:#f87171;color:#fca5a5;background:rgba(127,29,29,.45)}
+
+/* Over Trigger 2.5D Cut-in Variant */
+#cutin.is-over{
+ background:radial-gradient(circle at 50% 48%,rgba(69,26,3,.78),rgba(46,16,101,.88) 55%,rgba(2,4,12,.96));
+}
+#cutin.is-over .sm-impact{
+ background:radial-gradient(circle at 50% 50%,#fff 0%,#fef08a 35%,#f472b6 70%,#38bdf8 100%);
+}
+#cutin.is-over .sm-circle-3d svg{animation:smCircleSpin 2.2s linear infinite}
+.sm-ot-pow{
+ font-size:clamp(26px,6vw,54px);font-weight:900;font-style:italic;letter-spacing:.06em;
+ background:linear-gradient(90deg,#fef08a 0%,#fb923c 28%,#f472b6 56%,#38bdf8 82%,#fef08a 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 16px rgba(251,191,36,.95));
+ line-height:1.05;margin:2px 0;
+}
+
+/* Boss Challenge Card in Setup */
+.boss-card{
+ display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;
+ background:linear-gradient(135deg,rgba(30,27,75,.92),rgba(15,23,42,.95));
+ border:1.5px solid rgba(251,191,36,.48);
+}
+.boss-card img{width:54px;aspect-ratio:63/88;object-fit:cover;border-radius:6px;border:1.5px solid #fbbf24;flex:0 0 auto}
+.boss-card .bc-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.boss-card .bc-info b{font-size:13.5px;color:#fde047}
+.boss-card .bc-info small{font-size:11.5px;color:#cbd5e1;font-style:italic}
+
+/* Decklist Export Preview Modal */
+#dlModal{
+ position:fixed;inset:0;z-index:34;background:rgba(4,8,16,.84);backdrop-filter:blur(4px);
+ display:flex;align-items:center;justify-content:center;padding:14px;
+}
+#dlModal .mbox{max-width:760px;width:100%;max-height:90dvh;gap:10px}
+#dlModal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+
+/* Mobile Polish (Topbar Scroll, Touch Targets, Compact Guard VS) */
+@media(max-width:919px){
+ #pbar{
+  overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap!important;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:5px!important;padding:0 8px!important;
+ }
+ #pbar::-webkit-scrollbar{display:none}
+ #pbar>*{flex-shrink:0}
+ #pbar .sp{display:none}
+ .ar-brand{font-size:13px}
+ .ar-brand small{display:none}
+ #pphasebar .phstep{padding:2px 6px;font-size:9.5px}
+}
+@media(max-width:520px){
+ .gd-vs{gap:8px;padding:8px 6px}
+ .gd-side img{width:36px}
+ .gd-num{font-size:16px}
+ .gd-acts button{padding:11px 8px;font-size:13px}
+ .mc{min-height:72px}
+ .foot{gap:5px}
+ .foot button{padding:7px 9px;font-size:12.5px}
+}
+
 </style>
 </head>
 <body>
@@ -2598,6 +2668,8 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
   <div id="msg"></div>
   <div class="foot">
    <button id="aceBtn" title="การ์ดที่มีไอคอน Ace ไม่อยู่ในข้อมูลข้อความ ติ๊กเองได้">Ace: ไม่ได้ตั้ง</button>
+   <button id="bgmDeckBtn" title="ตั้งเพลงธีมประจำเด็คนี้ (วางลิงก์ YouTube)">🎵 เพลงเด็ค</button>
+   <button id="expImg" title="สร้างภาพลิสต์เด็ค (.png) ไว้แชร์ลง Discord">📸 ภาพเด็ค</button>
    <button id="exp">คัดลอกรหัสเด็ค</button>
    <input id="code" placeholder="วางรหัสเด็ค VG1:…">
    <button id="imp">นำเข้า</button>
@@ -2683,6 +2755,7 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  <div class="bgl-bar"><div class="bgl-fill" id="bglFill"></div></div>
 </div>
 <div id="htModal" hidden></div>
+<div id="dlModal" hidden></div>
 <div id="voiceModal" hidden></div>
 <input type="file" id="fVoiceOne" accept="audio/*" hidden>
 <input type="file" id="fVoicePack" accept=".vgvoice,.json" hidden>
@@ -2982,7 +3055,8 @@ function renderLobby(){
  if(anm)anm.textContent=cov?cov.name:"—";
  const nm=total("main"),nr=total("ride"),tot=nm+nr;
  const st=$("#lbStats");
- if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${cov&&cov.nation?esc(cov.nation):"สุ่มการ์ดเอซ"}</span>`;
+ const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
+ if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${cov&&cov.nation?esc(cov.nation):"สุ่มการ์ดเอซ"}</span>${dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}">🏆 ${dSt.w}W-${dSt.l}L</span>`:""}`;
  const cs=$("#lbCardStat"),is=$("#lbImgStat");
  if(cs)cs.textContent=CARDS.length?`ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบ (ครบถึง D-BT13)`:"";
  if(is){const n=Object.keys(imgBlobs).length;is.textContent=n?`รูปการ์ดพร้อมใช้ ${n.toLocaleString()} ใบ`:"กำลังโหลดรูปการ์ด…"}
@@ -2994,7 +3068,10 @@ function renderDeck(){
  document.querySelectorAll("#ztabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.z===zone));
  $("#deckName").value=dk.name;
  $("#deckSel").innerHTML=S.decks.map((d,i)=>`<option value="${i}" ${i===S.cur?"selected":""}>${esc(d.name)}</option>`).join("");
- $("#chips").innerHTML=validate().map(c=>`<span class="chip ${c.st}">${esc(c.txt)}</span>`).join("");
+ const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
+ const stChip=dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}" title="สถิติแพ้-ชนะของเด็คนี้">🏆 ${dSt.w}W-${dSt.l}L (${Math.round(dSt.w/dTot*100)}%)</span>`:"";
+ $("#chips").innerHTML=stChip+validate().map(c=>`<span class="chip ${c.st}">${esc(c.txt)}</span>`).join("");
+ const bb=$("#bgmDeckBtn");if(bb)bb.textContent=dk.bgm?"🎵 เพลงเด็ค ✓":"🎵 เพลงเด็ค";
  const items=Object.entries(dk[zone]).map(([no,k])=>[BY[no],k,no]).sort((a,b)=>(a[0]?a[0].grade:0)-(b[0]?b[0].grade:0)||(a[0]?a[0].name:"").localeCompare(b[0]?b[0].name:""));
  $("#list").innerHTML=items.length?items.map(([c,k,no])=>c?`<div class="li"><span class="g">${c.grade==null?"–":"G"+c.grade}</span><span class="nm ${nameCount(c.name)>nameLimit(c)?"over":""}" data-zoom="${no}">${esc(c.name)}${c.trig?` <span class="trg">(${c.trig})</span>`:""}</span><span class="cnt"><button data-no="${no}" data-d="-1">−</button><b>${k}</b><button data-no="${no}" data-d="1">+</button></span></div>`:`<div class="li"><span class="nm over">ไม่รู้จัก ${esc(no)}</span><b>${k}</b></div>`).join(""):'<div class="empty">ยังไม่มีการ์ดในโซนนี้ กด + ที่การ์ดทางซ้าย</div>';
  // grade histogram of main deck (units only)
@@ -4761,7 +4838,23 @@ function mkPlayer(deck){
 const dmgCount=s=>G.p[s].damage.length;
 const maxDmg=s=>(G&&G.p[s].c.VC&&cd(G.p[s].c.VC).name.includes("Greedon"))?7:6;
 function winCheck(){for(const s of[0,1]){const md=maxDmg(s);if(G.p[s].damage.length>=md){end(1-s,`${SIDE[s]}มีดาเมจครบ ${md}`);return true}}return !!G.over}
-function end(w,why){if(G.over)return;G.over={winner:w,why};BGM.stop();log(`จบเกม: ${SIDE[w]}ชนะ (${why})`);const c=G.cancel,n=G.next;G.cancel=null;G.next=null;G.mode=null;G.manual=null;if(c)c();if(n)n();render()}
+function end(w,why){
+ if(G.over)return;
+ G.over={winner:w,why};BGM.stop();log(`จบเกม: ${SIDE[w]}ชนะ (${why})`);
+ try{
+  const meS=isOnline()?mySide():0;
+  if(!G.cfg.dummy&&G.cfg.myDeckIdx!=null&&S.decks[G.cfg.myDeckIdx]){
+   const dk=S.decks[G.cfg.myDeckIdx];
+   if(!dk.stats)dk.stats={w:0,l:0};
+   if(w===meS)dk.stats.w++;else dk.stats.l++;
+   save();renderDeck();renderLobby();
+  }
+  if(G.cfg.boss&&w===0){
+   const bw=lsGet("vg.bossWins",{});bw[G.cfg.boss.id]=(bw[G.cfg.boss.id]||0)+1;lsSet("vg.bossWins",bw);
+  }
+ }catch(_){}
+ const c=G.cancel,n=G.next;G.cancel=null;G.next=null;G.mode=null;G.manual=null;if(c)c();if(n)n();render();
+}
 function draw(s,n=1){for(let i=0;i<n;i++){const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return false}P.hand.push(P.deck.shift())}if(G&&G.phase!=="setup"&&n>0)SFX.draw();return true}
 function units(s){const o=[];for(const k of CIRC){const u=G.p[s].c[k];if(u&&!u.locked)o.push([k,u])}return o}
 const canBackAtk=u=>{if(!u||u.locked)return false;if(u.backAtk||u.no==="TK/Momokke")return true;const w=whereIs(u);if(w){const P=G.p[w.s];if(P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&G.turn===w.s&&P.mk[w.k])return true}return false};
@@ -5675,7 +5768,7 @@ const VOICE={
 /* ----- setup (8.2) ----- */
 async function startGame(cfg){
  uid=0;NET.askSide=0;
- SIDE[0]=cfg.online?(cfg.online.name0||"Host"):(cfg.bots[1]?"คุณ":"ผู้เล่น 1");SIDE[1]=cfg.online?(cfg.online.name1||"Guest"):(cfg.bots[1]?(cfg.dummy?"เป้านิ่ง":"บอต"):"ผู้เล่น 2");
+ SIDE[0]=cfg.online?(cfg.online.name0||"Host"):(cfg.bots[1]?"คุณ":"ผู้เล่น 1");SIDE[1]=cfg.online?(cfg.online.name1||"Guest"):(cfg.boss?`👑 ${cfg.boss.name}`:(cfg.bots[1]?(cfg.dummy?"เป้านิ่ง":"บอต"):"ผู้เล่น 2"));
  const me=G={cfg,p:[mkPlayer(cfg.d0),mkPlayer(cfg.d1)],turn:0,n:0,phase:"setup",log:[],feed:[],rem:[],stats:{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0]},over:null,busy:false,sel:null,mode:null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false};
  showGame();render();
  let first=cfg.first;
@@ -5687,7 +5780,7 @@ async function startGame(cfg){
  _lastPow.clear();
  for(const s of[0,1])G.p[s].c.VC.down=false;
  const v0=cd(G.p[0].c.VC).name,v1=cd(G.p[1].c.VC).name;
- SFX.epic();VOICE.play("standup");showCutin("STAND UP! VANGUARD!",`${v0}  VS  ${v1}`,"standup");
+ SFX.epic();VOICE.play("standup");if(cfg.boss){showCutin(`👑 VS ${cfg.boss.name}`,`“${cfg.boss.quote}”`,cfg.boss.theme||"standup");log(`👑 Boss Challenge: ${cfg.boss.name} — “${cfg.boss.quote}”`)}else{showCutin("STAND UP! VANGUARD!",`${v0}  VS  ${v1}`,"standup")};
  pushFeed(0,"STAND UP!",v0,G.p[0].c.VC.no);pushFeed(1,"STAND UP!",v1,G.p[1].c.VC.no);
  log(`Stand Up! Vanguard! (${v0} vs ${v1})`);render();
  document.querySelectorAll('.cell[data-circ="VC"] .ch').forEach(el=>el.classList.add("vg-standup"));
@@ -6183,7 +6276,7 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
   if(us.length===1)return us[0][1];
   return(await chooseUnit(s,title,us))||P.c.VC;
  };
- const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(vMap[t])VOICE.play(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(!revealed){if(t==="Over"){SFX.epic();showCutin("OVER TRIGGER!",`${c.name} · +100,000,000`,"over")}else{SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}}
+ const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(vMap[t])VOICE.play(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
  if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x)x.cr+=1}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
@@ -6323,6 +6416,7 @@ function humanGuard(d,a,tk){
   </div>
   <div class="gd-zone">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b id="gsum" style="font-size:12.5px"></b><span class="note">${drive?`อีกฝ่ายไดรฟ์เช็ค ${drive} ใบ`:"เรียร์การ์ดไม่ไดรฟ์เช็ค"}</span></div>
+   <div class="gd-pills" id="gcalc"></div>
    <div class="mrow">${inter.map(u=>`<button class="mc" data-m="tg" data-kind="i" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Intercept · +${guardShield(u,d)/1000}k</small></button>`).join("")}
    ${hand.map(u=>mcard(u).replace('data-m="tg"','data-m="tg" data-kind="h"')).join("")}
    ${blitz.map(u=>`<button class="mc" data-m="tg" data-kind="b" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Blitz Order</small></button>`).join("")}
@@ -6339,7 +6433,33 @@ function humanGuard(d,a,tk){
   const totDef=def+t,lack=Math.max(0,atk-totDef+5000-(atk-totDef)%5000);
   const elDef=m.querySelector("#gdef");if(elDef)elDef.textContent=pg?"PG!":totDef.toLocaleString();
   const elSum=m.querySelector("#gsum");
-  if(elSum)elSum.innerHTML=pg?'<span style="color:#58d68d">✓ Perfect Guard (กันได้แน่นอน)</span>':totDef>atk?`<span style="color:#58d68d">✓ กันได้ (พลังรวม ${totDef.toLocaleString()} · เกิน ${(totDef-atk).toLocaleString()})</span>`:`<span style="color:#fca5a5">ยังขาด Shield ${Math.ceil((atk-totDef+1)/5000)*5000}</span>`;
+  if(elSum)elSum.innerHTML=pg?'<span style="color:#58d68d">✓ Perfect Guard (กันได้แน่นอน)</span>':totDef>atk?`<span style="color:#58d68d">✓ กันได้ (พลังรวม ${totDef.toLocaleString()} · เกิน ${(totDef-atk).toLocaleString()})</span>`:`<span style="color:#fca5a5">ยังขาด Shield ${(Math.ceil((atk-totDef+1)/5000)*5000).toLocaleString()}</span>`;
+  const elCalc=m.querySelector("#gcalc");
+  if(elCalc){
+   if(pg){
+    elCalc.innerHTML='<span class="gd-pill ok">🛡 Perfect Guard (กันขาด 100%)</span>';
+   }else{
+    const ceil5k=v=>v<=0?0:Math.ceil(v/5000)*5000;
+    const diff=totDef-atk;
+    const p=[];
+    if(diff<=0){
+     p.push(`<span class="gd-pill bad">❌ ยังโดน (ขาด +${(ceil5k(atk-totDef+1)/1000)}k)</span>`);
+    }else if(drive===0){
+     p.push(`<span class="gd-pill ok">🛡 กันขาด! (ไม่ไดรฟ์เช็ค)</span>`);
+    }else{
+     const toPass=Math.floor((diff-1)/10000)+1;
+     if(toPass>drive)p.push(`<span class="gd-pill ok">🛡 กันขาด! (No-Pass · เกิน ${drive} ทริก)</span>`);
+     else p.push(`<span class="gd-pill ${toPass>=2?"ok":"warn"}">🛡 ${toPass}-to-Pass (ทริก ${toPass} ใบทะลุ)</span>`);
+    }
+    if(drive>0){
+     const n1=ceil5k(atk+1-totDef),n2=ceil5k(atk+10001-totDef),nNo=ceil5k(atk+drive*10000+1-totDef);
+     if(n1>0)p.push(`<span class="gd-pill">1-to-Pass: +${n1/1000}k</span>`);
+     if(drive>=2&&n2>0)p.push(`<span class="gd-pill">2-to-Pass: +${n2/1000}k</span>`);
+     if(nNo>0&&nNo!==n2)p.push(`<span class="gd-pill">กันขาด: +${nNo/1000}k</span>`);
+    }
+    elCalc.innerHTML=p.join("");
+   }
+  }
   const elOk=m.querySelector("#gok");if(elOk)elOk.textContent=cnt||extra?`ยืนยันป้องกัน (${cnt} ใบ)`:"ยืนยันไม่กัน";
   const elGx=m.querySelector("#gx");if(elGx)elGx.textContent=extra;
  };
@@ -6502,22 +6622,27 @@ function botGuard(d,a,tk,need){
   for(let i=0;i<sel.length;){if(tot-sel[i].sh>=target){tot-=sel[i].sh;sel.splice(i,1)}else i++}
   return{ok:tot>=target,sel,tot};
  };
- // Target 2-to-pass against Vanguard Drive Checks if affordable, else 1-to-pass
+ // Smart Guard & CB awareness: take early safe damage for CB, save Sentinel for lethal/Crit 2+/huge power
+ const openCB=PD.damage.filter(x=>!x.down).length;
+ const needCB=openCB===0&&dmg<=2&&!lethal&&crit<=1;
  const p2=isVG&&drive>=2?pickFor(need+10001):{ok:false,sel:[]};
  const p1=pickFor(need+1);
  let chosen=null;
  if(lethal){
+  if(sent&&(need>=20000||crit>=2||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=[sent];return res}
   if(p2.ok&&p2.sel.length<=2)chosen=p2.sel;
-  else if(sent&&(need>=20000||!p1.ok||p1.sel.length>=3)){res.hand=[sent];return res}
   else if(p1.ok)chosen=p1.sel;
   else if(sent){res.hand=[sent];return res}
  }else if(danger){
   if(sent&&(need>=25000||crit>=2)){res.hand=[sent];return res}
   if(p2.ok&&p2.sel.length<=2)chosen=p2.sel;
   else if(p1.ok&&p1.sel.length<=2)chosen=p1.sel;
+ }else if(needCB){
+  // Intentionally take 1 early damage to unlock Counter-Blast (unless free intercept at 2 dmg)
+  if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i)chosen=p1.sel;
  }else if(dmg>=3&&p1.ok&&p1.sel.length<=1&&PD.hand.length>=3){
   chosen=p1.sel;
- }else if(p1.ok&&p1.sel.length===1&&p1.sel[0].i){
+ }else if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i){
   chosen=p1.sel; // free intercept block
  }
  if(chosen)for(const p of chosen){if(p.i)res.inter.push(p.u);else res.hand.push(p.u)}
@@ -7986,6 +8111,43 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
  ciTimer=setTimeout(close,1920);
 }
 
+function showOverCutin(u,fromNet=false){
+ if(!u||!G||G.quit)return;
+ const c=cd(u);if(!c)return;
+ if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"over_cutin",no:u.no});
+ const el=$("#cutin");if(!el)return;
+ clearSmTimers();clearTimeout(ciTimer);
+ const img=IMG[u.no];
+ el.classList.add("summon-mode","is-over");
+ el.classList.remove("is-stride");
+ el.hidden=false;
+ el.innerHTML=`<div class="sm-impact"></div>
+ <div class="sm-circle-3d" style="--sm-ln:#fde047;--sm-gl:rgba(253,224,71,.95)">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+   <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="12 6"/>
+   <circle cx="100" cy="100" r="80" fill="none" stroke="#f472b6" stroke-width="1.6" opacity=".9"/>
+   <polygon points="100,10 178,145 22,145" fill="none" stroke="currentColor" stroke-width="2" opacity=".9"/>
+   <polygon points="100,190 22,55 178,55" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".9"/>
+  </svg>
+ </div>
+ <div class="sm-ace-stage" style="--sm-a:#451a03;--sm-b:#6b21a8;--sm-ln:#fde047;--sm-gl:rgba(253,224,71,.9)">
+  <div class="sm-ace-aura"></div>
+  ${img?`<div class="sm-ace-art"><img src="${img}" alt="${esc(c.name)}"></div>`:""}
+ </div>
+ <div class="sm-banner" style="--sm-a:#2e1065;--sm-b:#92400e;--sm-ln:#fde047;--sm-gl:rgba(253,224,71,.9)">
+  <span class="sm-tag">⚡ OVER TRIGGER!! ⚡</span>
+  <div class="sm-ot-pow">+100,000,000</div>
+  <div class="sm-name">${esc(c.name)}</div>
+  <div class="sm-sub">จั่ว 1 ใบ · พลัง +100,000,000 · ${esc(c.nation||"All Nations")}</div>
+ </div>
+ <div class="sm-skip">แตะเพื่อข้าม</div>`;
+ try{SFX.summon(true)}catch(_){}
+ try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic("","Over Trigger","#fde047",true)}catch(_){}
+ const close=()=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-over","is-stride");el.onclick=null};
+ el.onclick=close;
+ ciTimer=setTimeout(close,1950);
+}
+
 function showArchFX(type,opts={},fromNet=false){
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"arch",type,opts});
  const root=$("#archFx");if(!root||!G||G.quit)return;
@@ -8386,6 +8548,7 @@ function buildSetup(){
  $("#psetup").innerHTML=`<div class="sbox"><h2>ซ้อมเล่น / ดวลออนไลน์</h2>
  <label>โหมดการเล่น<select id="stMode">
   <option value="bot">🤖 เล่นกับบอต (Smart AI)</option>
+  <option value="boss">👑 ท้าดวลบอสอนิเมะ (Boss Challenge)</option>
   <option value="dummy">🎯 ซ้อมคอมโบคนเดียว (เป้านิ่ง)</option>
   <option value="online_host">🌐 สร้างห้องออนไลน์ (Host)</option>
   <option value="online_guest">🔗 เข้าร่วมห้องออนไลน์ (Guest)</option>
@@ -8393,6 +8556,10 @@ function buildSetup(){
  </select></label>
  <label>เด็คของคุณ<select id="stMy">${opt(myDef)}</select></label>
  <label id="stOpWrap">เด็คอีกฝั่ง<select id="stOp">${opt(opDef)}</select></label>
+ <div id="bossWrap" hidden style="display:flex;flex-direction:column;gap:8px">
+  <label>เลือกบอสที่ต้องการท้าดวล<select id="stBoss"></select></label>
+  <div id="bossCard" class="boss-card"></div>
+ </div>
  <div id="netPanel" class="net-panel" hidden>
   <label>ชื่อผู้เล่นของคุณ<input id="netName" value="${esc(lsGet("vg.nick","Fighter"))}"></label>
   <label id="netJoinWrap" hidden>รหัสห้องจากเพื่อน (4 หลัก)<input id="netCodeIn" placeholder="เช่น 4821" maxlength="10"></label>
@@ -8418,11 +8585,31 @@ function buildSetup(){
   if(k.startsWith("d")){const dk=S.decks[+k.slice(1)];if(dk){dk.bgm=e.target.value.trim();save()}}
  };
  syncBgmInput();
+ const BOSS_LIST=[
+  {id:"yuyu",name:"ยูยุ คนโด",set:"D-SD01",ace:"Nirvana",bgm:"5VBErIeKovc",theme:"dragon",quote:"สายสัมพันธ์แห่งเปลวเพลิง — overDress! มาสู้กันให้เต็มที่เลย!"},
+  {id:"danji",name:"ดันจิ โมโมยามะ",set:"D-SD02",ace:"Bruce",bgm:"VCO143uRj-4",theme:"dark",quote:"เข้ามาเลย! เดี๋ยวฉันจะโชว์ Final Rush ของจริงให้ดูเอง!"},
+  {id:"tohya",name:"โทยะ เอบาตะ",set:"D-SD03",ace:"Bastion",bgm:"spe2fiA2UuU",theme:"keter",quote:"ความพ่ายแพ้ไม่ใช่ทางเลือกของฉัน จงรับคมดาบแห่ง Bastion ไปซะ!"},
+  {id:"mirei",name:"มิเรย์ มินาเอะ",set:"D-SD06",ace:"Bavsargra",bgm:"TrnD4l0OrxM",theme:"dragon",quote:"สัมผัสได้ถึงจิตวิญญาณของคุณแล้วค่ะ... จงสวมใส่อาวุธแห่งทวยเทพ!"},
+  {id:"urara",name:"อุราระ ฮาเนยามะ",set:"D-TD01",ace:"Lianorn",bgm:"U_pZfxZRZi0",theme:"stoicheia",quote:"มาบรรเลงท่วงทำนองแห่งการต่อสู้ไปด้วยกันนะคะ!"},
+  {id:"michiru",name:"มิจิรุ ฮาซามะ",set:"D-TD02",ace:"Drajeweled",bgm:"RQadBPr6GJY",theme:"dark",quote:"น่าสนใจดีนี่... มาดูกันว่านายจะทนพลังอัญมณีทั้งสี่ของ Drajeweled ได้แค่ไหน!"},
+  {id:"raika",name:"ไรกะ โคชิบะ",set:"D-TD03",ace:"Youthberk",bgm:"KmolxaZhG48",theme:"keter",quote:"ถ้าไม่จริงจังก็ถอยไปซะ! ฉันจะทะลายฟ้าด้วย RevolDress!"}
+ ].filter(b=>CARDS.some(c=>c.set===b.set));
+ const bw=lsGet("vg.bossWins",{});
+ const sb=$("#stBoss");
+ if(sb){
+  sb.innerHTML=BOSS_LIST.map((b,i)=>`<option value="${i}">${esc(b.name)} (${esc(b.ace)})${bw[b.id]?` · 🏆 ชนะแล้ว ×${bw[b.id]}`:""}</option>`).join("");
+  const paintBoss=()=>{
+   const b=BOSS_LIST[+sb.value]||BOSS_LIST[0];if(!b)return;
+   const bc=$("#bossCard"),aceC=CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
+   if(bc)bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>👑 ${esc(b.name)} · ${esc(b.ace)}${bw[b.id]?` (ชนะแล้ว ×${bw[b.id]})`:""}</b><small>“${esc(b.quote)}”</small></div>`;
+  };
+  sb.onchange=paintBoss;paintBoss();
+ }
  const syncModeUI=()=>{
-  const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG;
-  $("#stOpWrap").hidden=on;$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!isG;
+  const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG,isB=m==="boss";
+  $("#stOpWrap").hidden=on||isB;$("#bossWrap").hidden=!isB;$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!isG;
   $("#stFirstWrap").hidden=isG;$("#stSpdWrap").hidden=isG;$("#netCodeShow").hidden=true;
-  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":"เริ่มเกม";
+  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"เริ่มเกม";
   $("#stErr").textContent="";
  };
  $("#stMode").onchange=syncModeUI;syncModeUI();
@@ -8460,7 +8647,7 @@ function buildSetup(){
        const msg=cs.val();if(!msg)return;
        hostHandleGuestMsg(msg);
       });
-      const cfg={d0:clone(my.deck),d1:clone(j.deck),orig0:clone(my.deck),orig1:clone(j.deck),bots:[false,false],dummy:false,first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1",online:{role:"host",side:0,name0:nick,name1:j.name||"Guest"}};
+      const cfg={d0:{...clone(my.deck),bgm:my.deck.bgm||"",name:my.name},d1:clone(j.deck),myDeckIdx:my.k.startsWith("d")?+my.k.slice(1):null,orig0:clone(my.deck),orig1:clone(j.deck),bots:[false,false],dummy:false,first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1",online:{role:"host",side:0,name0:nick,name1:j.name||"Guest"}};
       startGame(cfg).catch(e=>{$("#stErr").textContent=e.message;console.error(e)});
      });
     }else{
@@ -8487,6 +8674,7 @@ function buildSetup(){
       if(fx.kind==="cutin")showCutin(fx.a,fx.b,fx.c,true);
       else if(fx.kind==="banner")showPhaseBanner(fx.a,fx.b,true);
       else if(fx.kind==="reveal"&&fx.u)revealCheck(fx.s,fx.u,fx.rkind,fx.idx,fx.tot,fx.prev||[],true);
+      else if(fx.kind==="over_cutin"){const cu=U(fx.no);showOverCutin(cu,true)}
       else if(fx.kind==="arch")showArchFX(fx.type,fx.opts||{},true);
      });
      await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
@@ -8494,8 +8682,20 @@ function buildSetup(){
    }catch(e){$("#stErr").textContent="เชื่อมต่อ Firebase ไม่สำเร็จ: "+e.message;$("#stGo").disabled=false}
    return;
   }
-  if(cntOf(op.deck)<10){$("#stErr").textContent="เด็คอีกฝั่งต้องมีการ์ดอย่างน้อย 10 ใบ";return}
-  const cfg={d0:clone(my.deck),d1:clone(op.deck),orig0:clone(my.deck),orig1:clone(op.deck),bots:mode==="hotseat"?[false,false]:[false,true],dummy:mode==="dummy",first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1"};
+  const myDeckIdx=my.k.startsWith("d")?+my.k.slice(1):null;
+  let opDeck=op?op.deck:null,bossObj=null;
+  if(mode==="boss"){
+   const b=BOSS_LIST[+($("#stBoss").value||0)]||BOSS_LIST[0];
+   if(!b){$("#stErr").textContent="ไม่พบข้อมูลเด็คบอส";return}
+   const pd=makePreset(b.set);
+   if(!pd){$("#stErr").textContent="โหลดเด็คบอสไม่สำเร็จ";return}
+   opDeck=pd;bossObj=b;
+   if(b.theme)applyTheme(b.theme);
+  }
+  if(!opDeck||cntOf(opDeck)<10){$("#stErr").textContent="เด็คอีกฝั่งต้องมีการ์ดอย่างน้อย 10 ใบ";return}
+  const d0c=clone(my.deck);d0c.bgm=my.deck.bgm||"";d0c.name=my.name;
+  const d1c=clone(opDeck);if(bossObj){d1c.bgm=bossObj.bgm;d1c.name=bossObj.name}
+  const cfg={d0:d0c,d1:d1c,orig0:clone(my.deck),orig1:clone(opDeck),myDeckIdx,boss:bossObj,bots:mode==="hotseat"?[false,false]:[false,true],dummy:mode==="dummy",first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1"};
   try{await startGame(cfg)}
   catch(e){$("#stErr").textContent=e.message;console.error(e);$("#psetup").hidden=false;$("#pgame").hidden=true}
  };
@@ -9737,6 +9937,142 @@ const VFX=(()=>{
  }
  return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX};
 })();
+
+/* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
+function openDeckBgmModal(){
+ const dk=D(),m=$("#dlModal");if(!m)return;
+ m.hidden=false;
+ m.innerHTML=`<div class="mbox" style="max-width:460px">
+  <h3>🎵 ตั้งเพลงธีมประจำเด็ค</h3>
+  <p class="note">เด็ค: <b>${esc(dk.name)}</b> · วางลิงก์ YouTube หรือ Video ID (เว้นว่าง = ใช้เพลงอัตโนมัติตามเนชัน/เอซ)</p>
+  <input id="dlBgmIn" value="${esc(dk.bgm||"")}" placeholder="เช่น https://youtu.be/RQadBPr6GJY" style="width:100%">
+  <div class="mbtn">
+   <button id="dlBgmClr">ล้างค่า</button>
+   <button id="dlBgmCancel">ยกเลิก</button>
+   <button id="dlBgmSave" class="big">บันทึก</button>
+  </div>
+ </div>`;
+ $("#dlBgmClr").onclick=()=>{$("#dlBgmIn").value=""};
+ $("#dlBgmCancel").onclick=()=>{m.hidden=true;m.innerHTML=""};
+ $("#dlBgmSave").onclick=()=>{
+  const v=$("#dlBgmIn").value.trim();
+  if(v&&!ytIdFrom(v)){flash("ลิงก์ YouTube ไม่ถูกต้อง");return}
+  dk.bgm=v;save();renderDeck();m.hidden=true;m.innerHTML="";
+  flash(v?"บันทึกเพลงประจำเด็คแล้ว!":"ล้างเพลงประจำเด็คแล้ว (กลับไปใช้ค่าอัตโนมัติ)");
+ };
+ m.onclick=e=>{if(e.target===m){m.hidden=true;m.innerHTML=""}};
+}
+$("#bgmDeckBtn").onclick=openDeckBgmModal;
+
+async function exportDeckImage(){
+ const dk=D();
+ const listOf=z=>Object.entries(dk[z]||{}).map(([no,k])=>({c:BY[no],k,no})).filter(x=>x.c)
+  .sort((a,b)=>(b.c.grade??-1)-(a.c.grade??-1)||(a.c.trig?1:0)-(b.c.trig?1:0)||a.c.name.localeCompare(b.c.name));
+ const rList=listOf("ride"),mList=listOf("main"),gList=listOf("g");
+ if(!rList.length&&!mList.length&&!gList.length){flash("ยังไม่มีการ์ดในเด็คให้ส่งออก");return}
+ flash("กำลังสร้างภาพลิสต์เด็ค…");
+ const W=1200,PAD=28,COLS=8,GAP=12;
+ const CW=Math.floor((W-PAD*2-GAP*(COLS-1))/COLS),CH=Math.round(CW*88/63);
+ const secs=[];
+ if(rList.length)secs.push({title:`RIDE DECK (${total("ride")})`,items:rList});
+ if(mList.length)secs.push({title:`MAIN DECK (${total("main")})`,items:mList});
+ if(gList.length)secs.push({title:`G DECK (${total("g")})`,items:gList});
+ let H=118;
+ for(const s of secs){const rows=Math.ceil(s.items.length/COLS);H+=36+rows*(CH+GAP)+14}
+ H+=36;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const ctx=cv.getContext("2d");
+ // Background
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0f172a");bg.addColorStop(1,"#060912");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ // Header bar
+ ctx.fillStyle="rgba(30,41,59,.85)";ctx.fillRect(0,0,W,96);
+ ctx.fillStyle="#38bdf8";ctx.fillRect(0,94,W,3);
+ ctx.fillStyle="#f8fafc";ctx.font="bold 30px system-ui,sans-serif";
+ ctx.fillText(dk.name||"My Deck",PAD,46);
+ const trCnt=mList.reduce((a,x)=>a+(x.c.trig?x.k:0),0);
+ const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
+ ctx.fillStyle="#94a3b8";ctx.font="600 17px system-ui,sans-serif";
+ ctx.fillText(`Main ${total("main")} · Ride ${total("ride")} · G ${total("g")} · Triggers ${trCnt}${dTot?` · Record ${dSt.w}W-${dSt.l}L`:""}`,PAD,78);
+ ctx.textAlign="right";ctx.fillStyle="#38bdf8";ctx.font="bold 18px system-ui,sans-serif";
+ ctx.fillText("VANGUARD D-LAB",W-PAD,46);ctx.textAlign="left";
+ // Load images helper
+ const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+ let y=118;
+ for(const sec of secs){
+  ctx.fillStyle="#fde047";ctx.font="bold 18px system-ui,sans-serif";
+  ctx.fillText(sec.title,PAD,y+20);y+=34;
+  for(let i=0;i<sec.items.length;i++){
+   const it=sec.items[i],col=i%COLS,row=Math.floor(i/COLS);
+   const x=PAD+col*(CW+GAP),yy=y+row*(CH+GAP);
+   ctx.fillStyle="#1e293b";ctx.fillRect(x,yy,CW,CH);
+   if(IMG[it.no]){
+    const im=await loadImg(IMG[it.no]);
+    if(im)ctx.drawImage(im,x,yy,CW,CH);
+   }else{
+    ctx.strokeStyle="#475569";ctx.lineWidth=2;ctx.strokeRect(x+1,yy+1,CW-2,CH-2);
+    ctx.fillStyle="#e2e8f0";ctx.font="bold 13px system-ui,sans-serif";
+    ctx.fillText(it.c.name.slice(0,14),x+6,yy+28);
+    ctx.fillStyle="#94a3b8";ctx.font="12px system-ui,sans-serif";
+    ctx.fillText("G"+(it.c.grade??"-"),x+6,yy+48);
+   }
+   // Copy count badge
+   ctx.fillStyle="rgba(4,8,16,.88)";ctx.fillRect(x+CW-42,yy+CH-30,40,28);
+   ctx.strokeStyle="#38bdf8";ctx.lineWidth=1.5;ctx.strokeRect(x+CW-42,yy+CH-30,40,28);
+   ctx.fillStyle="#fff";ctx.font="bold 18px system-ui,sans-serif";ctx.textAlign="center";
+   ctx.fillText("×"+it.k,x+CW-22,yy+CH-10);ctx.textAlign="left";
+  }
+  y+=Math.ceil(sec.items.length/COLS)*(CH+GAP)+14;
+ }
+ ctx.fillStyle="#64748b";ctx.font="13px system-ui,sans-serif";
+ ctx.fillText("Generated by D-Series Deck Lab",PAD,H-14);
+ const dataUrl=cv.toDataURL("image/png");
+ const m=$("#dlModal");
+ if(m){
+  m.hidden=false;
+  m.innerHTML=`<div class="mbox">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h3>📸 ภาพลิสต์เด็ค (${esc(dk.name)})</h3>
+    <span class="note">มือถือสามารถแตะค้างที่รูปเพื่อบันทึก หรือกดปุ่มดาวน์โหลดได้เลย</span>
+   </div>
+   <div style="overflow:auto;max-height:66dvh"><img src="${dataUrl}" alt="Decklist"></div>
+   <div class="mbtn">
+    <a id="dlPngLink" href="${dataUrl}" download="${esc((dk.name||"deck").replace(/[^a-zA-Z0-9ก-๙_-]/g,"_"))}.png"><button class="big" type="button">⬇ ดาวน์โหลด PNG</button></a>
+    <button id="dlClose">ปิด</button>
+   </div>
+  </div>`;
+  $("#dlClose").onclick=()=>{m.hidden=true;m.innerHTML=""};
+  m.onclick=e=>{if(e.target===m){m.hidden=true;m.innerHTML=""}};
+ }
+ flash("สร้างภาพลิสต์เด็คเรียบร้อย!");
+}
+$("#expImg").onclick=exportDeckImage;
+
+/* Desktop Hotkeys (Space = primary next phase, 1-9 = select hand card, Right-Click card = Zoom) */
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){const dm=$("#dlModal");if(dm&&!dm.hidden){dm.hidden=true;dm.innerHTML="";return}}
+ if($("#play").hidden||!G||G.over||G.quit)return;
+ const tag=(document.activeElement&&document.activeElement.tagName)||"";
+ if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
+ if(!$("#pmodal").hidden||!$("#zoom").hidden||!$("#voiceModal").hidden||!$("#htModal").hidden)return;
+ if(e.code==="Space"){
+  e.preventDefault();
+  const btn=$("#arCtrl button.primary")||$("#pact button.big");
+  if(btn&&!btn.disabled)btn.click();
+ }else if(e.key>="1"&&e.key<="9"){
+  const idx=+e.key-1,cards=document.querySelectorAll("#phand .ch");
+  if(cards[idx])cards[idx].click();
+ }
+});
+$("#play").addEventListener("contextmenu",e=>{
+ const ch=e.target.closest(".ch[data-id]");
+ if(!ch||!G)return;
+ const f=findCard(+ch.dataset.id);
+ if(f&&f.u&&!f.u.down&&!f.u.locked&&f.u.no!=="__BACK__"){
+  e.preventDefault();openZoom(f.u.no);
+ }
+});
+
 </script>
 </body>
 </html>
