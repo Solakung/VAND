@@ -473,74 +473,118 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 }
 #cutin .ci-t{font-size:clamp(22px,5.2vw,38px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 18px var(--ci-ln,#fbbf24)}
 #cutin .ci-s{font-size:clamp(12px,2.4vw,15px);font-weight:600;color:#fef3c7;margin-top:2px;letter-spacing:.04em;text-shadow:0 1px 4px #000}
-/* =====================  v29: KEY VANGUARD ANIME SUMMON CUT-IN  ===================== */
+/* =====================  v32: 3-STEP CINEMATIC ANIME SUMMON CUT-IN  ===================== */
 #cutin.summon-mode{
  pointer-events:auto;cursor:pointer;
- background:radial-gradient(circle at 50% 50%,rgba(6,10,22,.45),rgba(2,4,10,.88));
- backdrop-filter:blur(3px);
+ background:radial-gradient(circle at 50% 50%,rgba(6,10,24,.58),rgba(2,4,12,.92));
+ backdrop-filter:blur(4px);
+ perspective:1200px;
 }
+.sm-impact{
+ position:absolute;inset:0;pointer-events:none;z-index:20;
+ background:#fff;opacity:0;mix-blend-mode:overlay;
+ animation:smImpactFlash .34s ease-out .22s forwards;
+}
+@keyframes smImpactFlash{
+ 0%{opacity:0}18%{opacity:.95}50%{opacity:.45}100%{opacity:0}
+}
+.sm-circle-3d{
+ position:absolute;left:50%;top:54%;width:min(540px,88vw);aspect-ratio:1;
+ transform:translate(-50%,-50%) rotateX(66deg) scale(.18);
+ color:var(--sm-ln,#fbbf24);opacity:0;pointer-events:none;z-index:1;
+ filter:drop-shadow(0 0 26px var(--sm-gl,rgba(251,191,36,.85)));
+ animation:smCircleOpen 1.65s cubic-bezier(.16,1,.3,1) forwards;
+}
+.sm-circle-3d svg{width:100%;height:100%;animation:smCircleSpin 6s linear infinite}
+@keyframes smCircleOpen{
+ 0%{opacity:0;transform:translate(-50%,-50%) rotateX(66deg) scale(.15)}
+ 16%{opacity:.95;transform:translate(-50%,-50%) rotateX(66deg) scale(1.06)}
+ 80%{opacity:.8;transform:translate(-50%,-50%) rotateX(66deg) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-50%) rotateX(66deg) scale(1.22)}
+}
+@keyframes smCircleSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
 .sm-wrap{
- position:relative;width:112%;padding:clamp(14px,2.8vh,26px) clamp(18px,5vw,60px);
+ position:relative;z-index:5;width:112%;padding:clamp(14px,2.8vh,26px) clamp(18px,5vw,60px);
  transform:rotate(-2.4deg);
  background:linear-gradient(95deg,transparent 0%,var(--sm-a,#0f172a) 14%,var(--sm-b,#1e293b) 50%,var(--sm-a,#0f172a) 86%,transparent 100%);
  border-top:2.5px solid var(--sm-ln,#fbbf24);border-bottom:2.5px solid var(--sm-ln,#fbbf24);
- box-shadow:0 0 60px var(--sm-gl,rgba(251,191,36,.6)),inset 0 0 40px rgba(0,0,0,.55);
- display:flex;align-items:center;justify-content:center;gap:clamp(14px,3.2vw,34px);
- overflow:hidden;animation:smBand 1.45s cubic-bezier(.16,1,.3,1) forwards;
+ box-shadow:0 0 70px var(--sm-gl,rgba(251,191,36,.65)),inset 0 0 44px rgba(0,0,0,.6);
+ display:flex;align-items:center;justify-content:center;gap:clamp(16px,3.4vw,38px);
+ overflow:hidden;opacity:0;
+ animation:smBand 1.48s cubic-bezier(.16,1,.3,1) .18s forwards;
 }
 .sm-wrap::before{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 3px,transparent 3px 16px);
+ background:repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 3px,transparent 3px 16px);
 }
 .sm-rune{
- position:absolute;left:22%;top:50%;width:clamp(180px,28vw,310px);aspect-ratio:1;
- transform:translate(-50%,-50%);color:var(--sm-ln,#fbbf24);opacity:.26;
- pointer-events:none;animation:lbSpin 16s linear infinite;
+ position:absolute;left:22%;top:50%;width:clamp(190px,28vw,320px);aspect-ratio:1;
+ transform:translate(-50%,-50%);color:var(--sm-ln,#fbbf24);opacity:.3;
+ pointer-events:none;animation:lbSpin 14s linear infinite;
 }
 .sm-art{
- position:relative;z-index:2;width:clamp(108px,16vw,164px);aspect-ratio:63/88;
- border-radius:10px;overflow:hidden;flex:0 0 auto;
- border:2px solid var(--sm-ln,#fbbf24);
- box-shadow:0 12px 34px rgba(0,0,0,.85),0 0 28px var(--sm-gl,rgba(251,191,36,.7));
- animation:smArtIn 1.45s cubic-bezier(.16,1,.3,1) forwards;
+ position:relative;z-index:3;width:clamp(116px,17vw,176px);aspect-ratio:63/88;
+ border-radius:11px;overflow:hidden;flex:0 0 auto;
+ border:2.5px solid var(--sm-ln,#fbbf24);
+ box-shadow:0 16px 42px rgba(0,0,0,.9),0 0 36px var(--sm-gl,rgba(251,191,36,.85));
+ opacity:0;
+ animation:smCardSlam 1.45s cubic-bezier(.16,1,.3,1) .2s forwards;
 }
-.sm-art img{width:100%;height:100%;object-fit:cover;display:block;animation:smZoom 1.45s ease-out forwards}
+.sm-art img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-art::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.65) 48%,rgba(255,230,150,.35) 56%,transparent 75%);
+ transform:translateX(-130%);
+ animation:vfxSheen .68s ease-out .42s forwards;
+}
 .sm-info{
- position:relative;z-index:2;text-align:left;max-width:min(540px,62vw);
- display:flex;flex-direction:column;gap:4px;
+ position:relative;z-index:3;text-align:left;max-width:min(560px,62vw);
+ display:flex;flex-direction:column;gap:5px;opacity:0;
+ animation:smTextIn 1.38s cubic-bezier(.16,1,.3,1) .28s forwards;
 }
 .sm-tag{
- display:inline-block;align-self:flex-start;padding:2px 10px;border-radius:99px;
- font-size:clamp(10px,1.5vw,12px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;
- background:var(--sm-ln,#fbbf24);color:#090d16;box-shadow:0 0 14px var(--sm-gl,rgba(251,191,36,.7));
+ display:inline-block;align-self:flex-start;padding:2px 11px;border-radius:99px;
+ font-size:clamp(10px,1.5vw,12.5px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;
+ background:var(--sm-ln,#fbbf24);color:#090d16;box-shadow:0 0 16px var(--sm-gl,rgba(251,191,36,.8));
 }
 .sm-chant{
- font-size:clamp(12px,2vw,16px);font-style:italic;font-weight:700;color:#fef3c7;
- text-shadow:0 2px 8px rgba(0,0,0,.9);line-height:1.3;
+ font-size:clamp(12px,2vw,16.5px);font-style:italic;font-weight:700;color:#fef3c7;
+ text-shadow:0 2px 8px rgba(0,0,0,.92);line-height:1.3;
 }
 .sm-name{
- font-size:clamp(18px,3.4vw,32px);font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.1;
- text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 20px var(--sm-ln,#fbbf24);
+ font-size:clamp(19px,3.5vw,34px);font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.1;
+ text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 24px var(--sm-ln,#fbbf24);
 }
 .sm-sub{font-size:clamp(11px,1.6vw,13px);color:#cbd5e1;font-weight:600}
+.sm-skip{
+ position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;
+ font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.08em;pointer-events:none;
+}
 @keyframes smBand{
- 0%{opacity:0;transform:translateX(-16%) rotate(-2.4deg) scaleY(.82)}
- 14%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1.02)}
- 82%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1)}
+ 0%{opacity:0;transform:translateX(-18%) rotate(-2.4deg) scaleY(.7)}
+ 14%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1.04)}
+ 84%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1)}
  100%{opacity:0;transform:translateX(12%) rotate(-2.4deg) scaleY(.95)}
 }
-@keyframes smArtIn{
- 0%{opacity:0;transform:scale(1.35) translateX(-24px)}
- 18%{opacity:1;transform:scale(1.02) translateX(0)}
- 85%{opacity:1;transform:scale(1) translateX(0)}
- 100%{opacity:0;transform:scale(.95) translateX(16px)}
+@keyframes smCardSlam{
+ 0%{opacity:0;transform:scale(2.1) translateY(-40px) rotateY(-26deg);filter:brightness(2.2)}
+ 16%{opacity:1;transform:scale(.94) translateY(3px) rotateY(4deg);filter:brightness(1.35)}
+ 26%{opacity:1;transform:scale(1.03) translateY(0) rotateY(0deg);filter:brightness(1.08)}
+ 84%{opacity:1;transform:scale(1) translateY(0) rotateY(0deg);filter:brightness(1)}
+ 100%{opacity:0;transform:scale(.94) translateX(18px)}
 }
-@keyframes smZoom{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes smTextIn{
+ 0%{opacity:0;transform:translateX(36px)}
+ 18%{opacity:1;transform:translateX(0)}
+ 84%{opacity:1;transform:translateX(0)}
+ 100%{opacity:0;transform:translateX(22px)}
+}
 @media(max-width:600px){
  .sm-wrap{flex-direction:column;text-align:center;gap:10px;padding:14px 16px}
  .sm-info{align-items:center;text-align:center;max-width:92vw}
  .sm-tag{align-self:center}
- .sm-art{width:104px}
+ .sm-art{width:108px}
 }
 
 @keyframes ciSlide{
@@ -7761,6 +7805,11 @@ const SFX=(()=>{
   hit(){tone(125,42,.22,"sawtooth",.16);noise(.14,340,.12)},
   trigger(){[587,740,880,1175].forEach((f,i)=>tone(f,f*1.03,.2,"sine",.09,i*.055))},
   epic(){[440,554,659,880,1109].forEach((f,i)=>tone(f,f,.45,"triangle",.08,i*.05))},
+  summon(){
+   noise(.24,900,.09,0);tone(160,640,.24,"sine",.08,0);
+   tone(120,34,.36,"sawtooth",.17,.22);tone(78,28,.42,"sine",.2,.22);noise(.18,520,.14,.22);
+   [523,659,784,1046,1318].forEach((f,i)=>tone(f,f*1.01,.48,"triangle",.065,.26+i*.045));
+  },
   turn(){tone(440,587,.12,"sine",.06)},
   flip(){noise(.1,2800,.08);tone(360,620,.14,"sine",.06)}
  };
@@ -7840,7 +7889,17 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
  const img=IMG[u.no];
  el.classList.add("summon-mode");
  el.hidden=false;
- el.innerHTML=`<div class="sm-wrap" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
+ el.innerHTML=`<div class="sm-impact"></div>
+ <div class="sm-circle-3d" style="--sm-ln:${ln};--sm-gl:${gl}">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+   <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="12 6"/>
+   <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+   <polygon points="100,12 176,144 24,144" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
+   <polygon points="100,188 24,56 176,56" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
+   <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+  </svg>
+ </div>
+ <div class="sm-wrap" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
   <svg class="sm-rune" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="10 6"/><polygon points="100,14 174,143 26,143" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/><polygon points="100,186 26,57 174,57" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/></svg>
   ${img?`<div class="sm-art"><img src="${img}" alt="${esc(c.name)}"></div>`:""}
   <div class="sm-info">
@@ -7849,11 +7908,14 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
    <div class="sm-name">${esc(c.name)}</div>
    <div class="sm-sub">G${c.grade??"-"} · ${esc(c.nation||"Nationless")}${c.power?` · Power ${c.power.toLocaleString()}`:""}</div>
   </div>
- </div>`;
+ </div>
+ <div class="sm-skip">คลิกเพื่อข้าม</div>`;
+ try{SFX.summon()}catch(_){}
+ try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic(c.nation||"",c.name||"",ln)}catch(_){}
  const close=()=>{el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode");el.onclick=null};
  el.onclick=close;
  clearTimeout(ciTimer);
- ciTimer=setTimeout(close,1420);
+ ciTimer=setTimeout(close,Math.round(1680*Math.max(.75,speedMult())));
 }
 
 function showArchFX(type,opts={},fromNet=false){
@@ -9553,7 +9615,52 @@ const VFX=(()=>{
   }
  }
  window.addEventListener("resize",()=>{if(cv){ctx=null;ensure()}});
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,damageHit,cellCenter,attackImpact,triggerFX};
+ function summonCinematic(nation,cardName,col){
+  ensure();
+  const w=window.innerWidth,h=window.innerHeight,cx=w*0.5,cy=h*0.5;
+  const c=col||NAT_COL[nation]||"#fde047";
+  addRune(cx,cy,Math.min(w,h)*0.24,c,0.75);
+  addRing(cx,cy,Math.min(w,h)*0.34,c,3);
+  setTimeout(()=>{
+   if(!isPlayActive())return;
+   addFlash("#ffffff",0.45);
+   camShake("lg");
+   addSpeedlines(cx,cy,c,28);
+   addRing(cx,cy,Math.min(w,h)*0.48,c,4.5);
+   if(/Masques/i.test(cardName)){
+    addSlash(cx,cy,w*0.42,-28,"#dc2626");addSlash(cx,cy,w*0.42,28,"#9333ea");
+    spawnBurst(cx,cy,38,["#dc2626","#9333ea","#fde047","#ffffff"],11);
+   }else if(/Drajeweled/i.test(cardName)){
+    spawnBurst(cx,cy,42,["#ef4444","#3b82f6","#22c55e","#eab308","#c084fc"],11);
+    addBolt(cx-180,cy-120,cx+180,cy+120,"#c084fc");
+   }else if(nation==="Dragon Empire"){
+    addBeam(cx-w*0.24,h,cx-w*0.18,0,"#f97316",26);
+    addBeam(cx+w*0.24,h,cx+w*0.18,0,"#ef4444",26);
+    addSlash(cx,cy,w*0.38,-22,"#fb923c");
+    spawnBurst(cx,cy,40,["#f97316","#ef4444","#fde047","#ffffff"],11);
+   }else if(nation==="Dark States"){
+    addBolt(cx-220,cy-160,cx,cy,"#a855f7");addBolt(cx+220,cy-160,cx,cy,"#ec4899");
+    spawnBurst(cx,cy,38,["#a855f7","#c084fc","#ec4899","#ffffff"],10);
+   }else if(nation==="Keter Sanctuary"){
+    addBeam(cx,0,cx,h,"#fde047",36);
+    addBolt(cx,0,cx,cy,"#fef08a");
+    spawnBurst(cx,cy,42,["#fde047","#facc15","#ffffff","#38bdf8"],11);
+   }else if(nation==="Brandt Gate"){
+    addBeam(0,cy,w,cy,"#38bdf8",14);
+    addRing(cx,cy,Math.min(w,h)*0.32,"#22d3ee",3.5);
+    spawnBurst(cx,cy,36,["#38bdf8","#22d3ee","#818cf8","#ffffff"],10);
+   }else if(nation==="Stoicheia"){
+    addRing(cx,cy,Math.min(w,h)*0.4,"#34d399",3.5);
+    spawnBurst(cx,cy,42,["#34d399","#4ade80","#fde047","#bbf7d0"],9.5);
+   }else if(nation==="Lyrical Monasterio"){
+    addBeam(0,0,cx,cy,"#f472b6",24);addBeam(w,0,cx,cy,"#fde047",24);
+    spawnBurst(cx,cy,42,["#f472b6","#f9a8d4","#fde047","#ffffff"],10);
+   }else{
+    spawnBurst(cx,cy,36,["#fde047","#38bdf8","#ffffff"],10);
+   }
+  },220);
+ }
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX};
 })();
 </script>
 </body>
