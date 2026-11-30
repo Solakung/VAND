@@ -1697,7 +1697,7 @@ header h1,.ar-brand,.lb-logo h1,.lb-btn .lb-txt b,.ar-turnbox,.ar-statpill,.dd-c
 #flameLayer.rush,#flameLayer.burst{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 9%,transparent 21%,transparent 79%,#000 91%,#000 100%);mask-image:linear-gradient(90deg,#000 0,#000 9%,transparent 21%,transparent 79%,#000 91%,#000 100%)}
 #flameLayer.flare{opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important}
 /* quiet ambient FX while a dialog / check reveal is open */
-body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim{opacity:.12!important;transition:opacity .2s}
+body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.fx-quiet #revolLayer,body.fx-quiet #revolDim{opacity:.12!important;transition:opacity .2s}
 #flameCanvas{width:100%;height:100%;display:block}
 
 /* =====================  v39: DRAJEWELED 3-FORM 4-CORNER FLAME VFX  ===================== */
@@ -1719,6 +1719,24 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim{opacit
 .cell.draj-opp-draj .ch{box-shadow:0 0 22px rgba(192,38,211,.7),0 0 40px rgba(220,38,38,.4)!important}
 .cell.draj-opp-masques .ch{box-shadow:0 0 26px rgba(185,28,28,.85),0 0 48px rgba(88,28,135,.6)!important}
 .cell.draj-opp-ignis .ch{box-shadow:0 0 30px rgba(239,68,68,.95),0 0 60px rgba(250,204,21,.55)!important}
+
+/* =====================  v40: YOUTHBERK REVOLDRESS 4-FORM FLUID FIRE VORTEX  ===================== */
+#revolDim{
+ position:fixed;inset:0;pointer-events:none;z-index:11;opacity:0;
+ background:radial-gradient(circle at 50% 52%,rgba(0,0,0,0) 14%,rgba(2,4,12,.78) 84%);
+ transition:opacity .32s ease;
+}
+#revolDim.on{opacity:1}
+#revolLayer{
+ position:fixed;inset:0;pointer-events:none;z-index:21;overflow:hidden;
+ opacity:0;transition:opacity .22s ease;mix-blend-mode:screen;
+}
+#revolLayer.on{opacity:1}
+#revolCanvas{width:100%;height:100%;display:block}
+.cell.revol-zest .ch{box-shadow:0 0 22px rgba(239,68,68,.9),0 0 44px rgba(249,115,22,.52)!important}
+.cell.revol-gust .ch{box-shadow:0 0 22px rgba(16,185,129,.9),0 0 44px rgba(45,212,191,.52)!important}
+.cell.revol-tempest .ch{box-shadow:0 0 24px rgba(59,130,246,.92),0 0 48px rgba(56,189,248,.58)!important}
+.cell.revol-full .ch{box-shadow:0 0 28px rgba(250,204,21,.95),0 0 56px rgba(239,68,68,.48),0 0 56px rgba(56,189,248,.48)!important}
 
 /* Playmat Rim Flame Glow during Final Rush / Final Burst */
 #play[data-aura="rush"] .ar-mat:not(.opp),#play[data-aura="rush"] .ar-mat.fl-active{
@@ -2736,6 +2754,8 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim{opacit
  <div id="flameLayer" aria-hidden="true"></div>
  <div id="drajDim" aria-hidden="true"></div>
  <div id="drajLayer" aria-hidden="true"></div>
+ <div id="revolDim" aria-hidden="true"></div>
+ <div id="revolLayer" aria-hidden="true"></div>
  <div id="archFx" aria-hidden="true"></div>
  <canvas id="vfxCanvas" aria-hidden="true"></canvas>
  <div id="cutin" hidden></div>
@@ -3210,7 +3230,7 @@ let showPic=true;
 function paintZoom(){const c=BY[zno];$("#zin").innerHTML=faceHTML(c);if(showPic&&IMG[zno]){$("#zin").style.padding="0";$("#zin").innerHTML=`<img class="pic" src="${IMG[zno]}" alt="${esc(c.name)}">`}else $("#zin").style.padding=""}
 function openZoom(no){const c=BY[no];if(!c)return;zno=no;paintZoom();$("#zoom").hidden=false;tilt(0,0,false)}
 function closeZoom(){$("#zoom").hidden=true;stopGyro()}
-function clearFlame(){fxRelease();renderFlamePillars("");if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();const pl=$("#play");if(pl)delete pl.dataset.aura}
+function clearFlame(){fxRelease();renderFlamePillars("");if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();if(typeof REVOL_FX!=="undefined")REVOL_FX.stop();const pl=$("#play");if(pl)delete pl.dataset.aura}
 function tilt(nx,ny,on){const el=$("#zcard");el.style.transform=`rotateY(${nx*18}deg) rotateX(${-ny*18}deg)`;
  el.style.setProperty("--mx",(50+nx*50)+"%");el.style.setProperty("--my",(50+ny*50)+"%");el.style.setProperty("--bx",(50+nx*60)+"%");el.style.setProperty("--by",(50+ny*60)+"%");el.classList.toggle("on",on)}
 const zc=$("#zcard");
@@ -5905,6 +5925,7 @@ async function playTurn(s){
  for(const[k,u]of units(s).slice())if(u.tempUnit){moveCard(u,"order");log(`${cd(u).name} กลับเข้าสู่โซนออเดอร์เมื่อจบเทิร์น`)}
  while(P.attached.length){const a=P.attached.shift();const oc=["FL","FR","BL","BC","BR"].find(k=>!P.c[k]);resetUnit(a);if(oc){a.rest=true;P.c[oc]=a;log(`${cd(a).name} ถอดจากการติดตัว ลงช่อง ${oc} แบบเรสต์`)}else{P.drop.push(a);log(`${cd(a).name} ไม่มีช่องว่าง จึงลงดรอป`)}}
  if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();
+ if(typeof REVOL_FX!=="undefined")REVOL_FX.stop();
  unstride(s);
  for(const t of[0,1]){for(const[k,u]of units(t)){u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.dr=0;u.kw={};u.granted=[];u.backAtk=false;u.noIntUnit=false;u.tempGrade=null;u.attacksThisTurn=0}G.p[t].persona=false;G.p[t].personaCount=0;if(G.p[t].stateHold){if(t!==s){G.p[t].states={};G.p[t].stateHold=false}}else G.p[t].states={};G.p[t].noIntTurn=false;G.p[t].noBlitzTurn=false;G.p[t].nullTrigIcons=false;G.p[t].shieldMinusTrigIcons=false;G.p[t].atkBackRow=false;G.p[t].moveSameRow=false;G.p[t].cantRide=false;G.p[t].vermilionMulti=false;G.p[t].bindOnHit=false;G.p[t].noRgFrontPow=0;G.p[t].alchRed=0;G.p[t].alchFree=false}
  const keep=[];P.order.forEach(u=>{if(cd(u).type==="Set Order")keep.push(u);else P.drop.push(u)});P.order=keep;
@@ -5965,7 +5986,7 @@ async function doRide(s,u,from,disc,opts){
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}`);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();VOICE.play("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm});VOICE.play("revol");showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();VOICE.play("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s});VOICE.play("revol");showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await pause(.5);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
@@ -8141,7 +8162,7 @@ function showSummonCutin0(u,tag="RIDE!",fromNet=false){
  try{SFX.summon(isStride)}catch(_){}
  const K=fxK();
  try{el.getAnimations({subtree:true}).forEach(a=>{a.playbackRate=1/K})}catch(_){}
- const close=(skip)=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null;if(skip===true){FXQ.ciUntil=0;FXQ.until=Math.min(FXQ.until,performance.now()+500)}};
+ const close=(skip)=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null;if(skip===true){FXQ.ciUntil=0;FXQ.until=Math.min(FXQ.until,performance.now()+500);if(typeof REVOL_FX!=="undefined"&&REVOL_FX.flushPending)REVOL_FX.flushPending()}};
  el.onclick=()=>close(true);
  // Shot 3: Shrink & Slam onto summoning player's (VC)
  smTimers.push(setTimeout(()=>{
@@ -8247,9 +8268,13 @@ function showArchFX(type,opts={},fromNet=false){
   wrap.innerHTML=`<div class="afx-slash" style="--sc:#fbbf24;--sy:0px;--sa:-18deg"></div><div class="afx-flash" style="--flbg:radial-gradient(circle,rgba(253,224,71,.28),transparent 65%)"></div>`;
   SFX.trigger();dur=680;
  }else if(type==="revol"){
-  const fc=opts.form==="zest"?"#ef4444":opts.form==="gust"?"#38bdf8":opts.form==="tempest"?"#22c55e":"#fbbf24";
-  wrap.innerHTML=`<div class="afx-flash" style="--flbg:radial-gradient(circle,${fc}55,transparent 70%)"></div><div class="afx-slash" style="--sc:${fc};--sy:0px;--sa:-72deg"></div>`;
-  dur=720;
+  const fm=opts.form||"full";
+  const sd=opts.side!=null?opts.side:(G?G.turn:0);
+  if(typeof REVOL_FX!=="undefined"){
+   const waitMs=Math.max(0,(FXQ.ciUntil||0)-performance.now()-180);
+   REVOL_FX.play(sd,fm,waitMs);
+  }
+  dur=120;
  }else if(type==="thegrea"){
   wrap.innerHTML=`<div class="afx-flash" style="--flbg:linear-gradient(120deg,rgba(253,224,71,.42) 48%,rgba(126,34,206,.48) 52%)"></div>`;
   SFX.epic();dur=700;
@@ -8746,6 +8771,380 @@ const DRAJ_FX=(()=>{
   syncGlowClasses();
  }
  return{play,stop};
+})();
+/* =====================  v40: YOUTHBERK REVOLDRESS 4-FORM FLUID FIRE VORTEX  ===================== */
+const REVOL_FX=(()=>{
+ let cv=null,ctx=null,raf=0,lastT=0,activeForm="",ownerSide=0,phaseT=0,burstDone=false;
+ let pending=null,pendingTimer=0;
+ const smokes=[],puffs=[],tongues=[],sparks=[],rings=[],bolts=[],flashes=[];
+ const PAL={
+  zest:{
+   arms:[[0,{dark:"#1a0505",outer:"#991b1b",mid:"#ef4444",bright:"#fb923c",core:"#fffbeb",spark:"#fde047"}]],
+   spin:4.4,inSpeed:1.55,turb:1.1,ringCol:"#f97316",ringCore:"#fef08a",dim:false,bolts:false
+  },
+  gust:{
+   arms:[[0,{dark:"#041a15",outer:"#047857",mid:"#10b981",bright:"#2dd4bf",core:"#ecfeff",spark:"#a7f3d0"}]],
+   spin:5.6,inSpeed:1.85,turb:1.35,ringCol:"#2dd4bf",ringCore:"#ecfeff",dim:false,bolts:false
+  },
+  tempest:{
+   arms:[[0,{dark:"#051026",outer:"#1d4ed8",mid:"#3b82f6",bright:"#38bdf8",core:"#f0f9ff",spark:"#bae6fd"}]],
+   spin:4.8,inSpeed:1.65,turb:1.2,ringCol:"#38bdf8",ringCore:"#f0f9ff",dim:false,bolts:true
+  },
+  full:{
+   arms:[
+    [0,{dark:"#1f0505",outer:"#b91c1c",mid:"#ef4444",bright:"#fb923c",core:"#fffbeb",spark:"#fca5a5"}],
+    [Math.PI*2/3,{dark:"#041d15",outer:"#047857",mid:"#10b981",bright:"#34d399",core:"#ecfdf5",spark:"#6ee7b7"}],
+    [Math.PI*4/3,{dark:"#07122b",outer:"#1d4ed8",mid:"#3b82f6",bright:"#38bdf8",core:"#f0f9ff",spark:"#93c5fd"}]
+   ],
+   spin:5.1,inSpeed:1.7,turb:1.25,ringCol:"#facc15",ringCore:"#ffffff",dim:true,bolts:true
+  }
+ };
+
+ function ensure(){
+  const host=$("#revolLayer");if(!host)return false;
+  if(!cv||!cv.isConnected){
+   host.innerHTML='<canvas id="revolCanvas"></canvas>';
+   cv=$("#revolCanvas");ctx=cv?cv.getContext("2d"):null;
+  }
+  if(!cv||!ctx)return false;
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  return true;
+ }
+ function getVCRect(s){
+  const isBot=isOnline()?(s===mySide()):(s===0);
+  const el=document.querySelector((isBot?"#sMe":"#sOpp")+' .cell[data-circ="VC"]');
+  if(el){const r=el.getBoundingClientRect();if(r.width>20&&r.height>20)return r}
+  const w=window.innerWidth,h=window.innerHeight;
+  return{left:w*0.5-36,top:h*(isBot?0.62:0.28)-50,width:72,height:100,right:w*0.5+36,bottom:h*(isBot?0.62:0.28)+50};
+ }
+ function setCellCls(s,fm){
+  document.querySelectorAll(".cell.revol-zest,.cell.revol-gust,.cell.revol-tempest,.cell.revol-full").forEach(el=>{
+   el.classList.remove("revol-zest","revol-gust","revol-tempest","revol-full");
+  });
+  if(!fm)return;
+  const isBot=isOnline()?(s===mySide()):(s===0);
+  const el=document.querySelector((isBot?"#sMe":"#sOpp")+' .cell[data-circ="VC"]');
+  if(el)el.classList.add("revol-"+fm);
+ }
+ function addBolt(x1,y1,x2,y2,col){
+  const pts=[{x:x1,y:y1}];
+  const segs=7;
+  for(let i=1;i<segs;i++){
+   const f=i/segs;
+   pts.push({x:x1+(x2-x1)*f+(Math.random()-.5)*22,y:y1+(y2-y1)*f+(Math.random()-.5)*22});
+  }
+  pts.push({x:x2,y:y2});
+  bolts.push({pts,col,life:1,dec:5.2});
+ }
+ function spawnVortex(cx,cy,baseR,cfg,progress){
+  const isMob=window.innerWidth<760;
+  // Tighter convergence radius as progress approaches 1
+  const minR=Math.max(5,baseR*0.09);
+  const maxR=baseR*(isMob?2.05:2.45)*(1-progress*0.62);
+  const armCount=cfg.arms.length;
+  const perFrame=armCount===3?(isMob?2:3):(isMob?3:5);
+  for(let aIdx=0;aIdx<armCount;aIdx++){
+   const[off,c]=cfg.arms[aIdx];
+   for(let k=0;k<perFrame;k++){
+    const ang=phaseT*cfg.spin+off+(Math.random()-.5)*0.55;
+    const r=minR+Math.random()*Math.max(8,maxR-minR);
+    // 1. Dark smoke underlay (for non-Full or mixed into Full)
+    if(Math.random()<(activeForm==="full"?0.28:0.62)){
+     smokes.push({ang,r,vr:-(r*cfg.inSpeed*(0.85+Math.random()*0.45)),va:cfg.spin*(0.9+Math.random()*0.4),sz:(isMob?12:16)+Math.random()*14,life:1,dec:1.8+Math.random()*0.8,col:c.dark});
+    }
+    // 2. Volumetric fluid fire puff
+    puffs.push({ang,r,vr:-(r*cfg.inSpeed*(0.9+Math.random()*0.5)),va:cfg.spin*(1.05+Math.random()*0.45),sz:(isMob?8:11)+Math.random()*11,life:1,dec:1.95+Math.random()*0.9,c,wob:Math.random()*6.28});
+    // 3. Tapered anime flame tongue whipping along the spiral
+    if(Math.random()<0.75){
+     tongues.push({ang,r,vr:-(r*cfg.inSpeed*(1.0+Math.random()*0.55)),va:cfg.spin*(1.15+Math.random()*0.45),len:(isMob?18:26)+Math.random()*22,wid:(isMob?4.5:6.5)+Math.random()*4.5,life:1,dec:2.3+Math.random()*0.9,c,wob:Math.random()*6.28});
+    }
+    // 4. Embers pulled inward
+    if(Math.random()<0.55){
+     sparks.push({ang,r:r*1.08,vr:-(r*cfg.inSpeed*1.3),va:cfg.spin*1.45,sz:1.5+Math.random()*2.2,life:1,dec:1.5+Math.random()*0.9,col:c.spark,inward:true});
+    }
+   }
+  }
+  if(cfg.bolts&&Math.random()<0.32){
+   const a1=Math.random()*Math.PI*2;
+   const r1=maxR*0.85,r2=Math.max(6,baseR*0.16);
+   addBolt(cx+Math.cos(a1)*r1,cy+Math.sin(a1)*r1,cx+Math.cos(a1+0.9)*r2,cy+Math.sin(a1+0.9)*r2,activeForm==="full"?"#fde047":"#7dd3fc");
+  }
+ }
+ function triggerConvergenceBurst(cx,cy,baseR,cfg){
+  burstDone=true;
+  const isFull=activeForm==="full";
+  // Compact, tight convergence ring right at the center of (VC)!
+  rings.push({x:cx,y:cy,r:baseR*0.14,maxR:baseR*(isFull?0.68:0.52),lw:isFull?4.5:3.2,col:cfg.ringCol,core:cfg.ringCore,life:1,dec:2.4});
+  if(isFull){
+   rings.push({x:cx,y:cy,r:baseR*0.08,maxR:baseR*0.42,lw:3.2,col:"#ffffff",core:"#fef08a",life:1,dec:3.1});
+   flashes.push({col:"rgba(254,240,138,0.42)",life:1,dec:3.2});
+  }else{
+   flashes.push({col:cfg.ringCol+"38",life:1,dec:3.8});
+  }
+  const nSpk=isFull?34:22;
+  for(let i=0;i<nSpk;i++){
+   const ang=Math.random()*Math.PI*2,spd=(isFull?110:85)+Math.random()*135;
+   const c=cfg.arms[i%cfg.arms.length][1];
+   sparks.push({x:cx,y:cy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,sz:2+Math.random()*2.8,life:1,dec:1.4+Math.random()*1.1,col:isFull&&i%4===0?"#fef08a":c.spark,inward:false});
+  }
+  if(cfg.bolts){
+   for(let i=0;i<(isFull?4:3);i++){
+    const a=Math.random()*Math.PI*2,dist=baseR*(0.55+Math.random()*0.45);
+    addBolt(cx,cy,cx+Math.cos(a)*dist,cy+Math.sin(a)*dist,isFull?"#fde047":"#38bdf8");
+   }
+  }
+  try{if(typeof VFX!=="undefined"&&VFX.camShake)VFX.camShake(isFull?"lg":"sm")}catch(_){}
+ }
+ function spawnRimEmber(r,cfg){
+  const c=cfg.arms[Math.random()*cfg.arms.length|0][1];
+  const side=Math.random();
+  let x,y;
+  if(side<0.35){x=r.left+Math.random()*r.width;y=r.bottom}
+  else if(side<0.67){x=r.left;y=r.top+Math.random()*r.height}
+  else{x=r.right;y=r.top+Math.random()*r.height}
+  sparks.push({x,y,vx:(Math.random()-.5)*18,vy:-(26+Math.random()*38),sz:1.4+Math.random()*2.1,life:1,dec:1.25+Math.random()*0.9,col:c.bright,inward:false});
+ }
+ function drawTightCore(cx,cy,baseR,cfg,intensity){
+  // Super-compact convergence core ring right at center of (VC)
+  const coreR=Math.max(7,baseR*(activeForm==="full"?0.22:0.17))*(0.85+Math.sin(phaseT*18)*0.15);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,coreR*2.2);
+  g.addColorStop(0,`rgba(255,255,255,${0.9*intensity})`);
+  g.addColorStop(0.35,cfg.ringCol);
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(cx,cy,coreR*2.2,0,Math.PI*2);ctx.fill();
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(phaseT*5.5);
+  ctx.strokeStyle=cfg.ringCore;
+  ctx.globalAlpha=0.85*intensity;
+  ctx.lineWidth=1.8;
+  ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.arc(0,0,coreR,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+ }
+ function drawCompactSeal(cx,cy,baseR,alpha){
+  // Compact 3D golden-black arcane ring for Full Blast lingering cleanly on (VC)
+  const rx=baseR*0.44,ry=baseR*0.17;
+  ctx.save();
+  ctx.translate(cx,cy+baseR*0.42);
+  ctx.scale(1,ry/rx);
+  ctx.rotate(phaseT*1.6);
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle="#facc15";
+  ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.arc(0,0,rx,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle="#fef08a";
+  ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(0,0,rx*0.74,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+ }
+ function tick(now){
+  if(!activeForm||$("#play").hidden){stop();return}
+  if(!ensure()){stop();return}
+  const dt=Math.min(0.05,lastT?(now-lastT)/1000:0.016);
+  lastT=now;phaseT+=dt;
+  const w=window.innerWidth,h=window.innerHeight;
+  ctx.clearRect(0,0,w,h);
+  const cfg=PAL[activeForm]||PAL.full;
+  const rect=getVCRect(ownerSide);
+  const cx=rect.left+rect.width*0.5,cy=rect.top+rect.height*0.5;
+  const baseR=Math.max(36,Math.min(rect.width,rect.height)*0.95);
+  const convDur=activeForm==="full"?0.62:0.52;
+
+  if(phaseT<convDur){
+   spawnVortex(cx,cy,baseR,cfg,phaseT/convDur);
+  }else if(!burstDone){
+   triggerConvergenceBurst(cx,cy,baseR,cfg);
+   const dm=$("#revolDim");if(dm)dm.classList.remove("on");
+   setCellCls(ownerSide,activeForm);
+  }else{
+   // Subtle lingering rim embers while RevolForm stays active on (VC)
+   if(Math.random()<(activeForm==="full"?0.48:0.28))spawnRimEmber(rect,cfg);
+  }
+
+  // 1. Dark smoke underlay (normal blend)
+  ctx.globalCompositeOperation="source-over";
+  for(let i=smokes.length-1;i>=0;i--){
+   const s=smokes[i];
+   s.r=Math.max(4,s.r+s.vr*dt);
+   s.ang+=s.va*dt;
+   s.life-=s.dec*dt;
+   if(s.life<=0||s.r<=5){smokes.splice(i,1);continue}
+   const x=cx+Math.cos(s.ang)*s.r,y=cy+Math.sin(s.ang)*s.r;
+   const rad=s.sz*(0.5+s.life*0.65);
+   const g=ctx.createRadialGradient(x,y,0,x,y,rad);
+   g.addColorStop(0,`rgba(8,6,14,${s.life*0.72})`);
+   g.addColorStop(1,"rgba(0,0,0,0)");
+   ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
+  }
+
+  // 2. Additive luminous fire layers
+  ctx.globalCompositeOperation="lighter";
+
+  // Compact convergence core during inward pull
+  if(phaseT<convDur+0.12){
+   const inten=phaseT<convDur?Math.min(1,phaseT/(convDur*0.65)):Math.max(0,1-(phaseT-convDur)/0.12);
+   drawTightCore(cx,cy,baseR,cfg,inten);
+  }
+
+  // Compact Full Blast arcane seal
+  if(activeForm==="full"&&burstDone){
+   drawCompactSeal(cx,cy,baseR,0.52+Math.sin(phaseT*4)*0.12);
+  }
+
+  // Volumetric fire puffs
+  for(let i=puffs.length-1;i>=0;i--){
+   const p=puffs[i];
+   p.r=Math.max(3,p.r+p.vr*dt);
+   p.ang+=p.va*dt;
+   p.life-=p.dec*dt;
+   if(p.life<=0||p.r<=4){puffs.splice(i,1);continue}
+   const wob=Math.sin(phaseT*14+p.wob)*3.5;
+   const x=cx+Math.cos(p.ang)*(p.r+wob),y=cy+Math.sin(p.ang)*(p.r+wob);
+   const rad=p.sz*(0.35+p.life*0.75);
+   const g=ctx.createRadialGradient(x,y,rad*0.06,x,y,rad);
+   g.addColorStop(0,p.c.core);
+   g.addColorStop(0.32,p.c.bright);
+   g.addColorStop(0.7,p.c.outer);
+   g.addColorStop(1,"rgba(0,0,0,0)");
+   ctx.globalAlpha=p.life*0.76;
+   ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // Fluid tapered flame tongues whipping along tangent
+  for(let i=tongues.length-1;i>=0;i--){
+   const f=tongues[i];
+   f.r=Math.max(3,f.r+f.vr*dt);
+   f.ang+=f.va*dt;
+   f.life-=f.dec*dt;
+   if(f.life<=0||f.r<=4){tongues.splice(i,1);continue}
+   const x=cx+Math.cos(f.ang)*f.r,y=cy+Math.sin(f.ang)*f.r;
+   const tang=f.ang+Math.PI*0.5+0.35; // angled inward along spiral
+   const l=f.len*(0.45+f.life*0.65),wd=f.wid*(0.4+f.life*0.6);
+   const sway=Math.sin(phaseT*18+f.wob)*wd*0.7;
+   ctx.save();
+   ctx.translate(x,y);ctx.rotate(tang);
+   ctx.globalAlpha=f.life*0.85;
+   ctx.fillStyle=f.c.mid;
+   ctx.beginPath();
+   ctx.moveTo(l*0.55,0);
+   ctx.quadraticCurveTo(0,wd+sway,-l*0.65,sway*0.4);
+   ctx.quadraticCurveTo(0,-wd+sway,l*0.55,0);
+   ctx.fill();
+   ctx.fillStyle=f.c.core;
+   ctx.globalAlpha=f.life*0.65;
+   ctx.beginPath();
+   ctx.moveTo(l*0.35,0);
+   ctx.quadraticCurveTo(0,wd*0.42+sway*0.5,-l*0.35,0);
+   ctx.quadraticCurveTo(0,-wd*0.42+sway*0.5,l*0.35,0);
+   ctx.fill();
+   ctx.restore();
+  }
+  ctx.globalAlpha=1;
+
+  // Compact shockwave rings
+  for(let i=rings.length-1;i>=0;i--){
+   const rg=rings[i];
+   rg.life-=rg.dec*dt;
+   if(rg.life<=0){rings.splice(i,1);continue}
+   const prog=1-rg.life;
+   const curR=rg.r+(rg.maxR-rg.r)*(1-Math.pow(1-prog,3));
+   ctx.save();
+   ctx.strokeStyle=rg.col;
+   ctx.globalAlpha=rg.life*0.92;
+   ctx.lineWidth=rg.lw*rg.life+1;
+   ctx.beginPath();ctx.arc(rg.x,rg.y,curR,0,Math.PI*2);ctx.stroke();
+   ctx.restore();
+  }
+
+  // Lightning bolts
+  for(let i=bolts.length-1;i>=0;i--){
+   const b=bolts[i];
+   b.life-=b.dec*dt;
+   if(b.life<=0){bolts.splice(i,1);continue}
+   ctx.save();
+   ctx.strokeStyle=b.col;ctx.globalAlpha=b.life;ctx.lineWidth=2.4*b.life+0.6;
+   ctx.beginPath();b.pts.forEach((pt,idx)=>{if(idx===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y)});ctx.stroke();
+   ctx.strokeStyle="#fff";ctx.lineWidth=1*b.life;ctx.stroke();
+   ctx.restore();
+  }
+
+  // Sparks
+  for(let i=sparks.length-1;i>=0;i--){
+   const sp=sparks[i];
+   sp.life-=sp.dec*dt;
+   if(sp.life<=0){sparks.splice(i,1);continue}
+   let x,y;
+   if(sp.inward){
+    sp.r=Math.max(3,sp.r+sp.vr*dt);sp.ang+=sp.va*dt;
+    if(sp.r<=4){sparks.splice(i,1);continue}
+    x=cx+Math.cos(sp.ang)*sp.r;y=cy+Math.sin(sp.ang)*sp.r;
+   }else{
+    sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.vx*=0.96;sp.vy*=0.96;
+    x=sp.x;y=sp.y;
+   }
+   ctx.fillStyle=sp.col;ctx.globalAlpha=sp.life;
+   ctx.beginPath();ctx.arc(x,y,sp.sz*sp.life,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // Brief impact flash
+  for(let i=flashes.length-1;i>=0;i--){
+   const fl=flashes[i];
+   fl.life-=fl.dec*dt;
+   if(fl.life<=0){flashes.splice(i,1);continue}
+   ctx.fillStyle=fl.col;ctx.globalAlpha=fl.life;
+   ctx.fillRect(0,0,w,h);
+  }
+  ctx.globalAlpha=1;
+  ctx.globalCompositeOperation="source-over";
+  raf=requestAnimationFrame(tick);
+ }
+ function startNow(s,fm){
+  stop();
+  ownerSide=s;activeForm=fm;phaseT=0;burstDone=false;lastT=0;
+  const host=$("#revolLayer");if(host)host.classList.add("on");
+  const dm=$("#revolDim");if(dm&&(PAL[fm]&&PAL[fm].dim))dm.classList.add("on");
+  if(ensure())raf=requestAnimationFrame(tick);
+ }
+ function play(s,fm="full",delayMs=0){
+  clearTimeout(pendingTimer);pending=null;
+  if(delayMs>40){
+   pending={s,fm};
+   pendingTimer=setTimeout(()=>{const p=pending;pending=null;if(p&&G&&!G.quit&&!G.over)startNow(p.s,p.fm)},delayMs);
+   return;
+  }
+  startNow(s,fm);
+ }
+ function flushPending(){
+  if(!pending)return;
+  clearTimeout(pendingTimer);
+  const p=pending;pending=null;
+  if(G&&!G.quit&&!G.over)startNow(p.s,p.fm);
+ }
+ function stop(){
+  clearTimeout(pendingTimer);pending=null;
+  activeForm="";phaseT=0;burstDone=false;
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  smokes.length=0;puffs.length=0;tongues.length=0;sparks.length=0;rings.length=0;bolts.length=0;flashes.length=0;
+  setCellCls(0,"");
+  const host=$("#revolLayer");if(host){host.classList.remove("on");host.innerHTML=""}
+  const dm=$("#revolDim");if(dm)dm.classList.remove("on");
+  cv=null;ctx=null;
+ }
+ return{play,stop,flushPending};
 })();
 function updateArenaAura(){
  const pl=$("#play");if(!pl||!G)return;
@@ -10627,7 +11026,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v39";
+const APP_VER="v40";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
