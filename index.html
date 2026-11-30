@@ -2036,19 +2036,19 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  box-shadow:0 -18px 80px color-mix(in srgb,var(--lb-c) 55%,transparent),inset 0 24px 60px color-mix(in srgb,var(--lb-c) 35%,transparent);
 }
 
-/* Fullscreen YouTube OP Background */
+/* Fullscreen YouTube OP Background (Fixed so audio persists into Deck Lab) */
 .lb-ytwrap{
- position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+ position:fixed;inset:0;z-index:16;overflow:hidden;pointer-events:none;
  opacity:.62;transition:opacity .5s ease;
 }
-.lb-ytwrap.off{opacity:0}
+.lb-ytwrap.off,.lb-ytwrap.audio-only{opacity:0;z-index:-1}
 .lb-ytwrap iframe{
  position:absolute;top:50%;left:50%;
  width:max(100vw,177.78vh);height:max(100vh,56.25vw);
  transform:translate(-50%,-50%) scale(1.08);border:0;pointer-events:none;
 }
 .lb-vignette{
- position:absolute;inset:0;z-index:2;pointer-events:none;
+ position:absolute;inset:0;z-index:17;pointer-events:none;
  background:
   linear-gradient(90deg,rgba(4,8,18,.88) 0%,rgba(4,8,18,.52) 42%,rgba(4,8,18,.32) 68%,rgba(4,8,18,.72) 100%),
   linear-gradient(180deg,rgba(4,8,18,.78) 0%,transparent 24%,transparent 76%,rgba(4,8,18,.9) 100%);
@@ -2056,7 +2056,7 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 
 /* Foreground Shell */
 .lb-fg{
- position:relative;z-index:3;flex:1;min-height:0;
+ position:relative;z-index:18;flex:1;min-height:0;
  display:flex;flex-direction:column;justify-content:space-between;
  width:min(1240px,100%);margin:0 auto;gap:12px;
 }
@@ -2422,9 +2422,9 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 </style>
 </head>
 <body>
+<div class="lb-ytwrap off" id="lbYtWrap"><div id="lbYtSlot"></div></div>
 <div id="lobby" hidden>
  <div class="lb-cray"></div>
- <div class="lb-ytwrap" id="lbYtWrap"><div id="lbYtSlot"></div></div>
  <div class="lb-vignette"></div>
  <div class="lb-fg">
   <div class="lb-top">
@@ -2592,13 +2592,14 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 </div>
 <div id="loader">
  <div class="box">
-  <h2>โหลดข้อมูลการ์ด</h2>
-  <p>เลือกไฟล์ cards.json ที่ได้จากสคริปต์ ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดไปที่ไหน</p>
-  <button class="big" id="pick">เลือก cards.json</button>
-  <button id="pickPack">หรือนำเข้าแพ็กเดียว (.vgpack) ที่มีการ์ด + รูป</button>
-  <input type="file" id="file" accept=".json,application/json" hidden>
-  <p id="lerr" style="color:var(--bad)"></p>
+  <div class="ld-spin"></div>
+  <span class="ld-step" id="ldStep">กำลังเริ่มต้น</span>
+  <h2 id="ldTitle">กำลังเตรียมข้อมูลการ์ด…</h2>
+  <div class="ld-bar"><div class="ld-fill indet" id="ldFill"></div></div>
+  <div class="ld-meta"><span id="ldDet">กำลังตรวจสอบฐานข้อมูลในเครื่อง</span><b id="ldPct">…</b></div>
+  <p class="ld-sub" id="ldSub">โปรดรอสักครู่</p>
  </div>
+ <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
 
 <div id="bgLoad" hidden>
@@ -2691,7 +2692,7 @@ $("#imgBtn").onclick=()=>{$("#imgMenu").hidden=!$("#imgMenu").hidden};
 $("#imImg").onclick=()=>$("#fImg").click();$("#imPack").onclick=()=>$("#fPack").click();
 $("#fImg").onchange=async e=>{await importImages(e.target.files);e.target.value=""};
 $("#fPack").onchange=async e=>{if(e.target.files[0])await importPack(e.target.files[0]);e.target.value=""};
-$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);$("#pickPack").onclick=()=>$("#fPack").click();
+$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);
 let clrArm=0;$("#imClear").onclick=async()=>{if(!clrArm){clrArm=1;$("#imClear").textContent="กดอีกครั้งเพื่อลบรูปทั้งหมด";setTimeout(()=>{clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด"},2500);return}
  clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const k of Object.keys(imgBlobs))st.delete("img:"+k);t.oncomplete=r;t.onerror=r})}catch(e){}
  Object.values(IMG).forEach(u=>URL.revokeObjectURL(u));for(const k in IMG)delete IMG[k];imgBlobs={};imgInfo()};
@@ -2851,12 +2852,20 @@ const D_OPS=[
  {id:"J7vOviByEnw",title:"Divinez Parallactic Clash · The Phantom World (V.W.P)"}
 ];
 let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn",true),lbOpMuted=true,lbRandNo=null;
-function loadLobbyOP(forceNext=false){
+function stopLobbyOP(){
+ const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap");
+ if(slot)slot.innerHTML="";
+ if(wrap){wrap.classList.add("off");wrap.classList.remove("audio-only")}
+}
+function loadLobbyOP(forceNext=false,reloadMute=false){
  const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),nm=$("#lbOpName"),bt=$("#lbYtTog"),bm=$("#lbYtMute");
  if(!slot||!wrap)return;
  if(bt)bt.textContent=lbOpOn?"🎬 OP: เปิด":"🪐 ดาวเครย์";
  if(bm)bm.textContent=lbOpMuted?"🔇 เสียง":"🔊 เสียง";
- if(!lbOpOn||$("#lobby").hidden){slot.innerHTML="";wrap.classList.add("off");if(nm)nm.textContent="พื้นหลัง: ดาวเครย์";return}
+ if(!lbOpOn){stopLobbyOP();if(nm)nm.textContent="พื้นหลัง: ดาวเครย์";return}
+ if($("#lobby").hidden){wrap.classList.add("audio-only");return}
+ wrap.classList.remove("audio-only");
+ const hasIframe=!!slot.querySelector("iframe");
  if(lbOpIdx<0||forceNext){
   let n=Math.random()*D_OPS.length|0;
   if(D_OPS.length>1&&n===lbOpIdx)n=(n+1)%D_OPS.length;
@@ -2865,6 +2874,7 @@ function loadLobbyOP(forceNext=false){
  const op=D_OPS[lbOpIdx];
  if(nm)nm.textContent="🎵 "+op.title;
  wrap.classList.remove("off");
+ if(hasIframe&&!forceNext&&!reloadMute)return;
  const src=`https://www.youtube.com/embed/${op.id}?autoplay=1&mute=${lbOpMuted?1:0}&controls=0&loop=1&playlist=${op.id}&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&disablekb=1`;
  slot.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="${esc(op.title)}"></iframe>`;
 }
@@ -2902,7 +2912,7 @@ function renderLobby(){
  if(is){const n=Object.keys(imgBlobs).length;is.textContent=n?`รูปการ์ดพร้อมใช้ ${n.toLocaleString()} ใบ`:"กำลังโหลดรูปการ์ด…"}
 }
 function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();loadLobbyOP(false)}
-function closeLobby(){const lb=$("#lobby");if(lb)lb.hidden=true;const slot=$("#lbYtSlot");if(slot)slot.innerHTML=""}
+function closeLobby(stopAudio=false){const lb=$("#lobby");if(lb)lb.hidden=true;const wrap=$("#lbYtWrap");if(stopAudio)stopLobbyOP();else if(wrap)wrap.classList.add("audio-only")}
 function renderDeck(){
  const dk=D();
  document.querySelectorAll("#ztabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.z===zone));
@@ -2988,13 +2998,13 @@ $("#deckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCount
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
 $("#viewTog").onclick=()=>{gridView=gridView==="img"?"text":"img";lsSet("vg.gridView",gridView);paintGrid()};
 $("#homeBtn").onclick=openLobby;
-$("#lbDeckBtn").onclick=closeLobby;
-$("#lbPlay").onclick=()=>{closeLobby();$("#playBtn").click()};
+$("#lbDeckBtn").onclick=()=>closeLobby(false);
+$("#lbPlay").onclick=()=>{closeLobby(true);$("#playBtn").click()};
 $("#lbTestBtn").onclick=()=>{$("#testHandBtn").click()};
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;lbRandNo=null;save();renderDeck();updateCounts();renderLobby()};
 $("#lbRandAce").onclick=()=>{const r=pickRandomAce();if(r){lbRandNo=r.no;renderLobby()}};
 $("#lbYtNext").onclick=()=>{lbOpOn=true;lsSet("vg.lbOpOn",true);loadLobbyOP(true)};
-$("#lbYtMute").onclick=()=>{lbOpMuted=!lbOpMuted;loadLobbyOP(false)};
+$("#lbYtMute").onclick=()=>{lbOpMuted=!lbOpMuted;loadLobbyOP(false,true)};
 $("#lbYtTog").onclick=()=>{lbOpOn=!lbOpOn;lsSet("vg.lbOpOn",lbOpOn);loadLobbyOP(false)};
 $("#deckName").oninput=e=>{D().name=e.target.value||"เด็ค";save();const o=$("#deckSel").selectedOptions[0];if(o)o.textContent=D().name};
 $("#newDeck").onclick=()=>{S.decks.push({name:"เด็คใหม่ "+(S.decks.length+1),main:{},ride:{},g:{},ace:null});S.cur=S.decks.length-1;save();renderDeck();updateCounts()};
@@ -3057,8 +3067,20 @@ $("#zgyro").onclick=async()=>{
 
 /* ---------- loading ---------- */
 async function loadJSON(text){const raw=JSON.parse(text);if(!Array.isArray(raw)||!raw.length||!raw[0].card_no)throw new Error("ไฟล์นี้ไม่ใช่ cards.json จากสคริปต์");return raw}
-$("#pick").onclick=()=>$("#file").click();
-$("#reload").onclick=()=>{$("#loader").hidden=false};
+function showManualLoader(){
+ const box=$("#loader .box");
+ if(box){
+  box.innerHTML=`<h2>โหลดข้อมูลการ์ด</h2>
+   <p>เลือกไฟล์ cards.json ที่ได้จากสคริปต์ ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดไปที่ไหน</p>
+   <button class="big" id="pick">เลือก cards.json</button>
+   <button id="pickPack">หรือนำเข้าแพ็กเดียว (.vgpack) ที่มีการ์ด + รูป</button>
+   <p id="lerr" style="color:var(--bad)"></p>`;
+  $("#pick").onclick=()=>$("#file").click();
+  $("#pickPack").onclick=()=>$("#fPack").click();
+ }
+ $("#loader").hidden=false;
+}
+$("#reload").onclick=showManualLoader;
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const raw=await loadJSON(await f.text());await idbSet("cards",raw);setCards(raw);$("#loader").hidden=true;$("#lerr").textContent=""}
  catch(err){$("#lerr").textContent=err.message}};
@@ -3197,7 +3219,7 @@ async function loadHostedImgParts(){
  if(raw&&raw.length){
   setCards(raw);$("#loader").hidden=true;openLobby();
   loadHostedImgParts();
- }else{renderBuilder()}
+ }else{showManualLoader();renderBuilder()}
 })();
 /* =====================  ABILITY TEXT PARSER  ===================== */
 /* Turns the standard English ability wording into {event, conditions, cost, steps}.
@@ -8965,7 +8987,7 @@ function bindPlay(){
  $("#plogBtn").onclick=()=>{const l=$("#plog");l.hidden=!l.hidden;if(!l.hidden&&G){$("#plogList").innerHTML=G.log.slice(-80).map(x=>`<div>${esc(x)}</div>`).join("");$("#plogList").scrollTop=1e9}};
 }
 
-applyTheme(curTheme);syncSfxBtn();loadSkins();$("#playBtn").onclick=openPlay;bindPlay();
+applyTheme(curTheme);syncSfxBtn();loadSkins();$("#playBtn").onclick=()=>{stopLobbyOP();openPlay()};bindPlay();
 
 /* =====================  VFX CONSOLE EDITION ENGINE (AAA CANVAS 2D)  ===================== */
 const VFX=(()=>{
