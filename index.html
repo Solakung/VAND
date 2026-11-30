@@ -1692,8 +1692,12 @@ header h1,.ar-brand,.lb-logo h1,.lb-btn .lb-txt b,.ar-turnbox,.ar-statpill,.dd-c
  position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden;
  opacity:0;transition:opacity .35s ease;mix-blend-mode:screen;
 }
-#flameLayer.rush{opacity:.88}
-#flameLayer.burst{opacity:1}
+#flameLayer.rush{opacity:.8}
+#flameLayer.burst{opacity:.95}
+#flameLayer.rush,#flameLayer.burst{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 9%,transparent 21%,transparent 79%,#000 91%,#000 100%);mask-image:linear-gradient(90deg,#000 0,#000 9%,transparent 21%,transparent 79%,#000 91%,#000 100%)}
+#flameLayer.flare{opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* quiet ambient FX while a dialog / check reveal is open */
+body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim{opacity:.12!important;transition:opacity .2s}
 #flameCanvas{width:100%;height:100%;display:block}
 
 /* =====================  v39: DRAJEWELED 3-FORM 4-CORNER FLAME VFX  ===================== */
@@ -3206,7 +3210,7 @@ let showPic=true;
 function paintZoom(){const c=BY[zno];$("#zin").innerHTML=faceHTML(c);if(showPic&&IMG[zno]){$("#zin").style.padding="0";$("#zin").innerHTML=`<img class="pic" src="${IMG[zno]}" alt="${esc(c.name)}">`}else $("#zin").style.padding=""}
 function openZoom(no){const c=BY[no];if(!c)return;zno=no;paintZoom();$("#zoom").hidden=false;tilt(0,0,false)}
 function closeZoom(){$("#zoom").hidden=true;stopGyro()}
-function clearFlame(){renderFlamePillars("");if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();const pl=$("#play");if(pl)delete pl.dataset.aura}
+function clearFlame(){fxRelease();renderFlamePillars("");if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();const pl=$("#play");if(pl)delete pl.dataset.aura}
 function tilt(nx,ny,on){const el=$("#zcard");el.style.transform=`rotateY(${nx*18}deg) rotateX(${-ny*18}deg)`;
  el.style.setProperty("--mx",(50+nx*50)+"%");el.style.setProperty("--my",(50+ny*50)+"%");el.style.setProperty("--bx",(50+nx*60)+"%");el.style.setProperty("--by",(50+ny*60)+"%");el.classList.toggle("on",on)}
 const zc=$("#zcard");
@@ -3241,8 +3245,8 @@ function showManualLoader(){
 }
 $("#reload").onclick=showManualLoader;
 $("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
- try{const raw=await loadJSON(await f.text());await idbSet("cards",raw);setCards(raw);$("#loader").hidden=true;$("#lerr").textContent=""}
- catch(err){$("#lerr").textContent=err.message}};
+ try{const raw=await loadJSON(await f.text());await idbSet("cards",raw);setCards(raw);$("#loader").hidden=true;const le0=$("#lerr");if(le0)le0.textContent=""}
+ catch(err){console.error(err);const le=$("#lerr");if(le)le.textContent=err.message;else try{flash("นำเข้าไม่สำเร็จ: "+err.message)}catch(_){}}};
 async function loadEmbedded(){
  if(document.readyState==="loading")await new Promise(r=>addEventListener("DOMContentLoaded",r));
  const el=document.getElementById("embeddedPack");if(!el)return false;
@@ -4846,7 +4850,12 @@ const cd=u=>BY[u.no];
 const isUnit=u=>cd(u).type.endsWith("Unit");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const speedMult=()=>!G||!G.cfg||!G.cfg.delay?1:Math.max(0.5,G.cfg.delay/450);
-const pause=m=>G&&G.cfg.delay?sleep(G.cfg.delay*(m||1)):Promise.resolve();
+const FXQ={until:0,ciUntil:0,ciChain:Promise.resolve()};
+function fxHold(ms){FXQ.until=Math.max(FXQ.until,performance.now()+ms)}
+function fxRelease(){FXQ.until=0;FXQ.ciUntil=0}
+async function fxWait(){const g=G;let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
+const fxK=()=>1.4*Math.max(0.8,speedMult());
+const pause=async m=>{await fxWait();if(G&&G.cfg.delay)await sleep(G.cfg.delay*(m||1))};
 const SIDE=["คุณ","บอต"];
 const actSide=()=>G?(isOnline()?mySide():(G.cfg.bots[G.turn]?0:G.turn)):0;
 function log(t){if(!t||!G)return;G.log.push(t);if(G.log.length>500)G.log.shift();const el=$("#plogList");if(el&&!$("#plog").hidden){el.innerHTML=G.log.slice(-100).map(x=>`<div>${esc(x)}</div>`).join("");el.scrollTop=1e9}}
@@ -5791,7 +5800,8 @@ const VOICE={
 };
 
 /* ----- setup (8.2) ----- */
-async function startGame(cfg){
+async function startGame(cfg){const tok={};startGame.cur=tok;try{return await startGame0(cfg)}catch(e){if(startGame.cur!==tok){console.warn("stale game error",e);return}throw e}}
+async function startGame0(cfg){
  uid=0;NET.askSide=0;
  SIDE[0]=cfg.online?(cfg.online.name0||"Host"):(cfg.bots[1]?"คุณ":"ผู้เล่น 1");SIDE[1]=cfg.online?(cfg.online.name1||"Guest"):(cfg.boss?`👑 ${cfg.boss.name}`:(cfg.bots[1]?(cfg.dummy?"เป้านิ่ง":"บอต"):"ผู้เล่น 2"));
  const me=G={cfg,p:[mkPlayer(cfg.d0),mkPlayer(cfg.d1)],turn:0,n:0,phase:"setup",log:[],feed:[],rem:[],stats:{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0]},over:null,busy:false,sel:null,mode:null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false};
@@ -5813,11 +5823,12 @@ async function startGame(cfg){
  while(G===me&&!G.over){G.n++;await playTurn(G.turn);if(G!==me||G.over)break;G.turn=1-G.turn}
 }
 async function mulligan(s){
- NET.askSide=s;const P=G.p[s];let ids;
+ NET.askSide=s;const P=G.p[s],meG=G;let ids;
  G.phase="mulligan";render();
  if(G.cfg.dummy&&s===1)ids=[];else if(G.cfg.bots[s])ids=botMulligan(s);
  else ids=(await ask(`<h3>มัลลิแกน (${SIDE[s]})</h3><p>แตะการ์ดที่ไม่ต้องการ ระบบจะใส่ใต้เด็ค จั่วใหม่เท่าจำนวน แล้วสับเด็ค</p><div class="mrow">${P.hand.map(u=>mcard(u)).join("")}</div><div class="mbtn"><button data-m="ok" class="big">ยืนยัน</button></div>`,
    (b,m)=>{if(b.dataset.m==="tg"){b.classList.toggle("on");return}if(b.dataset.m==="ok")return[...m.querySelectorAll("[data-m=tg].on")].map(x=>+x.dataset.id)}))||[];
+ if(G!==meG||G.over)return;
  if(ids.length){
   const back=P.hand.filter(u=>ids.includes(u.id));P.hand=P.hand.filter(u=>!ids.includes(u.id));
   P.deck.push(...back);draw(s,back.length);shuf(P.deck);
@@ -5825,7 +5836,8 @@ async function mulligan(s){
  log(`${SIDE[s]}มัลลิแกน ${ids.length} ใบ`);
 }
 function mcard(u,tag=""){const c=cd(u);return `<button class="mc" data-m="tg" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(c.name)}</b><small>${c.grade==null?"–":"G"+c.grade}${c.trig?" · "+c.trig:""}${c.shield?" · ชีลด์ "+c.shield/1000+"k":""}${c.sentinel?" · Sentinel":""}</small>${tag?`<em>${tag}</em>`:""}</button>`}
-function ask(html,onClick,targetSide){return new Promise(res=>{
+function ask(html,onClick,targetSide){return fxWait().then(()=>ask0(html,onClick,targetSide))}
+function ask0(html,onClick,targetSide){return new Promise(res=>{
  const ts=targetSide!=null?targetSide:(isOnline()?NET.askSide:0);
  if(isOnline()&&!isGuest()&&ts===1){
   const close=v=>{NET.remoteModal=null;NET.shadow=null;if(G){G.cancel=null;G.netWait=null}res(v);if(G)render()};
@@ -5953,7 +5965,7 @@ async function doRide(s,u,from,disc,opts){
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}`);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();VOICE.play("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";if(isZeth){u.cr=(u.cr||0)+1;log(`${c.name} (RevolDress): ได้รับ Critical +1 จนจบเทิร์น`)}showArchFX("revol",{form:fm});VOICE.play("revol");showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();VOICE.play("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm});VOICE.play("revol");showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await pause(.5);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
@@ -6489,7 +6501,7 @@ function humanGuard(d,a,tk){
   const elOk=m.querySelector("#gok");if(elOk)elOk.textContent=cnt||extra?`ยืนยันป้องกัน (${cnt} ใบ)`:"ยืนยันไม่กัน";
   const elGx=m.querySelector("#gx");if(elGx)elGx.textContent=extra;
  };
- const p=ask(html,(b,m)=>{
+ const p=ask0(html,(b,m)=>{
   const k=b.dataset.m;
   if(k==="peekboard"){m.hidden=true;const rb=$("#gdResume");if(rb){rb.hidden=false;rb.onclick=()=>{rb.hidden=true;m.hidden=false}}return}
   if(k==="tg"){b.classList.toggle("on");sum(m);return}
@@ -7858,7 +7870,7 @@ async function runStep(st,ctx,a){
      <div class="mrow2"><button data-m="allbot">ตั้งทั้งหมด → ใต้เด็ค</button><button data-m="alltop">ตั้งทั้งหมด → บนเด็ค</button></div>
      <div class="mrow2"><button data-m="okshuf">ยืนยัน + สับเด็ค</button><button data-m="ok" class="big">ยืนยันทั้งหมด</button></div>
     </div>`;
-   const actP=ask(htmlScry,(b,m)=>{
+   const actP=ask0(htmlScry,(b,m)=>{
     const k=b.dataset.m;
     if(k==="sd"){
      const id=+b.dataset.id,d=b.dataset.dest;
@@ -8024,6 +8036,12 @@ const CI_STYLE={
 let ciTimer=0;
 function showCutin(title,sub="",style="persona",fromNet=false){
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"cutin",a:title,b:sub,c:style});
+ const wait=FXQ.ciUntil-performance.now();
+ if(wait>40){const g=G;FXQ.ciUntil+=Math.round(920*speedMult()*1.35)+80;setTimeout(()=>{if(G===g)showCutin0(title,sub,style)},wait);return}
+ FXQ.ciUntil=performance.now()+Math.round(920*speedMult()*1.35);
+ showCutin0(title,sub,style);
+}
+function showCutin0(title,sub="",style="persona"){
  const el=$("#cutin");if(!el||!G||G.quit)return;
  const[a,b,ln,gl]=CI_STYLE[style]||CI_STYLE.persona;
  el.hidden=false;
@@ -8072,6 +8090,14 @@ let smTimers=[];
 function clearSmTimers(){while(smTimers.length)clearTimeout(smTimers.pop())}
 function showSummonCutin(u,tag="RIDE!",fromNet=false){
  if(!u||!G||G.quit)return;
+ const c0=cd(u);const ace0=c0&&(((c0.grade||0)>=3)||!!c0.isG||/STRIDE/i.test(tag));
+ if(ace0){const wait=FXQ.ciUntil-performance.now();const k=fxK();const tot=Math.round(1920*k);
+  if(wait>40){const g=G;FXQ.ciUntil+=tot+120;fxHold(wait+tot+700);setTimeout(()=>{if(G===g)showSummonCutin0(u,tag,fromNet)},wait);return}
+  FXQ.ciUntil=performance.now()+tot;fxHold(tot+700)}
+ showSummonCutin0(u,tag,fromNet);
+}
+function showSummonCutin0(u,tag="RIDE!",fromNet=false){
+ if(!u||!G||G.quit)return;
  const c=cd(u);if(!c)return;
  const isStride=!!c.isG||/STRIDE/i.test(tag);
  const isAce=(c.grade||0)>=3||isStride;
@@ -8113,9 +8139,10 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
  ${img?`<div class="sm-slam-card" id="smSlamCard" style="--sm-ln:${ln};--sm-gl:${gl}"><img src="${img}" alt=""></div>`:""}
  <div class="sm-skip">คลิกเพื่อข้าม</div>`;
  try{SFX.summon(isStride)}catch(_){}
- try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic(c.nation||"",c.name||"",ln,isStride)}catch(_){}
- const close=()=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null};
- el.onclick=close;
+ const K=fxK();
+ try{el.getAnimations({subtree:true}).forEach(a=>{a.playbackRate=1/K})}catch(_){}
+ const close=(skip)=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null;if(skip===true){FXQ.ciUntil=0;FXQ.until=Math.min(FXQ.until,performance.now()+500)}};
+ el.onclick=()=>close(true);
  // Shot 3: Shrink & Slam onto summoning player's (VC)
  smTimers.push(setTimeout(()=>{
   const sc=$("#smSlamCard");
@@ -8125,20 +8152,21 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
   sc.style.setProperty("--ty",pt.y+"px");
   sc.classList.add("show");
   requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add("land")));
- },1480));
+ },Math.round(1480*K)));
  smTimers.push(setTimeout(()=>{
   if(el.hidden)return;
   try{SFX.slam()}catch(_){}
+  try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic(c.nation||"",c.name||"",ln,isStride)}catch(_){}
   try{
    if(typeof VFX!=="undefined"){
     const pt=VFX.cellCenter(owner,"VC");
-    VFX.spawnBurst(pt.x,pt.y,30,[ln,"#ffffff","#fde047"],9.5);
-    VFX.addRing(pt.x,pt.y,115,ln,4);
+    VFX.spawnBurst(pt.x,pt.y,"hit",30,0.86,{pal:[ln,"#ffffff","#fde047"]});
+    VFX.addRing(pt.x,pt.y,ln,115,4,0.5,false);
     VFX.camShake("sm");
    }
   }catch(_){}
- },1760));
- ciTimer=setTimeout(close,1920);
+ },Math.round(1760*K)));
+ ciTimer=setTimeout(close,Math.round(1920*K)+120);
 }
 
 function showOverCutin(u,fromNet=false){
@@ -8175,6 +8203,7 @@ function showOverCutin(u,fromNet=false){
  try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic("","Over Trigger","#fde047",true)}catch(_){}
  const close=()=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-over","is-stride");el.onclick=null};
  el.onclick=close;
+FXQ.ciUntil=performance.now()+1950;fxHold(2050);
  ciTimer=setTimeout(close,1950);
 }
 
@@ -8332,7 +8361,7 @@ const FLAME_FX=(()=>{
    x=r.left+Math.random()*r.width;y=r.top+(Math.random()*4);
    vx=(Math.random()-.5)*0.8;vy=-(isBurst?1.8+Math.random()*2.2:0.9+Math.random()*1.1);
   }
-  parts.push({x,y,vx,vy,sz:isBurst?11+Math.random()*16:7+Math.random()*10,life:1,dec:isBurst?0.028+Math.random()*0.022:0.032+Math.random()*0.024,hot:Math.random()});
+  parts.push({x,y,vx,vy,sz:isBurst?7+Math.random()*9:5+Math.random()*6,life:1,dec:isBurst?0.028+Math.random()*0.022:0.032+Math.random()*0.024,hot:Math.random()});
  }
  function spawnSpark(x,y,isBurst){
   sparks.push({x,y,vx:(Math.random()-.5)*(isBurst?3.6:1.6),vy:-(isBurst?3.2+Math.random()*4.8:1.4+Math.random()*2.2),life:1,dec:0.014+Math.random()*0.018,sz:isBurst?1.8+Math.random()*2.4:1.2+Math.random()*1.6});
@@ -8392,7 +8421,7 @@ const FLAME_FX=(()=>{
   // 1. Side Fire Tornado Pillars (Left & Right flanks)
   const isMob=w<760;
   const pW=isMob?(isBurst?28:18):(isBurst?54:32);
-  const pH=h*(isBurst?0.74:0.42);
+  const fl0=performance.now()<flareUntil;const pH=h*(isBurst?0.72:0.5)*(fl0?1.25:1);
   const lx=isMob?14:Math.max(26,r.left-pW*0.75);
   const rx=isMob?w-14:Math.min(w-26,r.right+pW*0.75);
   drawTornado(lx,h+14,pH,pW,isBurst,1);
@@ -8402,8 +8431,8 @@ const FLAME_FX=(()=>{
    spawnSpark(rx+(Math.random()-.5)*pW,h-Math.random()*pH*0.7,isBurst);
   }
   // 2. Playmat Rim Fire Particles
-  const addN=isBurst?(isMob?5:8):(isMob?2:4);
-  const maxP=isBurst?(isMob?85:130):(isMob?45:65);
+  const addN=(isBurst?(isMob?3:5):(isMob?2:3))*(fl0?3:1);
+  const maxP=(isBurst?(isMob?45:80):(isMob?28:45))*(fl0?2.5:1);
   for(let i=0;i<addN&&parts.length<maxP;i++)spawnRim(r,isBurst);
   for(let i=parts.length-1;i>=0;i--){
    const p=parts[i];
@@ -8453,12 +8482,15 @@ const FLAME_FX=(()=>{
   ctx.globalCompositeOperation="source-over";
   raf=requestAnimationFrame(tick);
  }
+ let flareUntil=0,flareT=0;
  function set(m,s=0){
   const fl=$("#flameLayer");if(!fl)return;
   if(!m){stop();return}
   const changed=mode!==m;
   mode=m;side=s;
-  fl.className=m;
+  const flaring=performance.now()<flareUntil;
+  fl.className=m+(flaring?" flare":"");
+  if(changed){flareUntil=performance.now()+1800;fl.classList.add("flare");clearTimeout(flareT);flareT=setTimeout(()=>{const f2=$("#flameLayer");if(f2)f2.classList.remove("flare")},1800);if(m==="rush")shock=0.8}
   if(changed&&m==="burst"){
    shock=1;
    try{if(typeof VFX!=="undefined"&&VFX.camShake)VFX.camShake("lg")}catch(_){}
@@ -9926,7 +9958,7 @@ const VFX=(()=>{
  }
  function spawnBurst(x,y,kind="hit",count=28,speedScale=1,opts={}){
   if(!ensure())return;
-  const pal=COLORS[kind]||COLORS.hit;
+  const pal=Array.isArray(opts.pal)?opts.pal:(COLORS[kind]||COLORS.hit);
   const streak=opts.streak!==false;
   for(let i=0;i<count;i++){
    const ang=opts.ang!=null?(opts.ang+(Math.random()-0.5)*(opts.spread||1.4)):(Math.random()*Math.PI*2);
@@ -10430,51 +10462,54 @@ const VFX=(()=>{
   ensure();
   const w=window.innerWidth,h=window.innerHeight,cx=w*0.5,cy=h*0.5;
   const c=col||NAT_COL[nation]||"#fde047";
-  addRune(cx,cy,Math.min(w,h)*0.26,c,0.85);
-  addRing(cx,cy,Math.min(w,h)*0.36,c,3.5);
-  if(isStride)addRing(cx,cy,Math.min(w,h)*0.22,"#e879f9",3);
+  const R=Math.min(w,h);
+  const B=(n,pal,sp)=>spawnBurst(cx,cy,"hit",n,sp/11,{pal});
+  addRune(cx,cy,c,R*0.26,0.85);
+  addRing(cx,cy,c,R*0.36,3.5,0.6,false);
+  if(isStride)addRing(cx,cy,"#e879f9",R*0.22,3,0.6,false);
   setTimeout(()=>{
    if(!isPlayActive())return;
-   addFlash("#ffffff",isStride?0.55:0.42);
+   addFlash("rgba(255,255,255,.35)",isStride?0.4:0.3);
    camShake(isStride||/Masques/i.test(cardName)?"ultra":"lg");
-   addSpeedlines(cx,cy,c,isStride?38:28);
-   addRing(cx,cy,Math.min(w,h)*0.52,c,5);
+   addSpeedlines(c,isStride?30:22,0.5);
+   addRing(cx,cy,c,R*0.52,5,0.65,true);
+   addRing(cx,cy,"#ffffff",R*0.8,3,0.8,false);
    if(isStride){
-    addRing(cx,cy,Math.min(w,h)*0.38,"#e879f9",4);
-    addBeam(cx,0,cx,h,"#c084fc",34);
+    addRing(cx,cy,"#e879f9",R*0.38,4,0.6,false);
+    addBeam(cx,0,cx,h,"#c084fc",0.6,30);
     addBolt(cx-240,cy-150,cx+240,cy+150,"#fde047");
     addBolt(cx+240,cy-150,cx-240,cy+150,"#38bdf8");
-    spawnBurst(cx,cy,52,["#c084fc","#fde047","#38bdf8","#e879f9","#ffffff"],12);
+    B(52,["#c084fc","#fde047","#38bdf8","#e879f9","#ffffff"],12);
    }else if(/Masques/i.test(cardName)){
-    addSlash(cx,cy,w*0.44,-28,"#dc2626");addSlash(cx,cy,w*0.44,28,"#9333ea");
-    spawnBurst(cx,cy,44,["#dc2626","#9333ea","#fde047","#ffffff"],11.5);
+    addSlash(cx,cy,"#dc2626",w*0.44,-28*Math.PI/180,0.4);addSlash(cx,cy,"#9333ea",w*0.44,28*Math.PI/180,0.4);
+    B(44,["#dc2626","#9333ea","#fde047","#ffffff"],11.5);
    }else if(/Drajeweled/i.test(cardName)){
-    spawnBurst(cx,cy,48,["#ef4444","#3b82f6","#22c55e","#eab308","#c084fc"],11.5);
+    B(48,["#ef4444","#3b82f6","#22c55e","#eab308","#c084fc"],11.5);
     addBolt(cx-200,cy-130,cx+200,cy+130,"#c084fc");
    }else if(nation==="Dragon Empire"){
-    addBeam(cx-w*0.24,h,cx-w*0.18,0,"#f97316",28);
-    addBeam(cx+w*0.24,h,cx+w*0.18,0,"#ef4444",28);
-    addSlash(cx,cy,w*0.4,-22,"#fb923c");
-    spawnBurst(cx,cy,44,["#f97316","#ef4444","#fde047","#ffffff"],11);
+    addBeam(cx-w*0.24,h,cx-w*0.18,0,"#f97316",0.6,26);
+    addBeam(cx+w*0.24,h,cx+w*0.18,0,"#ef4444",0.6,26);
+    addSlash(cx,cy,"#fb923c",w*0.4,-22*Math.PI/180,0.4);
+    B(44,["#f97316","#ef4444","#fde047","#ffffff"],11);
    }else if(nation==="Dark States"){
     addBolt(cx-220,cy-160,cx,cy,"#a855f7");addBolt(cx+220,cy-160,cx,cy,"#ec4899");
-    spawnBurst(cx,cy,42,["#a855f7","#c084fc","#ec4899","#ffffff"],10.5);
+    B(42,["#a855f7","#c084fc","#ec4899","#ffffff"],10.5);
    }else if(nation==="Keter Sanctuary"){
-    addBeam(cx,0,cx,h,"#fde047",36);
+    addBeam(cx,0,cx,h,"#fde047",0.6,30);
     addBolt(cx,0,cx,cy,"#fef08a");
-    spawnBurst(cx,cy,46,["#fde047","#facc15","#ffffff","#38bdf8"],11);
+    B(46,["#fde047","#facc15","#ffffff","#38bdf8"],11);
    }else if(nation==="Brandt Gate"){
-    addBeam(0,cy,w,cy,"#38bdf8",16);
-    addRing(cx,cy,Math.min(w,h)*0.34,"#22d3ee",3.5);
-    spawnBurst(cx,cy,40,["#38bdf8","#22d3ee","#818cf8","#ffffff"],10.5);
+    addBeam(0,cy,w,cy,"#38bdf8",0.45,12);
+    addRing(cx,cy,"#22d3ee",R*0.34,3.5,0.55,false);
+    B(40,["#38bdf8","#22d3ee","#818cf8","#ffffff"],10.5);
    }else if(nation==="Stoicheia"){
-    addRing(cx,cy,Math.min(w,h)*0.42,"#34d399",3.5);
-    spawnBurst(cx,cy,46,["#34d399","#4ade80","#fde047","#bbf7d0"],10);
+    addRing(cx,cy,"#34d399",R*0.42,3.5,0.6,false);
+    B(46,["#34d399","#4ade80","#fde047","#bbf7d0"],10);
    }else if(nation==="Lyrical Monasterio"){
-    addBeam(0,0,cx,cy,"#f472b6",26);addBeam(w,0,cx,cy,"#fde047",26);
-    spawnBurst(cx,cy,46,["#f472b6","#f9a8d4","#fde047","#ffffff"],10.5);
+    addBeam(0,0,cx,cy,"#f472b6",0.45,14);addBeam(w,0,cx,cy,"#fde047",0.45,14);
+    B(46,["#f472b6","#f9a8d4","#fde047","#ffffff"],10.5);
    }else{
-    spawnBurst(cx,cy,38,["#fde047","#38bdf8","#ffffff"],10);
+    B(38,["#fde047","#38bdf8","#ffffff"],10);
    }
   },340);
  }
@@ -10650,6 +10685,22 @@ $("#play").addEventListener("contextmenu",e=>{
  }
 });
 
+
+/* fix: "this unit gets X, and if ..., it gets Y" / "[Stand] this unit, and it gets" — "it" = this unit when nothing was chosen */
+(function(){const _pa=parseAbility;const pick=/^(choose|search|call|reveal|look|itTo|retire|top|bind|soulIn|moveIt|stand|rest|lock|unlock|imprison|token|guardian|superior)/i;
+ parseAbility=function(l){const a=_pa.apply(this,arguments);
+  try{if(a&&a.steps&&!a.__itfix){a.__itfix=1;let seenThis=false,seenPick=false;
+   for(const st of a.steps){if(!st)continue;if(st.who==="this")seenThis=true;
+     else if(st.who==="it"&&(st.t==="buff"||st.t==="drive")){if(seenThis&&!seenPick)st.who="this"}
+     else if(pick.test(st.t))seenPick=true;}}}catch(e){}
+  return a}})();
+
+/* dim persistent ambient FX (Final Rush flames, Drajeweled corners) when a dialog or drive/damage reveal is open */
+(function(){const upd=()=>{const m=document.getElementById("pmodal"),r=document.getElementById("reveal");
+ const open=(m&&!m.hidden&&m.innerHTML.trim()!=="")||(r&&!r.hidden&&r.offsetParent!==null);
+ document.body.classList.toggle("fx-quiet",!!open)};
+ const go=()=>{const mo=new MutationObserver(upd);for(const id of["pmodal","reveal"]){const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:["hidden","class","style"],childList:true})}upd()};
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go()})();
 </script>
 </body>
 </html>
