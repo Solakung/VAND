@@ -473,118 +473,150 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 }
 #cutin .ci-t{font-size:clamp(22px,5.2vw,38px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 18px var(--ci-ln,#fbbf24)}
 #cutin .ci-s{font-size:clamp(12px,2.4vw,15px);font-weight:600;color:#fef3c7;margin-top:2px;letter-spacing:.04em;text-shadow:0 1px 4px #000}
-/* =====================  v32: 3-STEP CINEMATIC ANIME SUMMON CUT-IN  ===================== */
+/* =====================  v33: 2.5D ACE SUMMON CUT-IN (G3 VANGUARD & G4 STRIDE)  ===================== */
 #cutin.summon-mode{
  pointer-events:auto;cursor:pointer;
- background:radial-gradient(circle at 50% 50%,rgba(6,10,24,.58),rgba(2,4,12,.92));
- backdrop-filter:blur(4px);
- perspective:1200px;
+ background:radial-gradient(circle at 50% 48%,rgba(8,14,30,.68),rgba(2,4,12,.95));
+ backdrop-filter:blur(5px);
+ perspective:1300px;
+ overflow:hidden;
 }
 .sm-impact{
- position:absolute;inset:0;pointer-events:none;z-index:20;
- background:#fff;opacity:0;mix-blend-mode:overlay;
- animation:smImpactFlash .34s ease-out .22s forwards;
+ position:absolute;inset:0;pointer-events:none;z-index:25;
+ background:#fff;opacity:0;
+ animation:smImpactFlash .32s ease-out .34s forwards;
+}
+#cutin.is-stride .sm-impact{
+ background:radial-gradient(circle at 50% 50%,#fff 0%,#e879f9 45%,#38bdf8 100%);
 }
 @keyframes smImpactFlash{
- 0%{opacity:0}18%{opacity:.95}50%{opacity:.45}100%{opacity:0}
+ 0%{opacity:0}18%{opacity:.95}48%{opacity:.35}100%{opacity:0}
 }
+/* Shot 1: 3D Magic Circle / Stride Vortex */
 .sm-circle-3d{
- position:absolute;left:50%;top:54%;width:min(540px,88vw);aspect-ratio:1;
- transform:translate(-50%,-50%) rotateX(66deg) scale(.18);
- color:var(--sm-ln,#fbbf24);opacity:0;pointer-events:none;z-index:1;
- filter:drop-shadow(0 0 26px var(--sm-gl,rgba(251,191,36,.85)));
- animation:smCircleOpen 1.65s cubic-bezier(.16,1,.3,1) forwards;
+ position:absolute;left:50%;top:52%;width:min(620px,94vw);aspect-ratio:1;
+ transform:translate(-50%,-50%) rotateX(64deg) scale(.12);
+ color:var(--sm-ln,#fbbf24);opacity:0;pointer-events:none;z-index:2;
+ filter:drop-shadow(0 0 30px var(--sm-gl,rgba(251,191,36,.9)));
+ animation:smCircleOpen 1.85s cubic-bezier(.16,1,.3,1) forwards;
 }
-.sm-circle-3d svg{width:100%;height:100%;animation:smCircleSpin 6s linear infinite}
+.sm-circle-3d svg{width:100%;height:100%;animation:smCircleSpin 5s linear infinite}
+#cutin.is-stride .sm-circle-3d svg{animation:smCircleSpin 2.6s linear infinite}
 @keyframes smCircleOpen{
- 0%{opacity:0;transform:translate(-50%,-50%) rotateX(66deg) scale(.15)}
- 16%{opacity:.95;transform:translate(-50%,-50%) rotateX(66deg) scale(1.06)}
- 80%{opacity:.8;transform:translate(-50%,-50%) rotateX(66deg) scale(1)}
- 100%{opacity:0;transform:translate(-50%,-50%) rotateX(66deg) scale(1.22)}
+ 0%{opacity:0;transform:translate(-50%,-50%) rotateX(64deg) scale(.1)}
+ 16%{opacity:1;transform:translate(-50%,-50%) rotateX(64deg) scale(1.08)}
+ 76%{opacity:.78;transform:translate(-50%,-50%) rotateX(64deg) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-50%) rotateX(64deg) scale(1.25)}
 }
 @keyframes smCircleSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
-.sm-wrap{
- position:relative;z-index:5;width:112%;padding:clamp(14px,2.8vh,26px) clamp(18px,5vw,60px);
- transform:rotate(-2.4deg);
- background:linear-gradient(95deg,transparent 0%,var(--sm-a,#0f172a) 14%,var(--sm-b,#1e293b) 50%,var(--sm-a,#0f172a) 86%,transparent 100%);
- border-top:2.5px solid var(--sm-ln,#fbbf24);border-bottom:2.5px solid var(--sm-ln,#fbbf24);
- box-shadow:0 0 70px var(--sm-gl,rgba(251,191,36,.65)),inset 0 0 44px rgba(0,0,0,.6);
- display:flex;align-items:center;justify-content:center;gap:clamp(16px,3.4vw,38px);
- overflow:hidden;opacity:0;
- animation:smBand 1.48s cubic-bezier(.16,1,.3,1) .18s forwards;
-}
-.sm-wrap::before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 3px,transparent 3px 16px);
-}
-.sm-rune{
- position:absolute;left:22%;top:50%;width:clamp(190px,28vw,320px);aspect-ratio:1;
- transform:translate(-50%,-50%);color:var(--sm-ln,#fbbf24);opacity:.3;
- pointer-events:none;animation:lbSpin 14s linear infinite;
-}
-.sm-art{
- position:relative;z-index:3;width:clamp(116px,17vw,176px);aspect-ratio:63/88;
- border-radius:11px;overflow:hidden;flex:0 0 auto;
- border:2.5px solid var(--sm-ln,#fbbf24);
- box-shadow:0 16px 42px rgba(0,0,0,.9),0 0 36px var(--sm-gl,rgba(251,191,36,.85));
+/* Shot 2: Full-Bleed 2.5D Borderless Ace Art Reveal */
+.sm-ace-stage{
+ position:absolute;inset:0;z-index:4;pointer-events:none;
+ display:flex;align-items:center;justify-content:center;
  opacity:0;
- animation:smCardSlam 1.45s cubic-bezier(.16,1,.3,1) .2s forwards;
+ animation:smAceStageIn 1.48s cubic-bezier(.16,1,.3,1) .34s forwards;
 }
-.sm-art img{width:100%;height:100%;object-fit:cover;display:block}
-.sm-art::after{
+.sm-ace-aura{
+ position:absolute;width:min(680px,96vw);height:min(680px,96vh);border-radius:50%;
+ background:radial-gradient(circle,var(--sm-gl,rgba(251,191,36,.65)) 0%,var(--sm-b,rgba(30,41,59,.45)) 38%,transparent 70%);
+ filter:blur(26px);opacity:.9;
+ animation:smAuraPulse .9s ease-in-out infinite alternate;
+}
+@keyframes smAuraPulse{from{transform:scale(.95);opacity:.78}to{transform:scale(1.08);opacity:1}}
+.sm-ace-art{
+ position:relative;width:min(540px,86vw);height:min(76vh,640px);
+ overflow:hidden;border-radius:18px;
+ -webkit-mask-image:radial-gradient(ellipse 72% 76% at 50% 46%,#000 56%,rgba(0,0,0,.6) 76%,transparent 98%);
+ mask-image:radial-gradient(ellipse 72% 76% at 50% 46%,#000 56%,rgba(0,0,0,.6) 76%,transparent 98%);
+ filter:drop-shadow(0 0 38px var(--sm-gl,rgba(251,191,36,.9)));
+ animation:smArtPush 1.42s cubic-bezier(.16,1,.3,1) .34s forwards;
+}
+.sm-ace-art img{
+ width:100%;height:100%;object-fit:cover;object-position:50% 22%;
+ transform:scale(1.42);display:block;
+}
+.sm-ace-art::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.65) 48%,rgba(255,230,150,.35) 56%,transparent 75%);
- transform:translateX(-130%);
- animation:vfxSheen .68s ease-out .42s forwards;
+ background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.68) 48%,rgba(255,235,160,.36) 56%,transparent 74%);
+ transform:translateX(-135%);
+ animation:vfxSheen .75s ease-out .5s forwards;
 }
-.sm-info{
- position:relative;z-index:3;text-align:left;max-width:min(560px,62vw);
- display:flex;flex-direction:column;gap:5px;opacity:0;
- animation:smTextIn 1.38s cubic-bezier(.16,1,.3,1) .28s forwards;
+@keyframes smAceStageIn{
+ 0%{opacity:0}
+ 10%{opacity:1}
+ 78%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:scale(.55)}
+}
+@keyframes smArtPush{
+ 0%{transform:scale(1.38) translateY(24px) rotateY(-12deg);filter:brightness(2.1) drop-shadow(0 0 42px var(--sm-gl))}
+ 18%{transform:scale(.98) translateY(0) rotateY(2deg);filter:brightness(1.22) drop-shadow(0 0 36px var(--sm-gl))}
+ 76%{transform:scale(1.08) translateY(-6px) rotateY(0deg);filter:brightness(1.05) drop-shadow(0 0 34px var(--sm-gl))}
+ 100%{transform:scale(.7) translateY(0);filter:brightness(1.5)}
+}
+
+/* Dramatic Diagonal Name & Chant Ribbon */
+.sm-banner{
+ position:absolute;left:-4%;right:-4%;bottom:clamp(44px,9vh,88px);z-index:8;
+ padding:clamp(10px,1.9vh,18px) clamp(24px,6vw,74px);
+ transform:rotate(-2.2deg);
+ background:linear-gradient(95deg,transparent 0%,var(--sm-a,#0f172a) 12%,var(--sm-b,#1e293b) 50%,var(--sm-a,#0f172a) 88%,transparent 100%);
+ border-top:2.5px solid var(--sm-ln,#fbbf24);border-bottom:2.5px solid var(--sm-ln,#fbbf24);
+ box-shadow:0 0 60px var(--sm-gl,rgba(251,191,36,.65)),inset 0 0 32px rgba(0,0,0,.6);
+ display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;
+ opacity:0;pointer-events:none;
+ animation:smBannerSlide 1.38s cubic-bezier(.16,1,.3,1) .38s forwards;
+}
+.sm-banner::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 24%,rgba(255,255,255,.28) 48%,transparent 66%);
+ transform:translateX(-120%);animation:vfxSheen .78s ease-out .52s forwards;
+}
+@keyframes smBannerSlide{
+ 0%{opacity:0;transform:translateX(-16%) rotate(-2.2deg) scaleY(.72)}
+ 14%{opacity:1;transform:translateX(0) rotate(-2.2deg) scaleY(1.03)}
+ 80%{opacity:1;transform:translateX(0) rotate(-2.2deg) scaleY(1)}
+ 100%{opacity:0;transform:translateX(14%) rotate(-2.2deg) scaleY(.92)}
 }
 .sm-tag{
- display:inline-block;align-self:flex-start;padding:2px 11px;border-radius:99px;
- font-size:clamp(10px,1.5vw,12.5px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;
- background:var(--sm-ln,#fbbf24);color:#090d16;box-shadow:0 0 16px var(--sm-gl,rgba(251,191,36,.8));
+ display:inline-block;padding:2px 12px;border-radius:99px;
+ font-size:clamp(10px,1.4vw,12.5px);font-weight:900;letter-spacing:.18em;text-transform:uppercase;
+ background:var(--sm-ln,#fbbf24);color:#090d16;box-shadow:0 0 16px var(--sm-gl,rgba(251,191,36,.85));
 }
 .sm-chant{
- font-size:clamp(12px,2vw,16.5px);font-style:italic;font-weight:700;color:#fef3c7;
- text-shadow:0 2px 8px rgba(0,0,0,.92);line-height:1.3;
+ font-size:clamp(12px,1.9vw,16px);font-style:italic;font-weight:700;color:#fef3c7;
+ text-shadow:0 2px 8px rgba(0,0,0,.95);line-height:1.25;max-width:min(680px,88vw);
 }
 .sm-name{
- font-size:clamp(19px,3.5vw,34px);font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.1;
- text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 24px var(--sm-ln,#fbbf24);
+ font-size:clamp(20px,3.6vw,36px);font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.08;
+ text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 26px var(--sm-ln,#fbbf24);
 }
-.sm-sub{font-size:clamp(11px,1.6vw,13px);color:#cbd5e1;font-weight:600}
+.sm-sub{font-size:clamp(11px,1.5vw,13px);color:#cbd5e1;font-weight:600}
+
+/* Shot 3: Card Shrink & Slam directly onto (VC) */
+.sm-slam-card{
+ position:fixed;left:50%;top:50%;z-index:12;
+ width:clamp(120px,17vw,176px);aspect-ratio:63/88;
+ border-radius:10px;overflow:hidden;pointer-events:none;
+ border:2.5px solid var(--sm-ln,#fbbf24);
+ box-shadow:0 16px 46px rgba(0,0,0,.9),0 0 38px var(--sm-gl,rgba(251,191,36,.95));
+ opacity:0;transform:translate(-50%,-50%) scale(1.65);
+ transition:left .32s cubic-bezier(.16,1,.3,1),top .32s cubic-bezier(.16,1,.3,1),transform .32s cubic-bezier(.16,1,.3,1),opacity .18s ease-out;
+}
+.sm-slam-card img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-slam-card.show{opacity:1;transform:translate(-50%,-50%) scale(1.22)}
+.sm-slam-card.land{
+ left:var(--tx,50%)!important;top:var(--ty,62%)!important;
+ transform:translate(-50%,-50%) scale(.46)!important;
+ opacity:0;
+}
 .sm-skip{
- position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;
- font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.08em;pointer-events:none;
-}
-@keyframes smBand{
- 0%{opacity:0;transform:translateX(-18%) rotate(-2.4deg) scaleY(.7)}
- 14%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1.04)}
- 84%{opacity:1;transform:translateX(0) rotate(-2.4deg) scaleY(1)}
- 100%{opacity:0;transform:translateX(12%) rotate(-2.4deg) scaleY(.95)}
-}
-@keyframes smCardSlam{
- 0%{opacity:0;transform:scale(2.1) translateY(-40px) rotateY(-26deg);filter:brightness(2.2)}
- 16%{opacity:1;transform:scale(.94) translateY(3px) rotateY(4deg);filter:brightness(1.35)}
- 26%{opacity:1;transform:scale(1.03) translateY(0) rotateY(0deg);filter:brightness(1.08)}
- 84%{opacity:1;transform:scale(1) translateY(0) rotateY(0deg);filter:brightness(1)}
- 100%{opacity:0;transform:scale(.94) translateX(18px)}
-}
-@keyframes smTextIn{
- 0%{opacity:0;transform:translateX(36px)}
- 18%{opacity:1;transform:translateX(0)}
- 84%{opacity:1;transform:translateX(0)}
- 100%{opacity:0;transform:translateX(22px)}
+ position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:14;
+ font-size:11px;color:rgba(255,255,255,.52);letter-spacing:.08em;pointer-events:none;
 }
 @media(max-width:600px){
- .sm-wrap{flex-direction:column;text-align:center;gap:10px;padding:14px 16px}
- .sm-info{align-items:center;text-align:center;max-width:92vw}
- .sm-tag{align-self:center}
- .sm-art{width:108px}
+ .sm-ace-art{width:92vw;height:66vh}
+ .sm-banner{bottom:38px;padding:10px 18px}
 }
 
 @keyframes ciSlide{
@@ -7805,10 +7837,15 @@ const SFX=(()=>{
   hit(){tone(125,42,.22,"sawtooth",.16);noise(.14,340,.12)},
   trigger(){[587,740,880,1175].forEach((f,i)=>tone(f,f*1.03,.2,"sine",.09,i*.055))},
   epic(){[440,554,659,880,1109].forEach((f,i)=>tone(f,f,.45,"triangle",.08,i*.05))},
-  summon(){
-   noise(.24,900,.09,0);tone(160,640,.24,"sine",.08,0);
-   tone(120,34,.36,"sawtooth",.17,.22);tone(78,28,.42,"sine",.2,.22);noise(.18,520,.14,.22);
-   [523,659,784,1046,1318].forEach((f,i)=>tone(f,f*1.01,.48,"triangle",.065,.26+i*.045));
+  summon(isStride=false){
+   noise(.32,820,.1,0);tone(140,isStride?880:620,.32,"sine",.09,0);
+   if(isStride){[392,523,659,784].forEach((f,i)=>tone(f,f*1.12,.22,"sine",.06,i*.07))}
+   tone(125,32,.4,"sawtooth",.18,.34);tone(82,26,.46,"sine",.22,.34);noise(.22,480,.15,.34);
+   const notes=isStride?[587,740,880,1175,1480,1760]:[523,659,784,1046,1318];
+   notes.forEach((f,i)=>tone(f,f*1.01,.52,"triangle",.068,.38+i*.045));
+  },
+  slam(){
+   tone(110,28,.28,"sawtooth",.19,0);tone(68,24,.34,"sine",.22,0);noise(.16,380,.14,0);
   },
   turn(){tone(440,587,.12,"sine",.06)},
   flip(){noise(.1,2800,.08);tone(360,620,.14,"sine",.06)}
@@ -7876,46 +7913,77 @@ const NAT_SM={
  "Stoicheia":["#052e16","#15803d","#4ade80","rgba(74,222,128,.7)"],
  "Lyrical Monasterio":["#500724","#be185d","#f472b6","rgba(244,114,182,.75)"]
 };
+let smTimers=[];
+function clearSmTimers(){while(smTimers.length)clearTimeout(smTimers.pop())}
 function showSummonCutin(u,tag="RIDE!",fromNet=false){
  if(!u||!G||G.quit)return;
  const c=cd(u);if(!c)return;
+ const isStride=!!c.isG||/STRIDE/i.test(tag);
+ const isAce=(c.grade||0)>=3||isStride;
+ const hit=KEY_CHANTS.find(([re])=>re.test(c.name));
+ const stKey=hit?hit[2]:(isStride?"stride":null);
+ if(!isAce){showCutin(tag,c.name,stKey||"persona",fromNet);return}
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"summon",no:u.no,tag});
  const el=$("#cutin");if(!el)return;
- const hit=KEY_CHANTS.find(([re])=>re.test(c.name));
+ clearSmTimers();clearTimeout(ciTimer);
  const chant=hit?hit[1]:(c.body[c.body.length-1]&&!/^\[/.test(c.body[c.body.length-1])?c.body[c.body.length-1]:"");
- const stKey=hit?hit[2]:null;
  const pal=(stKey&&CI_STYLE[stKey])||(c.nation&&NAT_SM[c.nation])||CI_STYLE.persona;
  const[a,b,ln,gl]=pal;
  const img=IMG[u.no];
+ const w=whereIs(u);
+ const owner=w?w.s:G.turn;
  el.classList.add("summon-mode");
+ el.classList.toggle("is-stride",isStride);
  el.hidden=false;
  el.innerHTML=`<div class="sm-impact"></div>
  <div class="sm-circle-3d" style="--sm-ln:${ln};--sm-gl:${gl}">
   <svg viewBox="0 0 200 200" aria-hidden="true">
-   <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="12 6"/>
-   <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+   <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="12 6"/>
+   <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".82"/>
    <polygon points="100,12 176,144 24,144" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
    <polygon points="100,188 24,56 176,56" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
-   <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+   <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5"/>
   </svg>
  </div>
- <div class="sm-wrap" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
-  <svg class="sm-rune" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="10 6"/><polygon points="100,14 174,143 26,143" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/><polygon points="100,186 26,57 174,57" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/></svg>
-  ${img?`<div class="sm-art"><img src="${img}" alt="${esc(c.name)}"></div>`:""}
-  <div class="sm-info">
-   <span class="sm-tag">${esc(tag)}</span>
-   ${chant?`<div class="sm-chant">“${esc(chant)}”</div>`:""}
-   <div class="sm-name">${esc(c.name)}</div>
-   <div class="sm-sub">G${c.grade??"-"} · ${esc(c.nation||"Nationless")}${c.power?` · Power ${c.power.toLocaleString()}`:""}</div>
-  </div>
+ <div class="sm-ace-stage" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
+  <div class="sm-ace-aura"></div>
+  ${img?`<div class="sm-ace-art"><img src="${img}" alt="${esc(c.name)}"></div>`:""}
  </div>
+ <div class="sm-banner" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
+  <span class="sm-tag">${esc(tag)}</span>
+  ${chant?`<div class="sm-chant">“${esc(chant)}”</div>`:""}
+  <div class="sm-name">${esc(c.name)}</div>
+  <div class="sm-sub">${isStride?"G-UNIT · ":""}G${c.grade??"-"} · ${esc(c.nation||"Nationless")}${c.power?` · Power ${c.power.toLocaleString()}`:""}</div>
+ </div>
+ ${img?`<div class="sm-slam-card" id="smSlamCard" style="--sm-ln:${ln};--sm-gl:${gl}"><img src="${img}" alt=""></div>`:""}
  <div class="sm-skip">คลิกเพื่อข้าม</div>`;
- try{SFX.summon()}catch(_){}
- try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic(c.nation||"",c.name||"",ln)}catch(_){}
- const close=()=>{el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode");el.onclick=null};
+ try{SFX.summon(isStride)}catch(_){}
+ try{if(typeof VFX!=="undefined"&&VFX.summonCinematic)VFX.summonCinematic(c.nation||"",c.name||"",ln,isStride)}catch(_){}
+ const close=()=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null};
  el.onclick=close;
- clearTimeout(ciTimer);
- ciTimer=setTimeout(close,Math.round(1680*Math.max(.75,speedMult())));
+ // Shot 3: Shrink & Slam onto summoning player's (VC)
+ smTimers.push(setTimeout(()=>{
+  const sc=$("#smSlamCard");
+  if(!sc||el.hidden)return;
+  const pt=(typeof VFX!=="undefined"&&VFX.cellCenter)?VFX.cellCenter(owner,"VC"):{x:window.innerWidth*0.5,y:window.innerHeight*0.62};
+  sc.style.setProperty("--tx",pt.x+"px");
+  sc.style.setProperty("--ty",pt.y+"px");
+  sc.classList.add("show");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add("land")));
+ },1480));
+ smTimers.push(setTimeout(()=>{
+  if(el.hidden)return;
+  try{SFX.slam()}catch(_){}
+  try{
+   if(typeof VFX!=="undefined"){
+    const pt=VFX.cellCenter(owner,"VC");
+    VFX.spawnBurst(pt.x,pt.y,30,[ln,"#ffffff","#fde047"],9.5);
+    VFX.addRing(pt.x,pt.y,115,ln,4);
+    VFX.camShake("sm");
+   }
+  }catch(_){}
+ },1760));
+ ciTimer=setTimeout(close,1920);
 }
 
 function showArchFX(type,opts={},fromNet=false){
@@ -9615,50 +9683,57 @@ const VFX=(()=>{
   }
  }
  window.addEventListener("resize",()=>{if(cv){ctx=null;ensure()}});
- function summonCinematic(nation,cardName,col){
+ function summonCinematic(nation,cardName,col,isStride=false){
   ensure();
   const w=window.innerWidth,h=window.innerHeight,cx=w*0.5,cy=h*0.5;
   const c=col||NAT_COL[nation]||"#fde047";
-  addRune(cx,cy,Math.min(w,h)*0.24,c,0.75);
-  addRing(cx,cy,Math.min(w,h)*0.34,c,3);
+  addRune(cx,cy,Math.min(w,h)*0.26,c,0.85);
+  addRing(cx,cy,Math.min(w,h)*0.36,c,3.5);
+  if(isStride)addRing(cx,cy,Math.min(w,h)*0.22,"#e879f9",3);
   setTimeout(()=>{
    if(!isPlayActive())return;
-   addFlash("#ffffff",0.45);
-   camShake("lg");
-   addSpeedlines(cx,cy,c,28);
-   addRing(cx,cy,Math.min(w,h)*0.48,c,4.5);
-   if(/Masques/i.test(cardName)){
-    addSlash(cx,cy,w*0.42,-28,"#dc2626");addSlash(cx,cy,w*0.42,28,"#9333ea");
-    spawnBurst(cx,cy,38,["#dc2626","#9333ea","#fde047","#ffffff"],11);
+   addFlash("#ffffff",isStride?0.55:0.42);
+   camShake(isStride||/Masques/i.test(cardName)?"ultra":"lg");
+   addSpeedlines(cx,cy,c,isStride?38:28);
+   addRing(cx,cy,Math.min(w,h)*0.52,c,5);
+   if(isStride){
+    addRing(cx,cy,Math.min(w,h)*0.38,"#e879f9",4);
+    addBeam(cx,0,cx,h,"#c084fc",34);
+    addBolt(cx-240,cy-150,cx+240,cy+150,"#fde047");
+    addBolt(cx+240,cy-150,cx-240,cy+150,"#38bdf8");
+    spawnBurst(cx,cy,52,["#c084fc","#fde047","#38bdf8","#e879f9","#ffffff"],12);
+   }else if(/Masques/i.test(cardName)){
+    addSlash(cx,cy,w*0.44,-28,"#dc2626");addSlash(cx,cy,w*0.44,28,"#9333ea");
+    spawnBurst(cx,cy,44,["#dc2626","#9333ea","#fde047","#ffffff"],11.5);
    }else if(/Drajeweled/i.test(cardName)){
-    spawnBurst(cx,cy,42,["#ef4444","#3b82f6","#22c55e","#eab308","#c084fc"],11);
-    addBolt(cx-180,cy-120,cx+180,cy+120,"#c084fc");
+    spawnBurst(cx,cy,48,["#ef4444","#3b82f6","#22c55e","#eab308","#c084fc"],11.5);
+    addBolt(cx-200,cy-130,cx+200,cy+130,"#c084fc");
    }else if(nation==="Dragon Empire"){
-    addBeam(cx-w*0.24,h,cx-w*0.18,0,"#f97316",26);
-    addBeam(cx+w*0.24,h,cx+w*0.18,0,"#ef4444",26);
-    addSlash(cx,cy,w*0.38,-22,"#fb923c");
-    spawnBurst(cx,cy,40,["#f97316","#ef4444","#fde047","#ffffff"],11);
+    addBeam(cx-w*0.24,h,cx-w*0.18,0,"#f97316",28);
+    addBeam(cx+w*0.24,h,cx+w*0.18,0,"#ef4444",28);
+    addSlash(cx,cy,w*0.4,-22,"#fb923c");
+    spawnBurst(cx,cy,44,["#f97316","#ef4444","#fde047","#ffffff"],11);
    }else if(nation==="Dark States"){
     addBolt(cx-220,cy-160,cx,cy,"#a855f7");addBolt(cx+220,cy-160,cx,cy,"#ec4899");
-    spawnBurst(cx,cy,38,["#a855f7","#c084fc","#ec4899","#ffffff"],10);
+    spawnBurst(cx,cy,42,["#a855f7","#c084fc","#ec4899","#ffffff"],10.5);
    }else if(nation==="Keter Sanctuary"){
     addBeam(cx,0,cx,h,"#fde047",36);
     addBolt(cx,0,cx,cy,"#fef08a");
-    spawnBurst(cx,cy,42,["#fde047","#facc15","#ffffff","#38bdf8"],11);
+    spawnBurst(cx,cy,46,["#fde047","#facc15","#ffffff","#38bdf8"],11);
    }else if(nation==="Brandt Gate"){
-    addBeam(0,cy,w,cy,"#38bdf8",14);
-    addRing(cx,cy,Math.min(w,h)*0.32,"#22d3ee",3.5);
-    spawnBurst(cx,cy,36,["#38bdf8","#22d3ee","#818cf8","#ffffff"],10);
+    addBeam(0,cy,w,cy,"#38bdf8",16);
+    addRing(cx,cy,Math.min(w,h)*0.34,"#22d3ee",3.5);
+    spawnBurst(cx,cy,40,["#38bdf8","#22d3ee","#818cf8","#ffffff"],10.5);
    }else if(nation==="Stoicheia"){
-    addRing(cx,cy,Math.min(w,h)*0.4,"#34d399",3.5);
-    spawnBurst(cx,cy,42,["#34d399","#4ade80","#fde047","#bbf7d0"],9.5);
+    addRing(cx,cy,Math.min(w,h)*0.42,"#34d399",3.5);
+    spawnBurst(cx,cy,46,["#34d399","#4ade80","#fde047","#bbf7d0"],10);
    }else if(nation==="Lyrical Monasterio"){
-    addBeam(0,0,cx,cy,"#f472b6",24);addBeam(w,0,cx,cy,"#fde047",24);
-    spawnBurst(cx,cy,42,["#f472b6","#f9a8d4","#fde047","#ffffff"],10);
+    addBeam(0,0,cx,cy,"#f472b6",26);addBeam(w,0,cx,cy,"#fde047",26);
+    spawnBurst(cx,cy,46,["#f472b6","#f9a8d4","#fde047","#ffffff"],10.5);
    }else{
-    spawnBurst(cx,cy,36,["#fde047","#38bdf8","#ffffff"],10);
+    spawnBurst(cx,cy,38,["#fde047","#38bdf8","#ffffff"],10);
    }
-  },220);
+  },340);
  }
  return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX};
 })();
