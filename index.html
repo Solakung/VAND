@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22D-Series%20Deck%20Lab%22%2C%20%22short_name%22%3A%20%22D-Lab%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%231b1f3a%22%2C%20%22theme_color%22%3A%20%22%231b1f3a%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A//www.w3.org/2000/svg%2527%2520viewBox%253D%25270%25200%252096%252096%2527%253E%253Crect%2520width%253D%252796%2527%2520height%253D%252796%2527%2520rx%253D%252718%2527%2520fill%253D%2527%25231b1f3a%2527/%253E%253Ctext%2520x%253D%252748%2527%2520y%253D%252762%2527%2520font-size%253D%252744%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527%2523f2c14e%2527%2520font-family%253D%2527sans-serif%2527%2520font-weight%253D%2527700%2527%253ED%253C/text%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D">
 <meta name="theme-color" content="#1b1f3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>D-Series Deck Lab</title>
@@ -2542,6 +2545,25 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 #dlModal .mbox{max-width:760px;width:100%;max-height:90dvh;gap:10px}
 #dlModal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
 
+/* Auto-Update Toast Banner */
+#updToast{
+ position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+ z-index:40;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:99px;
+ background:rgba(15,23,42,.96);border:1.5px solid #4fd1c5;color:#f8fafc;
+ box-shadow:0 10px 30px rgba(0,0,0,.75),0 0 18px rgba(79,209,197,.4);
+ font-size:12.5px;font-weight:700;max-width:92vw;
+}
+#updToast button{
+ padding:4px 12px;border-radius:99px;background:#4fd1c5;color:#041e1b;border:0;font-weight:900;font-size:12px;white-space:nowrap;
+}
+.boss-diff{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.boss-diff button{
+ padding:7px 8px;border-radius:8px;font-size:12.5px;font-weight:800;
+ background:var(--panel2);border:1.5px solid var(--line);color:var(--mute);
+}
+.boss-diff button.on{border-color:#38bdf8;color:#fff;background:rgba(14,116,144,.38)}
+.boss-diff button.on.hard{border-color:#f97316;color:#fde047;background:rgba(154,52,18,.48);box-shadow:0 0 14px rgba(249,115,22,.35)}
+
 /* Mobile Polish (Topbar Scroll, Touch Targets, Compact Guard VS) */
 @media(max-width:919px){
  #pbar{
@@ -2580,6 +2602,7 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
     <button id="lbYtMute" title="เปิด/ปิดเสียงเพลง OP">🔇 เสียง</button>
     <button id="lbYtNext" title="สุ่มเปลี่ยน OP ภาค D">⏭️ สุ่ม OP</button>
     <button id="lbYtTog" title="สลับพื้นหลัง OP / ดาวเครย์">🎬 OP: เปิด</button>
+    <button id="lbUpdateBtn" title="เช็กและโหลดอัปเดตเวอร์ชันล่าสุด (แก้แคชค้างบนมือถือ)">🔄 อัปเดต</button>
    </div>
   </div>
   <div class="lb-main">
@@ -3058,7 +3081,7 @@ function renderLobby(){
  const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
  if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${cov&&cov.nation?esc(cov.nation):"สุ่มการ์ดเอซ"}</span>${dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}">🏆 ${dSt.w}W-${dSt.l}L</span>`:""}`;
  const cs=$("#lbCardStat"),is=$("#lbImgStat");
- if(cs)cs.textContent=CARDS.length?`ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบ (ครบถึง D-BT13)`:"";
+ if(cs)cs.textContent=CARDS.length?`ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบ (ครบถึง D-BT13) · ${APP_VER}`:APP_VER;
  if(is){const n=Object.keys(imgBlobs).length;is.textContent=n?`รูปการ์ดพร้อมใช้ ${n.toLocaleString()} ใบ`:"กำลังโหลดรูปการ์ด…"}
 }
 function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();loadLobbyOP(false)}
@@ -4850,7 +4873,7 @@ function end(w,why){
    save();renderDeck();renderLobby();
   }
   if(G.cfg.boss&&w===0){
-   const bw=lsGet("vg.bossWins",{});bw[G.cfg.boss.id]=(bw[G.cfg.boss.id]||0)+1;lsSet("vg.bossWins",bw);
+   const bw=lsGet("vg.bossWins",{});const wk=G.cfg.boss.winKey||G.cfg.boss.id;bw[wk]=(bw[wk]||0)+1;lsSet("vg.bossWins",bw);
   }
  }catch(_){}
  const c=G.cancel,n=G.next;G.cancel=null;G.next=null;G.mode=null;G.manual=null;if(c)c();if(n)n();render();
@@ -8557,6 +8580,12 @@ function buildSetup(){
  <label>เด็คของคุณ<select id="stMy">${opt(myDef)}</select></label>
  <label id="stOpWrap">เด็คอีกฝั่ง<select id="stOp">${opt(opDef)}</select></label>
  <div id="bossWrap" hidden style="display:flex;flex-direction:column;gap:8px">
+  <label>ระดับความยากบอส
+   <div class="boss-diff" id="bossDiff">
+    <button type="button" data-diff="normal" class="on">🟢 Normal (เด็คกล่อง SD/TD)</button>
+    <button type="button" data-diff="hard">🔥 Hard (เมต้า D-BT13 จัดเต็ม)</button>
+   </div>
+  </label>
   <label>เลือกบอสที่ต้องการท้าดวล<select id="stBoss"></select></label>
   <div id="bossCard" class="boss-card"></div>
  </div>
@@ -8586,24 +8615,121 @@ function buildSetup(){
  };
  syncBgmInput();
  const BOSS_LIST=[
-  {id:"yuyu",name:"ยูยุ คนโด",set:"D-SD01",ace:"Nirvana",bgm:"5VBErIeKovc",theme:"dragon",quote:"สายสัมพันธ์แห่งเปลวเพลิง — overDress! มาสู้กันให้เต็มที่เลย!"},
-  {id:"danji",name:"ดันจิ โมโมยามะ",set:"D-SD02",ace:"Bruce",bgm:"VCO143uRj-4",theme:"dark",quote:"เข้ามาเลย! เดี๋ยวฉันจะโชว์ Final Rush ของจริงให้ดูเอง!"},
-  {id:"tohya",name:"โทยะ เอบาตะ",set:"D-SD03",ace:"Bastion",bgm:"spe2fiA2UuU",theme:"keter",quote:"ความพ่ายแพ้ไม่ใช่ทางเลือกของฉัน จงรับคมดาบแห่ง Bastion ไปซะ!"},
-  {id:"mirei",name:"มิเรย์ มินาเอะ",set:"D-SD06",ace:"Bavsargra",bgm:"TrnD4l0OrxM",theme:"dragon",quote:"สัมผัสได้ถึงจิตวิญญาณของคุณแล้วค่ะ... จงสวมใส่อาวุธแห่งทวยเทพ!"},
-  {id:"urara",name:"อุราระ ฮาเนยามะ",set:"D-TD01",ace:"Lianorn",bgm:"U_pZfxZRZi0",theme:"stoicheia",quote:"มาบรรเลงท่วงทำนองแห่งการต่อสู้ไปด้วยกันนะคะ!"},
-  {id:"michiru",name:"มิจิรุ ฮาซามะ",set:"D-TD02",ace:"Drajeweled",bgm:"RQadBPr6GJY",theme:"dark",quote:"น่าสนใจดีนี่... มาดูกันว่านายจะทนพลังอัญมณีทั้งสี่ของ Drajeweled ได้แค่ไหน!"},
-  {id:"raika",name:"ไรกะ โคชิบะ",set:"D-TD03",ace:"Youthberk",bgm:"KmolxaZhG48",theme:"keter",quote:"ถ้าไม่จริงจังก็ถอยไปซะ! ฉันจะทะลายฟ้าด้วย RevolDress!"}
+  {id:"yuyu",name:"ยูยุ คนโด",set:"D-SD01",nation:"Dragon Empire",ace:"Nirvana",hardAce:"Nirvana Jheva (XoverDress)",bgm:"5VBErIeKovc",theme:"dragon",
+   quote:"สายสัมพันธ์แห่งเปลวเพลิง — overDress! มาสู้กันให้เต็มที่เลย!",
+   hardQuote:"เปลวเพลิงแห่งคำอธิษฐานจะไม่มอดดับ! จงรับพลัง XoverDress ของ Nirvana Jheva ไปซะ!",
+   hardRide:[/Sunrise Egg/i,/Blaze Maiden, Rino/i,/Blaze Maiden, Reiyu/i,/Nirvana Jheva/i],
+   hardCore:[[/Nirvana Jheva/i,3],[/^Trickstar$/i,4],[/Stravairina/i,4],[/Garou Vairina/i,3],[/Mirrors Vairina/i,3],[/Bram Vairina/i,3],[/Vairina Esperaridea/i,2],[/Aparajea/i,3],[/Prayer Dragon/i,4]]},
+  {id:"danji",name:"ดันจิ โมโมยามะ",set:"D-SD02",nation:"Dark States",ace:"Bruce",hardAce:"Viamance Bruce (Final Burst)",bgm:"VCO143uRj-4",theme:"dark",
+   quote:"เข้ามาเลย! เดี๋ยวฉันจะโชว์ Final Rush ของจริงให้ดูเอง!",
+   hardQuote:"เร่งเครื่องทะลุขีดจำกัด! เตรียมรับมือ Final Burst ของ Viamance Bruce ให้ดีล่ะ!",
+   hardRide:[/Bad.*Steve/i,/Anger.*Richard/i,/Innocent.*Matt/i,/Viamance.*Bruce/i],
+   hardCore:[[/Viamance.*Bruce/i,3],[/Unrivaled.*Bruce/i,2],[/Diabolos Boys, Eden/i,4],[/Brainwash Swirler/i,4],[/Diabolos Jetbacker, Lenard/i,3],[/Diabolos Girls, Julian/i,3],[/Diabolos Madonne, Meagan/i,3],[/Hellblast Full Dive/i,2],[/Diabolos/i,5]]},
+  {id:"tohya",name:"โทยะ เอบาตะ",set:"D-SD03",nation:"Keter Sanctuary",ace:"Bastion",hardAce:"Bastion Accord & Prime",bgm:"spe2fiA2UuU",theme:"keter",
+   quote:"ความพ่ายแพ้ไม่ใช่ทางเลือกของฉัน จงรับคมดาบแห่ง Bastion ไปซะ!",
+   hardQuote:"ด้วยเกียรติแห่งอัศวินทุกนาย... จงประจักษ์แก่คมดาบไร้พ่ายของ Bastion Accord!",
+   hardRide:[/Rugos/i,/Fort/i,/Gurgant/i,/Bastion Accord/i],
+   hardCore:[[/Bastion Accord/i,3],[/Bastion Prime/i,3],[/Grandeur Edge Dragon/i,4],[/Alden/i,4],[/Rafluke/i,3],[/Dark Strain Dragon/i,3],[/Skylizen/i,3],[/Form Up, O Chosen Knights/i,2]]},
+  {id:"mirei",name:"มิเรย์ มินาเอะ",set:"D-SD06",nation:"Dragon Empire",ace:"Bavsargra",hardAce:"Bavsargra (Full Deity Arms)",bgm:"TrnD4l0OrxM",theme:"dragon",
+   quote:"สัมผัสได้ถึงจิตวิญญาณของคุณแล้วค่ะ... จงสวมใส่อาวุธแห่งทวยเทพ!",
+   hardQuote:"เปลวไฟแห่งการปิดผนึกจะโอบล้อมสนามนี้ไว้... ขอเชิญรับมือ Bavsargra แบบเต็มกำลังค่ะ!",
+   hardRide:[null,null,null,/Bavsargra/i],
+   hardCore:[[/Bavsargra/i,3],[/Trickmoon/i,4],[/Sealed Blaze Sword, Prithivih/i,3],[/Sealed Blaze Shield, Swayanbhu/i,3],[/Sealed Blaze Axe, Twashtar/i,2],[/Sealed Blaze Spear, Aadhitya/i,2],[/Sealed Blaze Maiden, Cindi/i,4],[/Sealed Blaze Dragon/i,6]]},
+  {id:"urara",name:"อุราระ ฮาเนยามะ",set:"D-TD01",nation:"Stoicheia",ace:"Lianorn",hardAce:"Lianorn Vivace (Resonance)",bgm:"U_pZfxZRZi0",theme:"stoicheia",
+   quote:"มาบรรเลงท่วงทำนองแห่งการต่อสู้ไปด้วยกันนะคะ!",
+   hardQuote:"เสียงประสานแห่งมวลบุปผาถึงจุดไคลแมกซ์แล้วค่ะ! Lianorn Vivace ออกโรง!",
+   hardRide:[null,null,null,/Lianorn Vivace|Lianorn/i],
+   hardCore:[[/Lianorn Vivace/i,3],[/Lianorn/i,3],[/Resonance Dragon/i,4],[/Inlet Pulse Dragon/i,3],[/Roise|Roscia/i,3],[/Spiritual Body Condensation/i,2],[/Sylvan Horned Beast/i,4],[/Marching/i,4]]},
+  {id:"michiru",name:"มิจิรุ ฮาซามะ",set:"D-TD02",nation:"Dark States",ace:"Drajeweled",hardAce:"Drajeweled Ignis & Masques",bgm:"RQadBPr6GJY",theme:"dark",
+   quote:"น่าสนใจดีนี่... มาดูกันว่านายจะทนพลังอัญมณีทั้งสี่ของ Drajeweled ได้แค่ไหน!",
+   hardQuote:"เกรดทั้งสี่จงหลอมรวมเป็นหนึ่ง... พลังของนายจะเหลือ 1 ต่อหน้า Drajeweled Ignis!",
+   hardRide:[null,null,null,/Demonic Jewel Dragon, Drajeweled/i],
+   hardCore:[[/Drajeweled Ignis/i,4],[/Drajeweled Masques/i,2],[/Demonic Jewel Dragon, Drajeweled/i,2],[/Rockargour/i,4],[/Zamuug/i,4],[/Falcate Performer/i,4],[/Brainwash Swirler/i,3],[/Noctursio/i,3],[/Empousa/i,3]]},
+  {id:"raika",name:"ไรกะ โคชิบะ",set:"D-TD03",nation:"Keter Sanctuary",ace:"Youthberk",hardAce:"Youthberk RevolForm: Full Blast",bgm:"KmolxaZhG48",theme:"keter",
+   quote:"ถ้าไม่จริงจังก็ถอยไปซะ! ฉันจะทะลายฟ้าด้วย RevolDress!",
+   hardQuote:"พายุ เปลวเพลิง และสายฟ้า — รวมเป็นหนึ่งเดียว! RevolForm: Full Blast!",
+   hardRide:[null,null,null,/Youthberk.*Skyfall Arms/i],
+   hardCore:[[/Youthberk.*Skyfall Arms/i,3],[/RevolForm: Full Blast/i,4],[/RevolForm: Tempest/i,3],[/RevolForm: Gust/i,3],[/RevolForm: Zest/i,2],[/Fergosa/i,4],[/Schnitzel/i,4],[/Sequana/i,3],[/Wayward Therapy Angel/i,2]]}
  ].filter(b=>CARDS.some(c=>c.set===b.set));
+ let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
  const sb=$("#stBoss");
- if(sb){
-  sb.innerHTML=BOSS_LIST.map((b,i)=>`<option value="${i}">${esc(b.name)} (${esc(b.ace)})${bw[b.id]?` · 🏆 ชนะแล้ว ×${bw[b.id]}`:""}</option>`).join("");
-  const paintBoss=()=>{
-   const b=BOSS_LIST[+sb.value]||BOSS_LIST[0];if(!b)return;
-   const bc=$("#bossCard"),aceC=CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
-   if(bc)bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>👑 ${esc(b.name)} · ${esc(b.ace)}${bw[b.id]?` (ชนะแล้ว ×${bw[b.id]})`:""}</b><small>“${esc(b.quote)}”</small></div>`;
+ const paintBossList=()=>{
+  if(!sb)return;
+  const cur=sb.value||"0";
+  sb.innerHTML=BOSS_LIST.map((b,i)=>{
+   const wKey=bossDiff==="hard"?b.id+"_hard":b.id;
+   const aceTxt=bossDiff==="hard"?b.hardAce:b.ace;
+   return `<option value="${i}">${esc(b.name)} (${esc(aceTxt)})${bw[wKey]?` · 🏆 ชนะแล้ว ×${bw[wKey]}`:""}</option>`;
+  }).join("");
+  sb.value=cur;
+  paintBoss();
+ };
+ const paintBoss=()=>{
+  if(!sb)return;
+  const b=BOSS_LIST[+sb.value]||BOSS_LIST[0];if(!b)return;
+  const bc=$("#bossCard");
+  const isH=bossDiff==="hard";
+  const wKey=isH?b.id+"_hard":b.id;
+  const hardRe=b.hardCore&&b.hardCore[0]?b.hardCore[0][0]:null;
+  const aceC=(isH&&hardRe&&CARDS.find(c=>hardRe.test(c.name)))||CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
+  if(bc)bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${isH?"🔥 [HARD]":"👑"} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
+ };
+ if(sb){sb.onchange=paintBoss;paintBossList()}
+ document.querySelectorAll("#bossDiff button").forEach(btn=>{
+  btn.onclick=()=>{
+   bossDiff=btn.dataset.diff;
+   document.querySelectorAll("#bossDiff button").forEach(x=>{x.classList.toggle("on",x===btn);x.classList.toggle("hard",x===btn&&bossDiff==="hard")});
+   paintBossList();
   };
-  sb.onchange=paintBoss;paintBoss();
+ });
+ function makeBossHardDeck(b){
+  const base=makePreset(b.set);
+  const d={name:`${b.name} [HARD]`,main:{},ride:{},g:{},ace:null};
+  const usedNames={};
+  const add=(z,c,q)=>{
+   if(!c||q<=0)return;
+   const lim=(c.regalis||c.trig==="Over")?1:nameLimit(c);
+   const have=usedNames[c.name]||0;
+   const can=Math.min(q,lim-have);
+   if(can<=0)return;
+   if(z==="main"){const curM=Object.values(d.main).reduce((a,v)=>a+v,0);if(curM>=46)return;const take=Math.min(can,46-curM);if(take<=0)return;d.main[c.no]=(d.main[c.no]||0)+take;usedNames[c.name]=have+take;return}
+   d[z][c.no]=(d[z][c.no]||0)+can;usedNames[c.name]=have+can;
+  };
+  // 1. Ride Deck (G0, G1, G2, G3)
+  const baseRides=Object.keys(base.ride||{}).map(no=>BY[no]).filter(Boolean).sort((a,b2)=>(a.grade||0)-(b2.grade||0));
+  for(let g=0;g<=3;g++){
+   const re=b.hardRide&&b.hardRide[g];
+   const pick=(re&&CARDS.find(c=>re.test(c.name)&&c.grade===g&&!c.isG))||baseRides.find(c=>c.grade===g);
+   if(pick)add("ride",pick,1);
+  }
+  // 2. Triggers (16 total: 1 Over, 4 Heal, 8 Critical, 3 Front/Draw from nation)
+  const natCards=CARDS.filter(c=>c.nation===b.nation&&!c.isG);
+  const ov=natCards.find(c=>c.trig==="Over")||CARDS.find(c=>c.trig==="Over");
+  if(ov)add("main",ov,1);
+  const heals=natCards.filter(c=>c.trig==="Heal");
+  let hNeed=4;for(const c of heals){if(hNeed<=0)break;const t=Math.min(4,hNeed);add("main",c,t);hNeed-=t}
+  const crits=natCards.filter(c=>c.trig==="Critical");
+  let cNeed=8;for(const c of crits){if(cNeed<=0)break;const t=Math.min(4,cNeed);add("main",c,t);cNeed-=t}
+  const fds=natCards.filter(c=>c.trig==="Front"||c.trig==="Draw");
+  let fdNeed=3;for(const c of fds){if(fdNeed<=0)break;const t=Math.min(3,fdNeed);add("main",c,t);fdNeed-=t}
+  // 3. Sentinels (4 total)
+  const sents=natCards.filter(c=>c.sentinel&&!c.regalis);
+  let sNeed=4;for(const c of sents){if(sNeed<=0)break;const t=Math.min(4,sNeed);add("main",c,t);sNeed-=t}
+  // 4. Hard Core Meta Cards
+  for(const[re,q]of(b.hardCore||[])){
+   const matches=CARDS.filter(c=>re.test(c.name)&&!c.isG&&!c.trig&&(c.nation===b.nation||!c.nation));
+   let need=q;
+   for(const c of matches){if(need<=0)break;const before=usedNames[c.name]||0;add("main",c,need);need-=((usedNames[c.name]||0)-before)}
+  }
+  // 5. Fill remaining slots to 46 with strong RRR/RR units from the same nation
+  const fillers=natCards.filter(c=>!c.trig&&!c.sentinel&&!c.regalis&&c.type==="Normal Unit"&&(c.grade===1||c.grade===2))
+   .sort((a,b2)=>((b2.rarity==="RRR"?3:b2.rarity==="RR"?2:1)-(a.rarity==="RRR"?3:a.rarity==="RR"?2:1)));
+  for(const c of fillers){
+   if(Object.values(d.main).reduce((a,v)=>a+v,0)>=46)break;
+   add("main",c,3);
+  }
+  return d;
  }
  const syncModeUI=()=>{
   const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG,isB=m==="boss";
@@ -8687,9 +8813,10 @@ function buildSetup(){
   if(mode==="boss"){
    const b=BOSS_LIST[+($("#stBoss").value||0)]||BOSS_LIST[0];
    if(!b){$("#stErr").textContent="ไม่พบข้อมูลเด็คบอส";return}
-   const pd=makePreset(b.set);
+   const isH=bossDiff==="hard";
+   const pd=isH?makeBossHardDeck(b):makePreset(b.set);
    if(!pd){$("#stErr").textContent="โหลดเด็คบอสไม่สำเร็จ";return}
-   opDeck=pd;bossObj=b;
+   opDeck=pd;bossObj={...b,hard:isH,winKey:isH?b.id+"_hard":b.id,quote:isH?b.hardQuote:b.quote,name:isH?`${b.name} [HARD]`:b.name};
    if(b.theme)applyTheme(b.theme);
   }
   if(!opDeck||cntOf(opDeck)<10){$("#stErr").textContent="เด็คอีกฝั่งต้องมีการ์ดอย่างน้อย 10 ใบ";return}
@@ -10047,6 +10174,40 @@ async function exportDeckImage(){
  flash("สร้างภาพลิสต์เด็คเรียบร้อย!");
 }
 $("#expImg").onclick=exportDeckImage;
+
+/* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
+const APP_VER="v35";
+function forceReloadApp(){
+ const url=new URL(location.href);
+ url.searchParams.set("v",Date.now());
+ location.replace(url.toString());
+}
+async function checkAppUpdate(manual=false){
+ if(!location.protocol.startsWith("http")){
+  if(manual)flash(`เวอร์ชันปัจจุบัน: ${APP_VER} (โหมดออฟไลน์)`);
+  return;
+ }
+ try{
+  const res=await fetch("./index.html?chk="+Date.now(),{cache:"no-store"});
+  if(!res.ok){if(manual)forceReloadApp();return}
+  const txt=await res.text();
+  const m=txt.match(/const APP_VER="([^"]+)"/);
+  const remoteVer=m?m[1]:null;
+  if(remoteVer&&remoteVer!==APP_VER){
+   let t=$("#updToast");
+   if(!t){t=document.createElement("div");t.id="updToast";document.body.appendChild(t)}
+   t.innerHTML=`<span>✨ พบอัปเดตใหม่ (${esc(remoteVer)})!</span><button id="updGo">อัปเดตเลย</button>`;
+   $("#updGo").onclick=forceReloadApp;
+   if(manual)forceReloadApp();
+  }else if(manual){
+   flash(`เป็นเวอร์ชันล่าสุดแล้ว (${APP_VER}) — กำลังรีโหลดล้างแคช…`);
+   setTimeout(forceReloadApp,500);
+  }
+ }catch(e){if(manual)forceReloadApp()}
+}
+const lbUpd=$("#lbUpdateBtn");
+if(lbUpd)lbUpd.onclick=()=>checkAppUpdate(true);
+setTimeout(()=>checkAppUpdate(false),2500);
 
 /* Desktop Hotkeys (Space = primary next phase, 1-9 = select hand card, Right-Click card = Zoom) */
 document.addEventListener("keydown",e=>{
