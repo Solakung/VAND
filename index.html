@@ -2961,7 +2961,7 @@ const save=()=>lsSet("vg.state",S);
 const total=z=>Object.values(D()[z]).reduce((a,b)=>a+b,0);
 function nameCount(name){let n=0;for(const z of["main","ride"])for(const[no,k]of Object.entries(D()[z])){if((BY[no]||{}).name===name)n+=k}return n}
 const NUMWORD={four:4,five:5,six:6,eight:8,ten:10,twelve:12,sixteen:16};
-function nameLimit(c){for(const l of c.body){const m=l.match(/You may have up to (\w+) "/i);if(m)return NUMWORD[m[1].toLowerCase()]||parseInt(m[1],10)||4}return 4}
+function nameLimit(c){for(const l of c.body){if(/You may only have one "/i.test(l))return 1;const m=l.match(/You may have up to (\w+) "/i);if(m)return NUMWORD[m[1].toLowerCase()]||parseInt(m[1],10)||4}return 4}
 function addCard(no,d){
  const c=BY[no];if(!c)return;let z=zone;
  const dk=D();const cur=dk[z][no]||0;let nv=cur+d;
@@ -6422,6 +6422,22 @@ async function playOrder(s,u,alchB,fromZone){
  const idx=P[fz].indexOf(u);if(idx>=0)P[fz].splice(idx,1);P.ordersPlayed++;P.order.push(u);resetUnit(u);
  log(`${SIDE[s]}เล่นออเดอร์ ${c.name}${fz!=="hand"?" (จาก"+ZN[fz]+")":""}`);render();
  const ctx={s,u,where:"Order",ev:"order",noAsk:true,fromZone:fz};
+ if(c.name==="Elementaria Sanctitude"){
+  const oppVC=G.p[1-s].c.VC;
+  const free=!!oppVC&&(unitDrive(oppVC)>=3||cd(oppVC).body.some(l=>/Triple Drive/i.test(l)));
+  let paid=true;
+  if(vgGrade(s)>3){log(`${c.name}: แวนการ์ดต้องเกรด 3 หรือต่ำกว่า`);paid=false}
+  else if(!free){
+   if(!P.hand.length){log(`${c.name}: ไม่มีการ์ดบนมือสำหรับทิ้งเป็นคอสต์`);paid=false}
+   else{
+    const dCard=G.cfg.bots[s]?botDiscard(s,P.hand):await chooseHandCard(s,"Elementaria Sanctitude: ทิ้งการ์ดจากมือ 1 ใบ",false,P.hand);
+    if(dCard&&dCard!=="back"){moveCard(dCard,"drop");await fire("discarded",s,dCard,{where:"Drop"})}else paid=false;
+   }
+  }else log(`${c.name}: แวนการ์ดอีกฝ่ายมี Triple Drive! เล่นได้ฟรีไม่ต้องทิ้งมือ`);
+  if(paid&&G.battle&&G.battle.tg){G.battle.tg.nohit=true;try{await VOICE.playWait("pg")}catch(_){}log(`${c.name}: ${cd(G.battle.tg).name} ไม่โดนโจมตีจนจบแบทเทิลนี้!`)}
+  moveCard(u,"exile");log(`${c.name}: Remove ออกจากเกม`);
+  await fire("orderput",s,u,{where:"Order"});render();return;
+ }
  let ab=a;
  if(c.regalis){if(P.regalisUsed){log(`${c.name}: ใช้ Regalis Piece ไปแล้วในเกมนี้ จึงไม่มีผล`);ab=null}else P.regalisUsed=true}
  if(ab&&alchB){const b2=orderAbility(cd(alchB));if(b2){moveCard(alchB,"removed");P.alch=true;ctx.alch=true;ab=mergeOrders(ab,b2);
@@ -6650,7 +6666,10 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;log(`${cd(x).name} +${pw}`)}}}
  if(t==="Over"&&fromDrive&&!G.over){
   const ae=c.body.find(l=>/^Additional Effect/i.test(l))||"";
-  if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`)}}else if(/Dragveda/i.test(c.name)){if(P.c.VC){P.c.VC.rest=false;log(`Over Additional: สแตนด์แวนการ์ด ${cd(P.c.VC).name}!`)}}
+  if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`)}}
+  else if(/Valnout/i.test(c.name)){const rgs=units(s).filter(([k])=>k!=="VC");if(rgs.length){const x=bot?(rgs.find(([,y])=>y.rest)||rgs[0])[1]:(rgs.length===1?rgs[0][1]:await chooseUnit(s,"Over Additional (Valnout): เลือกเรียร์การ์ดที่ต้องการสแตนด์และ +10,000",rgs));if(x){x.rest=false;x.stoodByEff=true;x.pw+=10000;log(`Over Additional (Valnout): สแตนด์ ${cd(x).name} และ +10,000!`)}}}
+  else if(/Idosfaro/i.test(c.name)){const x=await pick("Over Additional (Idosfaro): เลือกยูนิตที่ได้คริติคอล +1");if(x){x.cr+=1;log(`Over Additional (Idosfaro): ${cd(x).name} คริติคอล +1!`)}if(P.drop.length){const dPick=bot?P.drop[P.drop.length-1]:(P.drop.length===1?P.drop[0]:await chooseHandCard(s,"Over Additional (Idosfaro): เลือกการ์ด 1 ใบจากดรอปขึ้นมือ",false,P.drop));if(dPick&&dPick!=="back"){moveCard(dPick,"hand");log(`Over Additional (Idosfaro): เก็บ ${cd(dPick).name} จากดรอปขึ้นมือ!`)}}}
+  else if(/Dragveda/i.test(c.name)){if(P.c.VC){P.c.VC.rest=false;log(`Over Additional: สแตนด์แวนการ์ด ${cd(P.c.VC).name}!`)}}
   else if(/Gallmageheld/i.test(c.name)){P.fightVgPow=(P.fightVgPow||0)+10000;P.fightVgCrit=(P.fightVgCrit||0)+1;log("Over Additional: แวนการ์ดของคุณ +10000 / คริติคอล +1 ตลอดเกมในเทิร์นของคุณ!")}
   else if(/Eldobreath/i.test(c.name)){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=unitPower(x);x.cr+=unitCrit(x)}log("Over Additional: ยูนิตแถวหน้าทั้งหมด พลังและคริติคอล x2 จนจบเทิร์น!")}
   else if(/Amartinoa/i.test(c.name)){P.rgDrive=true;log("Over Additional: เทิร์นนี้เรียร์การ์ดโจมตีไดรฟ์เช็คได้ด้วย!")}
@@ -11683,7 +11702,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v49";
+const APP_VER="v50";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
