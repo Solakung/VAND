@@ -4750,7 +4750,9 @@ function parseStep0(c,opt,s){
  if(/^your opponent imprisons the top card of their deck in your Prison face up$/i.test(s))return{t:"oppTopToPrison"};
  if(/^puts it into their hand$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^call a (Shadow Army|Plant|Momokke) token to a \(RC\) in the same column as this unit$/i.test(s)){const mm=s.match(/call a (Shadow Army|Plant|Momokke)/i);return{t:"token",kind:mm[1],n:1}}
- if(/^choose (?:up to )?(one|two) cards? instead of one$/i.test(s))return{t:"noop"};
+ if(/^choose (?:up to )?(one|two)(?: cards?)? instead of one$/i.test(s))return{t:"noop"};
+ if(/^(?:until end of turn, )?this unit is also regarded as having the same card name as the card this unit rode upon$/i.test(s))return{t:"copyRodeName"};
+ if(/^you cannot ride until end of turn$/i.test(s))return{t:"cantRideTurn"};
  if(/^for every two cards in your damage zone$/i.test(s))return{t:"noop"};
  if(/^choose one of your rear-guards in the same column as this unit$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",col:true};
  if(/^(?:it|this unit) gets ?\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i.test(s)){const mm=s.match(/\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?/i);return{t:"buff",who:"this",stats:[["power",+mm[1]-+mm[2]]],per:null,dur:mm[3]?(/turn/i.test(mm[3])?"turn":"battle"):null}}
@@ -5535,7 +5537,7 @@ function condSync(c,ctx){
   case"baseGE":return P.order.filter(x=>raceHas(x,"Base")).length>=c.n;
   case"attachedThisTurn":return!!P.attachedThisTurn;
   case"frontRgLE":return units(s).filter(x=>x[0]!=="VC"&&FRONT.includes(x[0])).length<=c.n;
-  case"rodeFromNameTurn":return P.rodeFromName===c.s;
+  case"rodeFromNameTurn":return P.rodeFromName===c.s||(Array.isArray(P.rodeFromNames)&&P.rodeFromNames.includes(c.s));
   case"vgOnlyClan":return!!P.c.VC&&hasOnlyClan(P.c.VC,c.cl);
   case"vgGradeOnlyClan":return!!P.c.VC&&vgGrade(s)>=c.g&&hasOnlyClan(P.c.VC,c.cl);
   case"vgHasOnlyClan":return!!P.c.VC&&cd(P.c.VC).name.includes(c.s)&&hasOnlyClan(P.c.VC,c.cl);
@@ -5810,7 +5812,7 @@ function remind(s,u,kind,where){
   if(!/^\[(AUTO|CONT)\]/.test(l))continue;
   const a=parseAbility(l);if(!a)continue;
   if(a.kind==="AUTO"&&(a.evOK||!re.test(l)))continue;
-  if(a.kind==="CONT"&&(parseCont(l)||/Sentinel|can only be ridden|cannot be ridden/i.test(l)||!(kind==="placeRC"||kind==="placeVC")))continue;
+  if(a.kind==="CONT"&&(parseCont(l)||/Sentinel|can only be ridden|cannot be ridden|also becomes a Persona Ride|regarded as persona ride too/i.test(l)||!(kind==="placeRC"||kind==="placeVC")))continue;
   if(a.zones&&where&&!a.zones.includes(where))continue;
   if(!G.rem.some(r=>r.text===l))G.rem.push({name:c.name,text:l});
  }
@@ -6564,14 +6566,14 @@ async function doRide(s,u,from,disc,opts){
  if(from==="ride"&&disc){P.hand.splice(P.hand.indexOf(disc),1);P.drop.push(disc)}
  P.soul.push(old);resetUnit(old);resetUnit(u);P.c.VC=u;if(opts.rest)u.rest=true;
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
- P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
+ P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=old.aliasName?[oc.name,old.aliasName]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}`);
  if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();await VOICE.playWait("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";await VOICE.playWait("revol");showArchFX("revol",{form:fm,side:s});showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await pause(.5);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
  await fire("rode",s,old,{where:"Soul",by:u});remind(s,old,"rodeUpon");
- await fire("place_vc",s,u,{where:"VC",k:"VC",from,old,by:opts.by||null});
+ await fire("place_vc",s,u,{where:"VC",k:"VC",from,old,by:opts.by||null,rodeFromG:oc.grade||0,rodeFromName:oc.name});
  if(opts.by==="revol")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("vgRevol",s,x,{where:"RC",k})}
  for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("vgPlaced",s,x,{where:"RC",k,vgGrade:c.grade||0})}
  for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("vgPlaced",s,x,{where:"Drop",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0})}
@@ -7428,6 +7430,7 @@ function evMatch(ev,ctx){
  if(ev.fromVgHas&&!(ctx.fromVg&&ctx.fromVg.includes(ev.fromVgHas)))return false;
  if(ev.opName&&ctx.opName!==ev.opName)return false;
  if(ev.rodeFromG!=null&&ctx.rodeFromG!==ev.rodeFromG)return false;
+ if(ev.rodeFromHas&&!(ctx.rodeFromName&&ctx.rodeFromName.includes(ev.rodeFromHas)))return false;
  if(ev.onlyBC&&ctx.k!=="BC")return false;
  if(ev.fromBack&&!ctx.fromBack)return false;
  if(ev.myTurn&&G.turn!==ctx.s)return false;
@@ -8009,7 +8012,7 @@ async function runStep(st,ctx,a){
    }
    if(ctx.where==="VC"&&!st.opp)for(const x of ctx.it){if(G.over)break;const w=whereIs(x);if(w)await fire("chosenByVg",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k})}
    return true}
-  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"})}}return true}
+  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){ctx.retiredCol=COLOF[w.k];ctx.retiredSide=w.s;log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"})}}return true}
   case"stand":{const tg=(st.who==="this"?[u]:(ctx.it||[]));for(const x of tg){const w=whereIs(x);x.rest=false;x.stoodByEff=true;if(w&&!G.over){await fire("standed",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k});for(const[k2,y]of units(w.s)){if(G.over)break;if(whereIs(y))await fire("otherStand",w.s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:w.k})}}}if(name.includes("Overlord"))showArchFX("overlord");else if(name.includes("Bastion"))showArchFX("bastion");log(`${name}: สแตนด์`);return true}
   case"rest":(ctx.it||[]).forEach(x=>{x.rest=true});return true;
   case"standAll":{const L=units(s).filter(([k,u2])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.marker||P.mk[k])&&(st.grade==null||unitGrade(u2)===st.grade));L.forEach(([k,x])=>{x.rest=false;x.stoodByEff=true});log(`${name}: สแตนด์ยูนิต${st.row==="front"?"แถวหน้า":""}`);for(const[k,x]of L){if(G.over)break;if(whereIs(x))await fire("standed",s,x,{where:k==="VC"?"VC":"RC",k})}return true}
@@ -8027,7 +8030,7 @@ async function runStep(st,ctx,a){
   case"chooseAll":{const ts=st.opp?1-s:s;ctx.it=units(ts).filter(([k])=>st.kind!=="rear-guards"||k!=="VC").map(x=>x[1]);return true}
   case"chooseOppPerSoul":{const cnt=Math.floor(P.soul.length/(st.div||4));const L=units(1-s).filter(x=>x[0]!=="VC");if(!cnt||!L.length){ctx.it=[];return true}const pick=bot?L.slice(0,cnt).map(x=>x[1]):(await chooseCards(`${name}: เลือกเรียร์การ์ดอีกฝ่ายสูงสุด ${cnt} ใบ`,L.map(x=>x[1]),cnt,true))||[];ctx.it=pick;return true}
   case"colRetireSelf":{const c0=ctx.k?COLOF[ctx.k]:null;if(c0)for(const[k2,x]of units(s).slice())if(k2!=="VC"&&COLOF[k2]===c0){moveCard(x,"drop");log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}return true}
-  case"colRetireOpp":{const refU=st.ref==="this"?ctx.u:(ctx.it&&ctx.it[0]);const w=refU?whereIs(refU):null;if(w){const oc=w.s===s?({L:"R",R:"L",C:"C"})[COLOF[w.k]]:COLOF[w.k];for(const[k2,x]of units(1-s).slice())if(k2!=="VC"&&COLOF[k2]===oc){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}}return true}
+  case"colRetireOpp":{const refU=st.ref==="this"?ctx.u:(ctx.it&&ctx.it[0]);const w=refU?whereIs(refU):null;const oc=w?(w.s===s?({L:"R",R:"L",C:"C"})[COLOF[w.k]]:COLOF[w.k]):(st.ref!=="this"?ctx.retiredCol:null);if(oc){for(const[k2,x]of units(1-s).slice())if(k2!=="VC"&&COLOF[k2]===oc){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}}return true}
   case"grantKwAll":{for(const[,x]of units(s))if(st.grade==null||unitGrade(x)===st.grade){x.kw=x.kw||{};x.kw[st.kw]=true}log(`${name}: ยูนิตเกรด ${st.grade} ทั้งหมดได้รับ "${st.kw}" จนจบเทิร์น`);return true}
   case"lookOpenRC":{const openN=5-units(1-s).filter(x=>x[0]!=="VC").length;if(openN<=0||!P.deck.length)return true;return await runStep({t:"look",n:openN,assist:true,text:st.text||`Look at ${openN} cards from top of deck`},ctx,a)}
   case"hexaorbTop":{const L=P.hand.filter(x=>cd(x).trig==="Critical"||cd(x).trig==="Front");if(!L.length)return true;const x=bot?L[0]:await chooseHandCard(s,`${name}: เลือก Critical/Front Trigger วางบนสุดของเด็ค`,false,L);if(x&&x!=="back"){moveCard(x,"deckTop");log(`${name}: วาง ${cd(x).name} ไว้บนสุดของเด็ค`)}return true}
@@ -8070,7 +8073,8 @@ async function runStep(st,ctx,a){
   case"swapWithSelf":{if(ctx.it&&ctx.it[0]){const w1=whereIs(ctx.u),w2=whereIs(ctx.it[0]);if(w1&&w2&&w1.s===w2.s&&w1.k!=="VC"&&w2.k!=="VC"){const t=P.c[w1.k];P.c[w1.k]=P.c[w2.k];P.c[w2.k]=t;queueFx(w1.s,w1.k,"swap");queueFx(w2.s,w2.k,"swap");log(`${name}: สลับตำแหน่ง ${cd(ctx.u).name} กับ ${cd(ctx.it[0]).name}`);render()}}return true}
   case"buffItPerDiffOrder":{const diff=new Set([...P.drop,...P.removed].filter(x=>!isUnit(x)).map(x=>cd(x).name)).size;const add=Math.floor(diff/(st.div||2))*(st.n||5000);if(add>0&&ctx.it)for(const x of ctx.it){x.pw+=add;log(`${name}: ${cd(x).name} +${add}`)}render();return true}
   case"getCrest":{P.crest=st.s;log(`${SIDE[s]}ได้รับ Crest: ${st.s}! (แถวหน้า +5000 ต่อ G ยูนิตที่หงายใน G โซน)`);return true}
-  case"personaRide":{draw(s,1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showCutin("PERSONA RIDE!",`${name} · จั่ว 1 / แถวหน้า +10,000`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว 1 ใบ และแถวหน้า +10000 จนจบเทิร์น`);return true}
+  case"copyRodeName":{if(P.rodeFromName&&ctx.u){ctx.u.aliasName=P.rodeFromName;log(`${name}: นับชื่อเหมือน "${P.rodeFromName}" จนจบเทิร์น`)}return true}
+  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);return true}
   case"lookResearch":{
    const n=P.order.filter(x=>raceHas(x,"Research")).length;
    if(!n||!P.deck.length){if(!bot)log(`${name}: ไม่มี Research ในโซนออเดอร์`);return true}
@@ -12210,7 +12214,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v56";
+const APP_VER="v57";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
