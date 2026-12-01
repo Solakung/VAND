@@ -4459,7 +4459,7 @@ function parseStep0(c,opt,s){
  if(/^choose up to a total of three of your or your opponent's rear-guards$/i.test(s))return{t:"choose",upto:true,n:3,opp:true,kind:"rear-guards"};
  if(/^choose one of your rear-guards with a different card name as cards in your bind zone$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
  if(/^choose one of your "([^"]+)" in the same column as that "([^"]+)"$/i.test(s)){const mm=s.match(/"([^"]+)"/);return{t:"choose",n:1,opp:false,kind:"rear-guards",name:mm[1]}}
- if(/^choose (?:up to )?(?:a|one) (?:card|trigger unit|grade 4 unit card) from your hand(?: or drop)?(?: with "[^"]+" in its card name)?(?: and reveal it)?$/i.test(s))return{t:"chooseHand",n:1};
+ if(/^choose (?:up to )?(?:a|one) card from your hand(?: and reveal it)?$/i.test(s))return{t:"chooseHand",n:1};
  if(/^choose a face up card in your damage zone$/i.test(s))return{t:"cc",n:1};
  if(/^choose any number of set orders from your order zone$/i.test(s))return{t:"chooseMyZone",upto:true,n:5,desc:"set order",zone:"order"};
  if(/^choose a "Sealed Blaze Sword, Prithivih" or "Sealed Blaze Gun, Chandra" from your \(VC\)$/i.test(s))return{t:"noop"};
@@ -4775,7 +4775,11 @@ function parseStepOld(c,opt,s){
  if((m=s.match(/^you "(.+)"$/i)))return{t:"state",s:m[1]};
  if(/^call (it|them) to (?:an open )?\(RC\)$/i.test(s))return{t:"callIt"};
  if((m=s.match(/^choose (up to )?(?:a|one) cards? with "(.+)" in its card name from your hand$/i)))return{t:"chooseHandName",upto:!!m[1],has:m[2]};
- if((m=s.match(/^ride it as \[(Stand|Rest)\]$/i)))return{t:"rideIt",rest:/rest/i.test(m[1])};
+ if((m=s.match(/^ride (?:it|that card)(?: from (?:your )?(?:hand|soul|drop|deck|bind zone))?(?: as \[(Stand|Rest)\])?$/i)))return{t:"rideIt",rest:/rest/i.test(m[1]||"")};
+ if((m=s.match(/^ride (up to )?(a|an|one) (.*?)from (?:your )?(hand|soul|drop|deck|bind zone)(?: as \[(Stand|Rest)\])?$/i))){
+  const zMap={soul:"soul",drop:"drop",hand:"hand","bind zone":"removed",deck:"deck"};
+  return{t:"rideFromZone",upto:!!m[1],desc:m[3].trim(),zone:zMap[m[4].toLowerCase()],rest:/rest/i.test(m[5]||"")};
+ }
  if(/^put this unit into your G zone face up$/i.test(s))return{t:"unstride"};
  if(/^choose a card with the \[RevolDress\] ability from your soul$/i.test(s))return{t:"chooseSoulRevol"};
  if((m=s.match(/^this unit gets \[Power\] ?\+ ?(\d+)\/drive ?\+ ?(\d+) until end of turn$/i)))return{t:"buff",who:"this",stats:[["power",+m[1]]],per:null,dur:"turn",drive:+m[2]};
@@ -7501,7 +7505,7 @@ async function callTo(s,u,from,title,only){
  if(!k||G.over)return false;
  return doCall(s,u,k,from);
 }
-const DEST={hand:"ขึ้นมือ",call:"คอลลงสนาม",callLock:"คอลแบบล็อก (คว่ำ)",scouted:"Scout เข้าฐาน",soul:"เข้าโซล",drop:"ลงดรอป",deckTop:"บนเด็ค",deckBottom:"ใต้เด็ค",removed:"ไบนด์",removedDown:"ไบนด์คว่ำหน้า",exile:"Remove ออกจากเกม",order:"เข้าโซนออเดอร์"};
+const DEST={hand:"ขึ้นมือ",call:"คอลลงสนาม",callLock:"คอลแบบล็อก (คว่ำ)",ride:"ไรด์ลง (VC) [Stand]",rideRest:"ไรด์ลง (VC) [Rest]",scouted:"Scout เข้าฐาน",soul:"เข้าโซล",drop:"ลงดรอป",deckTop:"บนเด็ค",deckBottom:"ใต้เด็ค",removed:"ไบนด์",removedDown:"ไบนด์คว่ำหน้า",exile:"Remove ออกจากเกม",order:"เข้าโซนออเดอร์"};
 
 function buildSearchFilter(text,s,u,ctx){
  const P=G.p[s],t=text.replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
@@ -7566,9 +7570,10 @@ async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
    b=>b.dataset.m==="done"?"done":b.dataset.m==="tgall"?"tgall":L.find(u=>u.id===+b.dataset.id));
   if(pick==="tgall"){showAll=!showAll;continue}
   if(!pick||pick==="done"||G.over)return;
-  const dest=await ask(`<h3>${esc(cd(pick).name)}</h3><p class="atext">${esc(text)}</p><p class="note">ส่งใบนี้ไปที่ไหน</p><div class="mrow2">${Object.entries(DEST).filter(([k])=>(k!=="call"&&k!=="callLock")||isUnit(pick)).map(([k,v])=>`<button data-m="${k}">${v}</button>`).join("")}<button data-m="zoomc" data-no="${pick.no}">ดูการ์ด</button><button data-m="back">ย้อนกลับ</button></div>`,b=>b.dataset.m);
+  const dest=await ask(`<h3>${esc(cd(pick).name)}</h3><p class="atext">${esc(text)}</p><p class="note">ส่งใบนี้ไปที่ไหน</p><div class="mrow2">${Object.entries(DEST).filter(([k])=>(k!=="call"&&k!=="callLock"&&k!=="ride"&&k!=="rideRest")||isUnit(pick)).map(([k,v])=>`<button data-m="${k}">${v}</button>`).join("")}<button data-m="zoomc" data-no="${pick.no}">ดูการ์ด</button><button data-m="back">ย้อนกลับ</button></div>`,b=>b.dataset.m);
   if(!dest||dest==="back"||G.over)continue;
   if(dest==="call"||dest==="callLock"){const P=G.p[s];const z=["deck","drop","soul","hand","removed","damage","jail"].find(z=>P[z].includes(pick))||zone;const ok=await callTo(s,pick,z);if(ok){if(dest==="callLock")lockCard(pick);if(ctx_ref){ctx_ref.it=[pick];ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick);(ctx_ref.calledCards=ctx_ref.calledCards||[]).push(pick)}}}
+  else if(dest==="ride"||dest==="rideRest"){const P=G.p[s];const z=["deck","drop","soul","hand","removed","damage","jail"].find(z=>P[z].includes(pick))||zone;await doRide(s,pick,z,null,{superior:true,rest:dest==="rideRest"});if(ctx_ref){ctx_ref.it=[P.c.VC];ctx_ref.didRide=true;ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick)}}
   else{moveCard(pick,dest);log(`${cd(pick).name} → ${DEST[dest]}`);if(ctx_ref){ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick);if(dest==="removed"||dest==="removedDown")(ctx_ref.boundCards=ctx_ref.boundCards||[]).push(pick);else(ctx_ref.putCards=ctx_ref.putCards||[]).push(pick)}if(dest==="scouted"&&!G.over)await fire("scouted",s,pick,{where:"Order"})}
   render();
  }
@@ -8103,7 +8108,24 @@ async function runStep(st,ctx,a){
    let x;if(bot)x=L[0];else x=await ask(`<h3>${esc(name)}: เลือกการ์ดจากมือ</h3><div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?`<div class="mbtn"><button data-m="none">ไม่เลือก</button></div>`:""}`,b=>b.dataset.m==="none"?"none":L.find(y=>y.id===+b.dataset.id));
    if(G.over||!x||x==="none")return false;ctx.it=[x];return true}
   case"chooseSoulRevol":{const L=P.soul.filter(x=>cd(x).body.some(l=>/^\[RevolDress\]/.test(l)));ctx.it=[];if(!L.length)return false;let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือกการ์ดจากโซล`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
-  case"rideIt":{const x=(ctx.it||[])[0];if(!x)return true;const z=["hand","soul","drop"].find(z=>P[z].includes(x));if(!z)return true;await doRide(s,x,z,null,{superior:true,by:a.text.includes("[RevolDress]")||cd(u).body.some(l=>/^\[RevolDress\]/.test(l))?"revol":null,rest:st.rest});ctx.it=[P.c.VC];return true}
+  case"rideIt":{
+   const x=(ctx.it||[])[0];if(!x)return true;
+   const z=["hand","soul","drop","deck","removed"].find(zz=>P[zz].includes(x));if(!z)return true;
+   await doRide(s,x,z,null,{superior:true,by:a.text.includes("[RevolDress]")||cd(u).body.some(l=>/^\[RevolDress\]/.test(l))?"revol":null,rest:st.rest});
+   ctx.didRide=true;ctx.it=[P.c.VC];return true}
+  case"rideFromZone":{
+   let L=P[st.zone].filter(isUnit);
+   if(st.zone==="hand")L=L.filter(x=>x!==u);
+   if(st.desc){const sf=buildSearchFilter("choose "+st.desc,s,u,ctx);if(sf.hasFilter)L=L.filter(sf.fn)}
+   if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขสำหรับไรด์ใน${ZN[st.zone]}`);return true}
+   let x;
+   if(bot)x=L.slice().sort((p,q)=>(cd(q).grade||0)-(cd(p).grade||0))[0];
+   else x=await ask(`<h3>${esc(name)}: เลือกการ์ดที่จะไรด์จาก${ZN[st.zone]}</h3>${st.desc?`<p class="note">เงื่อนไข: ${esc(st.desc)}</p>`:""}<div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?'<div class="mbtn"><button data-m="none">ไม่ไรด์</button></div>':""}`,b=>b.dataset.m==="none"?null:L.find(y=>y.id===+b.dataset.id));
+   if(x&&P[st.zone].includes(x)){
+    await doRide(s,x,st.zone,null,{superior:true,by:a.text.includes("[RevolDress]")?"revol":null,rest:st.rest});
+    ctx.didRide=true;ctx.it=[P.c.VC];
+   }
+   return true}
   case"alchReduce":P.alchRed=(P.alchRed||0)+st.n;log(`${name}: Alchemagic ครั้งต่อไปในเทิร์นนี้ ลดต้นทุนเคาน์เตอร์บลาสต์ ${st.n}`);return true;
   case"alchFreeSB":P.alchFree=true;log(`${name}: Alchemagic ครั้งต่อไปในเทิร์นนี้ ไม่ต้องจ่ายโซลบลาสต์`);return true;
   case"callIt":{const only=st.row==="bc"?["BC"]:st.row==="front"?["FL","FR"]:st.row==="back"?["BL","BC","BR"]:null;for(const x of(ctx.it||[]).slice()){if(G.over)break;const xs=sideOfCard(x),z=["hand","drop","soul","deck","removed","jail","scouted"].find(zz=>G.p[xs][zz].includes(x));if(z&&isUnit(x)){const ok=await callTo(xs,x,z,null,only);if(ok){(ctx.calledCards=ctx.calledCards||[]).push(x);if(st.rest)x.rest=true}}}return true}
@@ -11644,7 +11666,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v47";
+const APP_VER="v48";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
