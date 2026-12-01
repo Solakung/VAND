@@ -6213,7 +6213,8 @@ const VOICE={
   }catch(_){}
  },
  speakChantJa(text,opts={}){
-  if(!this.on||!this.tts||!window.speechSynthesis||!text||(G&&G.quit))return;
+  if(opts.miracle)this.playAccentSfx(true);
+  return; // ปิดเสียง TTS บทพูดร่ายเบียวๆ (คงเหลือเฉพาะข้อความคัตอิน + ซาวด์เอฟเฟกต์)
   try{
    this.stop();
    const gen=this._chantGen;
@@ -12209,7 +12210,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v55";
+const APP_VER="v56";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
