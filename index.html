@@ -4433,6 +4433,7 @@ const CONDS=[
  [/^if all of the revealed cards not named "([^"]+)" have different card names$/i,m=>({t:"revDiffNamesExcl",s:m[1]})],
  [/^if you chose "([^"]+)"$/i,m=>({t:"choseName",s:m[1]})],
  [/^if you chose (\w+) or more cards with different card names$/i,m=>({t:"choseDiffNamesGE",n:numOf(m[1])})],
+ [/^if both you and your opponent's cards were bound by this effect$/i,()=>({t:"didPrev"})],
  [/^if a trigger unit was bound$/i,()=>({t:"boundWasTrig"})],
  [/^if you have a total of (\w+) or more rear-guards with the Friend ability or Powerful ability$/i,m=>({t:"rgKwCountGE",n:numOf(m[1]),kws:["Friend","Powerful"]})],
  [/^if you have a vanguard with the (Friend|Powerful) ability(?: or (Powerful) ability)?$/i,m=>({t:"vgHasKw",kws:[m[1],m[2]].filter(Boolean)})],
@@ -5025,7 +5026,19 @@ function parseStep0(c,opt,s){
  if(/^Play Effect - /i.test(s))return{t:"noop"};
  if(/^the \[Generation Break\] abilities of units called with this ability become active/i.test(s))return{t:"noop"};
  if(/^Choose a unit card from your \(RC\) or soul$/i.test(s))return{t:"chooseMyZone",upto:false,n:1,desc:"unit",zone:"soul"};
- if(/^have "this unit get \[Power\] \+5000\/\[Critical\] \+1 until end of turn" instead of drawing a card$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000],["critical",1]],per:null,dur:"turn",opt:true};
+ if(/^"this unit get \[Power\] \+5000\/\[Critical\] \+1 until end of turn" instead of drawing a card$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000],["critical",1]],per:null,dur:"turn",opt:true};
+ if(/^choose up to two instead of one to call$/i.test(s))return{t:"noop"};
+ if(/^play up to a total of two orders$/i.test(s))return{t:"noop"};
+ if(/^You and your opponent both choose one of their \(RC\)$/i.test(s))return{t:"bothChooseRg"};
+ if(/^put each of their cards bound by this effect into their hands$/i.test(s))return{t:"noop"};
+ if(/^one or more units each in the \[overDress\] state and the \[XoverDress\] state$/i.test(s))return{t:"noop"};
+ if(/^Choose one of your units in the \[(X?)overDress\] state$/i.test(s))return{t:"choose",n:1,opp:false,kind:"units"};
+ if(/^put it on the top or bottom of (?:your|the) deck$/i.test(s))return{t:"itTopOrBot"};
+ if(/^call it to an open \(RC\) if it is a unit card$/i.test(s))return{t:"callIt",opt};
+ if(/^deal one damage! Play Effect - /i.test(s))return{t:"dealDmg",n:1};
+ if(/^1\]$/i.test(s))return{t:"noop"};
+ if(/^that "([^"]+)" gets \[Critical\] \+1 until end of turn$/i.test(s))return{t:"buff",who:"it",stats:[["critical",1]],per:null,dur:"turn"};
+ if(/^choose one of your back row rear-guards with only$/i.test(s))return{t:"choose",n:1,opp:false,row:"back",kind:"rear-guards"};
  if(/^put it into your hand if you chose a card with the same card name as your vanguard$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^call it to \(RC\) if you did not$/i.test(s))return{t:"noop"};
  if(/^call it to \(RC\) if it is a grade 2 or less card$/i.test(s))return{t:"callIt"};
@@ -5098,7 +5111,7 @@ function parseStep0(c,opt,s){
  if(/^your opponent puts all of their rear-guards in that column on the bottom of their deck in any order$/i.test(s))return{t:"colEffect",act:"bottom"};
  if(/^retire all of your rear-guards in the same column as this unit$/i.test(s))return{t:"colRetireSelf"};
  if(/^retire all of your opponent's rear-guards in the same column as (?:this|that|the chosen) unit$/i.test(s))return{t:"colRetireOpp",ref:/this/i.test(s)?"this":"it"};
- if(/^discard the top (\w+) cards? of your deck$/i.test(s)){const mm=s.match(/top (\w+)/i);return{t:"mill",n:numOf(mm[1])}}
+ if(/^discard the top (?:(\w+) )?cards? of your deck$/i.test(s)){const mm=s.match(/top (?:(\w+) )?card/i);return{t:"mill",n:mm[1]?numOf(mm[1]):1}}
  if(/^\[Stand\] all of your grade (\d) rear-guards$/i.test(s)){const mm=s.match(/grade (\d)/i);return{t:"standAll",kind:"rear-guards",grade:+mm[1]}}
  if(/^\[Stand\] all of your (?:or )?rear-guards$/i.test(s))return{t:"standAll",kind:"rear-guards"};
  if(/^all of your grade (\d) units get "(Boost|Intercept)"(?: until end of turn)?$/i.test(s)){const mm=s.match(/grade (\d) units get "(Boost|Intercept)"/i);return{t:"grantKwAll",grade:+mm[1],kw:mm[2]}}
@@ -5318,7 +5331,7 @@ function parseStepOld(c,opt,s){
  if((m=s.match(/^look at (\w+) cards? from the top of your deck$/i)))return{t:"look",n:numOf(m[1]),assist:true};
  if(/^(?:you may )?call this card to (?:an open )?\(RC\)$/i.test(c))return{t:"callSelf",opt:/^you may/i.test(c)};
  if(/^you may put this card into your soul$/i.test(c))return{t:"selfCard",to:"soul",opt:true};
- if((m=s.match(/^all of your (front row |back row )?(units|rear-guards) get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buffAll",row:m[1]?m[1].trim().split(" ")[0].toLowerCase():null,kind:m[2].toLowerCase(),n:+m[3],dur:m[4]==="turn"?"turn":"battle"};
+ if((m=s.replace(/!+$/,"").match(/^all of your (front row |back row )?(units|rear-guards) get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buffAll",row:m[1]?m[1].trim().split(" ")[0].toLowerCase():null,kind:m[2].toLowerCase(),n:+m[3],dur:m[4]==="turn"?"turn":"battle"};
  if((m=s.match(/^\[Counter-Charge (\d+)\](?: or |\/)\[Soul-Charge (\d+)\]$/i)))return{t:"choice",opts:[{t:"cc",n:+m[1]},{t:"sc",n:+m[2]}]};
  if((m=s.match(/^(this unit|it) gets drive ?([+-]) ?(\d+)(?: until end of (turn|that battle))?$/i)))return{t:"drive",who:m[1].toLowerCase()==="it"?"it":"this",n:(m[2]==="-"?-1:1)*+m[3]};
  if(/^your opponent cannot intercept until end of that battle$/i.test(s))return{t:"noIntercept"};
@@ -5504,7 +5517,7 @@ function parseAbility(line){
    let j=i+1;const INDEP=(x,idx)=>{if(/§COST/.test(x))return false;if(/^until (?:the )?end of (?:turn|that battle)$/i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;if(/^if /i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&(p.who==="this"||p.who==="vg"))||p.t==="self")};
    while(j<cl.length&&!INDEP(cl[j],j))j++;
    st.text=cl.slice(i,j).join(", ");
-   if(/§COST/.test(st.text)){r.manualRest=cl.slice(i).join(", ");r.steps.pop();break}
+   if(/§COST/.test(st.text)){st.text=st.text.replace(/§COST\d§.*/,"").trim()}
    i=j-1;continue;
   }
  }
@@ -12754,7 +12767,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v75";
+const APP_VER="v76";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
