@@ -2010,41 +2010,76 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(220deg)}
 }
 
-/* Zorga Alchemagic 2-Card Fusion */
+/* Zorga Alchemagic 2-Card Fusion (v64 Overhaul) */
+.afx-alch-bg{
+ position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 50% 48%,rgba(6,78,59,.42) 0%,rgba(59,7,100,.48) 46%,rgba(2,6,18,.82) 100%);
+ animation:afxAlchBg 1.5s ease-out forwards;
+}
+@keyframes afxAlchBg{
+ 0%{opacity:0}16%{opacity:1}78%{opacity:1}100%{opacity:0}
+}
+.afx-alch-stage{
+ position:absolute;inset:0;perspective:1100px;pointer-events:none;z-index:2;
+}
 .afx-alch-card{
- position:absolute;left:50%;top:48%;width:clamp(108px,15vw,156px);aspect-ratio:63/88;
- margin-left:calc(clamp(108px,15vw,156px) / -2);margin-top:calc(clamp(108px,15vw,156px) * 88 / 63 / -2);
- border-radius:10px;overflow:hidden;border:2px solid #34d399;
- box-shadow:0 10px 32px rgba(0,0,0,.85),0 0 26px rgba(16,185,129,.75);
- background:#0b1220;z-index:2;
+ position:absolute;left:50%;top:48%;width:clamp(112px,15.5vw,164px);aspect-ratio:63/88;
+ margin-left:calc(clamp(112px,15.5vw,164px) / -2);margin-top:calc(clamp(112px,15.5vw,164px) * 88 / 63 / -2);
+ border-radius:11px;overflow:hidden;border:2.5px solid #34d399;
+ box-shadow:0 14px 40px rgba(0,0,0,.92),0 0 34px rgba(52,211,153,.88),inset 0 0 18px rgba(110,231,183,.5);
+ background:#0b1220;z-index:2;will-change:transform,filter,opacity;
+}
+.afx-alch-card::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(120deg,transparent 24%,rgba(255,255,255,.55) 48%,transparent 72%);
+ transform:translateX(-130%);animation:vfxSheen .65s ease-out .18s forwards;
 }
 .afx-alch-card img{width:100%;height:100%;object-fit:cover;display:block}
-.afx-alch-card.left{animation:afxAlchL 1.15s cubic-bezier(.16,1,.3,1) forwards}
-.afx-alch-card.right{border-color:#c084fc;box-shadow:0 10px 32px rgba(0,0,0,.85),0 0 26px rgba(168,85,247,.75);animation:afxAlchR 1.15s cubic-bezier(.16,1,.3,1) forwards}
+.afx-alch-card.left{animation:afxAlchL 1.38s cubic-bezier(.16,1,.3,1) forwards}
+.afx-alch-card.right{
+ border-color:#c084fc;
+ box-shadow:0 14px 40px rgba(0,0,0,.92),0 0 34px rgba(192,132,252,.88),inset 0 0 18px rgba(216,180,254,.5);
+ animation:afxAlchR 1.38s cubic-bezier(.16,1,.3,1) forwards;
+}
+.afx-alch-rays{
+ position:absolute;left:50%;top:48%;width:min(680px,115vw);aspect-ratio:1;
+ transform:translate(-50%,-50%) scale(.2);border-radius:50%;pointer-events:none;z-index:1;opacity:0;
+ background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(110,231,183,.34) 0deg 6deg,transparent 6deg 15deg,rgba(192,132,252,.34) 15deg 21deg,transparent 21deg 30deg);
+ -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 70%);mask-image:radial-gradient(circle,#000 18%,transparent 70%);
+ animation:afxAlchRays 1.45s cubic-bezier(.16,1,.3,1) forwards;
+}
 .afx-alch-burst{
- position:absolute;left:50%;top:48%;width:clamp(140px,22vw,240px);aspect-ratio:1;
- transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:3;
- background:radial-gradient(circle,#fff 0%,#6ee7b7 28%,#a855f7 62%,transparent 75%);
- opacity:0;animation:afxAlchBurst 1.15s ease-out forwards;
+ position:absolute;left:50%;top:48%;width:clamp(180px,28vw,320px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:4;
+ background:radial-gradient(circle,#ffffff 0%,#a7f3d0 22%,#34d399 42%,#a855f7 66%,transparent 78%);
+ mix-blend-mode:screen;opacity:0;animation:afxAlchBurst 1.42s ease-out forwards;
 }
 @keyframes afxAlchL{
- 0%{opacity:0;transform:translateX(-150%) rotate(-18deg) scale(.88)}
- 28%{opacity:1;transform:translateX(-68%) rotate(-8deg) scale(1.04)}
- 60%{opacity:1;transform:translateX(0) rotate(6deg) scale(.92);filter:brightness(1.8)}
- 76%{opacity:0;transform:translateX(0) rotate(12deg) scale(.45);filter:brightness(2.4)}
- 100%{opacity:0;transform:scale(.3)}
+ 0%{opacity:0;transform:translate3d(-175%,16%,0) rotateY(28deg) rotate(-16deg) scale(.82)}
+ 22%{opacity:1;transform:translate3d(-78%,-4%,0) rotateY(14deg) rotate(-7deg) scale(1.06);filter:brightness(1.15)}
+ 44%{opacity:1;transform:translate3d(-52%,-14%,0) rotateY(6deg) rotate(-3deg) scale(1.08);filter:brightness(1.35)}
+ 58%{opacity:1;transform:translate3d(0,0,0) rotateY(-10deg) rotate(8deg) scale(.96);filter:brightness(2.3) saturate(1.4)}
+ 72%{opacity:0;transform:translate3d(0,0,0) rotate(18deg) scale(.32);filter:brightness(3)}
+ 100%{opacity:0;transform:scale(.2)}
 }
 @keyframes afxAlchR{
- 0%{opacity:0;transform:translateX(150%) rotate(18deg) scale(.88)}
- 28%{opacity:1;transform:translateX(68%) rotate(8deg) scale(1.04)}
- 60%{opacity:1;transform:translateX(0) rotate(-6deg) scale(.92);filter:brightness(1.8)}
- 76%{opacity:0;transform:translateX(0) rotate(-12deg) scale(.45);filter:brightness(2.4)}
- 100%{opacity:0;transform:scale(.3)}
+ 0%{opacity:0;transform:translate3d(175%,-16%,0) rotateY(-28deg) rotate(16deg) scale(.82)}
+ 22%{opacity:1;transform:translate3d(78%,4%,0) rotateY(-14deg) rotate(7deg) scale(1.06);filter:brightness(1.15)}
+ 44%{opacity:1;transform:translate3d(52%,14%,0) rotateY(-6deg) rotate(3deg) scale(1.08);filter:brightness(1.35)}
+ 58%{opacity:1;transform:translate3d(0,0,0) rotateY(10deg) rotate(-8deg) scale(.96);filter:brightness(2.3) saturate(1.4)}
+ 72%{opacity:0;transform:translate3d(0,0,0) rotate(-18deg) scale(.32);filter:brightness(3)}
+ 100%{opacity:0;transform:scale(.2)}
+}
+@keyframes afxAlchRays{
+ 0%,46%{opacity:0;transform:translate(-50%,-50%) scale(.22) rotate(0deg)}
+ 60%{opacity:.95;transform:translate(-50%,-50%) scale(1.12) rotate(42deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.45) rotate(95deg)}
 }
 @keyframes afxAlchBurst{
- 0%,50%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
- 64%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}
- 100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}
+ 0%,48%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
+ 59%{opacity:1;transform:translate(-50%,-50%) scale(1.55)}
+ 78%{opacity:.65;transform:translate(-50%,-50%) scale(1.95)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(2.45)}
 }
 
 /* Overlord Claws / Bastion Sword / Eva Blade Slash */
@@ -2921,6 +2956,30 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  .dd-skill-pop.opp{top:48px;right:8px}
 }
 
+/* =====================  v65: BOARD READABILITY, COMPACT GUARD & 2X SPEED  ===================== */
+.cell.can-atk .ch{
+ box-shadow:0 0 0 2px rgba(56,189,248,.92),0 0 18px rgba(56,189,248,.65),0 5px 14px rgba(0,0,0,.78)!important;
+ animation:canAtkPulse 1.5s ease-in-out infinite;
+}
+@keyframes canAtkPulse{
+ 0%,100%{box-shadow:0 0 0 2px rgba(56,189,248,.85),0 0 14px rgba(56,189,248,.5),0 5px 14px rgba(0,0,0,.78)}
+ 50%{box-shadow:0 0 0 2.5px rgba(125,211,252,1),0 0 24px rgba(56,189,248,.9),0 5px 14px rgba(0,0,0,.78)}
+}
+#pspeed.on{
+ background:linear-gradient(135deg,#f59e0b,#ef4444)!important;
+ color:#fff!important;border-color:#fde047!important;font-weight:900;
+ box-shadow:0 0 12px rgba(245,158,11,.55);
+}
+@media(max-width:640px){
+ .gd-zone .mrow{
+  flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+ }
+ .gd-zone .mrow .mc{
+  flex:0 0 auto;width:78px!important;min-height:60px!important;scroll-snap-align:start;
+ }
+}
+
 /* 5. Hexagonal Perfect Guard Shield */
 .vfx-pg-hex{
  position:fixed;z-index:27;pointer-events:none;
@@ -3073,6 +3132,7 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
   <button id="pbgm" title="เปิด/ปิดเพลงประกอบสนาม (BGM / เพลงธีมประจำเด็ค)">🎵 BGM</button>
   <button id="pvoice" title="ห้องอัดเสียงพากย์ & เสียงญี่ปุ่น (ชาย/หญิง)">🎙️</button>
   <button id="psfx" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+  <button id="pspeed" title="เร่งความเร็วเทิร์นบอต 2 เท่า (หรือกดค้างที่สนามตอนเทิร์นบอต)">⚡ 1x</button>
   <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩ ย้อนต้นเทิร์น</button>
   <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">สับใหม่</button>
   <button id="plogBtn">บันทึก</button>
@@ -5416,7 +5476,8 @@ function fxHold(ms){FXQ.until=Math.max(FXQ.until,performance.now()+ms)}
 function fxRelease(){FXQ.until=0;FXQ.ciUntil=0}
 async function fxWait(){const g=G;let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
 const fxK=()=>1.05*Math.max(0.75,speedMult());
-const pause=async m=>{await fxWait();if(G&&G.cfg.delay)await sleep(G.cfg.delay*(m||1))};
+let botFast=false,holdFast=false;
+const pause=async m=>{await fxWait();if(G&&G.cfg.delay){const spd=(G.cfg.bots[G.turn]&&(botFast||holdFast))?0.42:1;await sleep(G.cfg.delay*(m||1)*spd)}};
 const SIDE=["คุณ","บอต"];
 const actSide=()=>G?(isOnline()?mySide():(G.cfg.bots[G.turn]?0:G.turn)):0;
 function log(t){if(!t||!G)return;G.log.push(t);if(G.log.length>500)G.log.shift();const el=$("#plogList");if(el&&!$("#plog").hidden){el.innerHTML=G.log.slice(-100).map(x=>`<div>${esc(x)}</div>`).join("");el.scrollTop=1e9}}
@@ -6163,6 +6224,9 @@ const VOICE_CUES=[
  {k:"draw",label:"Draw Trigger!",jp:"ドロートリガー！",grp:"เช็ค & ทริกเกอร์"},
  {k:"heal",label:"Heal Trigger!",jp:"ヒールトリガー！",grp:"เช็ค & ทริกเกอร์"},
  {k:"over",label:"Over Trigger!!",jp:"オーバートリガー！",grp:"เช็ค & ทริกเกอร์"},
+ {k:"boost",label:"Boost!",jp:"ブースト！",grp:"ป้องกัน & กิมมิก"},
+ {k:"guard",label:"Guard!",jp:"ガード！",grp:"ป้องกัน & กิมมิก"},
+ {k:"intercept",label:"Intercept!",jp:"インターセプト！",grp:"ป้องกัน & กิมมิก"},
  {k:"noguard",label:"No Guard!",jp:"ノーガード！",grp:"ป้องกัน & กิมมิก"},
  {k:"pg",label:"Perfect Guard! (Sentinel)",jp:"完全ガード！",grp:"ป้องกัน & กิมมิก"},
  {k:"alch",label:"Alchemagic! (ผสานเวท)",jp:"魔合成！",grp:"ป้องกัน & กิมมิก"},
@@ -6618,6 +6682,7 @@ async function playTurn(s){
  for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
+ if(!bot)await sleep(420);
  await fireAll(s,"ridestart");if(dead())return;
  if(bot)await botRide(s);else await humanRide(s);if(dead())return;
  await strideStep(s);if(dead())return;
@@ -6917,6 +6982,33 @@ async function playOrder(s,u,alchB,fromZone){
   if(paid&&G.battle&&G.battle.tg){G.battle.tg.nohit=true;try{await VOICE.playWait("pg")}catch(_){}log(`${c.name}: ${cd(G.battle.tg).name} ไม่โดนโจมตีจนจบแบทเทิลนี้!`)}
   moveCard(u,"exile");log(`${c.name}: Remove ออกจากเกม`);
   await fire("orderput",s,u,{where:"Order"});render();return;
+ }
+ if(c.name==="Gather Upon Me, Ye Wandering Souls"&&!alchB){
+  if(!canPay([{t:"cb",n:1}],ctx)){log(`${c.name}: คอสต์ CB1 ไม่พอ`);moveCard(u,"drop");render();return}
+  await payCost([{t:"cb",n:1}],ctx);
+  const top2=P.deck.splice(0,Math.min(2,P.deck.length));
+  if(top2.length){
+   let toDrop=[];
+   if(G.cfg.bots[s]){toDrop=top2.slice()}
+   else{toDrop=await chooseCards(`${c.name}: เลือกการ์ดลงดรอป (สูงสุด 2 ใบ ที่เหลือวางบนเด็ค)`,top2,top2.length,"",{min:0,max:top2.length,varMode:true})||[]}
+   for(const x of top2){
+    if(toDrop.includes(x)){P.drop.push(x);log(`${c.name}: ส่ง ${cd(x).name} ลงดรอป`)}
+    else{P.deck.unshift(x);log(`${c.name}: วาง ${cd(x).name} ไว้บนสุดของเด็ค`)}
+   }
+  }
+  const cand=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=vgGrade(s));
+  if(cand.length){
+   const pick=G.cfg.bots[s]?[cand.sort((a,b)=>(cd(b).grade||0)-(cd(a).grade||0))[0]]:await chooseCards(`${c.name}: เลือกยูนิตจากดรอปคอลลง (RC)`,cand,1,"",{min:0,max:1,varMode:true});
+   if(pick&&pick.length){
+    const tg=pick[0];
+    const rc=G.cfg.bots[s]?(RC.find(k=>!P.c[k])||RC[0]):await pickCircle(s,`เลือกช่อง (RC) คอล ${cd(tg).name}`,RC);
+    if(rc){removeFrom(tg);await placeRC(s,tg,rc,"drop",true);log(`${c.name}: คอล ${cd(tg).name} ลง ${rc}`)}
+   }
+  }
+  if(P.order.includes(u))moveCard(u,"drop");
+  await fire("orderput",s,u,{where:"Order"});
+  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,alch:false,ordGrade:c.grade||0,ordType:c.type})}
+  render();return;
  }
  let ab=a;
  if(c.regalis){if(P.regalisUsed){log(`${c.name}: ใช้ Regalis Piece ไปแล้วในเกมนี้ จึงไม่มีผล`);ab=null}else P.regalisUsed=true}
@@ -7240,11 +7332,11 @@ async function driveCheck(s,att,idx=1,tot=1){
  if(!G.over&&!u.removed)await fire("driveReveal",s,u,{where:"Hand"});
  if(c.type==="Trigger Unit"&&!G.over){for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("drivetrig",s,x,{where:k==="VC"?"VC":"RC",k})}}
 }
-async function damageCheck(s){
+async function damageCheck(s,idx=1,tot=1){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ดาเมจเช็ค: ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ดาเมจเช็ค (${idx}/${tot}): ${c.name}`);
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
- await revealCheck(s,u,"damage",1,1);if(G.over)return;
+ await revealCheck(s,u,"damage",idx,tot);if(G.over)return;
  await applyTrigger(s,u,false,null,true);if(G.over)return;
  const wasLethal=P.damage.length+1>=maxDmg(s);
  if(!u.removed){u.down=false;P.damage.push(u);try{VFX.damageHit(s)}catch(e){}}
@@ -8853,7 +8945,7 @@ async function runAbility0(a,i,ctx){
  const stopped=a.steps.length&&!did;
  if(!G.over&&a.manualRest&&!bot&&!stopped&&!gated){
   const costStopped=a.steps.some(x=>x.t==="cost")&&!did;
-  if(!costStopped){await manualStep(name,a.manualRest.replace(/§COST\d§,?\s*/g,"[มีคอสต์เพิ่ม] "));did=true}
+  if(!costStopped){log(`ℹ️ ${name}: ${a.manualRest.replace(/§COST\d§,?\s*/g,"[คอสต์เพิ่ม] ").slice(0,120)}`);did=true}
  }
  if(did&&a.once&&i>=0)u.used[i]=G.n;
  if(G&&!G.over)sweep();
@@ -9340,9 +9432,9 @@ function showArchFX(type,opts={},fromNet=false){
  }else if(type==="alchemagic"){
   const imgA=opts.noA&&IMG[opts.noA]?`<div class="afx-alch-card left"><img src="${IMG[opts.noA]}" alt=""></div>`:"";
   const imgB=opts.noB&&IMG[opts.noB]?`<div class="afx-alch-card right"><img src="${IMG[opts.noB]}" alt=""></div>`:"";
-  wrap.innerHTML=`${imgA}${imgB}`;
+  wrap.innerHTML=`<div class="afx-alch-bg"></div><div class="afx-alch-rays"></div><div class="afx-alch-stage">${imgA}${imgB}</div><div class="afx-alch-burst"></div>`;
   if(typeof VFX!=="undefined"&&VFX.alchemagicFusion)VFX.alchemagicFusion();
-  SFX.epic();setTimeout(()=>showCutin("ALCHEMAGIC!",opts.sub||"ผสานเวทออเดอร์ 2 ใบ!","alch"),520);dur=1300;
+  SFX.epic();setTimeout(()=>showCutin("ALCHEMAGIC!",opts.sub||"ผสานเวทออเดอร์ 2 ใบ!","alch"),640);dur=1520;
  }else if(type==="eva"){
   wrap.innerHTML=opts.slash?`<div class="afx-slash" style="--sc:#38bdf8;--sy:0px;--sa:-14deg"></div>`:`<div class="afx-scan"></div>`;
   SFX.draw();dur=720;
@@ -10794,7 +10886,8 @@ function cell(s,k){
  }
  let auraCls="";
  if(u&&!u.locked&&!u.down){const pNow=unitPower(u);if(pNow>=100000000)auraCls="aura-over";else if(pNow>=50000)auraCls="aura-50k";else if(pNow>=30000)auraCls="aura-30k"}
- return `<div class="cell ${hlCell(s,k)?"hl":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(isDT?"DT":"R")}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
+ const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
+ return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(isDT?"DT":"R")}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
 function matHTML(s){
@@ -11341,6 +11434,10 @@ function bindPlay(){
  $("#fSleeve").onchange=e=>{if(e.target.files[0])saveSkin("sleeve",e.target.files[0]);e.target.value=""};
  $("#ptheme").onclick=()=>{const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);showPhaseBanner(MAT_THEMES[idx][0]==="digital"?"DIGITAL FIGHT SPACE":MAT_THEMES[idx][0].toUpperCase(),MAT_THEMES[idx][1]);log(`เปลี่ยนธีมสนามเป็น: ${MAT_THEMES[idx][1]}`);render()};
  $("#psfx").onclick=()=>{sfxOn=!sfxOn;lsSet("vg.sfx",sfxOn);syncSfxBtn();if(sfxOn)SFX.turn()};
+$("#pspeed").onclick=()=>{botFast=!botFast;const b=$("#pspeed");b.classList.toggle("on",botFast);b.textContent=botFast?"⚡ 2x":"⚡ 1x"};
+$("#pboard").addEventListener("pointerdown",e=>{if(G&&G.cfg.bots[G.turn]&&!e.target.closest(".ch,button"))holdFast=true});
+addEventListener("pointerup",()=>{holdFast=false});
+addEventListener("pointercancel",()=>{holdFast=false});
  $("#pundo").onclick=()=>{if(!G||!G.snap||!myMove())return;const st=JSON.parse(G.snap);G.p=st.p;G.laterTurn=st.laterTurn;G.log.length=Math.min(G.log.length,st.logLen);G.sel=null;G.mode=null;G.battle=null;G.rem=[];log("↩ ย้อนกลับไปยังต้นเฟสเมนของเทิร์นนี้");if(G.phase==="battle"){G.rewind=true;if(G.next)G.next()}else render()};
  $("#prestart").onclick=()=>{
   if(!G||!G.cfg)return;
@@ -12069,66 +12166,110 @@ const VFX=(()=>{
      ctx.restore();
     }else if(fx.kind==="alchemagic"){
      const cx=fx.x,cy=fx.y;
-     const maxR=Math.min(210,Math.min(w,h)*0.34);
-     const alpha=p<0.12?p/0.12:(p>0.78?Math.max(0,(1-p)/0.22):1);
-     const openP=Math.min(1,p/0.28);
-     const r=maxR*(0.35+0.65*(1-Math.pow(1-openP,3)));
+     const maxR=Math.min(255,Math.min(w,h)*0.39);
+     const alpha=p<0.12?p/0.12:(p>0.80?Math.max(0,(1-p)/0.20):1);
+     const openP=Math.min(1,p/0.24);
+     const r=maxR*(0.30+0.70*(1-Math.pow(1-openP,3)));
      ctx.save();
-     ctx.globalAlpha=alpha*0.92;
-     const mist=ctx.createRadialGradient(cx,cy,8,cx,cy,r*1.45);
-     mist.addColorStop(0,"rgba(16,185,129,0.42)");
-     mist.addColorStop(0.45,"rgba(147,51,234,0.28)");
-     mist.addColorStop(1,"rgba(0,0,0,0)");
-     ctx.fillStyle=mist;ctx.beginPath();ctx.arc(cx,cy,r*1.45,0,Math.PI*2);ctx.fill();
+     ctx.globalAlpha=alpha*0.96;
 
-     ctx.save();ctx.translate(cx,cy);ctx.rotate(p*2.6);
-     ctx.strokeStyle="#34d399";ctx.lineWidth=3;
+     // 1. Deep Necro-Alchemy Aura Mist
+     const mist=ctx.createRadialGradient(cx,cy,6,cx,cy,r*1.55);
+     mist.addColorStop(0,"rgba(167,243,208,0.48)");
+     mist.addColorStop(0.32,"rgba(16,185,129,0.34)");
+     mist.addColorStop(0.65,"rgba(147,51,234,0.28)");
+     mist.addColorStop(1,"rgba(0,0,0,0)");
+     ctx.fillStyle=mist;ctx.beginPath();ctx.arc(cx,cy,r*1.55,0,Math.PI*2);ctx.fill();
+
+     // 2. Outer Emerald Alchemy Ring + 24 Runic Ticks + 6 Orbital Nodes
+     ctx.save();ctx.translate(cx,cy);ctx.rotate(p*2.1);
+     ctx.shadowColor="#34d399";ctx.shadowBlur=18;
+     ctx.strokeStyle="#34d399";ctx.lineWidth=3.2;
      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
-     ctx.strokeStyle="#6ee7b7";ctx.lineWidth=1.4;
-     ctx.setLineDash([12,7]);ctx.beginPath();ctx.arc(0,0,r*0.88,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-     for(let j=0;j<12;j++){
-      const an=j*(Math.PI/6);
-      ctx.beginPath();ctx.moveTo(Math.cos(an)*r*0.88,Math.sin(an)*r*0.88);ctx.lineTo(Math.cos(an)*r*1.04,Math.sin(an)*r*1.04);ctx.stroke();
+     ctx.strokeStyle="#a7f3d0";ctx.lineWidth=1.5;
+     ctx.beginPath();ctx.arc(0,0,r*0.92,0,Math.PI*2);ctx.stroke();
+     ctx.setLineDash([10,6,3,6]);ctx.strokeStyle="#6ee7b7";ctx.lineWidth=1.4;
+     ctx.beginPath();ctx.arc(0,0,r*0.82,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     for(let j=0;j<24;j++){
+      const an=j*(Math.PI/12),big=j%4===0;
+      ctx.strokeStyle=big?"#ecfdf5":"#34d399";ctx.lineWidth=big?2.4:1.2;
+      ctx.beginPath();ctx.moveTo(Math.cos(an)*r*(big?0.80:0.92),Math.sin(an)*r*(big?0.80:0.92));ctx.lineTo(Math.cos(an)*r*(big?1.08:1.0),Math.sin(an)*r*(big?1.08:1.0));ctx.stroke();
+      if(big){
+       ctx.fillStyle="#ecfdf5";ctx.beginPath();ctx.arc(Math.cos(an)*r*0.96,Math.sin(an)*r*0.96,3.5,0,Math.PI*2);ctx.fill();
+      }
      }
      ctx.restore();
 
-     ctx.save();ctx.translate(cx,cy);ctx.rotate(-p*3.4);
-     ctx.strokeStyle="#c084fc";ctx.lineWidth=2.2;
+     // 3. Counter-Rotating Amethyst Hexagram & Inner Core Sigil
+     ctx.save();ctx.translate(cx,cy);ctx.rotate(-p*3.1);
+     ctx.shadowColor="#c084fc";ctx.shadowBlur=18;
+     ctx.strokeStyle="#d8b4fe";ctx.lineWidth=2.5;
      for(let tri=0;tri<2;tri++){
       ctx.beginPath();
       for(let j=0;j<3;j++){
        const an=j*(Math.PI*2/3)+(tri?Math.PI/3:0);
-       const px=Math.cos(an)*r*0.76,py=Math.sin(an)*r*0.76;
+       const px=Math.cos(an)*r*0.78,py=Math.sin(an)*r*0.78;
        if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
       }
       ctx.closePath();ctx.stroke();
      }
-     ctx.strokeStyle="#a855f7";ctx.lineWidth=1.5;
-     ctx.beginPath();ctx.arc(0,0,r*0.42,0,Math.PI*2);ctx.stroke();
+     // Inner diamond + core circle
+     ctx.strokeStyle="#34d399";ctx.lineWidth=1.8;
+     ctx.beginPath();ctx.arc(0,0,r*0.44,0,Math.PI*2);ctx.stroke();
+     ctx.strokeStyle="#f0abfc";ctx.lineWidth=1.6;
+     ctx.beginPath();
+     for(let j=0;j<8;j++){
+      const an=j*(Math.PI/4),rad=j%2===0?r*0.44:r*0.24;
+      const px=Math.cos(an)*rad,py=Math.sin(an)*rad;
+      if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+     }
+     ctx.closePath();ctx.stroke();
      ctx.restore();
 
-     if(p<0.64){
-      const sp=Math.max(0,Math.min(1,(p-0.06)/0.52));
-      const dist=r*1.25*(1-sp*sp);
-      const ang=sp*Math.PI*2.4;
-      const pts=[
-       {x:cx+Math.cos(ang)*dist,y:cy+Math.sin(ang)*dist,col:"#34d399"},
-       {x:cx+Math.cos(ang+Math.PI)*dist,y:cy+Math.sin(ang+Math.PI)*dist,col:"#c084fc"}
-      ];
-      for(const pt of pts){
-       const g=ctx.createRadialGradient(pt.x,pt.y,1,pt.x,pt.y,22);
-       g.addColorStop(0,"#ffffff");g.addColorStop(0.35,pt.col);g.addColorStop(1,"rgba(0,0,0,0)");
-       ctx.fillStyle=g;ctx.beginPath();ctx.arc(pt.x,pt.y,22,0,Math.PI*2);ctx.fill();
+     // 4. Twin Spiraling Comet Ribbons (Emerald & Amethyst) converging to fusion
+     if(p<0.62){
+      const sp=Math.max(0,Math.min(1,(p-0.04)/0.52));
+      for(let arm=0;arm<2;arm++){
+       const col=arm===0?"#34d399":"#c084fc";
+       const coreCol=arm===0?"#ecfdf5":"#fae8ff";
+       for(let t=0;t<14;t++){
+        const tp=Math.max(0,sp-t*0.024);
+        const dist=r*1.32*(1-tp*tp);
+        const ang=tp*Math.PI*3.2+(arm?Math.PI:0);
+        const px=cx+Math.cos(ang)*dist,py=cy+Math.sin(ang)*dist;
+        const sz=(1-t/14)*(t===0?26:14);
+        const g=ctx.createRadialGradient(px,py,1,px,py,sz);
+        g.addColorStop(0,coreCol);g.addColorStop(0.38,col);g.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,sz,0,Math.PI*2);ctx.fill();
+       }
       }
      }
 
-     if(!fx.burstDone&&p>=0.56){
+     // 5. Rising Spectral Wisps (Necromancy Embers)
+     for(let j=0;j<10;j++){
+      const seed=j*1.97;
+      const wp=(p*1.4+(j*0.11))%1;
+      const wx=cx+Math.sin(seed*3+p*4)*r*0.95;
+      const wy=cy+r*0.65-wp*r*1.55;
+      const wa=Math.sin(wp*Math.PI)*alpha*0.85;
+      const wCol=j%2===0?"#6ee7b7":"#d8b4fe";
+      ctx.save();ctx.globalAlpha=wa;
+      const wg=ctx.createRadialGradient(wx,wy,1,wx,wy,11);
+      wg.addColorStop(0,"#ffffff");wg.addColorStop(0.4,wCol);wg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=wg;ctx.beginPath();ctx.arc(wx,wy,11,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+     }
+
+     // 6. Fusion Impact Shockwave
+     if(!fx.burstDone&&p>=0.54){
       fx.burstDone=true;
-      addRing(cx,cy,"#34d399",r*1.55,4.2,0.52,true);
-      addRing(cx,cy,"#c084fc",r*1.2,3.2,0.46,true);
-      spawnBurst(cx,cy,"heal",22,1.15);
-      spawnBurst(cx,cy,"dark",22,1.15);
-      camShake("sm");
+      addFlash("rgba(167,243,208,0.42)",0.34);
+      addRing(cx,cy,"#ffffff",r*1.1,5.5,0.38,true);
+      addRing(cx,cy,"#34d399",r*1.75,4.5,0.58,true);
+      addRing(cx,cy,"#c084fc",r*1.42,3.6,0.52,true);
+      spawnBurst(cx,cy,"heal",28,1.25);
+      spawnBurst(cx,cy,"dark",28,1.25);
+      camShake("lg");
      }
      ctx.restore();
     }
@@ -12286,7 +12427,7 @@ const VFX=(()=>{
   function alchemagicFusion(){
   ensure();
   const cx=window.innerWidth*0.5,cy=window.innerHeight*0.48;
-  customFX.push({kind:"alchemagic",x:cx,y:cy,life:0,maxLife:1.25,burstDone:false});
+  customFX.push({kind:"alchemagic",x:cx,y:cy,life:0,maxLife:1.48,burstDone:false});
  }
  return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,prisonCage,alchemagicFusion};
 })();
@@ -12402,7 +12543,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v63";
+const APP_VER="v65";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
