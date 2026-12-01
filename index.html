@@ -4567,6 +4567,7 @@ const CONDS=[
  [/^if your soul has a grade (\d)$/i,m=>({t:"soulHasGrade",g:+m[1]})],
  [/^if you went second$/i,()=>({t:"second"})],
  [/^if you did not reveal a card$/i,()=>({t:"didNotReveal"})],
+ [/^if you revealed a card or you have a grade (\d) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:"revealedOrVgHas",g:+m[1],s:m[2]})],
  [/^if you revealed a card$/i,()=>({t:"didReveal"})],
  [/^if you do$/i,()=>({t:"didPrev"})],
  [/^if you (?:drew|called) (?:a|this) cards?$/i,()=>({t:"didPrev"})],
@@ -4806,7 +4807,7 @@ const METRICS=[
  [/^of your opponent's rear-guards$/i,"oppRg"],[/^cards? in your hand$/i,"hand"],[/^of your units$/i,"units"],[/^cards? in your order zone$/i,"order"],
  [/^face up cards? in your damage zone$/i,"dmgUp"],[/^of this unit's originalDress$/i,"od"],[/^(?:of your opponent's )?cards? imprisoned(?: in your Prison)?$/i,"prison"],[/^Arms cards? on your \(VC\)$/i,"arms"],[/^cards? on your \(VC\)$/i,"vcCards"],[/^Meteorite cards in your drop$/i,"metDrop"],[/^(?:of your )?Dragontree markers? on your \(RC\)$/i,"markers"],[/^of your Shadow Army tokens$/i,"shadow"]];
 function parseBuff(c){
- const m=c.match(/^(?:you may have )?(?:(this unit|it|that unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle))?$/i);
+ const m=c.match(/^(?:you may have )?(?:(this unit|it|that unit|that placed unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) )?(?:gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle))?$/i);
  if(!m)return null;
  const stats=[];let x;STAT.lastIndex=0;while((x=STAT.exec(m[2])))stats.push([x[1].toLowerCase(),(x[2]==="-"?-1:1)*+x[3]]);
  const w=(m[1]||"this unit").toLowerCase();let per=null;
@@ -4920,6 +4921,13 @@ function parseStep0(c,opt,s){
  if(/^ride this card as \[(Stand|Rest)\]$/i.test(s))return{t:"rideSelf",rest:/rest/i.test(s)};
  if(/^remove all markers from your opponent's \(RC\)$/i.test(s))return{t:"clearOppMarkers"};
  if(/^put a Gripho Eschatologui token into your order zone$/i.test(s))return{t:"griphoOrderToken"};
+ if((m=s.match(/^choose a grade (\d) card with "([^"]+)" in its card name from your ride deck$/i)))return{t:"revealRideHas",g:+m[1],has:m[2]};
+ if(/^choose one of your rear-guards not being attacked$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",notAttacked:true};
+ if(/^choose one of your opponent's attacking vanguards?$/i.test(s))return{t:"choose",n:1,opp:true,kind:"vanguards",attacking:true};
+ if(/^your opponent puts all of their rear-guards in the same column as that rear-guard on the bottom of their deck$/i.test(s))return{t:"colRetireOpp",ref:"it",to:"deckBottom"};
+ if(/^put (?:it|them) on the top of your deck$/i.test(s))return{t:"itTo",to:"deckTop"};
+ if(/^return (?:it|them) to your deck and shuffle it$/i.test(s))return{t:"itTo",to:"deckShuffle"};
+ if(/^add (?:it|them) to your hand$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^choose (?:a \[Over\] trigger|a trigger unit) from your ride deck$/i.test(s))return{t:"chooseRideTrig"};
  if(/^for every two Meteorite cards put into drop for this cost$/i.test(s))return{t:"drawPerVar",div:2};
  if(/^for every two World cards in your Order Zone$/i.test(s))return{t:"orfistRegisTokens"};
@@ -5107,7 +5115,7 @@ function parseStep0(c,opt,s){
   const dFull=(m[3].trim()+(m[5]?" "+m[5]+" "+m[6]:"")).trim();
   return{t:"chooseMyZone",upto:!!m[1],n:numOf(m[2]),desc:dFull,zone:zMap[m[4].toLowerCase()]};
  }
- if((m=s.match(/^call (it|them) to (?:(?:your |an )?open |your |an )?(front row |back row )?(center )?(?:separate )?\(RC\)(?: in the same column as this unit)?(?: as \[(Stand|Rest)\])?$/i))){
+ if((m=s.match(/^call (it|them) to (?:(?:your |an |a )?open |your |an |a )?(front row |back row )?(center )?(?:separate )?\(RC\)(?: in the same column as this unit)?(?: as \[(Stand|Rest)\])?$/i))){
   const rowVal=m[3]?"bc":(m[2]?m[2].trim().split(" ")[0].toLowerCase():null);
   return{t:"callIt",row:rowVal,rest:/rest/i.test(m[4]||"")};
  }
@@ -5294,7 +5302,7 @@ function parseAbility(line){
  for(let g=0;g<4;g++)body=body.replace(/\s*[(（](?:[^()（）]|[(（][^()（）]*[)）])*[)）]\s*$/,"").trim();
  body=body.replace(/^While you are paying the cost for this ability,[^.]*\.\s*/i,"");
  body=body.replace(/^You may pay ".*?" for this cost\.\s*/i,"");
- body=body.replace(/, or you played an order this turn/i," or you played an order this turn");
+ body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard");
  body=body.replace(/, or you have a rear-guard with two or more originalDress/i,"");
  body=body.replace(/^If one or more of your opponent's cards this unit gets /i,"If one or more of your opponent's cards are imprisoned in your Prison, this unit gets ");
  body=body.replace(/\s*[(（][^()（）]{12,}[)）]/g,"");
@@ -5798,6 +5806,7 @@ function condSync(c,ctx){
   case"vgOrigPowGE":return !!vg&&(vg.power||0)>=c.n;
   case"rodeFromHasTurn":return !!P.rodeFromName&&P.rodeFromName.includes(c.s);
   case"didReveal":return !!ctx.revealed;
+  case"revealedOrVgHas":return !!ctx.revealed||!!(P.c.VC&&(cd(P.c.VC).grade||0)>=c.g&&cd(P.c.VC).name.includes(c.s));
   case"didNotReveal":return !ctx.revealed;
   case"calledGrade":return !!(ctx.calledCards&&ctx.calledCards.some(x=>unitGrade(x)===c.g));
   case"lastIsUnit":{const x=ctx.lastPicked||(ctx.lookedCards&&ctx.lookedCards[0])||(ctx.it&&ctx.it[0]);const ok=!!x&&isUnit(x);ctx.lastCondRes=ok;return ok}
@@ -7821,7 +7830,7 @@ function moveCard(u,to){ // move any card of a player to one of their zones (its
  resetUnit(u);
  const put=x=>{
   if(x.token)return;
-  if(to==="hand")P.hand.push(x);else if(to==="deckTop")P.deck.unshift(x);else if(to==="deckBottom")P.deck.push(x);
+  if(to==="hand")P.hand.push(x);else if(to==="deckTop")P.deck.unshift(x);else if(to==="deckBottom")P.deck.push(x);else if(to==="deckShuffle"){P.deck.push(x);shuffle(P.deck)}
   else if(to==="drop")P.drop.push(x);else if(to==="soul")P.soul.push(x);else if(to==="damage")P.damage.push(x);
   else if(to==="damageDown"){x.down=true;P.damage.push(x)}else if(to==="removed")P.removed.push(x);
   else if(to==="exile")P.exile.push(x);
@@ -8118,6 +8127,7 @@ function candidates(st,ctx){
   if(st.od&&!inOD(u,st.od))return false;
   if(st.odAbility&&!hasODAbility(u))return false;
   if(st.attacked&&!(G.battle&&G.battle.tg===u))return false;
+  if(st.notAttacked&&G.battle&&G.battle.tg===u)return false;
   if(st.attacking&&!(G.battle&&G.battle.att===u))return false;
   if(st.opp&&k!=="VC"&&(cd(u).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l))||(FRONT.includes(k)&&(cd(u).grade||0)>=3&&G.p[side].c.VC&&cd(G.p[side].c.VC).name==="Sword of the Nation, Bastion Accord")))return false;
   return true;
@@ -8294,6 +8304,7 @@ async function runStep(st,ctx,a){
   case"rideSelf":{const w=whereIs(u);if(w)G.p[w.s].c[w.k]=null;else{for(const z of["hand","drop","soul","order","removed"]){const i=P[z].indexOf(u);if(i>=0){P[z].splice(i,1);break}}}const old=P.c.VC;if(old){resetUnit(old);P.soul.push(old)}resetUnit(u);if(st.rest)u.rest=true;P.c.VC=u;SFX.epic();showSummonCutin(u,"SUPERIOR RIDE!");log(`${name}: ไรด์ตัวเองลง (VC)${st.rest?" (เรสต์)":" (สแตนด์)"}!`);render();return true}
   case"clearOppMarkers":{G.p[1-s].mk={};log(`${name}: ลบ Marker ทั้งหมดบน (RC) ของอีกฝ่าย!`);render();return true}
   case"griphoOrderToken":{P.griphoToken=true;log(`${name}: วาง Gripho Eschatologui โทเคนลงโซนออเดอร์!`);return true}
+  case"revealRideHas":{const L=P.ride.filter(x=>(cd(x).grade||0)===st.g&&cd(x).name.includes(st.has));if(L.length){ctx.revealed=true;ctx.it=[L[0]];log(`${name}: โชว์ ${cd(L[0]).name} จากไรด์เด็ค!`)}else{ctx.revealed=false}return true}
   case"chooseRideTrig":{const L=P.ride.filter(x=>!!cd(x).trig);if(L.length){const x=L[0];ctx.it=[x];log(`${name}: เลือกทริกเกอร์ ${cd(x).name} จากไรด์เด็ค`)}return true}
   case"drawPerVar":{const n=Math.floor((ctx.varCount||ctx.orderDropCount||0)/(st.div||2));if(n>0){draw(s,n);log(`${name}: จั่ว ${n} ใบ`)}return true}
   case"orfistRegisTokens":{const n=Math.floor(P.order.filter(x=>raceHas(x,"World")).length/2);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");P.c[c]=mkToken("Shadow Army");showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`)}render();return true}
@@ -12583,7 +12594,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v68";
+const APP_VER="v69";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
@@ -12657,6 +12668,37 @@ $("#play").addEventListener("contextmenu",e=>{
  document.body.classList.toggle("fx-quiet",!!open)};
  const go=()=>{const mo=new MutationObserver(upd);for(const id of["pmodal","reveal"]){const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:["hidden","class","style"],childList:true})}upd()};
  if(document.readyState==="loading")addEventListener("DOMContentLoaded",go);else go()})();
+
+/* =====================  v69: HIDDEN CONSOLE CARD AUDITOR (auditCards)  ===================== */
+window.auditCards=function(setFilter=""){
+ const list=setFilter?CARDS.filter(c=>c.set===setFilter.toUpperCase()):CARDS;
+ const rep={total:list.length,autoAct:0,autoActOK:0,orders:0,ordersOK:0,issues:[]};
+ for(const c of list){
+  if(/Order/.test(c.type)){
+   const oa=orderAbility(c);
+   if(oa){
+    rep.orders++;
+    const badCost=(oa.steps||[]).some(st=>st.t==="cost"&&st.items.some(x=>x.t==="manual"));
+    if(!oa.manualRest&&!oa.hasAsk&&!badCost)rep.ordersOK++;
+    else rep.issues.push({no:c.no,name:c.name,kind:"Order",manualRest:oa.manualRest||"",hasAsk:!!oa.hasAsk,badCost});
+   }
+  }
+  for(const l0 of c.body){
+   const l=stripKw(l0);
+   if(!/^\[(AUTO|ACT)\]/.test(l))continue;
+   rep.autoAct++;
+   const a=parseAbility(l);
+   if(!a){rep.issues.push({no:c.no,name:c.name,kind:"ParseNull",text:l});continue}
+   const badCost=(a.steps||[]).some(st=>st.t==="cost"&&st.items.some(x=>x.t==="manual"));
+   const badEv=a.ev&&a.ev.t&&a.ev.t[0]==="unknown";
+   if(!a.manualRest&&!a.hasAsk&&!badCost&&!badEv)rep.autoActOK++;
+   else rep.issues.push({no:c.no,name:c.name,kind:a.kind,ev:badEv?a.ev.text:"",manualRest:a.manualRest||"",hasAsk:!!a.hasAsk,badCost});
+  }
+ }
+ console.log(`[Card Audit${setFilter?" "+setFilter:""}] Cards=${rep.total} | AUTO/ACT=${rep.autoActOK}/${rep.autoAct} (${rep.autoAct?(rep.autoActOK/rep.autoAct*100).toFixed(1):100}%) | Orders=${rep.ordersOK}/${rep.orders} (${rep.orders?(rep.ordersOK/rep.orders*100).toFixed(1):100}%) | Issues=${rep.issues.length}`);
+ if(rep.issues.length)console.table(rep.issues.slice(0,50));
+ return rep;
+};
 </script>
 </body>
 </html>
