@@ -2865,6 +2865,48 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  100%{opacity:0;transform:translate(-50%,-155%) scale(.92)}
 }
 
+/* =====================  v59: DEAR DAYS 2 CORNER SKILL POP & FAST NO-TRIGGER  ===================== */
+.dd-skill-pop{
+ position:fixed;z-index:23;pointer-events:none;
+ display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;
+ border-radius:8px;max-width:min(280px,78vw);
+ background:linear-gradient(105deg,rgba(8,15,30,.94) 0%,rgba(16,32,58,.9) 100%);
+ border:1px solid rgba(56,189,248,.65);border-left:4px solid #38bdf8;
+ box-shadow:0 8px 24px rgba(0,0,0,.72),0 0 18px rgba(56,189,248,.32);
+ left:14px;bottom:108px;
+ animation:ddSkillInL 1.08s cubic-bezier(.16,1,.3,1) forwards;
+}
+.dd-skill-pop.opp{
+ left:auto;right:14px;bottom:auto;top:52px;
+ border-color:rgba(244,63,94,.65);border-left:1px solid rgba(244,63,94,.65);border-right:4px solid #f43f5e;
+ background:linear-gradient(105deg,rgba(46,12,24,.94) 0%,rgba(22,8,16,.9) 100%);
+ box-shadow:0 8px 24px rgba(0,0,0,.72),0 0 18px rgba(244,63,94,.32);
+ animation:ddSkillInR 1.08s cubic-bezier(.16,1,.3,1) forwards;
+}
+.dd-skill-pop img{width:30px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;border:1px solid rgba(255,255,255,.3);flex:0 0 auto}
+.dd-skill-pop .sk-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.dd-skill-pop .sk-tag{font-family:"Chakra Petch","Prompt",sans-serif;font-size:10px;font-weight:900;letter-spacing:.16em;color:#7dd3fc}
+.dd-skill-pop.opp .sk-tag{color:#fda4af}
+.dd-skill-pop .sk-nm{font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes ddSkillInL{
+ 0%{opacity:0;transform:translateX(-28px) scale(.94)}
+ 16%{opacity:1;transform:translateX(0) scale(1)}
+ 78%{opacity:1;transform:translateX(0)}
+ 100%{opacity:0;transform:translateX(-14px)}
+}
+@keyframes ddSkillInR{
+ 0%{opacity:0;transform:translateX(28px) scale(.94)}
+ 16%{opacity:1;transform:translateX(0) scale(1)}
+ 78%{opacity:1;transform:translateX(0)}
+ 100%{opacity:0;transform:translateX(14px)}
+}
+#reveal.no-trig-fast .rv-res .rv-badge{display:none}
+#reveal.no-trig-fast .rv-skip{display:none}
+@media(max-width:919px){
+ .dd-skill-pop{bottom:118px;left:8px;padding:5px 10px 5px 6px}
+ .dd-skill-pop.opp{top:48px;right:8px}
+}
+
 /* 5. Hexagonal Perfect Guard Shield */
 .vfx-pg-hex{
  position:fixed;z-index:27;pointer-events:none;
@@ -6214,7 +6256,69 @@ const VOICE={
    });
   }catch(_){}
  },
- speakChantJa(text,opts={}){
+ shortCardNameJa(name){
+  if(!name)return "ユニット";
+  const raw=String(name).trim();
+  const afterComma=raw.includes(",")?raw.split(",").pop().trim():raw;
+  const MAP=[
+   [/Thegrea/i,"テグリア"],[/Maple/i,"メイプル"],[/Rezael/i,"レザエル"],
+   [/Youthberk/i,"ユースベルク"],[/Drajeweled/i,"ドラジュエルド"],[/Bavsargra/i,"バヴサーガラ"],
+   [/Overlord/i,"オーバーロード"],[/Bruce/i,"ブルース"],[/Chronojet/i,"クロノジェット"],
+   [/Nirvana/i,"ニルヴァーナ"],[/Vairina/i,"ヴァイリーナ"],[/Trickstar/i,"トリクスタ"],
+   [/Gandeeva/i,"ガンデーヴァ"],[/Ominagruzio/i,"オミナグルジオ"],[/Welstra/i,"ヴェルストラ"],
+   [/Seraph/i,"セラフ"],[/Gravidia/i,"グラヴィディア"],[/Orfist/i,"オルフィスト"],
+   [/Bastion/i,"バスティオン"],[/Alden/i,"オールデン"],[/Magnolia/i,"マグノリア"],
+   [/Lianorn/i,"リアノーン"],[/Zorga/i,"ゾルガ"],[/Griphogila/i,"グリフォギィラ"],
+   [/Luquier/i,"ルキエ"],[/Messiah/i,"メサイア"],[/Tamayura/i,"タマユラ"],
+   [/Kheios/i,"ケイオス"],[/Greedon/i,"グリードン"],[/Baromagnes/i,"バロマグネス"],
+   [/Hexaorb/i,"ヘキサオーブ"],[/Solrairon/i,"ソルレアロン"],[/Astroea/i,"アストロア"],
+   [/Arkhite/i,"アルキテ"],[/Luticia/i,"ルティシア"],[/Kairi/i,"カイリ"],
+   [/Clarissa/i,"クラリッサ"],[/Feltyrosa/i,"フェルティローザ"],[/Alestiel/i,"アレスティエル"],
+   [/Loronerol/i,"ロロネロル"],[/Wilista/i,"ウィリスタ"],[/Krysrain/i,"クリスレイン"],
+   [/Shojodoji/i,"ショウジョドウジ"],[/Flagburg/i,"フラッグバーグ"],[/Eugene/i,"ユージン"],
+   [/Blaster/i,"ブラスター"],[/Ezel/i,"エイゼル"],[/Vermilion/i,"ヴァーミリオン"],
+   [/Maelstrom/i,"メイルストローム"],[/Eva\b/i,"エヴァ"],[/Ririmi/i,"リリミ"],
+   [/Rarami/i,"ララミ"],[/Mikani/i,"ミカニ"],[/Bobalmine/i,"ボバルマイン"],
+   [/Swirler/i,"スワラー"],[/Esperaridea/i,"エスペラルイデア"],[/Cerrgaon/i,"セルガオン"],
+   [/Teithfallt/i,"テイスファルト"],[/Biscotti/i,"ビスコッティ"],[/Freiheit/i,"フライハイツ"],
+   [/Olbaria/i,"オルバリア"],[/Idosfaro/i,"イドスファロ"],[/Valnout/i,"ヴァルナウト"],
+   [/Eldobreath/i,"エルドブレアス"],[/Dragveda/i,"ドラグヴェーダ"],[/Amartinoa/i,"アマルティノア"],
+   [/Blessfavor/i,"ブレスファボール"],[/Gratias/i,"グラティアス"]
+  ];
+  for(const[re,jp]of MAP){if(re.test(afterComma)||re.test(raw))return jp}
+  const clean=afterComma.replace(/["“”'!?().]/g,"").trim();
+  const words=clean.split(/\s+/).filter(Boolean);
+  const pick=words.length>2?words.slice(-2).join(" "):clean;
+  return pick
+   .replace(/\bDragon\b/ig,"ドラゴン").replace(/\bKnight\b/ig,"ナイト")
+   .replace(/\bAngel\b/ig,"エンジェル").replace(/\bMaiden\b/ig,"メイデン")
+   .replace(/\bWizard\b/ig,"ウィザード").replace(/\bBeast\b/ig,"ビースト")
+   .replace(/\bGirl\b/ig,"ガール").replace(/\bWolf\b/ig,"ウルフ")
+   .replace(/\bLion\b/ig,"ライオン").replace(/\bDemon\b/ig,"デーモン");
+ },
+ speakTriggerAssign(kind,cardName=""){
+  if(!this.on||!this.tts||!window.speechSynthesis||(G&&G.quit))return;
+  const jp=this.shortCardNameJa(cardName);
+  let line="";
+  if(kind==="crit")line=`クリティカルは、${jp}に！`;
+  else if(kind==="over")line=`一億のパワーは、${jp}に！`;
+  else if(kind==="power")line=`パワーは、${jp}に！`;
+  else if(kind==="front")line="前列すべてにパワーをプラス！";
+  else if(kind==="heal")line="ダメージを一点回復！";
+  if(!line)return;
+  try{
+   speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(line);
+   u.lang="ja-JP";
+   const{v,matched}=this.pickJaVoice();
+   if(v)u.voice=v;
+   if(this.gender==="male"){u.pitch=matched?0.98:0.72;u.rate=1.10}
+   else{u.pitch=matched?1.16:1.28;u.rate=1.12}
+   u.volume=0.96;
+   speechSynthesis.speak(u);
+  }catch(_){}
+ },
+  speakChantJa(text,opts={}){
   if(opts.miracle)this.playAccentSfx(true);
   return; // ปิดเสียง TTS บทพูดร่ายเบียวๆ (คงเหลือเฉพาะข้อความคัตอิน + ซาวด์เอฟเฟกต์)
   try{
@@ -6982,18 +7086,18 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  };
  const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(!revealed&&vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
- if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x)x.cr+=1}}
+ if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x){x.cr+=1;VOICE.speakTriggerAssign("crit",cd(x).name);render();await pause(.28)}}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
  if(t==="Heal"){
   if(dmgCount(s)>=dmgCount(1-s)&&P.damage.length){
    let h;if(bot||P.damage.length===1)h=P.damage.find(x=>x.down)||P.damage[0];
    else h=await ask(`<h3>ทริกเกอร์ Heal: เลือกดาเมจที่จะฮีล 1 ใบ</h3><div class="mrow">${P.damage.map(x=>`<button class="mc" data-m="pick" data-id="${x.id}"><b>${esc(cd(x).name)}</b><small>${x.down?"คว่ำ":"หงาย"}</small></button>`).join("")}</div>`,b=>P.damage.find(x=>x.id===+b.dataset.id))||P.damage[0];
-   P.damage.splice(P.damage.indexOf(h),1);resetUnit(h);P.drop.push(h);log(`${SIDE[s]}ฮีล 1 ดาเมจ`)}
+   P.damage.splice(P.damage.indexOf(h),1);resetUnit(h);P.drop.push(h);VOICE.speakTriggerAssign("heal");log(`${SIDE[s]}ฮีล 1 ดาเมจ`);render()}
   else log("ฮีลไม่ได้ (ดาเมจน้อยกว่าอีกฝ่าย)");
  }
  if(t==="Over"){u.removed=true;P.exile.push(u);queueFx(s,"VC","remove");draw(s,1);log(`Over: การ์ดถูก Remove ออกจากเกม จั่ว 1 ใบ`)}
- if(t==="Front"){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=pw;x.trigModTurn=true}log(`ยูนิตแถวหน้าทั้งหมด +${pw}`)}
- else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;log(`${cd(x).name} +${pw}`)}}}
+ if(t==="Front"){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=pw;x.trigModTurn=true}if(pw>0)VOICE.speakTriggerAssign("front");log(`ยูนิตแถวหน้าทั้งหมด +${pw}`);render()}
+ else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;if(pw>0)VOICE.speakTriggerAssign(t==="Over"?"over":"power",cd(x).name);log(`${cd(x).name} +${pw}`);render();await pause(.24)}}}
  if(t==="Over"&&fromDrive&&!G.over){
   const ae=c.body.find(l=>/^Additional Effect/i.test(l))||"";
   if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`)}}
@@ -7034,7 +7138,7 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
  const deckEl=document.querySelector(`.ar-slot-deck[data-s="${s}"]`);
  if(pb){pb.classList.remove("cam-trig-me","cam-trig-opp");pb.classList.add(isMe?"cam-trig-me":"cam-trig-opp")}
  if(deckEl)deckEl.classList.add("deck-checking");
- el.className=`dd-trig-cam ${isMe?"from-me":"from-opp"}${prevList.length?" drive-multi":""}${isMiracle6?" miracle-6th":""}`;
+ el.className=`dd-trig-cam ${isMe?"from-me":"from-opp"}${prevList.length?" drive-multi":""}${isMiracle6?" miracle-6th":""}${!t?" no-trig-fast":""}`;
  const plEl=$("#play");if(plEl&&isMiracle6){plEl.classList.add("miracle-6th");playHeartbeatSFX()}
  el.hidden=false;
  el.innerHTML=`<div class="rv-box">
@@ -7064,6 +7168,7 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
    if(rc)rc.classList.add("in");
    if(!fromNet&&typeof VOICE!=="undefined")VOICE.playWait(kind==="drive"?"drive":"damage");
   },35));
+  const flipAt=Math.round((isMiracle6?480:300)*delayScale);
   ts.push(setTimeout(()=>{
    if(rc){rc.classList.add("flip");if(t)rc.classList.add("trig-"+tKey)}
    if(rb)rb.classList.add("on");
@@ -7071,9 +7176,9 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
     if(t==="Over")SFX.epic();else SFX.trigger();
     if(!fromNet&&vTrigMap[t]&&typeof VOICE!=="undefined")VOICE.playWait(vTrigMap[t]);
    }else SFX.draw();
-  },Math.round(320*delayScale)));
-  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},Math.round(500*delayScale)));
-  ts.push(setTimeout(finish,Math.round((t?1320:940)*delayScale)));
+  },flipAt));
+  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},flipAt+Math.round(140*delayScale)));
+  ts.push(setTimeout(finish,flipAt+Math.round((t?960:360)*delayScale)));
  });
 }
 async function driveCheck(s,att,idx=1,tot=1){
@@ -8680,10 +8785,12 @@ async function runAbility0(a,i,ctx){
  ctx.it=[];let did=false;
  const first=a.steps[0];
  if(!bot&&first&&first.t!=="cost"&&!a.auto&&!ctx.noAsk){ /* partly manual and free: tell the player it triggered */ }
+ let skPopped=false;
  for(const st of a.steps){
   if(G.over)return did;
   const ok=await runStep(st,ctx,a);
   if(ok===false){if(st.t==="if")gated=true;break}
+  if(!skPopped&&u&&st.t!=="if"&&st.t!=="noop"){skPopped=true;showSkillCorner(s,u)}
   did=true;render();
  }
  const stopped=a.steps.length&&!did;
@@ -8785,6 +8892,20 @@ const CI_STYLE={
  standup:["#0c1a38","#0284c7","#fbbf24","rgba(251,191,36,.85)"]
 };
 let ciTimer=0;
+let _skPopT=0;
+function showSkillCorner(s,u){
+ if(!u||!G||G.quit)return;
+ const pl=$("#play");if(!pl||pl.hidden)return;
+ const old=pl.querySelector(".dd-skill-pop");if(old)old.remove();
+ clearTimeout(_skPopT);
+ const c=cd(u),meS=isOnline()?mySide():0,isOpp=s!==meS;
+ const shortNm=c.name.includes(",")?c.name.split(",").pop().trim():c.name;
+ const d=document.createElement("div");
+ d.className="dd-skill-pop"+(isOpp?" opp":"");
+ d.innerHTML=`${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<div class="sk-txt"><span class="sk-tag">SKILL ACTIVATE</span><span class="sk-nm">${esc(shortNm)}</span></div>`;
+ pl.appendChild(d);
+ _skPopT=setTimeout(()=>{try{d.remove()}catch(_){}},1120);
+}
 function showCutin(title,sub="",style="persona",fromNet=false,voiceKey=null){
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"cutin",a:title,b:sub,c:style});
  const wait=FXQ.ciUntil-performance.now();
@@ -12224,7 +12345,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v58";
+const APP_VER="v59";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
