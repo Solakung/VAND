@@ -3219,9 +3219,20 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- card store (IndexedDB, falls back to memory) ---------- */
-function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("vgdeck",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+let _idbP=null;
+function idb(){
+ if(_idbP)return _idbP;
+ _idbP=new Promise((res,rej)=>{try{
+  const r=indexedDB.open("vgdeck",1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("kv"))r.result.createObjectStore("kv")};
+  r.onsuccess=()=>{const db=r.result;db.onclose=()=>{_idbP=null};db.onversionchange=()=>{try{db.close()}catch(_){}_idbP=null};res(db)};
+  r.onerror=()=>{_idbP=null;rej(r.error)};
+ }catch(e){_idbP=null;rej(e)}});
+ return _idbP;
+}
 async function idbGet(k){try{const db=await idb();return await new Promise(r=>{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
-async function idbSet(k,v){try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
+async function idbSet(k,v){try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=r;t.onabort=r})}catch(e){}}
+async function idbSetMany(pairs){if(!pairs||!pairs.length)return;try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const[k,v]of pairs)st.put(v,k);t.oncomplete=r;t.onerror=r;t.onabort=r})}catch(e){}}
 
 /* ---------- card images (resized, local only) ---------- */
 const IMG={};let imgBlobs={};
@@ -3256,7 +3267,7 @@ async function buildPack(withCards){
  const head=new TextEncoder().encode(JSON.stringify(hdr));
  const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
  const blob=new Blob([new TextEncoder().encode(magic),len,head,...keys.map(k=>imgBlobs[k])],{type:"application/octet-stream"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=withCards?"vanguard-d.vgpack":"cards.vgimg";document.body.appendChild(a);a.click();a.remove();
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=withCards?"vanguard-d.vgpack":"cards.vgimg";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
  flash(`ส่งออก ${withCards?RAW.length+" การ์ด + ":""}${keys.length} รูป (${(blob.size/1048576).toFixed(1)} MB) เป็นไฟล์เดียว`);
 }
 const exportPack=()=>buildPack(false);
@@ -3270,14 +3281,14 @@ async function importBuf(buf,silent=false){
  let p=mag.length;const hl=new DataView(buf,p,4).getUint32(0);p+=4;
  const h=JSON.parse(dec.decode(buf.slice(p,p+hl)));p+=hl;
  let list=h;if(mag===m2){await idbSet("cards",h.cards);setCards(h.cards);list=h.imgs}
- let n=0,pend=[];const total=list.length,box=$("#loader .box");
+ let n=0,batch=[];const total=list.length,box=$("#loader .box");
  for(const it of list){
   const blob=new Blob([buf.slice(p,p+it.size)],{type:"image/webp"});p+=it.size;n++;
   imgBlobs[it.no]=blob;if(IMG[it.no])URL.revokeObjectURL(IMG[it.no]);IMG[it.no]=URL.createObjectURL(blob);
-  pend.push(idbSet("img:"+it.no,blob));
-  if(pend.length>=40){await Promise.all(pend);pend=[];if(mag===m2&&!$("#loader").hidden)setLoaderUI("ขั้นตอน 2/2 · ติดตั้งลงเครื่อง","กำลังบันทึกรูปการ์ดลงเบราว์เซอร์…",`${n.toLocaleString()} / ${total.toLocaleString()} ใบ`,total?Math.round(n/total*100):100,"ทำแค่ครั้งแรกเท่านั้น ครั้งต่อไปจะเปิดเข้าเกมทันที");await new Promise(r=>setTimeout(r))}
+  batch.push(["img:"+it.no,blob]);
+  if(batch.length>=40){await idbSetMany(batch);batch=[];if(mag===m2&&!$("#loader").hidden)setLoaderUI("ขั้นตอน 2/2 · ติดตั้งลงเครื่อง","กำลังบันทึกรูปการ์ดลงเบราว์เซอร์…",`${n.toLocaleString()} / ${total.toLocaleString()} ใบ`,total?Math.round(n/total*100):100,"ทำแค่ครั้งแรกเท่านั้น ครั้งต่อไปจะเปิดเข้าเกมทันที");await new Promise(r=>setTimeout(r))}
  }
- await Promise.all(pend);
+ if(batch.length)await idbSetMany(batch);
  if(mag===m2)$("#loader").hidden=true;
  imgInfo();if(gridView==="img")paintGrid();renderLobby();if(!silent)flash(`นำเข้า${mag===m2?` ${h.cards.length} การ์ด และ`:""}รูป ${n} ใบ`);
  try{if(G&&!G.quit)render()}catch(e){}
@@ -7101,7 +7112,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(tk==="VC"&&!G.over&&whereIs(tg))await fire("vgAttacked",d,tg,{where:"VC",k:"VC"});
  if(!G.over&&whereIs(tg))await fire("attacked",d,tg,{where:tk==="VC"?"VC":"RC",k:tk});
  if(boost&&!G.over&&whereIs(att))await fire("boosted",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});
- if(boost&&!G.over){await fire("boost",a,boost,{where:"RC",k:BACKOF[ak],tk,tg,boosted:att});remind(a,boost,"boost","RC")}
+ if(boost&&!G.over){VOICE.play("boost");await fire("boost",a,boost,{where:"RC",k:BACKOF[ak],tk,tg,boosted:att});remind(a,boost,"boost","RC")}
  if(G.over){fin();return}
  render();
  // guard step (10.5)
@@ -7120,7 +7131,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(G.over){fin();return}
  const shieldNow=()=>PD.guard.reduce((t,u)=>t+guardShield(u,d),0)+B.extra;
  B.shield=shieldNow();
- if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield);if(tg.nohit)showPGShield(d,tk)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
+ if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");else if(gres.inter&&gres.inter.length)VOICE.play("intercept");else VOICE.play("guard");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield);if(tg.nohit)showPGShield(d,tk)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
  render();await pause(.45);
  // drive step (10.6) - vanguard or RG with Amartinoa
  if(ak==="VC"||PA.rgDrive||B.rgDriveThis){
@@ -10747,6 +10758,12 @@ function buildSetup(){
      $("#netCodeTxt").textContent=code;$("#netCodeShow").hidden=false;
      $("#netStatus").textContent="🟢 ห้องพร้อมแล้ว! ส่งรหัส "+code+" ให้เพื่อนเพื่อเข้าดวล";
      $("#netCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("#netCopy").textContent="✓ คัดลอกแล้ว"}catch(e){}};
+     netListen(roomRef.child("guestAlive"),"value",snap=>{
+      if(NET.joined&&!snap.val()){
+       netSetBadge("🔴 เพื่อนหลุดการเชื่อมต่อ",false);
+       if(G&&!G.over){log("⚠️ อีกฝ่ายหลุดการเชื่อมต่อจากห้องออนไลน์");if(NET.remoteModal){try{NET.remoteModal.close(null)}catch(_){}}render()}
+      }
+     });
      netListen(roomRef.child("join"),"value",snap=>{
       const j=snap.val();if(!j||!j.deck||NET.joined)return;
       NET.joined=true;
@@ -10766,6 +10783,14 @@ function buildSetup(){
      const metaSnap=await roomRef.child("meta").once("value");
      if(!metaSnap.exists()){$("#stErr").textContent="ไม่พบห้อง "+code+" (ตรวจสอบรหัสอีกครั้ง)";$("#stGo").disabled=false;return}
      NET.roomRef=roomRef;NET.role="guest";NET.code=code;NET.mySide=1;
+     try{const ga=roomRef.child("guestAlive");ga.set(Date.now());ga.onDisconnect().remove()}catch(_){}
+     netListen(roomRef.child("meta"),"value",snap=>{
+      if(!snap.val()&&NET.role==="guest"){
+       netSetBadge("🔴 โฮสต์ปิดห้องแล้ว",false);
+       const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}
+       if(G&&!G.over){G.netWait="🔴 โฮสต์หลุดการเชื่อมต่อหรือปิดห้องแล้ว";log("⚠️ โฮสต์หลุดการเชื่อมต่อหรือปิดห้องแล้ว");render()}
+      }
+     });
      $("#netStatus").textContent="🟢 พบห้อง "+code+"! กำลังส่งเด็คและเริ่มเกม...";
      netSetBadge("🟢 ROOM "+code,true);
      const joinTs=Date.now();
@@ -11401,11 +11426,22 @@ function bindPlay(){
  $("#play").addEventListener("click",onPlayClick);
  $("#play").addEventListener("mouseover",e=>{if(!G)return;const ch=e.target.closest(".ch,.ar-dmgitem[data-id],.ar-arm[data-id]");const id=ch&&ch.dataset.id?+ch.dataset.id:null;if(id===(G.hover||null))return;G.hover=id;peekShow(id||G.sel)});
  let q=0;
+ function cleanPlayOverlays(){
+  holdFast=false;
+  try{VOICE.stop()}catch(_){}
+  try{clearFlame()}catch(_){}
+  const rv=$("#reveal");if(rv){rv.hidden=true;rv.innerHTML="";rv.className=""}
+  const ci=$("#cutin");if(ci){ci.hidden=true;ci.innerHTML="";ci.className=""}
+  const pb=$("#pboard");if(pb)pb.classList.remove("cam-trig-me","cam-trig-opp");
+  const rb=$("#gdResume");if(rb)rb.hidden=true;
+  const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null;delete m.dataset.over}
+  document.body.classList.remove("fx-quiet");
+ }
  $("#pquit").onclick=()=>{
   if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="กดอีกครั้งเพื่อเลิกเกมนี้";setTimeout(()=>{q=0;$("#pquit").textContent="เลิกเกม"},2500);return}
-   q=0;$("#pquit").textContent="เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n();const rb=$("#gdResume");if(rb)rb.hidden=true;const m=$("#pmodal");m.hidden=true;m.innerHTML="";m.onclick=null;delete m.dataset.over}
-  netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
- $("#pclose").onclick=()=>{BGM.stop();$("#play").hidden=true};
+   q=0;$("#pquit").textContent="เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
+  cleanPlayOverlays();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
+ $("#pclose").onclick=()=>{cleanPlayOverlays();BGM.stop();$("#play").hidden=true};
  $("#pbgm").onclick=()=>BGM.toggle();BGM.ui();
  $("#pvoice").onclick=()=>VOICE.open();
  $("#voiceBtn").onclick=()=>VOICE.open();
@@ -11422,6 +11458,26 @@ $("#pspeed").onclick=()=>{botFast=!botFast;const b=$("#pspeed");b.classList.togg
 $("#pboard").addEventListener("pointerdown",e=>{if(G&&G.cfg.bots[G.turn]&&!e.target.closest(".ch,button"))holdFast=true});
 addEventListener("pointerup",()=>{holdFast=false});
 addEventListener("pointercancel",()=>{holdFast=false});
+addEventListener("blur",()=>{holdFast=false});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)holdFast=false});
+function recoverSoftlock(tag,err){
+ console.error(tag,err);
+ try{
+  holdFast=false;
+  if(typeof fxRelease==="function")fxRelease();
+  if(G&&!G.quit){
+   const wasBusy=G.busy;
+   G.busy=false;
+   if(G.cancel){try{G.cancel()}catch(_){}}
+   if(wasBusy){
+    log(`⚠️ กู้คืนสถานะอัตโนมัติหลังพบข้อผิดพลาด (${tag})`);
+    render();
+   }
+  }
+ }catch(_){}
+}
+window.addEventListener("error",e=>recoverSoftlock("Error",e.error||e.message));
+window.addEventListener("unhandledrejection",e=>recoverSoftlock("AsyncError",e.reason));
  $("#pundo").onclick=()=>{if(!G||!G.snap||!myMove())return;const st=JSON.parse(G.snap);G.p=st.p;G.laterTurn=st.laterTurn;G.log.length=Math.min(G.log.length,st.logLen);G.sel=null;G.mode=null;G.battle=null;G.rem=[];log("↩ ย้อนกลับไปยังต้นเฟสเมนของเทิร์นนี้");if(G.phase==="battle"){G.rewind=true;if(G.next)G.next()}else render()};
  $("#prestart").onclick=()=>{
   if(!G||!G.cfg)return;
@@ -11429,7 +11485,7 @@ addEventListener("pointercancel",()=>{holdFast=false});
   G.quit=true;G.over={winner:1,why:"เริ่มใหม่"};
   const c=G.cancel,n=G.next;G.cancel=null;G.next=null;G.mode=null;G.manual=null;
   if(c)c();if(n)n();
-  const rb=$("#gdResume");if(rb)rb.hidden=true;const m=$("#pmodal");m.hidden=true;m.innerHTML="";m.onclick=null;delete m.dataset.over;
+  cleanPlayOverlays();
   const clone=d=>({main:{...d.main},ride:{...(d.ride||{})},g:{...(d.g||{})}});
   startGame({...oldCfg,d0:clone(oldCfg.orig0||oldCfg.d0),d1:clone(oldCfg.orig1||oldCfg.d1)});
  };
@@ -12527,7 +12583,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v67";
+const APP_VER="v68";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
