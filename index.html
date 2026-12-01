@@ -6232,10 +6232,10 @@ const VOICE={
   this._curPromise=p;
   return p;
  },
- playWait(key){
+ playWait(key,maxMs=1050){
   if(!this.on||(G&&G.quit))return Promise.resolve();
-  this.play(key,false);
-  return Promise.resolve();
+  const p=this.play(key,false);
+  return Promise.race([p,new Promise(r=>setTimeout(r,maxMs))]);
  },
  playAccentSfx(miracle=false){
   if(typeof SFX==="undefined"||!SFX.on)return;
@@ -6297,7 +6297,7 @@ const VOICE={
    .replace(/\bLion\b/ig,"ライオン").replace(/\bDemon\b/ig,"デーモン");
  },
  speakTriggerAssign(kind,cardName=""){
-  if(!this.on||!this.tts||!window.speechSynthesis||(G&&G.quit))return;
+  if(!this.on||!this.tts||!window.speechSynthesis||(G&&G.quit))return Promise.resolve();
   const jp=this.shortCardNameJa(cardName);
   let line="";
   if(kind==="crit")line=`クリティカルは、${jp}に！`;
@@ -6305,18 +6305,25 @@ const VOICE={
   else if(kind==="power")line=`パワーは、${jp}に！`;
   else if(kind==="front")line="前列すべてにパワーをプラス！";
   else if(kind==="heal")line="ダメージを一点回復！";
-  if(!line)return;
-  try{
-   speechSynthesis.cancel();
-   const u=new SpeechSynthesisUtterance(line);
-   u.lang="ja-JP";
-   const{v,matched}=this.pickJaVoice();
-   if(v)u.voice=v;
-   if(this.gender==="male"){u.pitch=matched?0.98:0.72;u.rate=1.10}
-   else{u.pitch=matched?1.16:1.28;u.rate=1.12}
-   u.volume=0.96;
-   speechSynthesis.speak(u);
-  }catch(_){}
+  if(!line)return Promise.resolve();
+  return new Promise(res=>{
+   let done=false;
+   const fin=()=>{if(!done){done=true;res()}};
+   const cap=setTimeout(fin,1450);
+   try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(line);
+    u.lang="ja-JP";
+    const{v,matched}=this.pickJaVoice();
+    if(v)u.voice=v;
+    if(this.gender==="male"){u.pitch=matched?0.98:0.72;u.rate=1.06}
+    else{u.pitch=matched?1.16:1.28;u.rate=1.08}
+    u.volume=0.96;
+    u.onend=()=>{clearTimeout(cap);setTimeout(fin,120)};
+    u.onerror=()=>{clearTimeout(cap);fin()};
+    speechSynthesis.speak(u);
+   }catch(_){clearTimeout(cap);fin()}
+  });
  },
   speakChantJa(text,opts={}){
   if(opts.miracle)this.playAccentSfx(true);
@@ -7086,18 +7093,18 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  };
  const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(!revealed&&vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
- if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x){x.cr+=1;VOICE.speakTriggerAssign("crit",cd(x).name);render();await pause(.28)}}}
+ if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x){x.cr+=1;render();await VOICE.speakTriggerAssign("crit",cd(x).name);await pause(.32)}}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
  if(t==="Heal"){
   if(dmgCount(s)>=dmgCount(1-s)&&P.damage.length){
    let h;if(bot||P.damage.length===1)h=P.damage.find(x=>x.down)||P.damage[0];
    else h=await ask(`<h3>ทริกเกอร์ Heal: เลือกดาเมจที่จะฮีล 1 ใบ</h3><div class="mrow">${P.damage.map(x=>`<button class="mc" data-m="pick" data-id="${x.id}"><b>${esc(cd(x).name)}</b><small>${x.down?"คว่ำ":"หงาย"}</small></button>`).join("")}</div>`,b=>P.damage.find(x=>x.id===+b.dataset.id))||P.damage[0];
-   P.damage.splice(P.damage.indexOf(h),1);resetUnit(h);P.drop.push(h);VOICE.speakTriggerAssign("heal");log(`${SIDE[s]}ฮีล 1 ดาเมจ`);render()}
+   P.damage.splice(P.damage.indexOf(h),1);resetUnit(h);P.drop.push(h);log(`${SIDE[s]}ฮีล 1 ดาเมจ`);render();await VOICE.speakTriggerAssign("heal");await pause(.25)}
   else log("ฮีลไม่ได้ (ดาเมจน้อยกว่าอีกฝ่าย)");
  }
  if(t==="Over"){u.removed=true;P.exile.push(u);queueFx(s,"VC","remove");draw(s,1);log(`Over: การ์ดถูก Remove ออกจากเกม จั่ว 1 ใบ`)}
- if(t==="Front"){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=pw;x.trigModTurn=true}if(pw>0)VOICE.speakTriggerAssign("front");log(`ยูนิตแถวหน้าทั้งหมด +${pw}`);render()}
- else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;if(pw>0)VOICE.speakTriggerAssign(t==="Over"?"over":"power",cd(x).name);log(`${cd(x).name} +${pw}`);render();await pause(.24)}}}
+ if(t==="Front"){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=pw;x.trigModTurn=true}log(`ยูนิตแถวหน้าทั้งหมด +${pw}`);render();if(pw>0){await VOICE.speakTriggerAssign("front");await pause(.28)}}
+ else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;log(`${cd(x).name} +${pw}`);render();if(pw>0){await VOICE.speakTriggerAssign(t==="Over"?"over":"power",cd(x).name);await pause(.32)}}}}
  if(t==="Over"&&fromDrive&&!G.over){
   const ae=c.body.find(l=>/^Additional Effect/i.test(l))||"";
   if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`)}}
@@ -7168,7 +7175,7 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
    if(rc)rc.classList.add("in");
    if(!fromNet&&typeof VOICE!=="undefined")VOICE.playWait(kind==="drive"?"drive":"damage");
   },35));
-  const flipAt=Math.round((isMiracle6?480:300)*delayScale);
+  const flipAt=Math.round((isMiracle6?760:640)*delayScale);
   ts.push(setTimeout(()=>{
    if(rc){rc.classList.add("flip");if(t)rc.classList.add("trig-"+tKey)}
    if(rb)rb.classList.add("on");
@@ -7177,8 +7184,8 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
     if(!fromNet&&vTrigMap[t]&&typeof VOICE!=="undefined")VOICE.playWait(vTrigMap[t]);
    }else SFX.draw();
   },flipAt));
-  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},flipAt+Math.round(140*delayScale)));
-  ts.push(setTimeout(finish,flipAt+Math.round((t?960:360)*delayScale)));
+  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},flipAt+Math.round(160*delayScale)));
+  ts.push(setTimeout(finish,flipAt+Math.round((t?1400:740)*delayScale)));
  });
 }
 async function driveCheck(s,att,idx=1,tot=1){
@@ -12345,7 +12352,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v59";
+const APP_VER="v60";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
