@@ -5182,7 +5182,7 @@ const speedMult=()=>!G||!G.cfg||!G.cfg.delay?1:Math.max(0.5,G.cfg.delay/450);
 const FXQ={until:0,ciUntil:0,ciChain:Promise.resolve()};
 function fxHold(ms){FXQ.until=Math.max(FXQ.until,performance.now()+ms)}
 function fxRelease(){FXQ.until=0;FXQ.ciUntil=0}
-async function fxWait(){const g=G;if(typeof VOICE!=="undefined"&&VOICE.on)await VOICE.wait();let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
+async function fxWait(){const g=G;let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
 const fxK=()=>1.4*Math.max(0.8,speedMult());
 const pause=async m=>{await fxWait();if(G&&G.cfg.delay)await sleep(G.cfg.delay*(m||1))};
 const SIDE=["คุณ","บอต"];
@@ -5979,13 +5979,18 @@ const VOICE={
   }
  },
  _curPromise:Promise.resolve(),
- wait(){return this._curPromise||Promise.resolve()},
+ _curAudio:null,
+ wait(){return Promise.resolve()},
+ stop(){
+  try{if(this._curAudio){this._curAudio.pause();this._curAudio.currentTime=0;this._curAudio=null}}catch(_){}
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(_){}
+ },
  speakJa(text){
   if(!window.speechSynthesis||!text)return Promise.resolve();
   return new Promise(res=>{
    let done=false;
    const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};
-   const maxMs=Math.min(4800,Math.max(1500,text.length*150+700));
+   const maxMs=Math.min(3500,Math.max(1200,text.length*130+500));
    const tm=setTimeout(fin,maxMs);
    try{
     speechSynthesis.cancel();
@@ -5994,9 +5999,9 @@ const VOICE={
     const{v,matched}=this.pickJaVoice();
     if(v)u.voice=v;
     if(this.gender==="male"){
-     u.pitch=matched?0.95:0.68;u.rate=1.06;
+     u.pitch=matched?0.95:0.68;u.rate=1.14;
     }else{
-     u.pitch=matched?1.12:1.25;u.rate=1.08;
+     u.pitch=matched?1.12:1.25;u.rate=1.16;
     }
     u.volume=0.95;
     u.onend=fin;u.onerror=fin;
@@ -6006,14 +6011,16 @@ const VOICE={
  },
  play(key,force=false){
   if(!force&&!this.on)return Promise.resolve();
+  this.stop();
   let p=Promise.resolve();
   if(this.urls[key]){
    p=new Promise(res=>{
     let done=false;
     const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};
-    const tm=setTimeout(fin,5500);
+    const tm=setTimeout(fin,4500);
     try{
      const a=new Audio(this.urls[key]);a.volume=0.95;
+     this._curAudio=a;
      a.onended=fin;a.onerror=fin;
      a.play().catch(fin);
     }catch(_){fin()}
@@ -6025,9 +6032,10 @@ const VOICE={
   this._curPromise=p;
   return p;
  },
- async playWait(key){
-  if(!this.on||(G&&G.quit))return;
-  await this.play(key,false);
+ playWait(key){
+  if(!this.on||(G&&G.quit))return Promise.resolve();
+  this.play(key,false);
+  return Promise.resolve();
  },
  async setBlob(key,blob){
   this.blobs[key]=blob;
@@ -6660,7 +6668,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  const shieldNow=()=>PD.guard.reduce((t,u)=>t+guardShield(u,d),0)+B.extra;
  B.shield=shieldNow();
  if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
- render();await pause(.9);
+ render();await pause(.45);
  // drive step (10.6) - vanguard or RG with Amartinoa
  if(ak==="VC"||PA.rgDrive||B.rgDriveThis){
   const dc=(ak==="VC"||B.rgDriveThis)?unitDrive(att):1;
@@ -11812,7 +11820,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v52";
+const APP_VER="v53";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
