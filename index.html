@@ -2736,6 +2736,158 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  #reveal.dd-trig-cam .rv-prev-card{width:78px!important}
 }
 
+
+/* =====================  v54: ANIME OVERDRIVE PACK (5 FEATURES)  ===================== */
+/* 1. Miracle 6th Damage Slow-Mo & Screen Crack */
+#play.miracle-6th::after{
+ opacity:1!important;
+ background:radial-gradient(ellipse at 50% 50%,transparent 34%,rgba(185,28,28,.45) 80%,rgba(69,10,10,.88) 100%)!important;
+ box-shadow:inset 0 0 110px rgba(239,68,68,.75)!important;
+ animation:m6Pulse .75s ease-in-out infinite!important;
+}
+@keyframes m6Pulse{0%,100%{opacity:.65}50%{opacity:1}}
+#reveal.miracle-6th .rv-top.dmg{
+ border-color:#fde047!important;color:#fef08a!important;
+ background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d)!important;
+ box-shadow:0 0 28px rgba(239,68,68,.9),0 0 14px rgba(250,204,21,.6)!important;
+ animation:m6Pulse .65s ease-in-out infinite;
+}
+.vfx-crack-ov{
+ position:fixed;inset:0;z-index:29;pointer-events:none;
+ animation:crackFade 1.15s cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-crack-ov svg{width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(255,255,255,.95)) drop-shadow(0 0 24px rgba(239,68,68,.85))}
+.vfx-crack-ov.cyan svg{filter:drop-shadow(0 0 12px rgba(224,242,254,.95)) drop-shadow(0 0 28px rgba(56,189,248,.9))}
+.vfx-crack-lbl{
+ position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-4deg);
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(28px,6vw,52px);font-weight:900;font-style:italic;
+ letter-spacing:.1em;color:#fff;text-shadow:0 3px 18px #000,0 0 26px #38bdf8;white-space:nowrap;
+}
+@keyframes crackFade{
+ 0%{opacity:0;transform:scale(1.12)}
+ 14%{opacity:1;transform:scale(1)}
+ 72%{opacity:.95;transform:scale(1)}
+ 100%{opacity:0;transform:scale(1.04)}
+}
+
+/* 2. Vanguard G3/G4 Eye-Catch Sliver Cut-in + Manga Speedlines */
+.vfx-eyecatch{
+ position:fixed;inset:0;z-index:26;pointer-events:none;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ animation:ecFade .62s cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch .ec-speed{
+ position:absolute;inset:-40%;
+ background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.16) 0deg 2deg,transparent 2deg 9deg);
+ animation:ecSpin 1.2s linear infinite;opacity:.85;
+}
+.vfx-eyecatch .ec-bar{
+ position:relative;width:118%;height:clamp(88px,16vh,148px);
+ transform:rotate(-3deg);overflow:hidden;
+ border-top:3px solid var(--ec-c,#fbbf24);border-bottom:3px solid var(--ec-c,#fbbf24);
+ background:#070b14;
+ box-shadow:0 0 42px var(--ec-c,#fbbf24),0 14px 40px rgba(0,0,0,.9);
+ display:flex;align-items:center;justify-content:space-between;padding:0 clamp(32px,8vw,110px);
+ animation:ecSlide .62s cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch .ec-art{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;
+ opacity:.62;filter:contrast(1.18) saturate(1.25);transform:scale(1.12);
+}
+.vfx-eyecatch .ec-grad{
+ position:absolute;inset:0;
+ background:linear-gradient(90deg,rgba(4,8,18,.92) 0%,rgba(4,8,18,.35) 45%,rgba(4,8,18,.82) 100%);
+}
+.vfx-eyecatch .ec-txt{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px}
+.vfx-eyecatch .ec-tag{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(11px,1.5vw,14px);font-weight:900;
+ letter-spacing:.2em;color:var(--ec-c,#fde047);text-shadow:0 2px 8px #000;
+}
+.vfx-eyecatch .ec-nm{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(20px,3.8vw,38px);font-weight:900;font-style:italic;
+ color:#fff;text-shadow:0 3px 16px #000,0 0 22px var(--ec-c,#fbbf24);line-height:1.05;
+}
+@keyframes ecFade{0%{opacity:0}16%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes ecSlide{0%{transform:translateX(-12%) rotate(-3deg) scaleY(.4)}20%{transform:translateX(0) rotate(-3deg) scaleY(1)}80%{transform:translateX(0) rotate(-3deg) scaleY(1)}100%{transform:translateX(10%) rotate(-3deg) scaleY(.85)}}
+@keyframes ecSpin{from{transform:rotate(0deg)}to{transform:rotate(25deg)}}
+
+/* 3. Kinetic Ride Chant Text */
+.sm-chant-kin{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;
+}
+.sm-chant-kin span{
+ display:inline-block;opacity:0;transform:translateY(10px) scale(1.18) skewX(-8deg);
+ animation:kinPop .36s cubic-bezier(.16,1,.3,1) var(--kd,0s) forwards;
+}
+@keyframes kinPop{to{opacity:1;transform:translateY(0) scale(1) skewX(0deg)}}
+
+/* 4. Power Scaling Aura (30k+ / 50k+ / 100M+) & Floating Anime Popups */
+.cell.aura-30k .ch{
+ box-shadow:0 0 16px rgba(56,189,248,.85),0 0 32px rgba(250,204,21,.45)!important;
+}
+.cell.aura-50k .ch{
+ box-shadow:0 0 22px rgba(249,115,22,.95),0 0 46px rgba(239,68,68,.7)!important;
+ animation:aura50Pulse 1.1s ease-in-out infinite alternate;
+}
+.cell.aura-over .ch{
+ box-shadow:0 0 26px rgba(253,224,71,1),0 0 54px rgba(244,114,182,.9),0 0 74px rgba(56,189,248,.85)!important;
+ animation:auraOverShake .22s ease-in-out infinite;
+}
+@keyframes aura50Pulse{
+ from{box-shadow:0 0 18px rgba(249,115,22,.85),0 0 38px rgba(239,68,68,.55)}
+ to{box-shadow:0 0 30px rgba(253,224,71,.98),0 0 60px rgba(239,68,68,.85)}
+}
+@keyframes auraOverShake{
+ 0%,100%{transform:translate3d(0,0,0)}
+ 25%{transform:translate3d(-1.2px,0.8px,0)}
+ 75%{transform:translate3d(1.2px,-0.8px,0)}
+}
+.vfx-popnum{
+ position:fixed;z-index:28;pointer-events:none;
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:900;font-style:italic;
+ font-size:clamp(15px,2.2vw,23px);letter-spacing:.04em;white-space:nowrap;
+ color:#fef08a;text-shadow:0 2px 8px #000,0 0 14px rgba(250,204,21,.9);
+ transform:translate(-50%,-50%);
+ animation:popFloat .92s cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-popnum.crit{
+ color:#fb923c;font-size:clamp(17px,2.5vw,26px);
+ text-shadow:0 2px 10px #000,0 0 18px rgba(239,68,68,.95);
+}
+.vfx-popnum.over{
+ font-size:clamp(22px,3.6vw,34px);color:#fff;
+ text-shadow:0 2px 12px #000,0 0 22px #fde047,0 0 36px #f472b6;
+}
+@keyframes popFloat{
+ 0%{opacity:0;transform:translate(-50%,-20%) scale(.55)}
+ 22%{opacity:1;transform:translate(-50%,-75%) scale(1.18)}
+ 75%{opacity:1;transform:translate(-50%,-115%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-155%) scale(.92)}
+}
+
+/* 5. Hexagonal Perfect Guard Shield */
+.vfx-pg-hex{
+ position:fixed;z-index:27;pointer-events:none;
+ width:clamp(180px,28vw,280px);aspect-ratio:1;
+ transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ animation:pgHexPop .82s cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-pg-hex svg{
+ position:absolute;inset:0;width:100%;height:100%;
+ filter:drop-shadow(0 0 24px rgba(250,204,21,.95)) drop-shadow(0 0 46px rgba(56,189,248,.65));
+}
+.vfx-pg-hex span{
+ position:relative;z-index:2;font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:clamp(16px,2.4vw,24px);font-weight:900;font-style:italic;letter-spacing:.1em;
+ color:#fef08a;text-shadow:0 2px 12px #000,0 0 20px #f59e0b;text-align:center;line-height:1.1;
+}
+@keyframes pgHexPop{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-18deg)}
+ 24%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(0deg)}
+ 76%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}
+}
+
 </style>
 </head>
 <body>
@@ -5981,7 +6133,11 @@ const VOICE={
  _curPromise:Promise.resolve(),
  _curAudio:null,
  wait(){return Promise.resolve()},
+ _chantGen:0,
+ _chantTimers:[],
  stop(){
+  this._chantGen=(this._chantGen||0)+1;
+  if(this._chantTimers){this._chantTimers.forEach(clearTimeout);this._chantTimers=[]}
   try{if(this._curAudio){this._curAudio.pause();this._curAudio.currentTime=0;this._curAudio=null}}catch(_){}
   try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(_){}
  },
@@ -6036,6 +6192,74 @@ const VOICE={
   if(!this.on||(G&&G.quit))return Promise.resolve();
   this.play(key,false);
   return Promise.resolve();
+ },
+ playAccentSfx(miracle=false){
+  if(typeof SFX==="undefined"||!SFX.on)return;
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   const ctx=SFX._ctx||(SFX._ctx=new AC());
+   const now=ctx.currentTime;
+   const freqs=miracle?[523.25,659.25,783.99,1046.5]:[220,440];
+   freqs.forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=miracle?"triangle":"sine";
+    o.frequency.setValueAtTime(f,now+i*0.035);
+    g.gain.setValueAtTime(0.001,now+i*0.035);
+    g.gain.linearRampToValueAtTime(miracle?0.13:0.09,now+i*0.035+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,now+i*0.035+(miracle?0.42:0.18));
+    o.connect(g);g.connect(ctx.destination);
+    o.start(now+i*0.035);o.stop(now+i*0.035+(miracle?0.45:0.2));
+   });
+  }catch(_){}
+ },
+ speakChantJa(text,opts={}){
+  if(!this.on||!this.tts||!window.speechSynthesis||!text||(G&&G.quit))return;
+  try{
+   this.stop();
+   const gen=this._chantGen;
+   const rawParts=String(text).includes("|")
+    ?String(text).split("|").map(s=>({txt:s.trim(),gap:115})).filter(x=>x.txt)
+    :String(text).split(/(?<=[！!、。—…])/).map(s=>({txt:s.trim(),gap:65})).filter(x=>x.txt);
+   if(!rawParts.length)return;
+   const{v,matched}=this.pickJaVoice();
+   const male=this.gender==="male";
+   const runIdx=(idx)=>{
+    if(gen!==this._chantGen||(G&&G.quit)||idx>=rawParts.length)return;
+    const item=rawParts[idx];
+    const total=rawParts.length;
+    const isFirst=idx===0&&total>1;
+    const isLast=idx===total-1;
+    const isShout=isLast||/！！|!!/.test(item.txt);
+    const u=new SpeechSynthesisUtterance(item.txt.replace(/[…]+/g,""));
+    u.lang="ja-JP";
+    if(v)u.voice=v;
+    if(male){
+     const baseP=matched?0.94:0.68;
+     u.pitch=isShout?(baseP+0.19):(isFirst?(baseP-0.08):(baseP+0.04));
+     u.rate=isShout?(opts.miracle?1.22:1.18):(isFirst?0.94:1.05);
+    }else{
+     const baseP=matched?1.12:1.24;
+     u.pitch=isShout?(baseP+0.20):(isFirst?(baseP-0.06):(baseP+0.05));
+     u.rate=isShout?(opts.miracle?1.24:1.20):(isFirst?0.96:1.07);
+    }
+    u.volume=isShout?1.0:(isFirst?0.88:0.94);
+    if(isShout)this.playAccentSfx(!!opts.miracle);
+    let advanced=false;
+    const next=()=>{
+     if(advanced||gen!==this._chantGen)return;
+     advanced=true;
+     if(idx+1<total){
+      const tm=setTimeout(()=>runIdx(idx+1),item.gap);
+      this._chantTimers.push(tm);
+     }
+    };
+    u.onend=next;u.onerror=next;
+    const fb=setTimeout(next,Math.min(2600,Math.max(650,item.txt.length*150+420)));
+    this._chantTimers.push(fb);
+    speechSynthesis.speak(u);
+   };
+   runIdx(0);
+  }catch(_){}
  },
  async setBlob(key,blob){
   this.blobs[key]=blob;
@@ -6638,7 +6862,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats)G.stats.atk[a]++;
  if(tk==="VC")PD.vgAttackedTurn=true;const B=G.battle={a,d,ak,tk,att,boost,tg,shield:0,trigZone:null,hit:null,noInt:false,guardMin:0,noHandGuard:false,noG1Guard:false,rgDriveThis:false,driveTrigs:0,driveMaxGrade:-1,driveGrades:[],later:[]};
  const fin=()=>{for(const t of[0,1])for(const[k,u]of units(t)){u.bpw=0;u.bcr=0;u.bsh=0;u.nohit=false}PD.guard.forEach(u=>{resetUnit(u);PD.drop.push(u)});PD.guard=[];G.battle=null;G.busy=false;render()};
- SFX.attack();pushFeed(a,"ATTACK",`${cd(att).name} (${atkPower().toLocaleString()}) → ${cd(tg).name}`,att.no);log(`${SIDE[a]}: ${cd(att).name} (${atkPower()}) โจมตี ${cd(tg).name} (${unitPower(tg)})${boost?` บูสต์ด้วย ${cd(boost).name}`:""}`);
+ SFX.attack();if(ak==="VC"&&(cd(att).grade||0)>=3){try{showEyeCatch(att,a)}catch(_){}}pushFeed(a,"ATTACK",`${cd(att).name} (${atkPower().toLocaleString()}) → ${cd(tg).name}`,att.no);log(`${SIDE[a]}: ${cd(att).name} (${atkPower()}) โจมตี ${cd(tg).name} (${unitPower(tg)})${boost?` บูสต์ด้วย ${cd(boost).name}`:""}`);
  render();await pause(.8);
  await fire("attack",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});remind(a,att,"attack",ak==="VC"?"VC":"RC");
  if(ak==="VC")for(const x of PA.arms.slice()){if(G.over)break;await fire("armAttack",a,x,{where:"VC",tk,tg})}
@@ -6667,7 +6891,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(G.over){fin();return}
  const shieldNow=()=>PD.guard.reduce((t,u)=>t+guardShield(u,d),0)+B.extra;
  B.shield=shieldNow();
- if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
+ if(PD.guard.length||B.extra){if(G.stats)G.stats.guard[d]+=PD.guard.length;SFX.guard();if(tg.nohit)await VOICE.playWait("pg");try{VFX.guardBarrier(d,tk,!!tg.nohit,B.shield);if(tg.nohit)showPGShield(d,tk)}catch(e){}log(`${SIDE[d]}การ์ด: ชีลด์รวม ${B.shield}${tg.nohit?" + กันโดนไม่ได้ (Sentinel)":""}`)}else{await VOICE.playWait("noguard");log(`${SIDE[d]}ไม่การ์ด`)}
  render();await pause(.45);
  // drive step (10.6) - vanguard or RG with Amartinoa
  if(ak==="VC"||PA.rgDrive||B.rgDriveThis){
@@ -6701,7 +6925,7 @@ async function doAttack(a,ak,tk,useBoost=true){
   const D2=unitPower(tg2)+sh2;
   const h2=!tg2.nohit&&A>=D2;
   log(`พลังโจมตี ${A} เทียบ ${cd(tg2).name} (${D2})${tg2.nohit?" (กันโดนไม่ได้)":""} → ${h2?"โดน":"กันได้"}`);
-  try{VFX.attackImpact(a,ak,d,tk2,A,unitCrit(att),h2,!!tg2.nohit)}catch(e){}
+  try{VFX.attackImpact(a,ak,d,tk2,A,unitCrit(att),h2,!!tg2.nohit);if(h2&&sh2>0)showScreenCrack("GUARD BREAK!!",true)}catch(e){}
   await pause(h2?.38:.28);
   if(h2){
    anyHit=true;if(tk2==="VC")hitVg=true;
@@ -6796,7 +7020,8 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
  const hdr=kind==="drive"?`${SIDE[s]} · ${tot>1?`${ordLbl} CHECK (${idx}/${tot})`:"DRIVE CHECK"}`:`${SIDE[s]} · DAMAGE CHECK (${G.p[s].damage.length+1}/${maxDmg(s)})`;
  const badge=t?(t==="Over"?"OVER TRIGGER!":`${t.toUpperCase()} TRIGGER!`):"NO TRIGGER";
  const sub=t?(t==="Over"?`${c.name} · +100,000,000`:`${c.name}${c.tpow?` · +${c.tpow.toLocaleString()}`:""}`):`${c.name} · G${c.grade??"-"}`;
- const delayScale=Math.max(.55,(G.cfg.delay||450)/450);
+ const isMiracle6=kind==="damage"&&(G.p[s].damage.length+1>=maxDmg(s));
+ const delayScale=Math.max(.55,(G.cfg.delay||450)/450)*(isMiracle6?1.45:1);
  const burstCol={critical:"#fbbf24",front:"#f97316",draw:"#38bdf8",heal:"#4ade80",over:"#fde047"}[tKey]||"#fbbf24";
  const prevHtml=prevList.map((pu,pi)=>{
   const pc=cd(pu),pt=pc.trig,pOrd=["1ST","2ND","3RD"][pi]||`#${pi+1}`;
@@ -6806,7 +7031,8 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
  const deckEl=document.querySelector(`.ar-slot-deck[data-s="${s}"]`);
  if(pb){pb.classList.remove("cam-trig-me","cam-trig-opp");pb.classList.add(isMe?"cam-trig-me":"cam-trig-opp")}
  if(deckEl)deckEl.classList.add("deck-checking");
- el.className=`dd-trig-cam ${isMe?"from-me":"from-opp"}${prevList.length?" drive-multi":""}`;
+ el.className=`dd-trig-cam ${isMe?"from-me":"from-opp"}${prevList.length?" drive-multi":""}${isMiracle6?" miracle-6th":""}`;
+ const plEl=$("#play");if(plEl&&isMiracle6){plEl.classList.add("miracle-6th");playHeartbeatSFX()}
  el.hidden=false;
  el.innerHTML=`<div class="rv-box">
   <div class="rv-top ${kind==="damage"?"dmg":""}">${esc(hdr)}</div>
@@ -6824,6 +7050,7 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
    el.onclick=null;el.hidden=true;el.innerHTML="";el.className="";
    if(pb)pb.classList.remove("cam-trig-me","cam-trig-opp");
    if(deckEl)deckEl.classList.remove("deck-checking");
+   if(plEl)plEl.classList.remove("miracle-6th");
    res();
   };
   el.onclick=finish;
@@ -6858,7 +7085,16 @@ async function damageCheck(s){
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await revealCheck(s,u,"damage",1,1);if(G.over)return;
  await applyTrigger(s,u,false,null,true);if(G.over)return;
+ const wasLethal=P.damage.length+1>=maxDmg(s);
  if(!u.removed){u.down=false;P.damage.push(u);try{VFX.damageHit(s)}catch(e){}}
+ if(wasLethal){
+  if(c.trig==="Heal"&&P.damage.length<maxDmg(s)){
+   showCutin("✨ 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ปาฏิหาริย์จุติ! รอดตายฉิวเฉียด!`,"heal");
+   try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa("奇跡…|降臨っ！！",{miracle:true})}catch(_){}
+  }else if(P.damage.length>=maxDmg(s)){
+   showScreenCrack("FINAL DAMAGE!!",false);
+  }
+ }
  if(G.battle)G.battle.trigZone=null;winCheck();render();
 }
 
@@ -8566,6 +8802,7 @@ const KEY_CHANTS=[
  [/Ominagruzio/i,"เนตรมารเอ๋ย จงสาปแช่งและผนึกชะตากรรมของมัน!","dark"],
  [/Greedon/i,"ความปรารถนาอันไร้ที่สิ้นสุด จงกลืนกินทุกสิ่ง!","dark"],
  [/Chronojet/i,"ก้าวข้ามห้วงเวลา ทะยานสู่อนาคตแห่งชัยชนะ!","stride"],
+ [/Rezael/i,"ปีกแห่งปาฏิหาริย์เอ๋ย จงทะยานสู่ฟากฟ้า — ปาฏิหาริย์จุติ!!","keter"],
  [/Bastion/i,"ดาบแห่งเกียรติยศ จงนำพากองทัพสู่ชัยชนะ!","keter"],
  [/Thegrea/i,"แสงสว่างและความมืด จงหลอมรวมเป็นหนึ่งเดียว!","keter"],
  [/Alden/i,"คมดาบที่เชื่อมฟ้าและดิน จงฟาดฟันอุปสรรค!","keter"],
@@ -8599,6 +8836,151 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false){
   FXQ.ciUntil=performance.now()+tot;fxHold(tot+700)}
  showSummonCutin0(u,tag,fromNet);
 }
+
+/* =====================  v54: ANIME OVERDRIVE ENGINE  ===================== */
+const JP_CHANTS=[
+ [/Rezael/i,"天を貫く奇跡の翼よ…|奇跡…|降臨っ！！"],
+ [/Drajeweled Masques/i,"仮面の力よ、全てを喰らい尽くせ…|ライドっ！！"],
+ [/Drajeweled/i,"四つの宝玉よ、輝きを放て…|ライドっ！！"],
+ [/Youthberk.*Full Blast/i,"嵐と炎と雷よ、今ひとつに！|レヴォルフォーム…|フルブラストっ！！"],
+ [/Youthberk/i,"閉ざされた空を打ち破れ！|レヴォルドレスっ！！"],
+ [/Nirvana Jheva|Mahar Nirvana/i,"祈りの炎よ、天高く燃え上がれ！|ライドっ！！"],
+ [/Nirvana/i,"絆の炎よ、ひとつになれ！|ライドっ！！"],
+ [/Bavsargra/i,"封焔の巫女よ、神の武装を纏え！|ライドっ！！"],
+ [/Dragonic Overlord/i,"永遠の業火よ、全てを焼き尽くせ！|ライドっ！！"],
+ [/Gandeeva/i,"紅蓮の矢よ、戦場を貫け！|ライドっ！！"],
+ [/Bruce/i,"全力全開だ！|ファイナルラッシュっ！！"],
+ [/Ominagruzio/i,"魔眼よ、運命を呪い封じろ…|ライドっ！！"],
+ [/Greedon/i,"尽きぬ欲望よ、全てを飲み込め！|ライドっ！！"],
+ [/Chronojet/i,"時空を超え、勝利の未来へ！|ストライド・ジェネレーションっ！！"],
+ [/Bastion/i,"栄光の剣よ、軍勢を導け！|ライドっ！！"],
+ [/Thegrea/i,"光と闇よ、ひとつに溶け合え！ライド！"],
+ [/Alden/i,"天地を繋ぐ刃よ、切り開け！ライド！"],
+ [/Seraph/i,"罪人たちよ、光の監獄へ！ライド！"],
+ [/Gravidia/i,"宇宙からの隕石よ、降り注げ！ライド！"],
+ [/Orfist/i,"深淵の闇よ、世界を塗りつぶせ！ライド！"],
+ [/Welstra/i,"システム全開、ブリッツ出撃！ライド！"],
+ [/Eva/i,"研究完了！新たな力を示せ！ライド！"],
+ [/Messiah/i,"世界の呪縛を解き放て！ストライド・ジェネレーション！"],
+ [/Magnolia/i,"森の咆哮よ、野性を呼び覚ませ！ライド！"],
+ [/Lianorn/i,"花々の調べよ、響き渡れ！ライド！"],
+ [/Zorga/i,"禁断の錬金術よ、魂を呼び起こせ！ライド！"],
+ [/Griphogila/i,"破滅の龍樹よ、世界を覆え！ライド！"],
+ [/Kairi|Astesice|Luticia|Wilista|Petralka|Krysrain/i,"ステージは私たちのもの！ライブスタート！"]
+];
+const NAT_JP_CHANTS={
+ "Dragon Empire":"紅蓮の炎よ、天を焦がせ！ライド！",
+ "Dark States":"深淵なる力よ、目覚めよ！ライド！",
+ "Keter Sanctuary":"聖なる光よ、道を照らせ！ライド！",
+ "Brandt Gate":"未知なる領域を開放せよ！ライド！",
+ "Stoicheia":"大いなる自然の恵みよ、集え！ライド！",
+ "Lyrical Monasterio":"響け、私たちのハーモニー！ライド！"
+};
+function playHeartbeatSFX(){
+ if(typeof SFX==="undefined"||!SFX.on)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=SFX._ctx||(SFX._ctx=new AC());
+  const now=ctx.currentTime;
+  [0,0.22].forEach((dt,i)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="sine";o.frequency.setValueAtTime(i?52:64,now+dt);
+   o.frequency.exponentialRampToValueAtTime(28,now+dt+0.16);
+   g.gain.setValueAtTime(0.001,now+dt);
+   g.gain.linearRampToValueAtTime(i?0.24:0.32,now+dt+0.03);
+   g.gain.exponentialRampToValueAtTime(0.001,now+dt+0.2);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(now+dt);o.stop(now+dt+0.22);
+  });
+ }catch(_){}
+}
+function playShatterSFX(){
+ if(typeof SFX==="undefined"||!SFX.on)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=SFX._ctx||(SFX._ctx=new AC());
+  const len=Math.floor(ctx.sampleRate*0.28);
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.8);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const flt=ctx.createBiquadFilter();flt.type="highpass";flt.frequency.value=1600;
+  const g=ctx.createGain();g.gain.value=0.26;
+  src.connect(flt);flt.connect(g);g.connect(ctx.destination);src.start();
+ }catch(_){}
+}
+function showScreenCrack(label="",cyan=false){
+ playShatterSFX();
+ const d=document.createElement("div");
+ d.className="vfx-crack-ov"+(cyan?" cyan":"");
+ d.innerHTML=`<svg viewBox="0 0 1000 600" preserveAspectRatio="none">
+  <g stroke="${cyan?"#bae6fd":"#fecaca"}" stroke-width="3.2" fill="none" stroke-linecap="round">
+   <path d="M500,300 L310,140 L120,40 M500,300 L690,120 L890,30 M500,300 L760,340 L980,420 M500,300 L640,480 L760,590 M500,300 L290,460 L90,570 M500,300 L210,280 L20,230"/>
+   <path d="M310,140 L410,40 M690,120 L600,20 M760,340 L840,220 M290,460 L380,580 M210,280 L150,410" stroke-width="2" opacity=".82"/>
+  </g>
+ </svg>${label?`<div class="vfx-crack-lbl">${esc(label)}</div>`:""}`;
+ document.body.appendChild(d);
+ setTimeout(()=>d.remove(),1180);
+}
+function showEyeCatch(u,side){
+ const c=cd(u);if(!c)return;
+ const img=IMG[u.no];
+ const natCol=(c.nation&&NAT_SM[c.nation])?NAT_SM[c.nation][2]:"#fbbf24";
+ const d=document.createElement("div");
+ d.className="vfx-eyecatch";
+ d.style.setProperty("--ec-c",natCol);
+ d.innerHTML=`<div class="ec-speed"></div><div class="ec-bar">
+  ${img?`<img class="ec-art" src="${img}" alt="">`:""}
+  <div class="ec-grad"></div>
+  <div class="ec-txt"><span class="ec-tag">⚡ VANGUARD ATTACK!!</span><span class="ec-nm">${esc(c.name)}</span></div>
+ </div>`;
+ document.body.appendChild(d);
+ setTimeout(()=>d.remove(),650);
+}
+function showPGShield(s,tk){
+ const pt=(typeof VFX!=="undefined"&&VFX.cellCenter)?VFX.cellCenter(s,tk):{x:window.innerWidth*0.5,y:window.innerHeight*0.5};
+ const d=document.createElement("div");
+ d.className="vfx-pg-hex";
+ d.style.left=pt.x+"px";d.style.top=pt.y+"px";
+ d.innerHTML=`<svg viewBox="0 0 200 200">
+  <polygon points="100,10 178,55 178,145 100,190 22,145 22,55" fill="rgba(250,204,21,.18)" stroke="#fde047" stroke-width="5"/>
+  <polygon points="100,26 164,63 164,137 100,174 36,137 36,63" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="10 5"/>
+ </svg><span>PERFECT<br>GUARD!!</span>`;
+ document.body.appendChild(d);
+ setTimeout(()=>d.remove(),850);
+}
+const _prevStatMap={};
+function spawnCellPopup(s,k,text,cls=""){
+ const cellEl=document.querySelector(`.cell[data-s="${s}"][data-circ="${k}"]`);
+ if(!cellEl)return;
+ const r=cellEl.getBoundingClientRect();
+ const d=document.createElement("div");
+ d.className="vfx-popnum"+(cls?" "+cls:"");
+ d.textContent=text;
+ d.style.left=(r.left+r.width/2)+"px";
+ d.style.top=(r.top+r.height*0.35)+"px";
+ document.body.appendChild(d);
+ setTimeout(()=>d.remove(),940);
+}
+function checkPowerPopups(){
+ if(!G||G.quit)return;
+ for(const s of[0,1]){
+  for(const k of CIRC){
+   const u=G.p[s].c[k],key=`${s}:${k}`;
+   if(!u||u.locked||u.down){delete _prevStatMap[key];continue}
+   const pw=unitPower(u),cr=unitCrit(u);
+   const prev=_prevStatMap[key];
+   if(prev&&prev.id===u.id){
+    const dpw=pw-prev.pw,dcr=cr-prev.cr;
+    if(dpw>=10000000)spawnCellPopup(s,k,`+${dpw.toLocaleString()}!!`,"over");
+    else if(dpw>0)spawnCellPopup(s,k,`+${dpw.toLocaleString()}!!`);
+    if(dcr>0)setTimeout(()=>spawnCellPopup(s,k,`CRIT +${dcr}!!`,"crit"),dpw>0?140:0);
+   }
+   _prevStatMap[key]={id:u.id,pw,cr};
+  }
+ }
+}
+
 function showSummonCutin0(u,tag="RIDE!",fromNet=false){
  if(!u||!G||G.quit)return;
  const c=cd(u);if(!c)return;
@@ -8635,13 +9017,18 @@ function showSummonCutin0(u,tag="RIDE!",fromNet=false){
  </div>
  <div class="sm-banner" style="--sm-a:${a};--sm-b:${b};--sm-ln:${ln};--sm-gl:${gl}">
   <span class="sm-tag">${esc(tag)}</span>
-  ${chant?`<div class="sm-chant">“${esc(chant)}”</div>`:""}
+  ${chant?`<div class="sm-chant sm-chant-kin">${chant.split(/(\s+|—|-)/).filter(Boolean).map((w,i)=>`<span style="--kd:${(0.36+i*0.045).toFixed(2)}s">${esc(w)}</span>`).join("")}</div>`:""}
   <div class="sm-name">${esc(c.name)}</div>
   <div class="sm-sub">${isStride?"G-UNIT · ":""}G${c.grade??"-"} · ${esc(c.nation||"Nationless")}${c.power?` · Power ${c.power.toLocaleString()}`:""}</div>
  </div>
  ${img?`<div class="sm-slam-card" id="smSlamCard" style="--sm-ln:${ln};--sm-gl:${gl}"><img src="${img}" alt=""></div>`:""}
  <div class="sm-skip">คลิกเพื่อข้าม</div>`;
  try{SFX.summon(isStride)}catch(_){}
+ try{
+  const jpHit=JP_CHANTS.find(([re])=>re.test(c.name));
+  const jpLine=jpHit?jpHit[1]:(isStride?"時空を超え、未来を掴め！ストライド・ジェネレーション！":(NAT_JP_CHANTS[c.nation]||"立ち上がれ、我が分身！ライド！"));
+  if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa(jpLine);
+ }catch(_){}
  const K=fxK();
  try{el.getAnimations({subtree:true}).forEach(a=>{a.playbackRate=1/K})}catch(_){}
  const close=(skip)=>{clearSmTimers();el.hidden=true;el.innerHTML="";el.classList.remove("summon-mode","is-stride");el.onclick=null;if(skip===true){FXQ.ciUntil=0;FXQ.until=Math.min(FXQ.until,performance.now()+500);if(typeof REVOL_FX!=="undefined"&&REVOL_FX.flushPending)REVOL_FX.flushPending()}};
@@ -10212,7 +10599,9 @@ function cell(s,k){
   soul=`<button class="ar-soulpill" data-z="soul" data-s="${s}" title="ดูโซล">SOUL ${P.soul.length}</button>`;
   armsHtml=armFlankHTML(s);
  }
- return `<div class="cell ${hlCell(s,k)?"hl":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(isDT?"DT":"R")}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
+ let auraCls="";
+ if(u&&!u.locked&&!u.down){const pNow=unitPower(u);if(pNow>=100000000)auraCls="aura-over";else if(pNow>=50000)auraCls="aura-50k";else if(pNow>=30000)auraCls="aura-30k"}
+ return `<div class="cell ${hlCell(s,k)?"hl":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(isDT?"DT":"R")}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
 function matHTML(s){
@@ -10306,7 +10695,7 @@ function render(){
  if(!G||G.quit||$("#pgame").hidden)return;
  setTimeout(ensureImgs,0);
  const meS=isOnline()?mySide():0,oppS=1-meS;
- $("#sOpp").innerHTML=matHTML(oppS);$("#sMe").innerHTML=matHTML(meS);
+ $("#sOpp").innerHTML=matHTML(oppS);$("#sMe").innerHTML=matHTML(meS);checkPowerPopups();
  const hs=actSide();
  // Top Phase Stepper
  const pb=$("#pphasebar");
@@ -11820,7 +12209,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v53";
+const APP_VER="v55";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
