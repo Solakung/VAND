@@ -5337,7 +5337,7 @@ const FXQ={until:0,ciUntil:0,ciChain:Promise.resolve()};
 function fxHold(ms){FXQ.until=Math.max(FXQ.until,performance.now()+ms)}
 function fxRelease(){FXQ.until=0;FXQ.ciUntil=0}
 async function fxWait(){const g=G;let n=0;while(G===g&&G&&!G.quit&&!G.over&&performance.now()<FXQ.until&&n++<200)await sleep(Math.max(16,Math.min(120,FXQ.until-performance.now())))}
-const fxK=()=>1.4*Math.max(0.8,speedMult());
+const fxK=()=>1.05*Math.max(0.75,speedMult());
 const pause=async m=>{await fxWait();if(G&&G.cfg.delay)await sleep(G.cfg.delay*(m||1))};
 const SIDE=["คุณ","บอต"];
 const actSide=()=>G?(isOnline()?mySide():(G.cfg.bots[G.turn]?0:G.turn)):0;
@@ -6157,9 +6157,9 @@ const VOICE={
     const{v,matched}=this.pickJaVoice();
     if(v)u.voice=v;
     if(this.gender==="male"){
-     u.pitch=matched?0.95:0.68;u.rate=1.14;
+     u.pitch=matched?0.95:0.68;u.rate=1.03;
     }else{
-     u.pitch=matched?1.12:1.25;u.rate=1.16;
+     u.pitch=matched?1.12:1.25;u.rate=1.05;
     }
     u.volume=0.95;
     u.onend=fin;u.onerror=fin;
@@ -6568,7 +6568,7 @@ async function doRide(s,u,from,disc,opts){
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=old.aliasName?[oc.name,old.aliasName]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}`);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();await VOICE.playWait("persona");showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";await VOICE.playWait("revol");showArchFX("revol",{form:fm,side:s});showSummonCutin(u,"REVOLDRESS!");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000",false,"persona");log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s});showSummonCutin(u,"REVOLDRESS!",false,"revol");BGM.triggerClimax(s,"RevolDress")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await pause(.5);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
@@ -6636,7 +6636,7 @@ async function strideStep(s){
  pay.forEach(x=>moveCard(x,"drop"));
  const old=P.c.VC;P.gz.splice(P.gz.indexOf(g),1);resetUnit(g);g.down=false;g.rest=old.rest;
  P.heart.push(old);P.c.VC=g;
- SFX.epic();await VOICE.playWait("stride");showSummonCutin(g,"STRIDE GENERATION!");log(`${SIDE[s]}สไตรด์ ${cd(g).name} ทับ ${cd(old).name} (ทิ้ง ${pay.map(x=>cd(x).name).join(", ")})`);render();try{VFX.rideImpact(s,4,"stride")}catch(e){}await pause(.6);
+ SFX.epic();showSummonCutin(g,"STRIDE GENERATION!",false,"stride");log(`${SIDE[s]}สไตรด์ ${cd(g).name} ทับ ${cd(old).name} (ทิ้ง ${pay.map(x=>cd(x).name).join(", ")})`);render();try{VFX.rideImpact(s,4,"stride")}catch(e){}await pause(.6);
  for(const x of pay){if(G.over)break;await fire("discardStride",s,x,{where:"Drop"});if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop",phase:"ride"})}
  if(!G.over)await fire("gStride",s,old,{where:"VC",k:"VC"});
  if(!G.over)await fire("place_vc",s,g,{where:"VC",k:"VC",from:"gz"});
@@ -6980,7 +6980,7 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
   if(us.length===1)return us[0][1];
   return(await chooseUnit(s,title,us))||P.c.VC;
  };
- const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
+ const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(!revealed&&vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
  if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x)x.cr+=1}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
@@ -7059,19 +7059,26 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
   el.onclick=finish;
   const rc=$("#rvCard"),rr=$("#rvRes"),rb=$("#rvBurst");
   SFX.flip();
-  ts.push(setTimeout(()=>{if(rc)rc.classList.add("in")},35));
+  const vTrigMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};
+  ts.push(setTimeout(()=>{
+   if(rc)rc.classList.add("in");
+   if(!fromNet&&typeof VOICE!=="undefined")VOICE.playWait(kind==="drive"?"drive":"damage");
+  },35));
   ts.push(setTimeout(()=>{
    if(rc){rc.classList.add("flip");if(t)rc.classList.add("trig-"+tKey)}
    if(rb)rb.classList.add("on");
-   if(t){if(t==="Over")SFX.epic();else SFX.trigger()}else SFX.draw();
+   if(t){
+    if(t==="Over")SFX.epic();else SFX.trigger();
+    if(!fromNet&&vTrigMap[t]&&typeof VOICE!=="undefined")VOICE.playWait(vTrigMap[t]);
+   }else SFX.draw();
   },Math.round(320*delayScale)));
-  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},Math.round(540*delayScale)));
-  ts.push(setTimeout(finish,Math.round((t?1480:1080)*delayScale)));
+  ts.push(setTimeout(()=>{if(rr)rr.classList.add("on")},Math.round(500*delayScale)));
+  ts.push(setTimeout(finish,Math.round((t?1320:940)*delayScale)));
  });
 }
 async function driveCheck(s,att,idx=1,tot=1){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);await VOICE.playWait("drive");log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
  const prev=G.battle?(G.battle.driveCards=G.battle.driveCards||[]).slice():[];
  if(G.battle){if(c.trig)G.battle.driveTrigs++;if((c.grade||0)>G.battle.driveMaxGrade)G.battle.driveMaxGrade=c.grade||0;(G.battle.driveGrades=G.battle.driveGrades||[]).push(c.grade||0);G.battle.driveCards.push(u)}
  G.battle.trigZone=u;G.battle.trigSide=s;render();
@@ -7084,7 +7091,7 @@ async function driveCheck(s,att,idx=1,tot=1){
 }
 async function damageCheck(s){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);await VOICE.playWait("damage");log(`${SIDE[s]}ดาเมจเช็ค: ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ดาเมจเช็ค: ${c.name}`);
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await revealCheck(s,u,"damage",1,1);if(G.over)return;
  await applyTrigger(s,u,false,null,true);if(G.over)return;
@@ -7605,7 +7612,7 @@ async function doOverDress(s,u,targets,circ){
  resetUnit(u);u.od=od;u.odType=d.x?"x":"over";
  const old=P.c[circ];if(old)moveCard(old,"drop");
  P.c[circ]=u;
- SFX.epic();await VOICE.playWait("overdress");showCutin(d.x?"XOVERDRESS!":"OVERDRESS!",cd(u).name,"dress");showArchFX("overdress");log(`${SIDE[s]} ${d.x?"XoverDress":"overDress"} ${cd(u).name} ทับ ${targets.map(t=>cd(t).name).join(" + ")} ที่ ${circ}`);render();
+ SFX.epic();showCutin(d.x?"XOVERDRESS!":"OVERDRESS!",cd(u).name,"dress",false,"overdress");showArchFX("overdress");log(`${SIDE[s]} ${d.x?"XoverDress":"overDress"} ${cd(u).name} ทับ ${targets.map(t=>cd(t).name).join(" + ")} ที่ ${circ}`);render();
  for(const t of targets){if(G.over)return;await fire("becameOD",s,t,{where:"OD",outer:u,k:circ})}
  await fire("place_rc",s,u,{where:"RC",k:circ,from:"hand",by:u.odType,phase:G.phase});
  for(const[k,x]of units(s)){if(G.over)break;if(x!==u&&whereIs(x))await fire("rgPlaced",s,x,{where:k==="VC"?"VC":"RC",k,src:u,by:u.odType})}
@@ -8778,15 +8785,16 @@ const CI_STYLE={
  standup:["#0c1a38","#0284c7","#fbbf24","rgba(251,191,36,.85)"]
 };
 let ciTimer=0;
-function showCutin(title,sub="",style="persona",fromNet=false){
+function showCutin(title,sub="",style="persona",fromNet=false,voiceKey=null){
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"cutin",a:title,b:sub,c:style});
  const wait=FXQ.ciUntil-performance.now();
- if(wait>40){const g=G;FXQ.ciUntil+=Math.round(920*speedMult()*1.35)+80;setTimeout(()=>{if(G===g)showCutin0(title,sub,style)},wait);return}
- FXQ.ciUntil=performance.now()+Math.round(920*speedMult()*1.35);
- showCutin0(title,sub,style);
+ if(wait>40){const g=G;FXQ.ciUntil+=Math.round(920*speedMult()*1.25)+80;setTimeout(()=>{if(G===g)showCutin0(title,sub,style,voiceKey)},wait);return}
+ FXQ.ciUntil=performance.now()+Math.round(920*speedMult()*1.25);
+ showCutin0(title,sub,style,voiceKey);
 }
-function showCutin0(title,sub="",style="persona"){
+function showCutin0(title,sub="",style="persona",voiceKey=null){
  const el=$("#cutin");if(!el||!G||G.quit)return;
+ if(voiceKey&&typeof VOICE!=="undefined")VOICE.playWait(voiceKey);
  const[a,b,ln,gl]=CI_STYLE[style]||CI_STYLE.persona;
  el.hidden=false;
  el.innerHTML=`<div class="ci-bar" style="--ci-a:${a};--ci-b:${b};--ci-ln:${ln};--ci-gl:${gl}"><div class="ci-t">${esc(title)}</div>${sub?`<div class="ci-s">${esc(sub)}</div>`:""}</div>`;
@@ -8833,13 +8841,13 @@ const NAT_SM={
 };
 let smTimers=[];
 function clearSmTimers(){while(smTimers.length)clearTimeout(smTimers.pop())}
-function showSummonCutin(u,tag="RIDE!",fromNet=false){
+function showSummonCutin(u,tag="RIDE!",fromNet=false,voiceKey=null){
  if(!u||!G||G.quit)return;
  const c0=cd(u);const ace0=c0&&(((c0.grade||0)>=3)||!!c0.isG||/STRIDE/i.test(tag));
- if(ace0){const wait=FXQ.ciUntil-performance.now();const k=fxK();const tot=Math.round(1920*k);
-  if(wait>40){const g=G;FXQ.ciUntil+=tot+120;fxHold(wait+tot+700);setTimeout(()=>{if(G===g)showSummonCutin0(u,tag,fromNet)},wait);return}
-  FXQ.ciUntil=performance.now()+tot;fxHold(tot+700)}
- showSummonCutin0(u,tag,fromNet);
+ if(ace0){const wait=FXQ.ciUntil-performance.now();const k=fxK();const tot=Math.round(1820*k);
+  if(wait>40){const g=G;FXQ.ciUntil+=tot+100;fxHold(wait+tot+550);setTimeout(()=>{if(G===g)showSummonCutin0(u,tag,fromNet,voiceKey)},wait);return}
+  FXQ.ciUntil=performance.now()+tot;fxHold(tot+550)}
+ showSummonCutin0(u,tag,fromNet,voiceKey);
 }
 
 /* =====================  v54: ANIME OVERDRIVE ENGINE  ===================== */
@@ -8986,14 +8994,14 @@ function checkPowerPopups(){
  }
 }
 
-function showSummonCutin0(u,tag="RIDE!",fromNet=false){
+function showSummonCutin0(u,tag="RIDE!",fromNet=false,voiceKey=null){
  if(!u||!G||G.quit)return;
  const c=cd(u);if(!c)return;
  const isStride=!!c.isG||/STRIDE/i.test(tag);
  const isAce=(c.grade||0)>=3||isStride;
  const hit=KEY_CHANTS.find(([re])=>re.test(c.name));
  const stKey=hit?hit[2]:(isStride?"stride":null);
- if(!isAce){showCutin(tag,c.name,stKey||"persona",fromNet);return}
+ if(!isAce){showCutin(tag,c.name,stKey||"persona",fromNet,voiceKey);return}
  if(!fromNet&&isOnline()&&!isGuest())netPushFX({kind:"summon",no:u.no,tag});
  const el=$("#cutin");if(!el)return;
  clearSmTimers();clearTimeout(ciTimer);
@@ -9028,7 +9036,9 @@ function showSummonCutin0(u,tag="RIDE!",fromNet=false){
  </div>
  ${img?`<div class="sm-slam-card" id="smSlamCard" style="--sm-ln:${ln};--sm-gl:${gl}"><img src="${img}" alt=""></div>`:""}
  <div class="sm-skip">คลิกเพื่อข้าม</div>`;
+ const K0=fxK();
  try{SFX.summon(isStride)}catch(_){}
+ if(voiceKey&&typeof VOICE!=="undefined"){smTimers.push(setTimeout(()=>{if(!el.hidden)VOICE.playWait(voiceKey)},Math.round(240*K0)))}
  try{
   const jpHit=JP_CHANTS.find(([re])=>re.test(c.name));
   const jpLine=jpHit?jpHit[1]:(isStride?"時空を超え、未来を掴め！ストライド・ジェネレーション！":(NAT_JP_CHANTS[c.nation]||"立ち上がれ、我が分身！ライド！"));
@@ -12214,7 +12224,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v57";
+const APP_VER="v58";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
