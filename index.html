@@ -2862,7 +2862,7 @@ async function idbSet(k,v){try{const db=await idb();await new Promise(r=>{const 
 /* ---------- card images (resized, local only) ---------- */
 const IMG={};let imgBlobs={};
 const SZ=360,Q=0.8;
-function noFromFile(n){const m=n.replace(/\.[^.]+$/,"").match(/^(D-[A-Z]+\d+)[_\/](\d+)EN$/i);return m?m[1].toUpperCase()+"/"+m[2]:null}
+function noFromFile(n){const m=n.replace(/\.[^.]+$/,"").match(/^(D-[A-Z]+\d*)[_\/](\d+)EN$/i);return m?m[1].toUpperCase()+"/"+m[2]:null}
 async function shrink(file){
  const bmp=await createImageBitmap(file);const w=Math.min(SZ,bmp.width),h=Math.round(bmp.height*w/bmp.width);
  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,w,h);
@@ -6667,7 +6667,7 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  if(t==="Over"&&fromDrive&&!G.over){
   const ae=c.body.find(l=>/^Additional Effect/i.test(l))||"";
   if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`)}}
-  else if(/Valnout/i.test(c.name)){const rgs=units(s).filter(([k])=>k!=="VC");if(rgs.length){const x=bot?(rgs.find(([,y])=>y.rest)||rgs[0])[1]:(rgs.length===1?rgs[0][1]:await chooseUnit(s,"Over Additional (Valnout): เลือกเรียร์การ์ดที่ต้องการสแตนด์และ +10,000",rgs));if(x){x.rest=false;x.stoodByEff=true;x.pw+=10000;log(`Over Additional (Valnout): สแตนด์ ${cd(x).name} และ +10,000!`)}}}
+  else if(/Valnout/i.test(c.name)){const stRgs=units(s).filter(([k,y])=>k!=="VC"&&!y.rest);let chosen=null;if(stRgs.length){chosen=bot?stRgs[0][1]:await chooseUnit(s,"Over Additional (Valnout): เลือกเรียร์การ์ดที่สแตนด์อยู่ 1 ใบ (ให้สกิลตีแล้วสแตนด์) หรือยกเลิกเพื่อจั่ว 1 และคอลจากมือ",stRgs,true)}if(chosen){chosen.granted.push('[AUTO](RC)[1/turn]:At the end of the battle this unit attacked, [Stand] this unit.');log(`Over Additional (Valnout): ${cd(chosen).name} ได้รับสกิลตีจบแบทเทิลแล้ว [Stand] (1/เทิร์น)!`)}else{draw(s,1);log("Over Additional (Valnout): ไม่ได้เลือกเรียร์การ์ด → จั่ว 1 ใบ");const hUnits=P.hand.filter(isUnit);if(hUnits.length){const pickH=bot?hUnits[0]:await chooseHandCard(s,"Over Additional (Valnout): เลือกยูนิตจากมือ 1 ใบคอลลง (RC) (หรือข้าม)",true,hUnits);if(pickH&&pickH!=="back"){const emp=CIRC.filter(k=>k!=="VC"&&!P.c[k]);const ck=bot?(emp[0]||"FL"):await chooseCircle(s,"เลือกช่อง (RC) ที่จะคอล",CIRC.filter(k=>k!=="VC"));if(ck){await callUnit(s,pickH,ck,false,false,true)}}}}}
   else if(/Idosfaro/i.test(c.name)){const x=await pick("Over Additional (Idosfaro): เลือกยูนิตที่ได้คริติคอล +1");if(x){x.cr+=1;log(`Over Additional (Idosfaro): ${cd(x).name} คริติคอล +1!`)}if(P.drop.length){const dPick=bot?P.drop[P.drop.length-1]:(P.drop.length===1?P.drop[0]:await chooseHandCard(s,"Over Additional (Idosfaro): เลือกการ์ด 1 ใบจากดรอปขึ้นมือ",false,P.drop));if(dPick&&dPick!=="back"){moveCard(dPick,"hand");log(`Over Additional (Idosfaro): เก็บ ${cd(dPick).name} จากดรอปขึ้นมือ!`)}}}
   else if(/Dragveda/i.test(c.name)){if(P.c.VC){P.c.VC.rest=false;log(`Over Additional: สแตนด์แวนการ์ด ${cd(P.c.VC).name}!`)}}
   else if(/Gallmageheld/i.test(c.name)){P.fightVgPow=(P.fightVgPow||0)+10000;P.fightVgCrit=(P.fightVgCrit||0)+1;log("Over Additional: แวนการ์ดของคุณ +10000 / คริติคอล +1 ตลอดเกมในเทิร์นของคุณ!")}
@@ -11702,7 +11702,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v50";
+const APP_VER="v51";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
