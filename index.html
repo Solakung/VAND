@@ -1390,6 +1390,20 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 .ar-mat.opp .ar-slot-dmg .ar-dmgitem img{
  transform:translate(-50%,-50%) rotate(-90deg);
 }
+.ar-slot-dmg .ar-dmgitem.down.dd-back{
+ background:#050810!important;
+}
+.ar-slot-dmg .ar-dmgitem.down::before{
+ content:"";position:absolute;left:50%;top:50%;
+ width:71.6%;height:139.7%;
+ background:#050810 var(--sleeve-url,var(--def-sleeve)) center/cover no-repeat;
+ transform:translate(-50%,-50%) rotate(90deg);
+ pointer-events:none;z-index:0;
+}
+.ar-mat.opp .ar-slot-dmg .ar-dmgitem.down::before{
+ transform:translate(-50%,-50%) rotate(-90deg);
+}
+.ar-slot-dmg .ar-dmgitem .cb-tag{z-index:2}
 .ar-dmg-badge{
  position:absolute;left:5.18%;top:40.4%;z-index:5;
  font-size:clamp(7.5px,.85vw,9px);font-weight:900;letter-spacing:.05em;
@@ -3001,6 +3015,7 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
    <button id="exAll">ส่งออกแพ็กเดียว (การ์ด + รูป)</button>
    <button id="imPack">นำเข้าแพ็ก (.vgpack / .vgimg)</button>
    <button id="exPack">ส่งออกเฉพาะรูป (.vgimg)</button>
+   <button id="imSync">🔄 โหลดรูปที่หายใหม่</button>
    <button id="imClear">ลบรูปทั้งหมด</button>
    <span id="imInfo"></span>
   </div>
@@ -3211,9 +3226,9 @@ $("#imgBtn").onclick=()=>{$("#imgMenu").hidden=!$("#imgMenu").hidden};
 $("#imImg").onclick=()=>$("#fImg").click();$("#imPack").onclick=()=>$("#fPack").click();
 $("#fImg").onchange=async e=>{await importImages(e.target.files);e.target.value=""};
 $("#fPack").onchange=async e=>{if(e.target.files[0])await importPack(e.target.files[0]);e.target.value=""};
-$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);
+$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);$("#imSync").onclick=()=>{$("#imgMenu").hidden=true;loadHostedImgParts(true)};
 let clrArm=0;$("#imClear").onclick=async()=>{if(!clrArm){clrArm=1;$("#imClear").textContent="กดอีกครั้งเพื่อลบรูปทั้งหมด";setTimeout(()=>{clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด"},2500);return}
- clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const k of Object.keys(imgBlobs))st.delete("img:"+k);t.oncomplete=r;t.onerror=r})}catch(e){}
+ clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const k of Object.keys(imgBlobs))st.delete("img:"+k);for(let i=1;i<=12;i++){st.delete("imgPart:"+i);st.delete("imgPartSize:"+i)}t.oncomplete=r;t.onerror=r})}catch(e){}
  Object.values(IMG).forEach(u=>URL.revokeObjectURL(u));for(const k in IMG)delete IMG[k];imgBlobs={};imgInfo()};
 
 /* ---------- normalize ---------- */
@@ -3808,18 +3823,37 @@ async function syncHostedCards(){
  }catch(e){}
  return false;
 }
-async function loadHostedImgParts(){
+async function loadHostedImgParts(forceAll=false){
  if(!location.protocol.startsWith("http"))return;
  const TOTAL=7;
  const missing=[];
- for(let i=1;i<=TOTAL;i++){if(!(await idbGet("imgPart:"+i)))missing.push(i)}
+ for(let i=1;i<=TOTAL;i++){if(forceAll||!(await idbGet("imgPart:"+i)))missing.push(i)}
+ if(!missing.length&&CARDS.some(c=>!IMG[c.no])){
+  try{
+   const res=await fetch(`./img-${TOTAL}.vgimg?v=`+Date.now(),{cache:"no-store"});
+   if(res.ok){
+    const cl=+(res.headers.get("content-length")||0);
+    const prevSz=await idbGet("imgPartSize:"+TOTAL);
+    if(!prevSz||!cl||cl!==prevSz){
+     const buf=await res.arrayBuffer();
+     if(!prevSz||buf.byteLength!==prevSz){
+      await importBuf(buf,true);
+      await idbSet("imgPart:"+TOTAL,1);
+      await idbSet("imgPartSize:"+TOTAL,buf.byteLength);
+      if(zno&&!$("#zoom").hidden)paintZoom();if(gridView==="img")paintGrid();renderLobby();
+     }
+    }
+   }
+  }catch(_){}
+  return;
+ }
  if(!missing.length)return;
  const el=$("#bgLoad"),txt=$("#bglTxt"),pct=$("#bglPct"),fill=$("#bglFill");
  let loadedAny=false;
  for(let idx=0;idx<missing.length;idx++){
   const p=missing[idx];
   try{
-   const res=await fetch(`./img-${p}.vgimg`);
+   const res=await fetch(`./img-${p}.vgimg?v=`+Date.now(),{cache:"no-store"});
    if(!res.ok)break;
    if(el)el.hidden=false;
    const doneBefore=TOTAL-missing.length+idx;
@@ -3847,7 +3881,7 @@ async function loadHostedImgParts(){
     buf=await res.arrayBuffer();
    }
    await importBuf(buf,true);
-   await idbSet("imgPart:"+p,1);
+   await idbSet("imgPart:"+p,1);await idbSet("imgPartSize:"+p,buf.byteLength);
    loadedAny=true;
    updateUI(1);
    if(zno&&!$("#zoom").hidden)paintZoom();if(gridView==="img")paintGrid();renderLobby();
@@ -3953,6 +3987,7 @@ const EVENTS=[
  [/^When a grade (\d) with "([^"]+)" in its card name is placed on \(VC\)$/i,m=>({t:["vgPlaced"],g:+m[1],vgHas:m[2]})],
  [/^When a Research card is put into your order zone$/i,()=>({t:["researchPut"]})],
  [/^When this unit is retired from \(GC\)$/i,()=>({t:["retire_gc"]})],
+ [/^When this (?:unit|card) is put into (?:your )?drop from \(RC\)$/i,()=>({t:["retire_rc"]})],
  [/^When this unit is retired from \(RC\)$/i,()=>({t:["retire_rc"]})],
  [/^When this unit is retired from \(RC\) or \(GC\)$/i,()=>({t:["retire_rc","retire_gc"]})],
  [/^When your opponent's rear-guard is retired during your (main phase|turn)$/i,m=>({t:["oppRetire"],phase:m[1].toLowerCase()==="main phase"?"main":null})],
@@ -4991,6 +5026,7 @@ function parseStep0(c,opt,s){
  }
  if(/^choose a card with the \[RevolDress\] ability from your soul$/i.test(s))return{t:"chooseSoulRevol"};
  if((m=s.match(/^choose (up to )?(?:a|one) cards? with "(.+)" in its card name from your hand$/i)))return{t:"chooseHandName",upto:!!m[1],has:m[2]};
+ if(/^choose (?:up to )?(?:a|an|one|two|three) .*?from (?:your )?deck$/i.test(s))return{t:"search",assist:true};
  if((m=s.match(/^choose (up to )?(a|an|one|two|three|four|five) (.*?)from (?:your )?(soul|drop|hand|bind zone|order zone|damage zone)(?:\s+(with|without)\s+(.+))?$/i))){
   const zMap={soul:"soul",drop:"drop",hand:"hand","bind zone":"removed","order zone":"order","damage zone":"damage"};
   const dFull=(m[3].trim()+(m[5]?" "+m[5]+" "+m[6]:"")).trim();
@@ -6560,10 +6596,13 @@ function ask0(html,onClick,targetSide){return new Promise(res=>{
   return;
  }
  const m=$("#pmodal");
- const close=v=>{m.hidden=true;m.innerHTML="";m.onclick=null;if(G)G.cancel=null;res(v);if(G)render()};
- G.cancel=()=>close(null);
+ if(G&&G.cancel){try{G.cancel()}catch(_){}}
+ let closed=false;
+ const close=v=>{if(closed)return;closed=true;m.hidden=true;m.innerHTML="";m.onclick=null;if(G&&G.cancel===cancelFn)G.cancel=null;res(v);if(G)render()};
+ const cancelFn=()=>close(null);
+ if(G)G.cancel=cancelFn;
  m.hidden=false;delete m.dataset.sheet;m.innerHTML=`<div class="mbox">${html}</div>`;
- m.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;if(b.dataset.m==="zoomc"){openZoom(b.dataset.no);return}const r=onClick(b,m);if(r!==undefined)close(r)};
+ m.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;if(b.dataset.m==="zoomc"){openZoom(b.dataset.no);return}try{const r=onClick(b,m);if(r!==undefined)close(r)}catch(err){console.error("ask0 click error:",err);close(null)}};
  renderAct();
 })}
 function askYN(title,text,yes="ใช้",no="ไม่ใช้"){return ask(`<h3>${esc(title)}</h3><p class="atext">${esc(text)}</p><div class="mbtn"><button data-m="n">${no}</button><button data-m="y" class="big">${yes}</button></div>`,b=>b.dataset.m==="y"?true:b.dataset.m==="n"?false:undefined)}
@@ -8769,10 +8808,21 @@ async function runStep(st,ctx,a){
    render();
    return true}
   case"search":{
-   if(bot)return true;
    const all=()=>[...P.deck,...(st.drop?P.drop:[]),...(st.hand?P.hand:[])].sort((x,y)=>(cd(x).grade??9)-(cd(y).grade??9)||cd(x).name.localeCompare(cd(y).name));
    const sf=buildSearchFilter(st.text,s,u,ctx);
    const hit=()=>all().filter(sf.fn);
+   const isDirectDrop=!st.drop&&!st.hand&&/(?:put (?:it|that card) into (?:your )?drop|discard (?:it|that card))/i.test(st.text||"")&&!/hand|call|soul|bind/i.test(st.text||"");
+   if(isDirectDrop){
+    const cand=sf.hasFilter?hit():all();
+    if(bot){
+     if(cand.length){const x=cand[0];removeFrom(x);P.drop.push(x);ctx.it=[x];log(`${name}: ค้นเด็คส่ง ${cd(x).name} ลงดรอปแล้วสับเด็ค`)}
+     shuf(P.deck);render();return true;
+    }
+    const picked=cand.length?await chooseCards(`${name}: เลือกการ์ดจากเด็คส่งลงดรอป (สูงสุด 1 ใบ)`,cand,1,st.text,{min:0,max:1,varMode:true}):[];
+    if(picked&&picked.length){for(const x of picked){removeFrom(x);P.drop.push(x);log(`${name}: ส่ง ${cd(x).name} ลงดรอป`)}ctx.it=picked}
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+   if(bot)return true;
    await assistLoop(s,`${name}: ค้นหาในเด็ค${st.drop?" / ดรอป":""}${st.hand?" / มือ":""}`,st.text,sf.hasFilter?hit:all,"deck",ctx,sf.hasFilter?{getAll:all,filterDesc:sf.desc}:{});
    shuf(P.deck);log(`${name}: ค้นเด็คแล้วสับเด็ค`);return true}
   case"pick":{if(bot)return true;const sf=buildSearchFilter(st.text,s,u,ctx);const all=()=>P[st.zone].slice();await assistLoop(s,`${name}: เลือกจาก${ZN[st.zone]}`,st.text,sf.hasFilter?()=>all().filter(sf.fn):all,st.zone,ctx,sf.hasFilter?{getAll:all,filterDesc:sf.desc}:{});return true}
@@ -8795,7 +8845,7 @@ async function runAbility0(a,i,ctx){
  let skPopped=false;
  for(const st of a.steps){
   if(G.over)return did;
-  const ok=await runStep(st,ctx,a);
+  let ok=true;try{ok=await runStep(st,ctx,a)}catch(err){console.error("runStep error:",st,err);log(`⚠️ สกิล ${name} ขัดข้อง (${err.message})`);const pm=$("#pmodal");if(pm&&!pm.hidden){pm.hidden=true;pm.innerHTML=""}ok=false}
   if(ok===false){if(st.t==="if")gated=true;break}
   if(!skPopped&&u&&st.t!=="if"&&st.t!=="noop"){skPopped=true;showSkillCorner(s,u)}
   did=true;render();
@@ -12352,7 +12402,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v60";
+const APP_VER="v63";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
