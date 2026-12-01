@@ -812,13 +812,17 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 .rv-card.in{transform:translateX(0) scale(1) rotateY(180deg);opacity:1}
 .rv-card.flip{transform:translateX(0) scale(1.04) rotateY(0deg);opacity:1}
 .rv-face{
- position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;overflow:hidden;
+ position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
  box-shadow:0 18px 46px rgba(0,0,0,.85);
 }
-.rv-back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center}
+.rv-back{transform:rotateY(180deg) translateZ(1px);display:flex;align-items:center;justify-content:center}
 .rv-back span{font-size:13px;font-weight:900;letter-spacing:.2em;color:#f3d27a;background:rgba(6,10,20,.78);padding:4px 12px;border-radius:99px;border:1px solid rgba(232,193,90,.55)}
 .rv-front{
  background:#111827;border:2px solid rgba(255,255,255,.35);display:flex;flex-direction:column;justify-content:flex-end;
+ transform:rotateY(0deg) translateZ(1px);opacity:0;visibility:hidden;
+}
+.rv-card.flip .rv-front{
+ opacity:1;visibility:visible;transition:opacity 0s linear .11s,visibility 0s linear .11s;
 }
 .rv-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rv-front .rv-txt{position:relative;z-index:1;padding:12px;background:linear-gradient(180deg,transparent,rgba(4,8,16,.92) 35%);color:#fff;font-size:12px}
@@ -4622,6 +4626,7 @@ const CONDS=[
  [/^if you are not in "(.+)"$/i,m=>({t:"notState",s:m[1]})],
  [/^if your opponent's vanguard is grade (\d) or greater$/i,m=>({t:"oppVgGrade",n:+m[1]})],
  [/^if your vanguard is grade (\d) or greater$/i,m=>({t:"vgGrade",n:+m[1]})],
+ [/^if you persona rode this turn or your vanguard is grade (\d)$/i,m=>({t:"personaOrVgG",g:+m[1]})],
  [/^if you persona rode this turn$/i,()=>({t:"persona"})],
  [/^if your soul has (\w+) or more cards$/i,m=>({t:"soulGE",n:numOf(m[1])})],
  [/^if your hand has (\w+) or more cards$/i,m=>({t:"handGE",n:numOf(m[1])})],
@@ -4819,7 +4824,9 @@ const METRICS=[
  [/^grades? of that unit$/i,"itGrade"],
  [/^card chosen by this effect$/i,"chosenCount"],
  [/^card you put$/i,"varCount"],
- [/^of your opponent's open \(RC\) in the same column as this unit$/i,"oppOpenColRC"]];
+ [/^of your opponent's open \(RC\) in the same column as this unit$/i,"oppOpenColRC"],
+ [/^of your grade 1 or less rear-guards$/i,"rgG1LE"],
+ [/^grade of the card bound for this cost$/i,"boundCostGrade"]];
 function parseBuff(c){
  const m=c.match(/^(?:you may have )?(?:(this unit|it|that unit|that placed unit|that called unit|those units|those called units|all of the moved units|that vanguard|the boosted unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) )?(?:also )?(?:gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle))?$/i);
  if(!m)return null;
@@ -4939,7 +4946,7 @@ function parseStep0(c,opt,s){
  if(/^choose one of your rear-guards not being attacked$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",notAttacked:true};
  if(/^choose one of your opponent's attacking vanguards?$/i.test(s))return{t:"choose",n:1,opp:true,kind:"vanguards",attacking:true};
  if(/^your opponent puts all of their rear-guards in the same column as that rear-guard on the bottom of their deck$/i.test(s))return{t:"colRetireOpp",ref:"it",to:"deckBottom"};
- if(/^put (?:it|them) on the top of your deck(?: in any order)?$/i.test(s))return{t:"itTo",to:"deckTop"};
+ if(/^put (?:it|them) on the top of (?:your|the) deck(?: in any order)?$/i.test(s))return{t:"itTo",to:"deckTop"};
  if(/^you get "All of your front row units get \[Power\] \+(\d+)\.?"(?: until end of turn)?$/i.test(s)){const mm=s.match(/\+(\d+)/);return{t:"buffAll",row:"front",kind:"units",n:+mm[1],dur:"turn"}}
  if((m=s.match(/^all of your units with "([^"]+)" in their card names get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buffAll",kind:"units",has:m[1],n:+m[2],dur:m[3]==="turn"?"turn":"battle"};
  if((m=s.match(/^this unit and all of your vanguards get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buffAll",kind:"units",selfAndVg:true,n:+m[1],dur:m[2]==="turn"?"turn":"battle"};
@@ -4965,7 +4972,7 @@ function parseStep0(c,opt,s){
  if(/^your rear-guards cannot move to other \(RC\) nor boost$/i.test(s))return{t:"noop"};
  if(/^you can also move it within the same row$/i.test(s))return{t:"moveSameRow"};
  if(/^choose a card from among them$/i.test(s))return{t:"noop"};
- if(/^return (?:it|them) to your deck and shuffle it$/i.test(s))return{t:"itTo",to:"deckShuffle"};
+ if(/^return (?:it|them) to (?:your|the) deck and shuffle it$/i.test(s))return{t:"itTo",to:"deckShuffle"};
  if(/^add (?:it|them) to your hand$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^choose (?:a \[Over\] trigger|a trigger unit) from your ride deck$/i.test(s))return{t:"chooseRideTrig"};
  if(/^for every two Meteorite cards put into drop for this cost$/i.test(s))return{t:"drawPerVar",div:2};
@@ -4978,7 +4985,10 @@ function parseStep0(c,opt,s){
  if(/^search your deck$/i.test(s))return{t:"search",assist:true};
  if(/^reduce the next \[Counter-Blast\] cost you pay for that card's abilities by [①1]$/i.test(s))return{t:"actCBRed",n:1};
  if(/^call this card to \(RC\) as \[Rest\]$/i.test(s))return{t:"callSelf",rest:true};
- if(/^call it to \(GC\)$/i.test(s))return{t:"moveToGC"};
+ if(/^call (?:it|them) to \(GC\)$/i.test(s))return{t:"moveToGC"};
+ if((m=s.match(/^all of your (front row |back row )?(units|rear-guards) get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))? for each card your vanguard is armed with$/i)))return{t:"buffAll",row:m[1]?m[1].trim().split(" ")[0].toLowerCase():null,kind:m[2].toLowerCase(),n:+m[3],dur:m[4]==="turn"?"turn":"battle",per:"arms"};
+ if((m=s.match(/^all of your rear-guards get "(Boost|Intercept)"(?: until end of turn)?$/i)))return{t:"grantKwAll",grade:null,kw:m[1]};
+ if(/^search for a (?:set|normal) order instead of a blitz order$/i.test(s))return{t:"noop"};
  if(/^move this unit to \(GC\)$/i.test(s))return{t:"moveSelfToGC"};
  if(/^move it to an open back row \(RC\)$/i.test(s))return{t:"noop"};
  if(/^put that unit into your soul$/i.test(s))return{t:"itTo",to:"soul"};
@@ -5341,7 +5351,7 @@ function parseAbility(line){
  for(let g=0;g<4;g++)body=body.replace(/\s*[(（](?:[^()（）]|[(（][^()（）]*[)）])*[)）]\s*$/,"").trim();
  body=body.replace(/^While you are paying the cost for this ability,[^.]*\.\s*/i,"");
  body=body.replace(/^You may pay ".*?" for this cost\.\s*/i,"");
- body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard");
+ body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard").replace(/, or your vanguard is grade (\d)/ig," or your vanguard is grade $1");
  body=body.replace(/, or you have a rear-guard with two or more originalDress/i,"");
  body=body.replace(/^If one or more of your opponent's cards this unit gets /i,"If one or more of your opponent's cards are imprisoned in your Prison, this unit gets ");
  body=body.replace(/\s*[(（][^()（）]{12,}[)）]/g,"");
@@ -5632,6 +5642,7 @@ function condSync(c,ctx){
   case"vgGradeLE":return vgGrade(s)<=c.n;
   case"vgLower":return vgGrade(s)<vgGrade(1-s);
   case"persona":return P.personaRode;
+  case"personaOrVgG":return !!P.personaRode||!!(P.c.VC&&unitGrade(P.c.VC)===c.g);
   case"soulGE":return P.soul.length>=c.n;
   case"handGE":return P.hand.length>=c.n;
   case"handLE":return P.hand.length<=c.n;
@@ -5916,6 +5927,8 @@ function metricVal(m,ctx){
   case"itGrade":return ctx.it&&ctx.it[0]?unitGrade(ctx.it[0]):(ctx.src?unitGrade(ctx.src):0);
   case"chosenCount":return (ctx.it||[]).length;
   case"oppOpenColRC":{const mc=ctx.k?COLOF[ctx.k]:null;if(!mc)return 0;const oc=({L:"R",R:"L",C:"C"})[mc];return CIRC.filter(k=>k!=="VC"&&COLOF[k]===oc&&!G.p[1-s].c[k]).length}
+  case"rgG1LE":return rg(s).filter(x=>unitGrade(x[1])<=1).length;
+  case"boundCostGrade":return ctx.boundCard?unitGrade(ctx.boundCard):0;
   case"od":return ctx.u.od?ctx.u.od.length:0;
   case"prison":return prisonCount(s);case"arms":return P.arms.length;case"vcCards":return 1+P.arms.length;case"metDrop":return P.drop.filter(x=>raceHas(x,"Meteorite")).length;
   case"markers":return Object.values(P.mk).filter(Boolean).length;
@@ -7376,11 +7389,12 @@ function revealCheck(s,u,kind,idx,tot,prevList=[],fromNet=false){
 }
 async function driveCheck(s,att,idx=1,tot=1){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
+ const u=P.deck.shift(),c=cd(u);
  const prev=G.battle?(G.battle.driveCards=G.battle.driveCards||[]).slice():[];
- if(G.battle){if(c.trig)G.battle.driveTrigs++;if((c.grade||0)>G.battle.driveMaxGrade)G.battle.driveMaxGrade=c.grade||0;(G.battle.driveGrades=G.battle.driveGrades||[]).push(c.grade||0);G.battle.driveCards.push(u)}
- G.battle.trigZone=u;G.battle.trigSide=s;render();
  await revealCheck(s,u,"drive",idx,tot,prev);if(G.over)return;
+ log(`${SIDE[s]}ไดรฟ์เช็ค (${idx}/${tot}): ${c.name}`);
+ if(G.battle){if(c.trig)G.battle.driveTrigs++;if((c.grade||0)>G.battle.driveMaxGrade)G.battle.driveMaxGrade=c.grade||0;(G.battle.driveGrades=G.battle.driveGrades||[]).push(c.grade||0);G.battle.driveCards.push(u);G.battle.trigZone=u;G.battle.trigSide=s}
+ render();
  await applyTrigger(s,u,true,att,true);if(G.over)return;
  if(!u.removed)P.hand.push(u);
  G.battle.trigZone=null;render();
@@ -7389,9 +7403,10 @@ async function driveCheck(s,att,idx=1,tot=1){
 }
 async function damageCheck(s,idx=1,tot=1){
  const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return}
- const u=P.deck.shift(),c=cd(u);log(`${SIDE[s]}ดาเมจเช็ค (${idx}/${tot}): ${c.name}`);
- if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
+ const u=P.deck.shift(),c=cd(u);
  await revealCheck(s,u,"damage",idx,tot);if(G.over)return;
+ log(`${SIDE[s]}ดาเมจเช็ค (${idx}/${tot}): ${c.name}`);
+ if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await applyTrigger(s,u,false,null,true);if(G.over)return;
  const wasLethal=P.damage.length+1>=maxDmg(s);
  if(!u.removed){u.down=false;P.damage.push(u);try{VFX.damageHit(s)}catch(e){}}
@@ -8309,7 +8324,7 @@ async function runStep(st,ctx,a){
    if(st.drive)tg.forEach(x=>x.dr+=st.drive);
    if(tg.length)log(`${name}: ${tg.map(x=>cd(x).name).join(", ")} ${st.stats.map(([k,n])=>({power:"พลัง",critical:"คริติคอล",shield:"ชีลด์"})[k]+" "+(n*mul>=0?"+":"")+n*mul).join(" ")} ${st.dur==="battle"?"จนจบแบทเทิลนี้":"จนจบเทิร์น"}`);
    return true}
-  case"buffAll":{const L=units(s).filter(([k,x])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.odAbilityOrSelf||x===u||hasODAbility(x))&&(!st.has||cd(x).name.includes(st.has))&&(!st.selfAndVg||x===u||k==="VC"));L.forEach(([k,x])=>{if(st.dur==="battle")x.bpw+=st.n;else x.pw+=st.n});log(`${name}: ยูนิต${st.row==="front"?"แถวหน้า":st.row==="back"?"แถวหลัง":""}ทั้งหมด +${st.n}`);return true}
+  case"buffAll":{const L=units(s).filter(([k,x])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.odAbilityOrSelf||x===u||hasODAbility(x))&&(!st.has||cd(x).name.includes(st.has))&&(!st.selfAndVg||x===u||k==="VC"));const mul=st.per?metricVal(st.per,ctx):1,val=st.n*mul;if(val){L.forEach(([k,x])=>{if(st.dur==="battle")x.bpw+=val;else x.pw+=val});log(`${name}: ยูนิต${st.row==="front"?"แถวหน้า":st.row==="back"?"แถวหลัง":""}ทั้งหมด +${val}`)}return true}
   case"drive":{const tg=(st.who==="vg"?[P.c.VC]:st.who==="this"?(ctx.where==="Order"||!whereIs(u)?[P.c.VC]:[u]):((ctx.it&&ctx.it.length)?ctx.it:[P.c.VC])).filter(Boolean);tg.forEach(x=>{if(st.n<0&&driveProtected(s,x)){log(`${cd(x).name}: ไดรฟ์ไม่สามารถลดลงได้ (มี Dragonic Overlord ในโซล)!`)}else{x.dr+=st.n;log(`${name}: ${cd(x).name} ไดรฟ์ ${st.n>0?"+":""}${st.n}`);const w=whereIs(x);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,`DRIVE ${st.n>0?"+":""}${st.n}`,"crit")}});render();return true}
   case"choose":{
    const L=candidates(st,ctx);ctx.it=[];
@@ -12656,7 +12671,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v71";
+const APP_VER="v72";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
