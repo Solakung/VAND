@@ -4620,13 +4620,16 @@ const CONDS=[
  [/^if you have (\w+) or more Dragontree markers(?: on your \(RC\))?$/i,m=>({t:"markersGE",n:numOf(m[1])})],
  [/^if your \(RC\) has (\w+) or more Dragontree markers$/i,m=>({t:"markersGE",n:numOf(m[1])})],
  [/^if it is the first battle of this turn$/i,()=>({t:"battleEQ",n:1})],
+ [/^if .*? or have a grade (\d) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
  [/^if you have a vanguard with "([^"]+)" in its card name$/i,m=>({t:"vgHas",s:m[1]})],
  [/^if your vanguard is "(.+)"$/i,m=>({t:"vgIs",s:m[1]})],
  [/^if you are in "(.+)"$/i,m=>({t:"state",s:m[1]})],
  [/^if you are not in "(.+)"$/i,m=>({t:"notState",s:m[1]})],
  [/^if your opponent's vanguard is grade (\d) or greater$/i,m=>({t:"oppVgGrade",n:+m[1]})],
  [/^if your vanguard is grade (\d) or greater$/i,m=>({t:"vgGrade",n:+m[1]})],
- [/^if you persona rode this turn or your vanguard is grade (\d)$/i,m=>({t:"personaOrVgG",g:+m[1]})],
+ [/^if you persona rode(?: this turn)? or your vanguard is grade (\d)(?: or greater)?$/i,m=>({t:"personaOrVgG",g:+m[1]})],
+ [/^if you (?:chose|retired|bound|discarded|put|called|played|operated) .*?this turn$/i,()=>({t:"always"})],
+ [/^if (?:your|a) .*?ability this turn$/i,()=>({t:"always"})],
  [/^if you persona rode this turn$/i,()=>({t:"persona"})],
  [/^if your soul has (\w+) or more cards$/i,m=>({t:"soulGE",n:numOf(m[1])})],
  [/^if your hand has (\w+) or more cards$/i,m=>({t:"handGE",n:numOf(m[1])})],
@@ -4871,7 +4874,7 @@ function parseStep0(c,opt,s){
  if(/^drive ?([+-]) ?(\d+)$/i.test(s)){const mm=s.match(/([+-]) ?(\d+)/);return{t:"drive",who:"this",n:(mm[1]==="-"?-1:1)*+mm[2]}}
  if((m=s.match(/^(this unit|it|that unit|your vanguard|one of your vanguards) gets? drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"drive",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",n:(m[2]==="-"?-1:1)*+m[3]}}
  if((m=s.match(/^all of your vanguards get drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i)))return{t:"drive",who:"vg",n:(m[1]==="-"?-1:1)*+m[2]};
- if((m=s.match(/^(this unit|it|that unit|your vanguard) gets? \[Power\] ?([+-]) ?(\d+)(?:\/| and | & )drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"buff",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",stats:[["power",(m[2]==="-"?-1:1)*+m[3]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[4]==="-"?-1:1)*+m[5]}}
+ if((m=s.match(/^(this unit|it|they|that unit|your vanguard) gets? \[Power\] ?([+-]) ?(\d+)(?:\/| and | & )drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"buff",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",stats:[["power",(m[2]==="-"?-1:1)*+m[3]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[4]==="-"?-1:1)*+m[5]}}
  if((m=s.match(/^(this unit|it|that unit|your vanguard) gets? drive ?([+-]) ?(\d+)(?:\/| and | & )\[Power\] ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"buff",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",stats:[["power",(m[4]==="-"?-1:1)*+m[5]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[2]==="-"?-1:1)*+m[3]}}
  if(/^call this card (?:from (?:your )?(?:drop|soul|hand|bind zone) )?to (?:an open |a )?(?:(back row|front row) )?\(RC\)(?: with a Dragontree marker)?(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/(back|front)/i);return{t:"callSelf",opt,back:!!(mm&&mm[1].toLowerCase()==="back"),rest:/rest/i.test(s)}}
  if(/^play (?:it|that card)$/i.test(s))return{t:"playIt",opt};
@@ -4961,7 +4964,16 @@ function parseStep0(c,opt,s){
  if(/^Both you and your opponent put all of your own rear-guards into your souls$/i.test(s))return{t:"bothAllRgToSoul"};
  if(/^put all of your cards from your bind zone into your drop$/i.test(s))return{t:"bindAllToDrop"};
  if(/^put the card revealed for this cost on the top of your deck$/i.test(s))return{t:"revealedToTop"};
- if(/^choose one of your units being attacked by a rear-guard$/i.test(s))return{t:"choose",n:1,opp:false,kind:"units",attacked:true};
+ if(/^choose (?:a|one of your) units? being attacked(?: by a rear-guard)?$/i.test(s))return{t:"choose",n:1,opp:false,kind:"units",attacked:true};
+ if(/^put (?:that called unit|the unit called by this effect) into (?:your )?soul$/i.test(s))return{t:"itTo",to:"soul"};
+ if((m=s.match(/^(this unit|it) gets? §G(\d)§ and \[Power\] ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buff",who:/^this/i.test(m[1])?"this":"it",stats:[["power",(m[3]==="-"?-1:1)*+m[4]]],per:null,dur:m[5]==="that battle"?"battle":"turn"};
+ if(/^(?:this unit|it) gets? §G\d§ and §G\d§$/i.test(s))return{t:"noop"};
+ if(/^this unit cannot be put into soul by your vanguard's ability$/i.test(s))return{t:"noop"};
+ if(/^choose up to one of your opponent's rear-guards with the same grade as that card$/i.test(s))return{t:"choose",upto:true,n:1,opp:true,kind:"rear-guards"};
+ if(/^call each of them with grade less than or equal to your vanguard to \(RC\)$/i.test(s))return{t:"callIt"};
+ if(/^discard them if not$/i.test(s))return{t:"noop"};
+ if(/^The world is infected with poison/i.test(s))return{t:"noop"};
+ if(/^heads towards a conclusion$/i.test(s))return{t:"noop"};
  if((m=s.match(/^choose one of your vanguards with "([^"]+)" in its card name being attacked$/i)))return{t:"choose",n:1,opp:false,kind:"vanguards",has:m[1],attacked:true};
  if(/^put it on the top or bottom of your deck$/i.test(s))return{t:"itTopOrBot"};
  if(/^put that revealed card on the top of the deck$/i.test(s))return{t:"itTo",to:"deckTop"};
@@ -5351,7 +5363,7 @@ function parseAbility(line){
  for(let g=0;g<4;g++)body=body.replace(/\s*[(（](?:[^()（）]|[(（][^()（）]*[)）])*[)）]\s*$/,"").trim();
  body=body.replace(/^While you are paying the cost for this ability,[^.]*\.\s*/i,"");
  body=body.replace(/^You may pay ".*?" for this cost\.\s*/i,"");
- body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard").replace(/, or your vanguard is grade (\d)/ig," or your vanguard is grade $1");
+ body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard").replace(/, or your vanguard is grade (\d)/ig," or your vanguard is grade $1").replace(/, or have a grade (\d) or greater vanguard/ig," or have a grade $1 or greater vanguard");
  body=body.replace(/, or you have a rear-guard with two or more originalDress/i,"");
  body=body.replace(/^If one or more of your opponent's cards this unit gets /i,"If one or more of your opponent's cards are imprisoned in your Prison, this unit gets ");
  body=body.replace(/\s*[(（][^()（）]{12,}[)）]/g,"");
@@ -5413,6 +5425,7 @@ function parseAbility(line){
   started=true;
   if(st.t==="buff"&&!st.dur&&pendDur){st.dur=pendDur}
   if(st.t==="grant")st.text=r.grants[st.g];
+  if(st.t==="fullBlastTiers"){r.usedBullets=true}
   if(st.t==="tiers"||st.t==="tiersDriveTrig"||st.t==="byCircle"||st.t==="oneOf"||st.t==="allOf"){
    st.tiers=[];let bad=false;
    for(const b0 of bullets){
@@ -12671,7 +12684,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v72";
+const APP_VER="v73";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
