@@ -4836,6 +4836,10 @@ function parseStep0(c,opt,s){
  if(/^put this (?:card|unit) on the bottom of (?:the |your )?deck$/i.test(s))return{t:"self",to:"deckBottom"};
  if(/^put it into the drop$/i.test(s))return{t:"itTo",to:"drop"};
  if(/^drive ?([+-]) ?(\d+)$/i.test(s)){const mm=s.match(/([+-]) ?(\d+)/);return{t:"drive",who:"this",n:(mm[1]==="-"?-1:1)*+mm[2]}}
+ if((m=s.match(/^(this unit|it|that unit|your vanguard|one of your vanguards) gets? drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"drive",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",n:(m[2]==="-"?-1:1)*+m[3]}}
+ if((m=s.match(/^all of your vanguards get drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i)))return{t:"drive",who:"vg",n:(m[1]==="-"?-1:1)*+m[2]};
+ if((m=s.match(/^(this unit|it|that unit|your vanguard) gets? \[Power\] ?([+-]) ?(\d+)(?:\/| and | & )drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"buff",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",stats:[["power",(m[2]==="-"?-1:1)*+m[3]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[4]==="-"?-1:1)*+m[5]}}
+ if((m=s.match(/^(this unit|it|that unit|your vanguard) gets? drive ?([+-]) ?(\d+)(?:\/| and | & )\[Power\] ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle))?$/i))){const w=m[1].toLowerCase();return{t:"buff",who:/vanguard/.test(w)?"vg":w==="this unit"?"this":"it",stats:[["power",(m[4]==="-"?-1:1)*+m[5]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[2]==="-"?-1:1)*+m[3]}}
  if(/^call this card (?:from (?:your )?(?:drop|soul|hand|bind zone) )?to (?:an open |a )?(?:(back row|front row) )?\(RC\)(?: with a Dragontree marker)?(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/(back|front)/i);return{t:"callSelf",opt,back:!!(mm&&mm[1].toLowerCase()==="back"),rest:/rest/i.test(s)}}
  if(/^play (?:it|that card)$/i.test(s))return{t:"playIt",opt};
  if(/^call up to (one|two|three) (Plant|Shadow Army|Momokke) tokens? to \(RC\)(?: as \[(Stand|Rest)\])?$/i.test(s)){const mm=s.match(/up to (\w+) (Plant|Shadow Army|Momokke)/i);return{t:"token",kind:mm[2],n:numOf(mm[1]),upto:true,rest:/rest/i.test(s)}}
@@ -5354,8 +5358,8 @@ function parseAbility(line){
   }
   r.steps.push(st);
   if(st.assist){
-   let j=i+1;const INDEP=x=>{if(/§COST/.test(x))return false;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&p.who==="this")||p.t==="self")};
-   while(j<cl.length&&!INDEP(cl[j]))j++;
+   let j=i+1;const INDEP=(x,idx)=>{if(/§COST/.test(x))return false;if(/^until (?:the )?end of (?:turn|that battle)$/i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;if(/^if /i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&(p.who==="this"||p.who==="vg"))||p.t==="self")};
+   while(j<cl.length&&!INDEP(cl[j],j))j++;
    st.text=cl.slice(i,j).join(", ");
    if(/§COST/.test(st.text)){r.manualRest=cl.slice(i).join(", ");r.steps.pop();break}
    i=j-1;continue;
@@ -5944,6 +5948,7 @@ function unitDrive(u){const w=whereIs(u);const stravTD=w&&w.k==="VC"&&G.turn===w
 
 /* fallback reminders for texts whose timing the parser does not know */
 const REM={rodeUpon:/rode upon|placed by riding/i,placeVC:/placed on \(VC\)|placed by riding/i,placeRC:/placed on \(RC\)|\(VC\) or \(RC\)/i,attack:/attacks/i,hit:/hits/i,boost:/boosts/i,gc:/put on \(GC\)|\(GC\)/i};
+const REM_CONT_OK=/Sentinel|Alchemagic|bind a normal order|play a normal order|can only be ridden|cannot be ridden|You can only ride|You may only have|You cannot play|also becomes a Persona Ride|regarded as persona ride too|regarded as having the same card name|cannot be chosen by your opponent|can intercept from the back row|can attack from the back row|cannot be retired by your opponent|cannot be normal called|can only be called to|World becomes Dark Night|Triple Drive|Twin Drive|persona ride also increases|move or swap|battles all of|may have up to|cannot be attacked by|cannot be hit/i;
 function remind(s,u,kind,where){
  if(!G||G.cfg.bots[s]||isOnline())return;
  const c=cd(u),re=REM[kind];
@@ -5951,7 +5956,7 @@ function remind(s,u,kind,where){
   if(!/^\[(AUTO|CONT)\]/.test(l))continue;
   const a=parseAbility(l);if(!a)continue;
   if(a.kind==="AUTO"&&(a.evOK||!re.test(l)))continue;
-  if(a.kind==="CONT"&&(parseCont(l)||/Sentinel|can only be ridden|cannot be ridden|also becomes a Persona Ride|regarded as persona ride too/i.test(l)||!(kind==="placeRC"||kind==="placeVC")))continue;
+  if(a.kind==="CONT"&&(parseCont(l)||parseContAll(l).length||parseAura(l)||REM_CONT_OK.test(l)||!(kind==="placeRC"||kind==="placeVC")))continue;
   if(a.zones&&where&&!a.zones.includes(where))continue;
   if(!G.rem.some(r=>r.text===l))G.rem.push({name:c.name,text:l});
  }
@@ -6237,12 +6242,14 @@ const VOICE={
  tts:lsGet("vg.vTts",true),
  gender:lsGet("vg.vGen","female"),
  voiceURI:lsGet("vg.vUri",""),
+ rate:lsGet("vg.vRate",0.92),
  blobs:{},urls:{},
  rec:null,recKey:null,recChunks:[],recStream:null,
  uploadKey:null,
  saveCfg(){
   lsSet("vg.vOn",this.on);lsSet("vg.vTts",this.tts);
   lsSet("vg.vGen",this.gender);lsSet("vg.vUri",this.voiceURI);
+  lsSet("vg.vRate",this.rate);
   this.ui();
  },
  ui(){
@@ -6298,10 +6305,11 @@ const VOICE={
     u.lang="ja-JP";
     const{v,matched}=this.pickJaVoice();
     if(v)u.voice=v;
+    const baseRate=Math.max(0.7,Math.min(1.25,+this.rate||0.92));
     if(this.gender==="male"){
-     u.pitch=matched?0.95:0.68;u.rate=1.03;
+     u.pitch=matched?0.95:0.68;u.rate=baseRate;
     }else{
-     u.pitch=matched?1.12:1.25;u.rate=1.05;
+     u.pitch=matched?1.12:1.25;u.rate=Math.min(1.25,baseRate+0.02);
     }
     u.volume=0.95;
     u.onend=fin;u.onerror=fin;
@@ -6332,7 +6340,7 @@ const VOICE={
   this._curPromise=p;
   return p;
  },
- playWait(key,maxMs=1050){
+ playWait(key,maxMs=1650){
   if(!this.on||(G&&G.quit))return Promise.resolve();
   const p=this.play(key,false);
   return Promise.race([p,new Promise(r=>setTimeout(r,maxMs))]);
@@ -6409,15 +6417,16 @@ const VOICE={
   return new Promise(res=>{
    let done=false;
    const fin=()=>{if(!done){done=true;res()}};
-   const cap=setTimeout(fin,1450);
+   const cap=setTimeout(fin,2200);
    try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(line);
     u.lang="ja-JP";
     const{v,matched}=this.pickJaVoice();
     if(v)u.voice=v;
-    if(this.gender==="male"){u.pitch=matched?0.98:0.72;u.rate=1.06}
-    else{u.pitch=matched?1.16:1.28;u.rate=1.08}
+    const baseRate=Math.max(0.7,Math.min(1.25,+this.rate||0.92));
+    if(this.gender==="male"){u.pitch=matched?0.98:0.72;u.rate=baseRate}
+    else{u.pitch=matched?1.16:1.28;u.rate=Math.min(1.25,baseRate+0.02)}
     u.volume=0.96;
     u.onend=()=>{clearTimeout(cap);setTimeout(fin,120)};
     u.onerror=()=>{clearTimeout(cap);fin()};
@@ -6565,6 +6574,7 @@ const VOICE={
      <button data-vg="male" class="${this.gender==="male"?"on":""}">👨 เสียงชาย (JP)</button>
     </span>
     ${vs.length?`<select id="vsSel" style="max-width:210px;font-size:12px" title="เลือกเสียงญี่ปุ่นในเครื่อง"><option value="">อัตโนมัติตามเพศ (${vs.length} เสียง JP)</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===this.voiceURI?"selected":""}>${esc(v.name)}</option>`).join("")}</select>`:`<span class="note">ใช้เสียง ja-JP เริ่มต้นของระบบ</span>`}
+    <label style="gap:6px">ความเร็วเสียง: <input type="range" id="vsRate" min="0.75" max="1.15" step="0.05" value="${(+this.rate||0.92).toFixed(2)}" style="width:92px"><b id="vsRateLbl">${(+this.rate||0.92).toFixed(2)}x</b></label>
    </div>
    <div class="vs-list">
     ${VOICE_CUES.map(c=>{
@@ -6592,6 +6602,7 @@ const VOICE={
    </div>
   </div>`;
   $("#vsOn").onchange=e=>{this.on=e.target.checked;this.saveCfg()};
+  const vr=$("#vsRate");if(vr)vr.oninput=e=>{this.rate=parseFloat(e.target.value)||0.92;const lb=$("#vsRateLbl");if(lb)lb.textContent=this.rate.toFixed(2)+"x";this.saveCfg()};
   $("#vsTts").onchange=e=>{this.tts=e.target.checked;this.saveCfg()};
   const sel=$("#vsSel");if(sel)sel.onchange=e=>{this.voiceURI=e.target.value;this.saveCfg()};
   m.querySelectorAll("[data-vg]").forEach(b=>b.onclick=()=>{this.gender=b.dataset.vg;this.voiceURI="";this.saveCfg();this.renderModal();this.speakJa("スタンドアップ・ヴァンガード！")});
@@ -6982,33 +6993,6 @@ async function playOrder(s,u,alchB,fromZone){
   if(paid&&G.battle&&G.battle.tg){G.battle.tg.nohit=true;try{await VOICE.playWait("pg")}catch(_){}log(`${c.name}: ${cd(G.battle.tg).name} ไม่โดนโจมตีจนจบแบทเทิลนี้!`)}
   moveCard(u,"exile");log(`${c.name}: Remove ออกจากเกม`);
   await fire("orderput",s,u,{where:"Order"});render();return;
- }
- if(c.name==="Gather Upon Me, Ye Wandering Souls"&&!alchB){
-  if(!canPay([{t:"cb",n:1}],ctx)){log(`${c.name}: คอสต์ CB1 ไม่พอ`);moveCard(u,"drop");render();return}
-  await payCost([{t:"cb",n:1}],ctx);
-  const top2=P.deck.splice(0,Math.min(2,P.deck.length));
-  if(top2.length){
-   let toDrop=[];
-   if(G.cfg.bots[s]){toDrop=top2.slice()}
-   else{toDrop=await chooseCards(`${c.name}: เลือกการ์ดลงดรอป (สูงสุด 2 ใบ ที่เหลือวางบนเด็ค)`,top2,top2.length,"",{min:0,max:top2.length,varMode:true})||[]}
-   for(const x of top2){
-    if(toDrop.includes(x)){P.drop.push(x);log(`${c.name}: ส่ง ${cd(x).name} ลงดรอป`)}
-    else{P.deck.unshift(x);log(`${c.name}: วาง ${cd(x).name} ไว้บนสุดของเด็ค`)}
-   }
-  }
-  const cand=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=vgGrade(s));
-  if(cand.length){
-   const pick=G.cfg.bots[s]?[cand.sort((a,b)=>(cd(b).grade||0)-(cd(a).grade||0))[0]]:await chooseCards(`${c.name}: เลือกยูนิตจากดรอปคอลลง (RC)`,cand,1,"",{min:0,max:1,varMode:true});
-   if(pick&&pick.length){
-    const tg=pick[0];
-    const rc=G.cfg.bots[s]?(RC.find(k=>!P.c[k])||RC[0]):await pickCircle(s,`เลือกช่อง (RC) คอล ${cd(tg).name}`,RC);
-    if(rc){removeFrom(tg);await placeRC(s,tg,rc,"drop",true);log(`${c.name}: คอล ${cd(tg).name} ลง ${rc}`)}
-   }
-  }
-  if(P.order.includes(u))moveCard(u,"drop");
-  await fire("orderput",s,u,{where:"Order"});
-  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,alch:false,ordGrade:c.grade||0,ordType:c.type})}
-  render();return;
  }
  let ab=a;
  if(c.regalis){if(P.regalisUsed){log(`${c.name}: ใช้ Regalis Piece ไปแล้วในเกมนี้ จึงไม่มีผล`);ab=null}else P.regalisUsed=true}
@@ -8250,7 +8234,7 @@ async function runStep(st,ctx,a){
    if(tg.length)log(`${name}: ${tg.map(x=>cd(x).name).join(", ")} ${st.stats.map(([k,n])=>({power:"พลัง",critical:"คริติคอล",shield:"ชีลด์"})[k]+" "+(n*mul>=0?"+":"")+n*mul).join(" ")} ${st.dur==="battle"?"จนจบแบทเทิลนี้":"จนจบเทิร์น"}`);
    return true}
   case"buffAll":{const L=units(s).filter(([k,x])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.odAbilityOrSelf||x===u||hasODAbility(x)));L.forEach(([k,x])=>{if(st.dur==="battle")x.bpw+=st.n;else x.pw+=st.n});log(`${name}: ยูนิต${st.row==="front"?"แถวหน้า":st.row==="back"?"แถวหลัง":""}ทั้งหมด +${st.n}`);return true}
-  case"drive":{const tg=st.who==="vg"?[P.c.VC]:st.who==="this"?[u]:(ctx.it||[]);tg.forEach(x=>{if(st.n<0&&driveProtected(s,x)){log(`${cd(x).name}: ไดรฟ์ไม่สามารถลดลงได้ (มี Dragonic Overlord ในโซล)!`)}else{x.dr+=st.n;log(`${name}: ไดรฟ์ ${st.n>0?"+":""}${st.n}`)}});return true}
+  case"drive":{const tg=(st.who==="vg"?[P.c.VC]:st.who==="this"?(ctx.where==="Order"||!whereIs(u)?[P.c.VC]:[u]):((ctx.it&&ctx.it.length)?ctx.it:[P.c.VC])).filter(Boolean);tg.forEach(x=>{if(st.n<0&&driveProtected(s,x)){log(`${cd(x).name}: ไดรฟ์ไม่สามารถลดลงได้ (มี Dragonic Overlord ในโซล)!`)}else{x.dr+=st.n;log(`${name}: ${cd(x).name} ไดรฟ์ ${st.n>0?"+":""}${st.n}`);const w=whereIs(x);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,`DRIVE ${st.n>0?"+":""}${st.n}`,"crit")}});render();return true}
   case"choose":{
    const L=candidates(st,ctx);ctx.it=[];
    if(!L.length){if(!bot)log(`${name}: ไม่มีเป้าหมายให้เลือก`);return true}
@@ -12543,7 +12527,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v65";
+const APP_VER="v67";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
