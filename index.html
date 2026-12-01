@@ -4578,6 +4578,8 @@ const CONDS=[
  [/^if your soul has one or more cards with "Ririmi" or "Rarami" in their card names each$/i,()=>({t:"soulHasBoth",s1:"Ririmi",s2:"Rarami"})],
  [/^if you have (\w+) or more back row rear-guards$/i,m=>({t:"backRgGE",n:numOf(m[1])})],
  [/^if .*? or your vanguard is in the UnisonDress state$/i,()=>({t:"vgHasKw",kws:["UnisonDress"]})],
+ [/^if your opponent's vanguard has "Triple Drive"$/i,()=>({t:"oppVgTripleDrive"})],
+ [/^if your soul has (\w+) or more different cards$/i,m=>({t:"soulNames",n:numOf(m[1])})],
  [/^if you revealed a card$/i,()=>({t:"didReveal"})],
  [/^if you do$/i,()=>({t:"didPrev"})],
  [/^if you (?:drew|called) (?:a|this) cards?$/i,()=>({t:"didPrev"})],
@@ -4839,7 +4841,8 @@ const METRICS=[
  [/^of your grade 2 or greater units$/i,"unitsG2GE"],
  [/^grade 3 cards? in your soul$/i,"soulG3"],
  [/^of your cards in your order zone$/i,"order"],
- [/^grade 2 or greater unit in your back row$/i,"backG2GE"]];
+ [/^grade 2 or greater unit in your back row$/i,"backG2GE"],
+ [/^other "Storm of Judgment" in your order zone$/i,"otherStormOrder"]];
 function parseBuff(c){
  const m=c.replace(/!+$/,"").replace(/Power@\+/g,"[Power] +").match(/^(?:you may have )?(?:(this unit|it|that unit|that placed unit|that called unit|those units|those called units|all of the moved units|all of your chosen units|all of those chosen rear-guards|all of the units on this circle|the unit called for this cost|your opponent's attacked unit|your opponent's attacking unit|that vanguard|the boosted unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) )?(?:also )?(?:gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle))?$/i);
  if(!m)return null;
@@ -5002,6 +5005,37 @@ function parseStep0(c,opt,s){
  if(/^put it into hand if it is a normal order not named /i.test(s))return{t:"noop"};
  if(/^choose (?:up to )?(?:a|one) (?:trigger unit|card) from your hand or drop$/i.test(s))return{t:"chooseMyZone",upto:/up to/i.test(s),n:1,desc:/trigger/i.test(s)?"trigger unit":"",zone:"drop"};
  if(/^move it to one of your opponent's open front row \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^it gets §G\d§ and §G\d§ If you played this card from drop$/i.test(s))return{t:"noop"};
+ if(/^activate all of its trigger effects and additional effects$/i.test(s))return{t:"noop"};
+ if(/^\[Stand\] all of your rear-guards on \(RC\) with (?:a )?Dragontree markers?$/i.test(s))return{t:"standAll",kind:"rear-guards"};
+ if(/^choose one of your guardians without sentinel$/i.test(s))return{t:"noop"};
+ if(/^all of your units with original \[Power\] 5000 or less get \[Power\] \+10000 and §G\d§$/i.test(s))return{t:"buffAll",kind:"units",n:10000,dur:"turn"};
+ if(/^this unit's \[Power\] increases by the original \[Shield\] of the card put into your drop$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000]],per:null,dur:"turn"};
+ if(/^this unit's attack will hit regardless of \[Power\] if /i.test(s))return{t:"noop"};
+ if(/^you may play up to a total of two orders$/i.test(s))return{t:"noop"};
+ if(/^play the next set order without paying its cost$/i.test(s))return{t:"noop"};
+ if(/^chooses a grade 0 card from their drop$/i.test(s))return{t:"oppChoose",n:1,from:"drop",filter:null};
+ if(/^call it to \(GC\) or put it into hand$/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^or discard it$/i.test(s))return{t:"noop"};
+ if(/^that called unit cannot attack$/i.test(s))return{t:"noop"};
+ if(/^choose one of the rear-guards that boosted for that battle$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
+ if(/^Look at a number of cards from the top of your deck equal to the number of set orders in your order zone$/i.test(s))return{t:"look",n:3,assist:true};
+ if(/^put the card bound by this effect into hand$/i.test(s))return{t:"noop"};
+ if(/^Additional Effect - /i.test(s))return{t:"noop"};
+ if(/^Play Effect - /i.test(s))return{t:"noop"};
+ if(/^the \[Generation Break\] abilities of units called with this ability become active/i.test(s))return{t:"noop"};
+ if(/^Choose a unit card from your \(RC\) or soul$/i.test(s))return{t:"chooseMyZone",upto:false,n:1,desc:"unit",zone:"soul"};
+ if(/^have "this unit get \[Power\] \+5000\/\[Critical\] \+1 until end of turn" instead of drawing a card$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000],["critical",1]],per:null,dur:"turn",opt:true};
+ if(/^put it into your hand if you chose a card with the same card name as your vanguard$/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^call it to \(RC\) if you did not$/i.test(s))return{t:"noop"};
+ if(/^call it to \(RC\) if it is a grade 2 or less card$/i.test(s))return{t:"callIt"};
+ if(/^put it into your hand if it has the same card name as your vanguard$/i.test(s))return{t:"noop"};
+ if(/^call it to your opponent's open \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^Choose any player's rear-guard$/i.test(s))return{t:"choose",n:1,opp:true,kind:"rear-guards"};
+ if(/^you may choose up to two instead of one to call$/i.test(s))return{t:"noop"};
+ if(/^Your opponent chooses one of their rear-guards$/i.test(s))return{t:"oppChoose",n:1,from:"rg",filter:null};
+ if(/^retires it$/i.test(s))return{t:"retireIt"};
+ if(/^You choose up to one card from your drop with the same grade as the unit your opponent retired$/i.test(s))return{t:"chooseMyZone",upto:true,n:1,desc:"",zone:"drop"};
  if((m=s.match(/^choose one of your vanguards with "([^"]+)" in its card name being attacked$/i)))return{t:"choose",n:1,opp:false,kind:"vanguards",has:m[1],attacked:true};
  if(/^put it on the top or bottom of your deck$/i.test(s))return{t:"itTopOrBot"};
  if(/^put that revealed card on the top of the deck$/i.test(s))return{t:"itTo",to:"deckTop"};
@@ -5457,7 +5491,7 @@ function parseAbility(line){
   if(st.t==="tiers"||st.t==="tiersDriveTrig"||st.t==="byCircle"||st.t==="oneOf"||st.t==="allOf"){
    st.tiers=[];let bad=false;
    for(const b0 of bullets){
-    const bm=st.t==="tiers"?b0.match(/^(\d+|\w+) or more(?: cards| attacks)? ?[‐\-–—] ?(.*)$/):st.t==="tiersDriveTrig"?b0.match(/^\[(Critical|Front|Draw|Heal|Over)\] Trigger ?[‐\-–—] ?(.*)$/i):st.t==="byCircle"?b0.match(/^\((RC|GC|VC)\) ?[‐\-–—] ?(.*)$/):[null,String(st.tiers.length),b0.replace(/^[・•]\s*/,"")];
+    const bm=st.t==="tiers"?(st.metric==="arms"?b0.match(/^(Right|Left) Deity Arms ?[‐\-–—] ?(.*)$/i):b0.match(/^(\d+|\w+) or more(?: cards| attacks)? ?[‐\-–—] ?(.*)$/)):st.t==="tiersDriveTrig"?b0.match(/^\[(Critical|Front|Draw|Heal|Over)\] Trigger ?[‐\-–—] ?(.*)$/i):st.t==="byCircle"?b0.match(/^\((RC|GC|VC)\) ?[‐\-–—] ?(.*)$/):[null,String(st.tiers.length),b0.replace(/^[・•]\s*/,"")];
     if(!bm){bad=true;break}
     const sub=parseAbility("[ACT]:"+bm[2]);if(!sub||sub.manualRest||!sub.steps.length){bad=true;break}
     st.tiers.push({k:st.t==="tiers"?numOf(bm[1]):bm[1],steps:sub.steps,label:bm[2]});
@@ -5686,6 +5720,7 @@ function condSync(c,ctx){
   case"personaOrVgG":return !!P.personaRode||!!(P.c.VC&&unitGrade(P.c.VC)===c.g);
   case"revOrVgG":return !!ctx.revealed||!!(P.c.VC&&unitGrade(P.c.VC)===c.g);
   case"sbCostTrig":return !!(ctx.sbCards&&ctx.sbCards.some(x=>cd(x).trig));
+  case"oppVgTripleDrive":return !!(G.p[1-s].c.VC&&cd(G.p[1-s].c.VC).drive>=3);
   case"soulGE":return P.soul.length>=c.n;
   case"handGE":return P.hand.length>=c.n;
   case"handLE":return P.hand.length<=c.n;
@@ -5975,6 +6010,7 @@ function metricVal(m,ctx){
   case"unitsG2GE":return units(s).filter(x=>unitGrade(x[1])>=2).length;
   case"soulG3":return P.soul.filter(x=>cd(x).grade===3).length;
   case"backG2GE":return units(s).filter(([k,x])=>BACK.includes(k)&&unitGrade(x)>=2).length;
+  case"otherStormOrder":return Math.max(0,P.order.filter(x=>cd(x).name==="Storm of Judgment").length-1);
   case"od":return ctx.u.od?ctx.u.od.length:0;
   case"prison":return prisonCount(s);case"arms":return P.arms.length;case"vcCards":return 1+P.arms.length;case"metDrop":return P.drop.filter(x=>raceHas(x,"Meteorite")).length;
   case"markers":return Object.values(P.mk).filter(Boolean).length;
@@ -12718,7 +12754,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v74";
+const APP_VER="v75";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
