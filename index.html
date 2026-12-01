@@ -9082,15 +9082,43 @@ async function runStep(st,ctx,a){
    const all=()=>[...P.deck,...(st.drop?P.drop:[]),...(st.hand?P.hand:[])].sort((x,y)=>(cd(x).grade??9)-(cd(y).grade??9)||cd(x).name.localeCompare(cd(y).name));
    const sf=buildSearchFilter(st.text,s,u,ctx);
    const hit=()=>all().filter(sf.fn);
-   const isDirectDrop=!st.drop&&!st.hand&&/(?:put (?:it|that card) into (?:your )?drop|discard (?:it|that card))/i.test(st.text||"")&&!/hand|call|soul|bind/i.test(st.text||"");
-   if(isDirectDrop){
-    const cand=sf.hasFilter?hit():all();
+   const tx=st.text||"";
+   const mCnt=tx.match(/(?:search [^,]+? for |choose )(?:up to )?(a|an|one|two|three|four)/i);
+   const maxN=mCnt?numOf(mCnt[1]):1;
+   const dHits=[];
+   if(/(?:put (?:it|them|that card|the revealed card) into (?:your )?drop|discard (?:it|them|that card|the revealed card))/i.test(tx))dHits.push("drop");
+   if(/(?:put (?:it|them|that card|the revealed card) into (?:your )?hand|add (?:it|them|that card|the revealed card) to (?:your )?hand)/i.test(tx))dHits.push("hand");
+   if(/put (?:it|them|that card|the revealed card) into (?:your |the )?soul/i.test(tx))dHits.push("soul");
+   if(/call (?:it|them|that card|the revealed card) to (?:an open |a )?(?:front row |back row )?\(RC\)/i.test(tx))dHits.push("call");
+   if(/put (?:it|them|that card|the revealed card) into (?:your |the )?order zone/i.test(tx))dHits.push("order");
+   if(/bind (?:it|them|that card|the revealed card)(?: face down)?/i.test(tx))dHits.push(/face down/i.test(tx)?"bindDown":"bind");
+   if(/ride (?:it|them|that card|the revealed card)/i.test(tx))dHits.push(/\[Rest\]/i.test(tx)?"rideRest":"ride");
+   const autoDest=dHits.length===1?dHits[0]:null;
+   if(autoDest){
+    const dLbl={drop:"ลงดรอป",hand:"ขึ้นมือ",soul:"เข้าโซล",call:"คอลลง (RC)",order:"เข้าโซนออเดอร์",bind:"ไบนด์",bindDown:"ไบนด์คว่ำหน้า",ride:"ไรด์",rideRest:"ไรด์ (เรสต์)"}[autoDest];
+    const dropNoSame=/if your drop does not have a card with the same card name as that card/i.test(tx);
+    const cand=(sf.hasFilter?hit():all()).filter(x=>!dropNoSame||!P.drop.some(d=>cd(d).name===cd(x).name));
+    let picked=[];
     if(bot){
-     if(cand.length){const x=cand[0];removeFrom(x);P.drop.push(x);ctx.it=[x];log(`${name}: ค้นเด็คส่ง ${cd(x).name} ลงดรอปแล้วสับเด็ค`)}
-     shuf(P.deck);render();return true;
+     picked=cand.slice(0,maxN);
+    }else{
+     picked=cand.length?await chooseCards(`${name}: ค้นหาการ์ดส่ง${dLbl} (สูงสุด ${maxN} ใบ)`,cand,maxN,tx,{min:0,max:maxN,varMode:true}):[];
     }
-    const picked=cand.length?await chooseCards(`${name}: เลือกการ์ดจากเด็คส่งลงดรอป (สูงสุด 1 ใบ)`,cand,1,st.text,{min:0,max:1,varMode:true}):[];
-    if(picked&&picked.length){for(const x of picked){removeFrom(x);P.drop.push(x);log(`${name}: ส่ง ${cd(x).name} ลงดรอป`)}ctx.it=picked}
+    if(picked&&picked.length){
+     for(const x of picked){
+      const srcZ=["deck","drop","hand","soul","removed"].find(z=>P[z].includes(x))||"deck";
+      if(autoDest==="call"){await callTo(s,x,srcZ)}
+      else if(autoDest==="ride"||autoDest==="rideRest"){await doRide(s,x,srcZ,null,{superior:true,rest:autoDest==="rideRest"});ctx.didRide=true}
+      else if(autoDest==="drop"){removeFrom(x);P.drop.push(x)}
+      else if(autoDest==="hand"){removeFrom(x);P.hand.push(x)}
+      else if(autoDest==="soul"){removeFrom(x);P.soul.push(x)}
+      else if(autoDest==="order"){removeFrom(x);P.order.push(x);await fire("orderput",s,x,{where:"Order"});await fire("setOrderPut",s,x)}
+      else if(autoDest==="bind"){removeFrom(x);x.down=false;P.removed.push(x)}
+      else if(autoDest==="bindDown"){removeFrom(x);x.down=true;P.removed.push(x)}
+      log(`${name}: ค้นหาและส่ง ${cd(x).name} ${dLbl}`);
+     }
+     ctx.it=picked;ctx.revealed=true;ctx.lastPicked=picked[picked.length-1];
+    }
     shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
    }
    if(bot)return true;
@@ -12767,7 +12795,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v76";
+const APP_VER="v77";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
