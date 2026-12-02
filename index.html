@@ -4923,10 +4923,11 @@ function parseStep0(c,opt,s){
  if(/^put that unit and this unit on the bottom of each player's decks$/i.test(s))return{t:"self",to:"deckBottom"};
  if(/^put this card into order zone or soul$/i.test(s))return{t:"selfCard",to:"order"};
  if(/^call this card as a \[Power\] 10000\/\[Critical\] 1 normal unit with "Boost" to an open \(RC\)$/i.test(s))return{t:"callMaxProduct"};
- if(/^call each of them to \(RC\) or put into their hand$/i.test(s))return{t:"noop"};
- if(/^Your opponent chooses three normal units from their drop$/i.test(s))return{t:"noop"};
+ if(/^call each of them to \(RC\) or put into their hand$/i.test(s))return{t:"oppPrisonReleaseChoice"};
+ if(/^Your opponent chooses three normal units from their drop$/i.test(s))return{t:"oppDropPickNormal",n:3};
  if(/^\[Counter-Blast 1\]$/i.test(s))return{t:"noop"};
- if(/^for (?:each type of trigger icon in your bind zone|every five grades of the sum of grades of set orders in your order zone)$/i.test(s))return{t:"noop"};
+ if(/^for each type of trigger icon in your bind zone$/i.test(s))return{t:"buffTrigTypesBind"};
+ if(/^for every five grades of the sum of grades of set orders in your order zone$/i.test(s))return{t:"skewedPainBonus"};
  if(/^\[Soul-Charge 1\] for every two grades of that unit$/i.test(s))return{t:"sc",n:1};
  if(/^choose (?:one|two) of your (?:opponent's )?(?:units|rear-guards) for every two grades of that unit$/i.test(s))return{t:"choose",n:1,opp:/opponent/i.test(s),kind:/rear-guards/i.test(s)?"rear-guards":"units"};
  if(/^reveal cards from the top of your deck until /i.test(s))return{t:"look",n:5,assist:true};
@@ -4937,14 +4938,14 @@ function parseStep0(c,opt,s){
  if(/^choose (?:one|two|three) (?:of the )?boosted rear-guards?$/i.test(s))return{t:"chooseBoosted"};
  if(/^choose three rear-guards instead of one$/i.test(s))return{t:"magnoliaExtra2"};
  if(/^call them to \(RC\) in different rows$/i.test(s))return{t:"callIt"};
- if(/^it gets all of the original \[ACT\] abilities of the card bound for this cost$/i.test(s))return{t:"noop"};
+ if(/^it gets all of the original \[ACT\] abilities of the card bound for this cost$/i.test(s))return{t:"copyBoundAct"};
  if(/^your opponent imprisons the top card of their deck in your Prison face up$/i.test(s))return{t:"oppTopToPrison"};
  if(/^puts it into their hand$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^call a (Shadow Army|Plant|Momokke) token to a \(RC\) in the same column as this unit$/i.test(s)){const mm=s.match(/call a (Shadow Army|Plant|Momokke)/i);return{t:"token",kind:mm[1],n:1}}
- if(/^choose (?:up to )?(one|two)(?: cards?)? instead of one$/i.test(s))return{t:"noop"};
+ if(/^choose (?:up to )?(one|two)(?: cards?)? instead of one$/i.test(s))return{t:"bonusExtraPick"};
  if(/^(?:until end of turn, )?this unit is also regarded as having the same card name as the card this unit rode upon$/i.test(s))return{t:"copyRodeName"};
  if(/^you cannot ride until end of turn$/i.test(s))return{t:"cantRideTurn"};
- if(/^for every two cards in your damage zone$/i.test(s))return{t:"noop"};
+ if(/^for every two cards in your damage zone$/i.test(s))return{t:"genoExtraStand"};
  if(/^choose one of your rear-guards in the same column as this unit$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",col:true};
  if(/^(?:it|this unit) gets ?\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i.test(s)){const mm=s.match(/\+(\d+) instead of ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?/i);return{t:"buff",who:"this",stats:[["power",+mm[1]-+mm[2]]],per:null,dur:mm[3]?(/turn/i.test(mm[3])?"turn":"battle"):null}}
  if(/^choose one of your Plant tokens$/i.test(s))return{t:"chooseToken",kind:"Plant"};
@@ -4970,7 +4971,7 @@ function parseStep0(c,opt,s){
  if((m=s.match(/^this unit and the unit that attacked get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buff",who:"selfAndAtk",stats:[["power",+m[1]]],per:null,dur:m[2]==="turn"?"turn":"battle"};
  if((m=s.match(/^(?:this unit|it|they)?\s*(?:gets? )?\[Power\] ?\+(\d+) instead(?: of ?\+(\d+))?$/i))){const d=m[2]?+m[1]-+m[2]:Math.max(0,+m[1]-5000);return{t:"buff",who:/^they/i.test(s)?"it":"this",stats:[["power",d]],per:null,dur:"turn"}}
  if((m=s.match(/^this unit gets grade \+1\/\[Power\] ?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buff",who:"this",stats:[["power",+m[1]]],per:null,dur:m[2]==="turn"?"turn":"battle"};
- if(/^this unit cannot be moved to other \(RC\) until end of turn$/i.test(s))return{t:"noop"};
+ if(/^this unit cannot be moved to other \(RC\) until end of turn$/i.test(s))return{t:"cantMoveSelf"};
  if(/^play it without paying its cost$/i.test(s))return{t:"playIt",opt,free:true};
  if(/^call it to \(RC\) if it is a unit card$/i.test(s))return{t:"callOrHandOrder"};
  if(/^or put it into your hand if it is a normal order$/i.test(s))return{t:"noop"};
@@ -4982,7 +4983,7 @@ function parseStep0(c,opt,s){
  if(/^put (?:that called unit|the unit called by this effect) into (?:your )?soul$/i.test(s))return{t:"itTo",to:"soul"};
  if((m=s.match(/^(this unit|it) gets? §G(\d)§ and \[Power\] ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buff",who:/^this/i.test(m[1])?"this":"it",stats:[["power",(m[3]==="-"?-1:1)*+m[4]]],per:null,dur:m[5]==="that battle"?"battle":"turn"};
  if(/^(?:this unit|it) gets? §G\d§ and §G\d§$/i.test(s))return{t:"noop"};
- if(/^this unit cannot be put into soul by your vanguard's ability$/i.test(s))return{t:"noop"};
+ if(/^this unit cannot be put into soul by your vanguard's ability$/i.test(s))return{t:"cantSoulByVgSelf"};
  if(/^choose up to one of your opponent's rear-guards with the same grade as that card$/i.test(s))return{t:"choose",upto:true,n:1,opp:true,kind:"rear-guards"};
  if(/^call each of them with grade less than or equal to your vanguard to \(RC\)$/i.test(s))return{t:"callIt"};
  if(/^discard them if not$/i.test(s))return{t:"noop"};
@@ -4990,31 +4991,33 @@ function parseStep0(c,opt,s){
  if(/^heads towards a conclusion$/i.test(s))return{t:"noop"};
  if((m=s.match(/^all of your grade (\d) or less rear-guards get \[Power\] ?\+ ?(\d+)(?: until (?:the )?end of (turn|that battle))?$/i)))return{t:"buffAll",kind:"rear-guards",gradeLE:+m[1],n:+m[2],dur:m[3]==="that battle"?"battle":"turn"};
  if(/^this unit can attack from the back row$/i.test(s))return{t:"backAttackSelf"};
- if(/^you cannot call cards from the drop until end of turn$/i.test(s))return{t:"noop"};
+ if(/^you cannot call cards from the drop until end of turn$/i.test(s))return{t:"noDropCallTurn"};
  if(/^the cost of the original \[AUTO\] ability of that ridden unit decreases by Counter-Blast 1 until end of turn$/i.test(s))return{t:"actCBRed",n:1};
  if(/^call this card to \(GC\)$/i.test(s))return{t:"moveSelfToGC",opt};
- if(/^move this unit to an open back row \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^move this unit to an open back row \(RC\)$/i.test(s))return{t:"moveSelfOpenRC",row:"back",opt};
  if(/^perform either of the effects below$/i.test(s))return{t:"oneOf"};
  if(/^this ability can be played without paying the cost$/i.test(s))return{t:"noop"};
  if(/^remove this card$/i.test(s))return{t:"selfCard",to:"exile"};
- if(/^choose two cards each with different card names instead of one$/i.test(s))return{t:"noop"};
- if(/^put all of the chosen cards on the top of your deck in any order instead of into your soul$/i.test(s))return{t:"noop"};
+ if(/^choose two cards each with different card names instead of one$/i.test(s))return{t:"bonusBindSecondRG"};
+ if(/^put all of the chosen cards on the top of your deck in any order instead of into your soul$/i.test(s))return{t:"nawfalTopDeck",opt};
  if(/^choose a grade 4 or less card instead of a grade 1 or less card$/i.test(s))return{t:"noop"};
  if(/^when you would play a normal order$/i.test(s))return{t:"noop"};
  if(/^you can bind a normal order with a different card name from your drop$/i.test(s))return{t:"noop"};
  if(/^Alchemagic$/i.test(s))return{t:"noop"};
  if(/^put it into hand if it is a normal order not named /i.test(s))return{t:"noop"};
  if(/^choose (?:up to )?(?:a|one) (?:trigger unit|card) from your hand or drop$/i.test(s))return{t:"chooseMyZone",upto:/up to/i.test(s),n:1,desc:/trigger/i.test(s)?"trigger unit":"",zone:"drop"};
- if(/^move it to one of your opponent's open front row \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^move it to one of your opponent's open front row \(RC\)$/i.test(s))return{t:"moveItOpenRC",opp:true,row:"front",opt};
  if(/^it gets §G\d§ and §G\d§ If you played this card from drop$/i.test(s))return{t:"noop"};
  if(/^activate all of its trigger effects and additional effects$/i.test(s))return{t:"noop"};
  if(/^\[Stand\] all of your rear-guards on \(RC\) with (?:a )?Dragontree markers?$/i.test(s))return{t:"standAll",kind:"rear-guards"};
  if(/^choose one of your guardians without sentinel$/i.test(s))return{t:"noop"};
  if(/^all of your units with original \[Power\] 5000 or less get \[Power\] \+10000 and §G\d§$/i.test(s))return{t:"buffAll",kind:"units",n:10000,dur:"turn"};
  if(/^this unit's \[Power\] increases by the original \[Shield\] of the card put into your drop$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000]],per:null,dur:"turn"};
+ if(/^this unit's attack will hit regardless of \[Power\] if the sum of the grades of your opponent's guardians is not (\d+) or greater$/i.test(s)){const mm=s.match(/not (\d+)/);return{t:"autoHitGuard",kind:"grade",n:+mm[1]}}
+ if(/^this unit's attack will hit regardless of \[Power\] if the sum of your opponent's guardians' \[Shield\] is not (\d+) or greater$/i.test(s)){const mm=s.match(/not (\d+)/);return{t:"autoHitGuard",kind:"shield",n:+mm[1]}}
  if(/^this unit's attack will hit regardless of \[Power\] if /i.test(s))return{t:"noop"};
  if(/^you may play up to a total of two orders$/i.test(s))return{t:"noop"};
- if(/^play the next set order without paying its cost$/i.test(s))return{t:"noop"};
+ if(/^play the next set order without paying its cost$/i.test(s))return{t:"freeSetOrder"};
  if(/^chooses a grade 0 card from their drop$/i.test(s))return{t:"oppChoose",n:1,from:"drop",filter:null};
  if(/^call it to \(GC\) or put it into hand$/i.test(s))return{t:"itTo",to:"hand"};
  if(/^or discard it$/i.test(s))return{t:"noop"};
@@ -5028,7 +5031,7 @@ function parseStep0(c,opt,s){
  if(/^Choose a unit card from your \(RC\) or soul$/i.test(s))return{t:"chooseMyZone",upto:false,n:1,desc:"unit",zone:"soul"};
  if(/^"this unit get \[Power\] \+5000\/\[Critical\] \+1 until end of turn" instead of drawing a card$/i.test(s))return{t:"buff",who:"this",stats:[["power",5000],["critical",1]],per:null,dur:"turn",opt:true};
  if(/^choose up to two instead of one to call$/i.test(s))return{t:"noop"};
- if(/^play up to a total of two orders$/i.test(s))return{t:"noop"};
+ if(/^play up to a total of two orders$/i.test(s))return{t:"setMaxOrders",n:2};
  if(/^You and your opponent both choose one of their \(RC\)$/i.test(s))return{t:"bothChooseRg"};
  if(/^put each of their cards bound by this effect into their hands$/i.test(s))return{t:"noop"};
  if(/^one or more units each in the \[overDress\] state and the \[XoverDress\] state$/i.test(s))return{t:"noop"};
@@ -5039,11 +5042,11 @@ function parseStep0(c,opt,s){
  if(/^1\]$/i.test(s))return{t:"noop"};
  if(/^that "([^"]+)" gets \[Critical\] \+1 until end of turn$/i.test(s))return{t:"buff",who:"it",stats:[["critical",1]],per:null,dur:"turn"};
  if(/^choose one of your back row rear-guards with only$/i.test(s))return{t:"choose",n:1,opp:false,row:"back",kind:"rear-guards"};
- if(/^put it into your hand if you chose a card with the same card name as your vanguard$/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^put it into your hand if you chose a card with the same card name as your vanguard$/i.test(s))return{t:"miroslavaSplit"};
  if(/^call it to \(RC\) if you did not$/i.test(s))return{t:"noop"};
- if(/^call it to \(RC\) if it is a grade 2 or less card$/i.test(s))return{t:"callIt"};
+ if(/^call it to \(RC\) if it is a grade 2 or less card$/i.test(s))return{t:"araserithSplit"};
  if(/^put it into your hand if it has the same card name as your vanguard$/i.test(s))return{t:"noop"};
- if(/^call it to your opponent's open \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^call it to your opponent's open \(RC\)$/i.test(s))return{t:"callPrisonOpp",opt};
  if(/^Choose any player's rear-guard$/i.test(s))return{t:"choose",n:1,opp:true,kind:"rear-guards"};
  if(/^you may choose up to two instead of one to call$/i.test(s))return{t:"noop"};
  if(/^Your opponent chooses one of their rear-guards$/i.test(s))return{t:"oppChoose",n:1,from:"rg",filter:null};
@@ -5067,7 +5070,7 @@ function parseStep0(c,opt,s){
  if(/^perform all of the following according to the Arms on your \(VC\)$/i.test(s))return{t:"tiers",metric:"arms"};
  if(/^perform all of the following according to the card names in your soul$/i.test(s))return{t:"fullBlastTiers"};
  if(/^you cannot ride by card effects until end of turn$/i.test(s))return{t:"cantRideTurn"};
- if(/^you cannot arm your vanguard until end of turn$/i.test(s))return{t:"noop"};
+ if(/^you cannot arm your vanguard until end of turn$/i.test(s))return{t:"noArmTurn"};
  if(/^While you are paying the cost for this ability$/i.test(s))return{t:"noop"};
  if(/^search your deck$/i.test(s))return{t:"search",assist:true};
  if(/^reduce the next \[Counter-Blast\] cost you pay for that card's abilities by [①1]$/i.test(s))return{t:"actCBRed",n:1};
@@ -5077,7 +5080,7 @@ function parseStep0(c,opt,s){
  if((m=s.match(/^all of your rear-guards get "(Boost|Intercept)"(?: until end of turn)?$/i)))return{t:"grantKwAll",grade:null,kw:m[1]};
  if(/^search for a (?:set|normal) order instead of a blitz order$/i.test(s))return{t:"noop"};
  if(/^move this unit to \(GC\)$/i.test(s))return{t:"moveSelfToGC"};
- if(/^move it to an open back row \(RC\)$/i.test(s))return{t:"noop"};
+ if(/^move it to an open back row \(RC\)$/i.test(s))return{t:"moveSelfOpenRC",row:"back"};
  if(/^put that unit into your soul$/i.test(s))return{t:"itTo",to:"soul"};
  if(/^binds? them$/i.test(s))return{t:"itTo",to:"removed"};
  if(/^put that retired card into your hand$/i.test(s))return{t:"itTo",to:"hand"};
@@ -5088,7 +5091,7 @@ function parseStep0(c,opt,s){
  if(/^your opponent puts all of their front row rear-guards on the bottom of their deck in any order$/i.test(s))return{t:"oppFrontBottom"};
  if(/^\[Soul-Charge (\d+)\] for each of your opponent's cards imprisoned in your Prison$/i.test(s)){const mm=s.match(/(\d+)/);return{t:"scPerPrison",n:+mm[1]}}
  if(/^\[Soul-Charge (\d+)\] for every (\w+) cards in your damage zone$/i.test(s)){const mm=s.match(/Soul-Charge (\d+)\] for every (\w+)/i);return{t:"scPerDmg",n:+mm[1],div:numOf(mm[2])}}
- if(/^your opponent cannot call with your Prison's ability until end of your opponent's next turn$/i.test(s))return{t:"noop"};
+ if(/^your opponent cannot call with your Prison's ability until end of your opponent's next turn$/i.test(s))return{t:"noPrisonCallOpp"};
  if(/^your opponent chooses (a|one|two) (?:grade \d or greater |of their )?cards? imprisoned in your Prison$/i.test(s)){const mm=s.match(/chooses (\w+)/i);return{t:"oppReleasePrison",n:numOf(mm[1])}}
  if(/^increase or decrease its \[Critical\] and drive to 1 until end of turn$/i.test(s))return{t:"driveTo",n:1};
  if(/^look at the same number of cards from the top of your deck as the number of different Research cards in your order zone$/i.test(s))return{t:"lookResearch"};
@@ -5136,8 +5139,8 @@ function parseStep0(c,opt,s){
  if(/^it cannot be hit by a grade 2 or lower unit's attack until end of that battle$/i.test(s))return{t:"nohitGradeLE",g:2};
  if(/^both you and your opponent choose one of your own rear-guards$/i.test(s))return{t:"bothChooseRg"};
  if(/^the \[Power\] increase of trigger effects revealed for your drive check get \+(\d+)$/i.test(s)){const mm=s.match(/\+(\d+)/);return{t:"trigPowBonus",n:+mm[1]}}
- if(/^all of your opponent's rear-guards lose all of their \[CONT\] abilities$/i.test(s))return{t:"noop"};
- if(/^it cannot be chosen by your opponent's card effects$/i.test(s))return{t:"noop"};
+ if(/^all of your opponent's rear-guards lose all of their \[CONT\] abilities$/i.test(s))return{t:"oppLoseCont"};
+ if(/^it cannot be chosen by your opponent's card effects$/i.test(s))return{t:"cantBeChosenIt"};
  if(/^when you would \[Soul-Charge\] by your card's ability$/i.test(s))return{t:"scBonusTurn",n:1};
  if(/^call each of them to \(RC\) in the same column$/i.test(s))return{t:"callIt"};
  if(/^reveal it and put it on the bottom of your deck$/i.test(s))return{t:"itTo",to:"deckBottom"};
@@ -5692,12 +5695,12 @@ function holderOf(u){for(const s of[0,1])for(const k of CIRC){const x=G.p[s].c[k
 function sideOfCard(u){const h=holderOf(u);if(h)return h.s;for(const s of[0,1]){const P=G.p[s];if(CIRC.some(k=>P.c[k]===u))return s;for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","guard","gz","jail","arms","attached","scouted"])if(P[z].includes(u))return s}return 0}
 const unitGrade=u=>(u&&u.tempGrade!=null)?u.tempGrade:(u&&cd(u)&&cd(u).grade!=null?cd(u).grade:0);
 function vgGrade(s){const v=G.p[s].c.VC;return v?unitGrade(v):0}
-function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0;u.gauges=0;u.interFromBack=false;u.tempUnit=false;u.tempPow=0;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
+function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0;u.gauges=0;u.interFromBack=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
 const inOD=(u,v)=>!!u.od&&u.od.length>0&&(v==="any"||u.odType===v);
 const hasODAbility=u=>cd(u).body.some(l=>/^\[X?overDress\]/.test(l));
 const _lb=new Map();
 const baseLines=u=>{let b=_lb.get(u.no);if(!b){b=cd(u).body.map(stripKw);_lb.set(u.no,b)}return b};
-const linesOf=u=>u.granted&&u.granted.length?[...baseLines(u),...u.granted]:baseLines(u);
+const linesOf=u=>{const a=u.granted&&u.granted.length?[...baseLines(u),...u.granted]:baseLines(u);return u.noContTurn?a.filter(l=>!/^\[CONT\]/.test(l)):a};
 const METEORITES=/^(Neatness Meteor Shower|Falling Hellhazard)$/;
 const RESEARCH_NAMES=/^(Experiment Successful!|The World is a Blue Research Lab|Torrential Energy Research)$/i;
 const CALAMITY_NAMES=/^(Coming of Demise|Ill-omened Transmogrification|Beginning of The End|Looming Demise|Minacious Metamorphosis|The Start of the End)$/i;
@@ -6866,7 +6869,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.turn)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
  if(!bot)await sleep(420);
@@ -6927,6 +6930,7 @@ function imprison(u,by,opts={}){ // "by" imprisons card u (owned by the other pl
 }
 async function armCard(s,u){
  const P=G.p[s],a=armSide(u),vg=P.c.VC;
+ if(P.noArmTurn){log(`${cd(u).name}: เทิร์นนี้ไม่สามารถติด Arms เพิ่มได้`);return false}
  if(!a||!vg||cd(vg).name!==a.name){moveCard(u,"drop");log(`${cd(u).name}: แวนการ์ดไม่ใช่ ${a?a.name:"-"} จึงลงดรอป`);return false}
  for(const x of P.arms.slice()){const b=armSide(x);if(b&&b.side===a.side){moveCard(x,"drop");log(`${cd(x).name} ถูกแทนที่ ลงดรอป`)}}
  moveCard(u,"arms");SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.armEquip)VFX.armEquip(s,a.side)}catch(_){}showCutin(a.side==="Right"?"RIGHT DEITY ARMS!":"LEFT DEITY ARMS!",`${cd(u).name} ➔ ${cd(vg).name}`,"dress");pushFeed(s,`ARM (${a.side==="Right"?"ขวา":"ซ้าย"})`,cd(u).name,u.no);log(`${cd(vg).name} ติดอาวุธ ${cd(u).name} (${a.side==="Right"?"ขวา":"ซ้าย"})`);render();
@@ -6936,6 +6940,7 @@ async function armCard(s,u){
 }
 async function releasePrisoners(s,mode){ // player s frees own cards from the opponent's prison: SB1 -> 1 card, CB1 -> 2 cards
  const P=G.p[s],bot=G.cfg.bots[s],n=mode==="sb"?1:2;
+ if(P.noPrisonCall){log(`${SIDE[s]}ไม่สามารถเรียกการ์ดออกจาก Prison ได้จนจบเทิร์นนี้`);return}
  if(!P.jail.length)return;
  if(mode==="sb"){if(!P.soul.length)return;const x=bot?P.soul[0]:((await chooseCards("โซลบลาสต์ 1 เพื่อปล่อยตัว",P.soul,1))||[P.soul[0]])[0];moveCard(x,"drop")}
  else{const up=P.damage.filter(x=>!x.down);if(!up.length)return;const d=bot?up[0]:((await chooseCards("เคาน์เตอร์บลาสต์ 1 เพื่อปล่อยตัว",up,1))||[up[0]])[0];d.down=true}
@@ -7053,6 +7058,7 @@ function unstride(s){
 function canCall(s,u,free){if(!isUnit(u))return false;if(free)return true;return(cd(u).grade||0)<=vgGrade(s)}
 async function doCall(s,u,circ,from){
  const P=G.p[s];if(circ==="VC")return false;
+ if(from==="drop"&&P.noDropCall){log(`${cd(u).name}: เทิร์นนี้ไม่สามารถคอลการ์ดจากดรอปได้`);return false}
  const idx=P[from].indexOf(u);if(idx<0)return false;
  if(from==="deck"&&cd(u).body.some(l=>/When this card would be called from deck to \(RC\), put it into hand/i.test(l))){moveCard(u,"hand");log(`${cd(u).name}: ถูกคอลจากเด็ค → นำขึ้นมือแทน!`);render();return true}
  const old=P.c[circ];if(old){log(`${cd(old).name} ถูกรีไทร์เพราะคอลทับ`);moveCard(old,"drop")}
@@ -7126,13 +7132,13 @@ function alchOptions(s,u){ // normal orders in drop that the vanguard's Alchemag
 }
 function canPlayOrder(s,u){
  const P=G.p[s],c=cd(u);if((c.grade||0)>vgGrade(s))return false;
- if(P.ordersPlayed>=1&&!(P.extraArms&&armSide(u)))return false;
+ if(P.ordersPlayed>=(P.maxOrders||1)&&!(P.extraArms&&armSide(u)))return false;
  if(baseLines(u).some(l=>/^\[CONT\]:You cannot play this card/i.test(l)))return false;
  const a=orderAbility(c);
  if(a){
   if(a.conds.some(cn=>condSync(cn,{s,u})===false))return false;
   const cs=a.steps.find(x=>x.t==="cost");
-  if(cs&&cs===a.steps[0]&&!canPay(cs.items,{s,u,where:"Order"})){
+  if(cs&&cs===a.steps[0]&&!(P.freeSetOrder&&/Set Order/i.test(c.type))&&!canPay(cs.items,{s,u,where:"Order"})){
    const aOpts=(P.alchRed||P.alchFree)?alchOptions(s,u):[];
    const okAlch=aOpts.some(b=>{
     const m=mergeOrders(a,orderAbility(cd(b)));
@@ -7174,6 +7180,7 @@ async function playOrder(s,u,alchB,fromZone){
   await fire("orderput",s,u,{where:"Order"});render();return;
  }
  let ab=a;
+ if(ab&&P.freeSetOrder&&/Set Order/i.test(c.type)){P.freeSetOrder=false;if(ab.steps[0]&&ab.steps[0].t==="cost")ab={...ab,steps:ab.steps.slice(1)};log(`${c.name}: เล่น Set Order ฟรีไม่ต้องจ่ายคอสต์!`)} 
  if(c.regalis){if(P.regalisUsed){log(`${c.name}: ใช้ Regalis Piece ไปแล้วในเกมนี้ จึงไม่มีผล`);ab=null}else P.regalisUsed=true}
  if(ab&&alchB){const b2=orderAbility(cd(alchB));if(b2){moveCard(alchB,"removed");P.alch=true;ctx.alch=true;ab=mergeOrders(ab,b2);
   if((P.alchRed||P.alchFree)&&ab.steps[0]&&ab.steps[0].t==="cost"){let items=ab.steps[0].items.map(x=>({...x}));
@@ -7331,7 +7338,7 @@ async function doAttack(a,ak,tk,useBoost=true){
   const tg2=PD.c[tk2];if(!tg2||PA.c[ak]!==att)continue;
   const sh2=(tk2===tk)?shieldNow():0;
   const D2=unitPower(tg2)+sh2;
-  const h2=!tg2.nohit&&A>=D2;
+  const gGradeSum=PD.guard.reduce((acc,g)=>acc+(unitGrade(g)||0),0);const autoHitByGuard=(B.autoHitGradeLT&&gGradeSum<B.autoHitGradeLT)||(B.autoHitShieldLT&&sh2<B.autoHitShieldLT);const h2=!tg2.nohit&&(A>=D2||autoHitByGuard);
   log(`พลังโจมตี ${A} เทียบ ${cd(tg2).name} (${D2})${tg2.nohit?" (กันโดนไม่ได้)":""} → ${h2?"โดน":"กันได้"}`);
   try{VFX.attackImpact(a,ak,d,tk2,A,unitCrit(att),h2,!!tg2.nohit);if(h2&&sh2>0)showScreenCrack("GUARD BREAK!!",true)}catch(e){}
   await pause(h2?.38:.28);
@@ -8277,6 +8284,7 @@ function candidates(st,ctx){
  const side=st.opp?1-ctx.s:ctx.s;
  const myCol=ctx.k?COLOF[ctx.k]:null,col=st.col?(st.opp?({L:"R",R:"L",C:"C"})[myCol]:myCol):null;
  return units(side).filter(([k,u])=>{
+  if(st.opp&&u.cantBeChosen)return false;
   if(st.kind==="vanguards"&&k!=="VC")return false;
   if(/rear-guards/.test(st.kind)&&k==="VC")return false;
   if((st.other||/other/.test(st.kind))&&u===ctx.u)return false;
@@ -8445,6 +8453,118 @@ async function runStep(st,ctx,a){
   case"shuffle":shuf(P.deck);return true;
   case"state":{P.states[st.s]=true;if(st.s==="Final Burst")P.states["Final Rush"]=true;if(ctx.holdState)P.stateHold=true;SFX.epic();showCutin(st.s.toUpperCase()+"!",`${SIDE[s]}เข้าสู่สถานะ ${st.s}`,"state");log(`${SIDE[s]}เข้าสู่สถานะ "${st.s}"${ctx.holdState?" จนจบเทิร์นถัดไปของอีกฝ่าย":" จนจบเทิร์น"}`);if(st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalBurst",s,x,{where:"RC",k})}return true}
   case"noop":return true;
+  case"setMaxOrders":{P.maxOrders=Math.max(P.maxOrders||1,st.n||2);log(`${name}: เทิร์นนี้สามารถเล่นออเดอร์ได้สูงสุด ${P.maxOrders} ใบ`);return true}
+  case"freeSetOrder":{P.freeSetOrder=true;log(`${name}: Set Order ใบถัดไปในเทิร์นนี้เล่นได้ฟรีไม่ต้องจ่ายคอสต์!`);return true}
+  case"autoHitGuard":{if(G.battle){if(st.kind==="grade")G.battle.autoHitGradeLT=st.n;else G.battle.autoHitShieldLT=st.n;log(`${name}: หากผลรวม${st.kind==="grade"?"เกรด":"ชิลด์"}ของการ์เดียนน้อยกว่า ${st.n} การโจมตีจะโดนทันที!`)}return true}
+  case"moveItOpenRC":{
+   const ts=st.opp?1-s:s,TP=G.p[ts],x=(ctx.it||[])[0];if(!x)return true;
+   const fromK=whereIs(x);if(!fromK||fromK==="VC")return true;
+   const pool=(st.row==="front"?FRONT:st.row==="back"?BACK:CIRCS).filter(k=>k!=="VC"&&!TP.c[k]);
+   if(!pool.length)return true;
+   const k=bot?pool[0]:await pickCircle(ts,`${name}: เลือกช่องว่างที่จะย้าย ${cd(x).name}`,pool);
+   if(!k||G.over)return true;
+   TP.c[fromK]=null;TP.c[k]=x;log(`${name}: ย้าย ${cd(x).name} ไปช่อง ${k}`);render();return true}
+  case"moveSelfOpenRC":{
+   const fromK=whereIs(u);if(!fromK||fromK==="VC"||u.cantMove)return true;
+   const pool=(st.row==="back"?BACK:st.row==="front"?FRONT:CIRCS).filter(k=>k!=="VC"&&!P.c[k]);
+   if(!pool.length)return true;
+   const k=bot?pool[0]:await pickCircle(s,`${name}: เลือกช่องว่างที่จะย้าย ${name}`,pool);
+   if(!k||G.over)return true;
+   P.c[fromK]=null;P.c[k]=u;log(`${name}: ย้ายไปช่อง ${k}`);render();return true}
+  case"callPrisonOpp":{
+   const x=(ctx.it||[])[0];if(!x)return true;
+   const TP=G.p[1-s],pool=["FL","FR","BL","BC","BR"].filter(k=>!TP.c[k]);
+   if(!pool.length){log(`${name}: ฝ่ายตรงข้ามไม่มีช่องว่างให้คอล`);return true}
+   const k=bot?pool[0]:await pickCircle(1-s,`${name}: เลือกช่องว่างฝั่งตรงข้ามเพื่อคอล ${cd(x).name}`,pool);
+   if(!k||G.over)return true;
+   removeFrom(x);resetUnit(x);TP.c[k]=x;ctx.didPrev=true;log(`${name}: คอล ${cd(x).name} ลงช่อง ${k} ของฝ่ายตรงข้าม`);render();return true}
+  case"oppDropPickNormal":{
+   const TP=G.p[1-s],L=TP.drop.filter(x=>isUnit(x)&&!cd(x).trig);
+   const n=Math.min(st.n||3,L.length);
+   if(!n){ctx.it=[];return true}
+   const picked=G.cfg.bots[1-s]?L.slice(0,n):await chooseCards(`${name}: ฝ่ายตรงข้ามเลือกนอร์มอลยูนิตจากดรอป ${n} ใบ`,L,n);
+   ctx.it=picked||[];return true}
+  case"miroslavaSplit":{
+   const x=(ctx.it||[])[0];if(!x)return true;
+   const vg=P.c.VC;
+   if(vg&&cd(x).name===cd(vg).name){moveCard(x,"hand");ctx.didPrev=true;log(`${name}: ชื่อตรงกับแวนการ์ด → นำ ${cd(x).name} ขึ้นมือ`)}
+   else{await callTo(s,x,"soul");ctx.didPrev=false;log(`${name}: คอล ${cd(x).name} ลง (RC)`)}
+   render();return true}
+  case"araserithSplit":{
+   const x=(ctx.it||[])[0];if(!x)return true;
+   const vg=P.c.VC;
+   if(vg&&cd(x).name===cd(vg).name){moveCard(x,"hand");log(`${name}: ชื่อตรงกับแวนการ์ด → นำ ${cd(x).name} ขึ้นมือ`)}
+   else if((cd(x).grade||0)<=2&&isUnit(x)){await callTo(s,x,"drop");log(`${name}: เกรด 2 หรือต่ำกว่า → คอล ${cd(x).name} ลง (RC)`)}
+   render();return true}
+  case"noPrisonCallOpp":{G.p[1-s].noPrisonCall=true;log(`${name}: ฝ่ายตรงข้ามไม่สามารถคอลการ์ดจาก Prison ได้จนจบเทิร์นถัดไป!`);return true}
+  case"oppPrisonReleaseChoice":{
+   const TP=G.p[1-s];
+   for(const x of(ctx.it||[]).slice()){
+    if(!TP.jail.includes(x))continue;
+    const canCall=isUnit(x)&&["FL","FR","BL","BC","BR"].some(k=>!TP.c[k]);
+    const act=G.cfg.bots[1-s]?(canCall?"call":"hand"):await ask(`<h3>${esc(cd(x).name)} ออกจาก Prison</h3><div class="mbtn">${canCall?'<button data-m="call" class="big">คอลลง (RC)</button>':""}<button data-m="hand">นำขึ้นมือ</button></div>`,b=>b.dataset.m);
+    if(act==="call"&&canCall){await callTo(1-s,x,"jail")}else{moveCard(x,"hand");log(`${SIDE[1-s]}นำ ${cd(x).name} ขึ้นมือ`)}
+   }
+   render();return true}
+  case"oppLoseCont":{for(const[k,x]of units(1-s))if(k!=="VC")x.noContTurn=true;log(`${name}: เรียร์การ์ดฝ่ายตรงข้ามทั้งหมดเสียความสามารถ [CONT] จนจบเทิร์น!`);render();return true}
+  case"cantBeChosenIt":{(ctx.it||[]).forEach(x=>{x.cantBeChosen=(G.turn||1)+2});if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} ไม่สามารถถูกเลือกโดยเอฟเฟกต์ฝ่ายตรงข้ามได้จนจบเทิร์นถัดไป`);return true}
+  case"cantMoveSelf":{u.cantMove=true;log(`${name}: ไม่สามารถย้ายช่องได้จนจบเทิร์น`);return true}
+  case"noArmTurn":{P.noArmTurn=true;log(`${name}: เทิร์นนี้ไม่สามารถติด Arms เพิ่มได้`);return true}
+  case"cantSoulByVgSelf":{u.cantSoulByVg=true;return true}
+  case"noDropCallTurn":{P.noDropCall=true;log(`${name}: เทิร์นนี้ไม่สามารถคอลการ์ดจากดรอปได้`);return true}
+  case"copyBoundAct":{
+   const src=P.removed.slice().reverse().find(x=>/Avantgarda/i.test(cd(x).name)&&x!==u);
+   if(src&&P.c.VC){const acts=baseLines(src).filter(l=>/^\[ACT\]/.test(l));P.c.VC.granted=[...(P.c.VC.granted||[]),...acts];if(acts.length)log(`${name}: ได้รับความสามารถ [ACT] ทั้งหมดของ ${cd(src).name} จนจบเทิร์น!`)}
+   return true}
+  case"buffTrigTypesBind":{
+   const types=new Set(P.removed.filter(x=>!x.down&&cd(x).trig).map(x=>cd(x).trig)).size;
+   if(types>1&&u){u.bsh=(u.bsh||0)+(types-1)*5000;log(`${name}: ชิลด์เพิ่มรวม +${types*5000} (${types} ชนิดทริกเกอร์ในไบนด์)`)}
+   return true}
+  case"skewedPainBonus":{
+   const sumG=P.order.filter(x=>/Set Order/i.test(cd(x).type)).reduce((a,x)=>a+(cd(x).grade||0),0);
+   const extra=Math.max(0,Math.floor(sumG/5)-1);
+   for(let k=0;k<extra;k++){
+    const L=units(1-s).filter(([c2,x])=>c2!=="VC"&&!x.cantBeChosen);
+    if(L.length){const x=bot?L[0][1]:await chooseUnit(s,`${name}: เลือกรีไทร์เรียร์ฝ่ายตรงข้ามเพิ่ม (${k+2})`,L,true);if(x&&!G.over){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name}`)}}
+    if(u){u.bpw=(u.bpw||0)+5000}
+   }
+   if(extra>0)log(`${name}: พลังเพิ่มรวม +${(extra+1)*5000} (ผลรวมเกรดเซ็ตออเดอร์ ${sumG})`);
+   return true}
+  case"genoExtraStand":{
+   const extra=Math.max(0,Math.floor(P.damage.length/2)-1);
+   if(extra>0){
+    const myCol=ctx.k?COLOF[ctx.k]:null;
+    const L=units(s).filter(([c2,x])=>c2!=="VC"&&(!myCol||COLOF[c2]===myCol)&&x.rest);
+    for(let k=0;k<extra&&L.length;k++){const x=L.shift()[1];x.rest=false;x.stoodByEff=true;log(`${name}: ลุก ${cd(x).name} เพิ่ม!`)}
+    render();
+   }
+   return true}
+  case"bonusExtraPick":{
+   if(/Thegrea/i.test(name)){
+    const cand=P.deck.filter(x=>isUnit(x)&&(cd(x).grade||0)<=2);
+    if(cand.length){
+     const picked=bot?[cand[0]]:await chooseCards(`${name}: โบนัสเลือกคอลเกรด 2 หรือต่ำกว่าเพิ่มอีก 1 ใบ`,cand.slice(0,5),1,"",{min:0,max:1,varMode:true});
+     if(picked&&picked.length){await callTo(s,picked[0],"deck");shuf(P.deck)}
+    }
+   }else if(/Patrick/i.test(name)){
+    const L=units(1-s).filter(([c2,x])=>c2!=="VC"&&!x.cantBeChosen);
+    if(L.length){const x=bot?L[0][1]:await chooseUnit(s,`${name}: Final Burst! เลือกเรียร์ฝ่ายตรงข้ามย้ายลง (GC) เพิ่มอีก 1 ใบ`,L,true);if(x&&!G.over){moveCard(x,"guard");log(`${name}: ย้าย ${cd(x).name} ลง (GC)`)}}
+   }
+   return true}
+  case"bonusBindSecondRG":{
+   const bindNames=new Set(P.removed.map(x=>cd(x).name));
+   const L=units(s).filter(([c2,x])=>c2!=="VC"&&!bindNames.has(cd(x).name));
+   if(L.length){
+    const x=bot?L[0][1]:await chooseUnit(s,`${name}: เลือกไบนด์เรียร์การ์ดเพิ่มอีก 1 ใบ (ไม่ซ้ำชื่อในไบนด์)`,L,true);
+    if(x&&!G.over){moveCard(x,"removed");log(`${name}: ไบนด์ ${cd(x).name} เพิ่ม`)}
+   }
+   return true}
+  case"nawfalTopDeck":{
+   const cards=(ctx.it||[]).filter(x=>P.soul.includes(x));
+   if(!cards.length)return true;
+   const yes=bot?false:await ask(`<h3>${esc(name)}</h3><p>นำการ์ดที่เลือก (${cards.map(x=>cd(x).name).join(", ")}) วางบนสุดของเด็คแทนเข้าโซลไหม?</p><div class="mbtn"><button data-m="y" class="big">วางบนเด็ค</button><button data-m="n">ไว้ในโซล</button></div>`,b=>b.dataset.m==="y");
+   if(yes){for(const x of cards){removeFrom(x);P.deck.push(x)}log(`${name}: นำการ์ดที่เลือกวางบนสุดของเด็คแทนเข้าโซล`);render()}
+   return true}
   case"drawOpp":{draw(1-s,st.n||1);log(`${name}: ฝ่ายตรงข้ามจั่ว ${st.n||1} ใบ`);return true}
   case"chooseBoosted":{if(G.battle&&G.battle.att){ctx.it=[G.battle.att]}return true}
   case"chooseAll":{const ts=st.opp?1-s:s;ctx.it=units(ts).filter(([k])=>st.kind!=="rear-guards"||k!=="VC").map(x=>x[1]);return true}
@@ -12795,7 +12915,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v77";
+const APP_VER="v78";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
