@@ -4223,7 +4223,7 @@ const EVENTS=[
  [/^When this unit in the UnisonDress state attacks while not boosted$/i,()=>({t:["attack"]})],
  [/^When this unit is placed by riding$/i,()=>({t:["place_vc"]})],
  [/^When a grade (\d) or greater Product is put into your order zone$/i,()=>({t:["setOrderPut"]})],
- [/^When this card is placed on \(RC\) from deck during your turn or discarded from hand during your turn$/i,()=>({t:["place_rc","discarded"]})],
+ [/^When this card is placed on \(RC\) from deck during your turn or discarded from hand during your turn$/i,()=>({t:["place_rc","discarded"],myTurn:true,rcFrom:"deck"})],
  [/^When this unit \[Stand\] by your card's ability$/i,()=>({t:["standed"]})],
  [/^When this unit is called at the same time as other cards and put on \(GC\) from hand$/i,()=>({t:["gc"]})],
  [/^When this unit is chosen by the ability of your vanguard with "([^"]+)" in its card name$/i,m=>({t:["chosenByVg"],vgHas:m[1]})],
@@ -5517,7 +5517,7 @@ function parseAbility(line){
   }
   r.steps.push(st);
   if(st.assist){
-   let j=i+1;const INDEP=(x,idx)=>{if(/§COST/.test(x))return false;if(/^until (?:the )?end of (?:turn|that battle)$/i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;if(/^if /i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&(p.who==="this"||p.who==="vg"))||p.t==="self")};
+   let j=i+1;const INDEP=(x,idx)=>{if(/§COST/.test(x))return false;if(/^until (?:the )?end of (?:turn|that battle)$/i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;if(/^if /i.test(x)&&idx+1<cl.length&&INDEP(cl[idx+1],idx+1))return true;const p=parseStep(x);return p&&(["sc","cc","draw","shuffle","state","standAll","buffAll","chooseMyZone","callFromZone","choose","chooseHand"].includes(p.t)||((p.t==="buff"||p.t==="stand"||p.t==="drive")&&(p.who==="this"||p.who==="vg"))||p.t==="self")};
    while(j<cl.length&&!INDEP(cl[j],j))j++;
    st.text=cl.slice(i,j).join(", ");
    if(/§COST/.test(st.text)){st.text=st.text.replace(/§COST\d§.*/,"").trim()}
@@ -7824,6 +7824,7 @@ function abilitiesOf(u){
 }
 function evMatch(ev,ctx){
  if(ev.from&&ev.from!==ctx.from)return false;
+ if(ev.rcFrom&&ctx.ev==="place_rc"&&ctx.from!==ev.rcFrom)return false;
  if(ev.byAbility&&!ctx.ability)return false;
  if(ev.boostedRg&&!(G.battle&&G.battle.ak!=="VC"))return false;
  if(ev.byName&&!(ctx.by&&cd(ctx.by).name===ev.byName))return false;
@@ -8000,7 +8001,7 @@ function moveCard(u,to){ // move any card of a player to one of their zones (its
  resetUnit(u);
  const put=x=>{
   if(x.token)return;
-  if(to==="hand")P.hand.push(x);else if(to==="deckTop")P.deck.unshift(x);else if(to==="deckBottom")P.deck.push(x);else if(to==="deckShuffle"){P.deck.push(x);shuffle(P.deck)}
+  if(to==="hand")P.hand.push(x);else if(to==="deckTop")P.deck.unshift(x);else if(to==="deckBottom")P.deck.push(x);else if(to==="deckShuffle"){P.deck.push(x);shuf(P.deck)}
   else if(to==="drop")P.drop.push(x);else if(to==="soul")P.soul.push(x);else if(to==="damage")P.damage.push(x);
   else if(to==="damageDown"){x.down=true;P.damage.push(x)}else if(to==="removed")P.removed.push(x);
   else if(to==="exile")P.exile.push(x);
@@ -8477,7 +8478,7 @@ async function runStep(st,ctx,a){
    if(!pool.length){log(`${name}: ฝ่ายตรงข้ามไม่มีช่องว่างให้คอล`);return true}
    const k=bot?pool[0]:await pickCircle(1-s,`${name}: เลือกช่องว่างฝั่งตรงข้ามเพื่อคอล ${cd(x).name}`,pool);
    if(!k||G.over)return true;
-   removeFrom(x);resetUnit(x);TP.c[k]=x;ctx.didPrev=true;log(`${name}: คอล ${cd(x).name} ลงช่อง ${k} ของฝ่ายตรงข้าม`);render();return true}
+   const ji=TP.jail.indexOf(x);if(ji>=0)TP.jail.splice(ji,1);resetUnit(x);TP.c[k]=x;ctx.declined=false;log(`${name}: คอล ${cd(x).name} ลงช่อง ${k} ของฝ่ายตรงข้าม`);render();return true}
   case"oppDropPickNormal":{
    const TP=G.p[1-s],L=TP.drop.filter(x=>isUnit(x)&&!cd(x).trig);
    const n=Math.min(st.n||3,L.length);
@@ -8563,7 +8564,7 @@ async function runStep(st,ctx,a){
    const cards=(ctx.it||[]).filter(x=>P.soul.includes(x));
    if(!cards.length)return true;
    const yes=bot?false:await ask(`<h3>${esc(name)}</h3><p>นำการ์ดที่เลือก (${cards.map(x=>cd(x).name).join(", ")}) วางบนสุดของเด็คแทนเข้าโซลไหม?</p><div class="mbtn"><button data-m="y" class="big">วางบนเด็ค</button><button data-m="n">ไว้ในโซล</button></div>`,b=>b.dataset.m==="y");
-   if(yes){for(const x of cards){removeFrom(x);P.deck.push(x)}log(`${name}: นำการ์ดที่เลือกวางบนสุดของเด็คแทนเข้าโซล`);render()}
+   if(yes){for(const x of cards.slice().reverse()){moveCard(x,"deckTop")}log(`${name}: นำการ์ดที่เลือกวางบนสุดของเด็คแทนเข้าโซล`);render()}
    return true}
   case"drawOpp":{draw(1-s,st.n||1);log(`${name}: ฝ่ายตรงข้ามจั่ว ${st.n||1} ใบ`);return true}
   case"chooseBoosted":{if(G.battle&&G.battle.att){ctx.it=[G.battle.att]}return true}
@@ -9229,16 +9230,16 @@ async function runStep(st,ctx,a){
       const srcZ=["deck","drop","hand","soul","removed"].find(z=>P[z].includes(x))||"deck";
       if(autoDest==="call"){await callTo(s,x,srcZ)}
       else if(autoDest==="ride"||autoDest==="rideRest"){await doRide(s,x,srcZ,null,{superior:true,rest:autoDest==="rideRest"});ctx.didRide=true}
-      else if(autoDest==="drop"){removeFrom(x);P.drop.push(x)}
-      else if(autoDest==="hand"){removeFrom(x);P.hand.push(x)}
-      else if(autoDest==="soul"){removeFrom(x);P.soul.push(x)}
-      else if(autoDest==="order"){removeFrom(x);P.order.push(x);await fire("orderput",s,x,{where:"Order"});await fire("setOrderPut",s,x)}
-      else if(autoDest==="bind"){removeFrom(x);x.down=false;P.removed.push(x)}
-      else if(autoDest==="bindDown"){removeFrom(x);x.down=true;P.removed.push(x)}
+      else if(autoDest==="drop"){moveCard(x,"drop")}
+      else if(autoDest==="hand"){moveCard(x,"hand")}
+      else if(autoDest==="soul"){moveCard(x,"soul")}
+      else if(autoDest==="order"){moveCard(x,"order");await fire("orderput",s,x,{where:"Order"});await fire("setOrderPut",s,x)}
+      else if(autoDest==="bind"){moveCard(x,"removed")}
+      else if(autoDest==="bindDown"){moveCard(x,"removedDown")}
       log(`${name}: ค้นหาและส่ง ${cd(x).name} ${dLbl}`);
      }
-     ctx.it=picked;ctx.revealed=true;ctx.lastPicked=picked[picked.length-1];
-    }
+     ctx.it=picked;ctx.revealed=true;ctx.declined=false;ctx.lastPicked=picked[picked.length-1];
+    }else{ctx.it=[];ctx.revealed=false;ctx.declined=true}
     shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
    }
    if(bot)return true;
@@ -12915,7 +12916,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v78";
+const APP_VER="v79";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
