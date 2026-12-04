@@ -7829,7 +7829,7 @@ const CARD_SCRIPTS={
     const cand=[...P.deck,...P.drop].filter(x=>cd(x).name.includes("RevolForm")).sort((a,b)=>(cd(a).grade??9)-(cd(b).grade??9)||cd(a).name.localeCompare(cd(b).name));
     let picked=[];
     if(cand.length){
-     picked=bot?[cand[0]]:(await chooseCards(`${name}: ค้นหา "RevolForm" จากเด็คหรือดรอปขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,"เลือกการ์ดที่มี "RevolForm" ในชื่อสูงสุด 1 ใบ",{min:0,max:1,varMode:true}))||[];
+     picked=bot?[cand[0]]:(await chooseCards(`${name}: ค้นหา "RevolForm" จากเด็คหรือดรอปขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,'เลือกการ์ดที่มี "RevolForm" ในชื่อสูงสุด 1 ใบ',{min:0,max:1,varMode:true}))||[];
     }
     const fromDeck=picked.length&&P.deck.includes(picked[0]);
     if(picked.length){
@@ -12982,7 +12982,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v80";
+const APP_VER="v81";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
