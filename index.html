@@ -3676,43 +3676,356 @@ input:focus,select:focus{
  #pbar .ar-brand{display:none}
  #pgearMenu{right:0;min-width:190px}
 }
+
+/* =====================  v91: FIGHT SETUP ZERO-OVERFLOW FIX + NEXT-GEN LOBBY HOME HUB  ===================== */
+/* 1. Bulletproof #psetup Mobile/Tablet/Desktop Fit (Zero Horizontal Clipping!) */
+#psetup{
+ overflow-y:auto!important;overflow-x:hidden!important;
+ padding:clamp(8px,2.2vw,22px)!important;
+}
+.sbox{
+ width:100%!important;max-width:min(860px,100%)!important;
+ min-width:0!important;box-sizing:border-box!important;
+ overflow:hidden!important;margin:0 auto!important;
+}
+.sbox>*,.setup-grid,.setup-grid>*,.sbox label,#bossWrap,#bossWrap>*,.boss-card,.net-panel,.vs-stage,.vs-card,.mode-grid,.mode-btn,.boss-diff{
+ min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+.setup-grid{
+ width:100%!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+.sbox label{width:100%!important}
+.sbox select,.sbox input{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ display:block!important;box-sizing:border-box!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.boss-card{width:100%!important;overflow:hidden!important;gap:10px!important}
+.boss-card .bc-info{min-width:0!important;overflow:hidden!important}
+.boss-card .bc-info b,.boss-card .bc-info small{
+ word-break:break-word!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:640px){
+ #psetup{padding:8px 8px max(18px,env(safe-area-inset-bottom,18px))!important}
+ .sbox{padding:12px 10px!important;border-radius:14px!important;gap:10px!important}
+ .setup-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ .sbox-hd h2{font-size:17px!important}
+ .sbox-hd small{font-size:11px!important}
+ .sbox .mbtn{display:grid!important;grid-template-columns:auto 1fr;gap:8px!important}
+ .sbox .mbtn #stBack{padding:10px 12px!important;font-size:12.5px!important}
+ .sbox .mbtn #stGo{padding:11px 14px!important;font-size:14px!important;width:100%!important}
+ .boss-card{padding:8px!important}
+ .boss-card img{width:46px!important}
+ .boss-card .bc-info b{font-size:12.5px!important}
+ .boss-card .bc-info small{font-size:11px!important}
+}
+
+/* 2. Next-Gen Vanguard Dear Days 2 / Master Duel Home Hub (#lobby) */
+#lobby{
+ overflow-x:hidden!important;
+ padding:max(10px,env(safe-area-inset-top,0px)) clamp(10px,2.8vw,34px) max(10px,env(safe-area-inset-bottom,0px))!important;
+}
+.lb-hero-bg{
+ position:absolute;inset:-24px;z-index:1;pointer-events:none;
+ background-size:cover;background-position:center 22%;
+ filter:blur(22px) saturate(1.38) brightness(.52);
+ opacity:.42;transform:scale(1.06);
+ transition:opacity .55s ease,background-image .4s ease;
+}
+#lobby.op-on .lb-hero-bg{opacity:.08}
+.lb-fg{min-width:0;max-width:100%}
+
+/* Header Emblem & Compact Bar */
+.lb-top{
+ padding:9px 14px!important;border-radius:14px!important;
+ background:linear-gradient(180deg,rgba(11,18,34,.88),rgba(7,12,24,.82))!important;
+ border:1px solid rgba(148,163,184,.22)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.lb-logo{align-items:center!important;gap:10px!important}
+.lb-emblem{
+ width:32px;height:32px;border-radius:9px;flex:0 0 auto;
+ display:inline-flex;align-items:center;justify-content:center;
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:900;font-size:18px;color:#fff;
+ background:linear-gradient(135deg,var(--lb-c),var(--lb-c2));
+ box-shadow:0 4px 16px color-mix(in srgb,var(--lb-c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.lb-brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.lb-brand-txt h1{font-size:clamp(16px,2.2vw,22px)!important;letter-spacing:.05em}
+.lb-brand-txt small{font-size:9px!important;letter-spacing:.18em;margin-top:2px;opacity:.92}
+.lb-ver{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:10.5px;font-weight:800;
+ padding:2px 7px;border-radius:99px;
+ background:color-mix(in srgb,var(--lb-c) 18%,rgba(15,23,42,.9));
+ border:1px solid color-mix(in srgb,var(--lb-c) 60%,transparent);
+ color:#f8fafc;letter-spacing:.06em;
+}
+
+/* Main Grid */
+.lb-main{
+ grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+ gap:clamp(16px,3.6vw,44px)!important;
+ min-width:0;
+}
+.lb-left{gap:12px!important;min-width:0}
+
+/* Giant Hero STAND UP! Banner */
+.lb-hero-play{
+ position:relative;overflow:hidden;width:100%;
+ display:flex;align-items:center;gap:14px;text-align:left;
+ padding:18px 20px;border-radius:15px;border:0;
+ background:linear-gradient(118deg,var(--lb-c) 0%,var(--lb-c2) 68%,color-mix(in srgb,var(--lb-c2) 78%,#fde047) 100%);
+ color:#04111a;
+ box-shadow:0 14px 38px color-mix(in srgb,var(--lb-c) 46%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+ transition:transform .16s cubic-bezier(.2,.9,.3,1),box-shadow .18s ease,filter .18s ease;
+}
+.lb-hero-play::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 24%,rgba(255,255,255,.32) 48%,transparent 72%);
+ transform:translateX(-130%);transition:transform .55s ease;
+}
+.lb-hero-play:hover{
+ transform:translateY(-2px) scale(1.01);
+ box-shadow:0 18px 46px color-mix(in srgb,var(--lb-c) 68%,transparent),inset 0 1px 0 rgba(255,255,255,.7);
+ filter:brightness(1.04);
+}
+.lb-hero-play:hover::before{transform:translateX(130%)}
+.lb-hp-ico{
+ width:48px;height:48px;border-radius:12px;flex:0 0 auto;
+ display:flex;align-items:center;justify-content:center;font-size:25px;
+ background:rgba(4,17,26,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.lb-hp-txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.lb-hp-kicker{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:9.5px;font-weight:800;
+ letter-spacing:.16em;opacity:.75;
+}
+.lb-hp-txt b{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(18px,2.2vw,23px);
+ font-weight:900;font-style:italic;letter-spacing:.03em;line-height:1.1;
+}
+.lb-hp-txt small{font-size:11.5px;font-weight:600;opacity:.85}
+.lb-hp-go{
+ flex:0 0 auto;padding:6px 12px;border-radius:99px;
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:12px;font-weight:900;letter-spacing:.08em;
+ background:rgba(4,17,26,.85);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+
+/* 2x2 Console Mode Tile Grid */
+.lb-subgrid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+.lb-tile{
+ position:relative;overflow:hidden;
+ display:flex;align-items:center;gap:11px;text-align:left;
+ padding:13px 14px;border-radius:13px;
+ background:linear-gradient(155deg,rgba(14,23,42,.92),rgba(8,14,28,.88));
+ border:1px solid rgba(148,163,184,.22);border-top:2.5px solid var(--tc,var(--lb-c));
+ backdrop-filter:blur(10px);color:#f8fafc;
+ box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);
+ transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.lb-tile.boss{--tc:#f59e0b}
+.lb-tile.deck{--tc:#38bdf8}
+.lb-tile.test{--tc:#34d399}
+.lb-tile.voice{--tc:#f472b6}
+.lb-tile:hover{
+ transform:translateY(-2px);
+ border-color:var(--tc);
+ background:linear-gradient(155deg,rgba(20,34,60,.96),rgba(10,18,36,.94));
+ box-shadow:0 14px 32px color-mix(in srgb,var(--tc) 28%,rgba(0,0,0,.7));
+}
+.lb-tile .lt-ic{
+ width:38px;height:38px;border-radius:10px;flex:0 0 auto;
+ display:flex;align-items:center;justify-content:center;font-size:20px;
+ background:color-mix(in srgb,var(--tc) 16%,rgba(15,23,42,.9));
+ border:1px solid color-mix(in srgb,var(--tc) 42%,transparent);
+}
+.lb-tile .lt-tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.lb-tile .lt-tx b{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:13.5px;font-weight:800;
+ letter-spacing:.04em;color:#f8fafc;line-height:1.15;
+}
+.lb-tile .lt-tx small{
+ font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Active Deck Card with Ace Thumbnail */
+.lb-deck{
+ padding:12px 14px!important;border-radius:14px!important;
+ background:linear-gradient(180deg,rgba(12,20,38,.9),rgba(7,12,24,.88))!important;
+ border:1px solid rgba(148,163,184,.22)!important;
+}
+.lb-deck-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lb-edit-btn{
+ padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;
+ background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;
+}
+.lb-edit-btn:hover{background:rgba(56,189,248,.26);color:#fff}
+.lb-deck-row{min-width:0;gap:10px!important}
+.lb-deck-thumb{
+ width:34px;height:48px;border-radius:6px;flex:0 0 auto;overflow:hidden;
+ background:rgba(15,23,42,.9);border:1.5px solid color-mix(in srgb,var(--lb-c) 65%,#fff);
+ display:flex;align-items:center;justify-content:center;font-size:13px;cursor:zoom-in;
+ box-shadow:0 4px 12px rgba(0,0,0,.6);
+}
+.lb-deck-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-deck select{min-width:0;width:100%;font-size:13px}
+
+/* Hero Ace Stage + 3D Foil Sweep + Vanguard Plaque */
+.lb-ace-stage{perspective:900px}
+.lb-ace-card{
+ transform-style:preserve-3d;
+ animation:lbFloat3D 4.8s ease-in-out infinite!important;
+}
+.lb-ace-card::after{
+ content:"";position:absolute;inset:-40%;z-index:3;pointer-events:none;
+ background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.32) 48%,rgba(255,255,255,.08) 54%,transparent 64%);
+ animation:lbFoilSweep 4.2s ease-in-out infinite;
+}
+@keyframes lbFloat3D{
+ 0%,100%{transform:translateY(0) rotateY(-6deg) rotateX(2deg)}
+ 50%{transform:translateY(-9px) rotateY(4deg) rotateX(-1deg)}
+}
+@keyframes lbFoilSweep{
+ 0%,15%{transform:translateX(-85%)}
+ 55%,100%{transform:translateX(85%)}
+}
+.lb-ace-plaque{
+ position:relative;z-index:2;width:min(320px,100%);
+ display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+ padding:10px 14px;border-radius:14px;
+ background:linear-gradient(180deg,rgba(10,17,32,.9),rgba(6,11,22,.88));
+ border:1px solid color-mix(in srgb,var(--lb-c) 45%,rgba(148,163,184,.25));
+ backdrop-filter:blur(10px);
+ box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.lb-ace-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.lb-ace-nat{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:10px;font-weight:800;
+ letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:99px;
+ background:color-mix(in srgb,var(--lb-c) 22%,rgba(12,20,36,.95));
+ border:1px solid color-mix(in srgb,var(--lb-c) 65%,transparent);color:#fff;
+}
+.lb-ace-stat{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:10.5px;font-weight:800;
+ color:#fde047;letter-spacing:.05em;
+}
+.lb-ace-plaque b{
+ font-size:14px;color:#f8fafc;line-height:1.25;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.lb-ace-acts{display:flex;gap:6px;margin-top:2px}
+.lb-ace-acts button{
+ padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:99px;
+ background:rgba(20,32,56,.88);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;
+}
+.lb-ace-acts button:hover{border-color:var(--lb-c);color:#fff}
+
+/* Mobile Compact Hero Banner Layout (<= 860px) — Fits Everything Cleanly Above the Fold! */
+@media(max-width:860px){
+ #lobby{overflow-y:auto!important;overflow-x:hidden!important}
+ .lb-top{padding:7px 10px!important;gap:6px!important}
+ .lb-brand-txt small{display:none}
+ .lb-ytbar .opname{display:none}
+ .lb-ytbar{gap:4px!important}
+ .lb-ytbar button{padding:4px 8px!important;font-size:11.5px!important}
+ .lb-main{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:4px 0!important}
+ .lb-right{
+  order:-1;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;padding:10px 12px;border-radius:15px;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--lb-c) 22%,rgba(10,17,32,.92)) 0%,rgba(8,13,26,.88) 70%);
+  border:1px solid color-mix(in srgb,var(--lb-c) 50%,rgba(148,163,184,.22));
+  box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);
+  overflow:hidden;
+ }
+ .lb-ace-stage{width:clamp(84px,24vw,112px)!important;flex:0 0 auto}
+ .lb-rune{width:142%!important;opacity:.65!important}
+ .lb-ace-plaque{
+  flex:1;min-width:0;width:auto!important;align-items:flex-start!important;text-align:left!important;
+  padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+ }
+ .lb-ace-meta{justify-content:flex-start!important}
+ .lb-ace-plaque b{font-size:14px!important}
+ .lb-hero-play{padding:14px 15px!important;gap:11px!important}
+ .lb-hp-ico{width:42px;height:42px;font-size:21px}
+ .lb-hp-kicker{font-size:8.5px}
+ .lb-hp-txt b{font-size:17px!important}
+ .lb-hp-txt small{font-size:11px}
+ .lb-hp-go{padding:5px 10px;font-size:11px}
+ .lb-subgrid{gap:8px}
+ .lb-tile{padding:10px 11px;gap:9px}
+ .lb-tile .lt-ic{width:34px;height:34px;font-size:17px}
+ .lb-tile .lt-tx b{font-size:12.5px}
+ .lb-tile .lt-tx small{font-size:10px}
+ .lb-foot{font-size:10.5px;justify-content:center;text-align:center}
+}
+@media(max-width:390px){
+ .lb-hp-go{display:none}
+ .lb-tile .lt-tx small{display:none}
+}
 </style>
 </head>
 <body>
 <div class="lb-ytwrap off" id="lbYtWrap"><div id="lbYtSlot"></div></div>
 <div id="lobby" hidden>
  <div class="lb-cray"></div>
+ <div class="lb-hero-bg" id="lbHeroBg" aria-hidden="true"></div>
  <div class="lb-vignette"></div>
  <div class="lb-fg">
   <div class="lb-top">
-   <div class="lb-logo"><h1><b>V</b>ANGUARD D-LAB</h1><small>OVERDRESS · WILL+DRESS · DIVINEZ</small></div>
+   <div class="lb-logo">
+    <span class="lb-emblem">D</span>
+    <div class="lb-brand-txt"><h1><b>V</b>ANGUARD D-LAB</h1><small>OVERDRESS · WILL+DRESS · DIVINEZ</small></div>
+    <span class="lb-ver" id="lbVer">v91</span>
+   </div>
    <div class="lb-ytbar">
     <span class="opname" id="lbOpName">กำลังเตรียม OP…</span>
     <button id="lbYtMute" title="เปิด/ปิดเสียงเพลง OP">🔇 เสียง</button>
     <button id="lbYtNext" title="สุ่มเปลี่ยน OP ภาค D">⏭️ สุ่ม OP</button>
-    <button id="lbYtTog" title="สลับพื้นหลัง OP / ดาวเครย์">🎬 OP: เปิด</button>
-    <button id="lbUpdateBtn" title="เช็กและโหลดอัปเดตเวอร์ชันล่าสุด (แก้แคชค้างบนมือถือ)">🔄 อัปเดต</button>
+    <button id="lbYtTog" title="สลับพื้นหลัง OP / ดาวเครย์">🎬 OP</button>
+    <button id="lbUpdateBtn" title="เช็กและโหลดอัปเดตเวอร์ชันล่าสุด">🔄</button>
    </div>
   </div>
   <div class="lb-main">
    <div class="lb-left">
-    <div class="lb-menu">
-     <button class="lb-btn primary" id="lbPlay">
-      <span class="lb-ico">⚔️</span>
-      <span class="lb-txt"><b>STAND UP! (เริ่มดวล)</b><small>สู้บอต · เล่น 2 คน · สร้าง/เข้าห้องออนไลน์</small></span>
+    <button class="lb-hero-play" id="lbPlay">
+     <span class="lb-hp-ico">⚔️</span>
+     <span class="lb-hp-txt">
+      <span class="lb-hp-kicker">CARDFIGHT!! VANGUARD D-SERIES</span>
+      <b>STAND UP! เริ่มดวล</b>
+      <small>บอต Smart AI · ท้าดวลบอส · ออนไลน์ · เล่น 2 คน</small>
+     </span>
+     <span class="lb-hp-go">FIGHT ▸</span>
+    </button>
+    <div class="lb-subgrid">
+     <button class="lb-tile boss" id="lbBossBtn">
+      <span class="lt-ic">👑</span>
+      <span class="lt-tx"><b>BOSS CHALLENGE</b><small>ท้าดวลตัวละครอนิเมะ</small></span>
      </button>
-     <button class="lb-btn" id="lbDeckBtn">
-      <span class="lb-ico">🃏</span>
-      <span class="lb-txt"><b>DECK LAB (จัดเด็ค)</b><small>คลังการ์ดแบบรูปภาพเต็มใบ ครบถึง D-BT13</small></span>
+     <button class="lb-tile deck" id="lbDeckBtn">
+      <span class="lt-ic">🃏</span>
+      <span class="lt-tx"><b>DECK LAB</b><small>จัดเด็ค · คลังครบ D-BT13</small></span>
      </button>
-     <button class="lb-btn" id="lbTestBtn">
-      <span class="lb-ico">🎴</span>
-      <span class="lb-txt"><b>HAND TESTER (เทสต์มือ)</b><small>สุ่มจั่วมือ 5 ใบ + ทดลองมัลลิแกนก่อนดวลจริง</small></span>
+     <button class="lb-tile test" id="lbTestBtn">
+      <span class="lt-ic">🎴</span>
+      <span class="lt-tx"><b>HAND TESTER</b><small>สุ่มจั่วมือ 5 ใบ + มัลลิแกน</small></span>
+     </button>
+     <button class="lb-tile voice" id="lbVoiceBtn">
+      <span class="lt-ic">🎙️</span>
+      <span class="lt-tx"><b>VOICE STUDIO</b><small>เสียงพากย์ญี่ปุ่น / อัดเสียง</small></span>
      </button>
     </div>
     <div class="lb-deck">
-     <label for="lbDeckSel">เด็คที่ใช้งานอยู่ปัจจุบัน</label>
-     <div class="lb-deck-row"><select id="lbDeckSel" aria-label="เลือกเด็คหน้าแรก"></select></div>
+     <div class="lb-deck-hd">
+      <label for="lbDeckSel">ACTIVE DECK · เด็คที่ใช้งาน</label>
+      <button type="button" class="lb-edit-btn" id="lbEditDeck">✏️ จัดเด็คนี้</button>
+     </div>
+     <div class="lb-deck-row">
+      <div class="lb-deck-thumb" id="lbDeckThumb"></div>
+      <select id="lbDeckSel" aria-label="เลือกเด็คหน้าแรก"></select>
+     </div>
      <div class="lb-dstats" id="lbStats"></div>
     </div>
    </div>
@@ -3727,7 +4040,17 @@ input:focus,select:focus{
      </svg>
      <div class="lb-ace-card" id="lbCover">กำลังโหลด…</div>
     </div>
-    <div class="lb-ace-bar"><b id="lbAceName">—</b><button id="lbRandAce" title="สุ่มการ์ดเอซโชว์">🎲 สุ่มตัวโชว์</button></div>
+    <div class="lb-ace-plaque">
+     <div class="lb-ace-meta">
+      <span class="lb-ace-nat" id="lbAceNat">VANGUARD ACE</span>
+      <span class="lb-ace-stat" id="lbAceStat"></span>
+     </div>
+     <b id="lbAceName">—</b>
+     <div class="lb-ace-acts">
+      <button id="lbRandAce" title="สุ่มการ์ดเอซโชว์">🎲 สุ่มตัวโชว์</button>
+      <button id="lbZoomAce" title="ซูมดูสกิลการ์ดเอซ">🔍 ดูการ์ด</button>
+     </div>
+    </div>
    </div>
   </div>
   <div class="lb-foot"><span id="lbCardStat"></span><span id="lbImgStat"></span></div>
@@ -4315,16 +4638,29 @@ function renderLobby(){
  };
  const cov=pickCover(),cel=$("#lbCover"),anm=$("#lbAceName");
  if(cov&&cov.nation)lb.dataset.nat=cov.nation;else delete lb.dataset.nat;
+ const hbg=$("#lbHeroBg");
+ if(hbg){hbg.style.backgroundImage=(cov&&IMG[cov.no])?`url("${IMG[cov.no]}")`:"none"}
  if(cel){
   if(cov&&IMG[cov.no]){cel.innerHTML=`<img src="${IMG[cov.no]}" alt="${esc(cov.name)}">`;cel.dataset.zoom=cov.no}
   else if(cov){cel.innerHTML=`<span>${esc(cov.name)}</span>`;cel.dataset.zoom=cov.no}
   else{cel.innerHTML="<span>ยังไม่มีการ์ด</span>";delete cel.dataset.zoom}
  }
  if(anm)anm.textContent=cov?cov.name:"—";
+ const anat=$("#lbAceNat"),astat=$("#lbAceStat"),azoom=$("#lbZoomAce");
+ if(anat)anat.textContent=(cov&&cov.nation)?cov.nation:"VANGUARD ACE";
+ if(astat)astat.textContent=cov?[cov.grade!=null?`G${cov.grade}`:"",cov.power?`${cov.power.toLocaleString()}`:""].filter(Boolean).join(" · "):"";
+ if(azoom){if(cov){azoom.dataset.zoom=cov.no;azoom.hidden=false}else{delete azoom.dataset.zoom;azoom.hidden=true}}
+ const deckCov=(()=>{const rk=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));if(rk.length)return rk[0];const mk=Object.keys(dk.main||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));return mk[0]||cov})();
+ const dth=$("#lbDeckThumb");
+ if(dth){
+  if(deckCov&&IMG[deckCov.no]){dth.innerHTML=`<img src="${IMG[deckCov.no]}" alt="">`;dth.dataset.zoom=deckCov.no}
+  else{dth.innerHTML="🃏";delete dth.dataset.zoom}
+ }
+ const ver=$("#lbVer");if(ver&&typeof APP_VER!=="undefined")ver.textContent=APP_VER;
  const nm=total("main"),nr=total("ride"),tot=nm+nr;
  const st=$("#lbStats");
  const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
- if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${cov&&cov.nation?esc(cov.nation):"สุ่มการ์ดเอซ"}</span>${dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}">🏆 ${dSt.w}W-${dSt.l}L</span>`:""}`;
+ if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${deckCov&&deckCov.nation?esc(deckCov.nation):"สุ่มการ์ดเอซ"}</span>${dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}">🏆 ${dSt.w}W-${dSt.l}L</span>`:""}`;
  const cs=$("#lbCardStat"),is=$("#lbImgStat");
  if(cs)cs.textContent=CARDS.length?`ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบ (ครบถึง D-BT13) · ${APP_VER}`:APP_VER;
  if(is){const n=Object.keys(imgBlobs).length;is.textContent=n?`รูปการ์ดพร้อมใช้ ${n.toLocaleString()} ใบ`:"กำลังโหลดรูปการ์ด…"}
@@ -4433,7 +4769,10 @@ $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCou
 $("#viewTog").onclick=()=>{gridView=gridView==="img"?"text":"img";lsSet("vg.gridView",gridView);paintGrid()};
 $("#homeBtn").onclick=openLobby;
 $("#lbDeckBtn").onclick=()=>closeLobby(false);
-$("#lbPlay").onclick=()=>{closeLobby(true);$("#playBtn").click()};
+$("#lbEditDeck").onclick=()=>closeLobby(false);
+$("#lbPlay").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("bot")};
+$("#lbBossBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("boss")};
+$("#lbVoiceBtn").onclick=()=>{if(typeof VOICE!=="undefined")VOICE.open()};
 $("#lbTestBtn").onclick=()=>{$("#testHandBtn").click()};
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;lbRandNo=null;save();renderDeck();updateCounts();renderLobby()};
 $("#lbRandAce").onclick=()=>{const r=pickRandomAce();if(r){lbRandNo=r.no;renderLobby()}};
@@ -12756,13 +13095,13 @@ function allDecks(){
  Object.keys(cnt).filter(k=>/^D-(SD|LTD|TD|SS)\d+$/.test(k)&&cnt[k]<=20).sort().forEach(k=>o.push({k:"p"+k,name:"[สำเร็จรูป] "+(PNAME[k]||k),deck:makePreset(k)}));
  return o;
 }
-function openPlay(){
+function openPlay(initMode){
  if(!CARDS.length){flash("ต้องโหลดข้อมูลการ์ดก่อน");return}
  const live=!!(G&&!G.over&&!G.quit);
  $("#play").hidden=false;$("#psetup").hidden=live;$("#pgame").hidden=!live;
- if(!live){buildSetup();BGM.play(BGM_NATION._default,"base")}else render();
+ if(!live){buildSetup(initMode);BGM.play(BGM_NATION._default,"base")}else render();
 }
-function buildSetup(){
+function buildSetup(initMode){
  const ds=allDecks();
  const cntOf=d=>Object.values(d.main).reduce((a,b)=>a+b,0);
  const opt=sel=>ds.map(d=>`<option value="${d.k}" ${d.k===sel?"selected":""}>${esc(d.name)} (${cntOf(d.deck)} ใบ${Object.keys(d.deck.ride||{}).length?"":" · ไม่มีไรด์เด็ค"})</option>`).join("");
@@ -13000,6 +13339,7 @@ function buildSetup(){
   $("#stErr").textContent="";
   paintVS();
  };
+ if(initMode&&$("#stMode"))$("#stMode").value=initMode;
  $("#stModeGrid").onclick=e=>{const b=e.target.closest(".mode-btn");if(!b)return;$("#stMode").value=b.dataset.mode;syncModeUI()};
  $("#stMode").onchange=syncModeUI;syncBgmInput();syncModeUI();
  $("#stBack").onclick=()=>{netClose();$("#play").hidden=true};
@@ -15535,7 +15875,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v90";
+const APP_VER="v91";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
