@@ -3965,6 +3965,38 @@ input:focus,select:focus{
  .lb-hp-go{display:none}
  .lb-tile .lt-tx small{display:none}
 }
+
+/* =====================  v92: MOBILE TOPBAR ZERO-CUTOFF + HUD SPACING + COMPACT REMINDERS  ===================== */
+.ar-mobonly{
+ width:100%!important;max-width:100%!important;box-sizing:border-box;
+ gap:8px!important;padding:3px 6px!important;
+}
+.ar-mobonly b{
+ min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ar-mobonly span{flex:0 0 auto;white-space:nowrap;color:#94a3b8}
+.rems{
+ max-height:22dvh;overflow-y:auto;font-size:11px!important;
+ padding:5px 8px!important;margin:2px 6px!important;
+ backdrop-filter:blur(8px);
+}
+@media(max-width:640px){
+ #pbar{
+  gap:4px!important;padding:4px 6px!important;
+  overflow:visible!important;max-width:100vw;box-sizing:border-box;
+ }
+ #pbar button{padding:4px 6px!important;font-size:11.5px!important;min-width:0}
+ .pbar-grp{padding:2px!important;gap:1px!important}
+ .pbar-grp button{padding:4px 5px!important}
+ #pbar .pb-lbl{display:none}
+ #pgearBtn{padding:4px 7px!important}
+ #plogBtn{padding:4px 6px!important}
+ #pundo{padding:4px 6px!important}
+ #pclose{padding:4px 7px!important}
+}
+@media(max-width:380px){
+ #pbar .pb-lbl-xs{display:none}
+}
 </style>
 </head>
 <body>
@@ -4125,12 +4157,12 @@ input:focus,select:focus{
   <span class="sp"></span>
   <b id="phase" hidden></b>
   <span class="pbar-grp">
-   <button id="pbgm" title="เปิด/ปิดเพลงประกอบสนาม (BGM / เพลงธีมประจำเด็ค)">🎵 BGM</button>
+   <button id="pbgm" title="เปิด/ปิดเพลงประกอบสนาม (BGM / เพลงธีมประจำเด็ค)">🎵<span class="pb-lbl"> BGM</span></button>
    <button id="pvoice" title="ห้องอัดเสียงพากย์ & เสียงญี่ปุ่น (ชาย/หญิง)">🎙️</button>
    <button id="psfx" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
    <button id="pspeed" title="เร่งความเร็วเทิร์นบอต 2 เท่า (หรือกดค้างที่สนามตอนเทิร์นบอต)">⚡ 1x</button>
   </span>
-  <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩ ย้อน</button>
+  <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩<span class="pb-lbl-xs"> ย้อน</span></button>
   <button id="plogBtn" title="ดูบันทึกการดวล">📋</button>
   <div class="pbar-menu-wrap">
    <button id="pgearBtn" title="ตั้งค่าสนาม สกิน ธีม และเมนูเกม">⚙️</button>
@@ -7275,7 +7307,7 @@ function unitDrive(u){const w=whereIs(u);const stravTD=w&&w.k==="VC"&&G.turn===w
 
 /* fallback reminders for texts whose timing the parser does not know */
 const REM={rodeUpon:/rode upon|placed by riding/i,placeVC:/placed on \(VC\)|placed by riding/i,placeRC:/placed on \(RC\)|\(VC\) or \(RC\)/i,attack:/attacks/i,hit:/hits/i,boost:/boosts/i,gc:/put on \(GC\)|\(GC\)/i};
-const REM_CONT_OK=/Sentinel|Alchemagic|bind a normal order|play a normal order|can only be ridden|cannot be ridden|You can only ride|You may only have|You cannot play|also becomes a Persona Ride|regarded as persona ride too|regarded as having the same card name|cannot be chosen by your opponent|can intercept from the back row|can attack from the back row|cannot be retired by your opponent|cannot be normal called|can only be called to|World becomes Dark Night|Triple Drive|Twin Drive|persona ride also increases|move or swap|battles all of|may have up to|cannot be attacked by|cannot be hit/i;
+const REM_CONT_OK=/Sentinel|Alchemagic|bind a normal order|play a normal order|can only be ridden|cannot be ridden|You can only ride|You may only have|You cannot play|also becomes a Persona Ride|regarded as persona ride too|regarded as having the same card name|cannot be chosen by your opponent|can intercept from the back row|can attack from the back row|cannot be retired by your opponent|cannot be normal called|can only be called to|World becomes Dark Night|Triple Drive|Twin Drive|persona ride also increases|move or swap|battles all of|may have up to|cannot be attacked by|cannot be hit|must call (?:two|three) or more|gets \[Power\]|gets \[Shield\]|gets \[Critical\]|gets "Boost"|gets "Intercept"|cannot intercept|drive cannot decrease|discarded as a grade 3|cost .* reduced by|can be played from/i;
 function remind(s,u,kind,where){
  if(!G||G.cfg.bots[s]||isOnline())return;
  const c=cd(u),re=REM[kind];
@@ -7474,8 +7506,8 @@ const BGM={
  on:lsGet("vg.bgmOn",true),curId:null,curMode:null,curTitle:"",
  ui(){
   const b=$("#pbgm");if(!b)return;
-  if(!this.on){b.textContent="🔇 BGM";b.title="เปิดเพลงประกอบสนาม";return}
-  b.textContent=this.curMode==="climax"?"🔥 ธีมเด็ค":"🎵 BGM";
+  if(!this.on){b.innerHTML='🔇<span class="pb-lbl"> BGM</span>';b.title="เปิดเพลงประกอบสนาม";return}
+  b.innerHTML=this.curMode==="climax"?'🔥<span class="pb-lbl"> ธีมเด็ค</span>':'🎵<span class="pb-lbl"> BGM</span>';
   b.title=this.curTitle?`กำลังเล่น: ${this.curTitle} (คลิกเพื่อปิด)`:"เพลงประกอบสนาม (คลิกเพื่อปิด)";
  },
  play(track,mode){
@@ -15875,7 +15907,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v91";
+const APP_VER="v92";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
