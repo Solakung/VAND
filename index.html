@@ -3089,6 +3089,593 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}
 }
 
+/* =====================  v90: UNIFIED DEAR DAYS 2 / MASTER DUEL UI (MOBILE + TABLET + DESKTOP)  ===================== */
+:root{
+ --dd-bg:#060a13;
+ --dd-surf:rgba(13,20,36,.88);
+ --dd-surf2:rgba(19,29,50,.92);
+ --dd-line:rgba(148,163,184,.18);
+ --dd-line-hi:rgba(56,189,248,.48);
+ --dd-gold:#eab308;
+ --dd-cyan:#38bdf8;
+ --dd-coral:#f43f5e;
+}
+
+/* Sleek Custom Scrollbars */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(4,8,16,.4)}
+::-webkit-scrollbar-thumb{background:rgba(100,116,139,.45);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.7)}
+
+/* Unified Tactile Buttons & Inputs */
+button{
+ transition:transform .12s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease,color .16s ease;
+}
+button:active:not(:disabled){transform:scale(.97)}
+input,select{
+ background:rgba(12,19,34,.92);
+ border:1px solid var(--dd-line);
+ border-radius:8px;
+ transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,select:focus{
+ border-color:var(--dd-cyan);
+ box-shadow:0 0 0 2px rgba(56,189,248,.18);
+ outline:none;
+}
+.big{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ letter-spacing:.04em;
+ background:linear-gradient(135deg,#38bdf8 0%,#2dd4bf 100%)!important;
+ color:#04131c!important;border:0!important;font-weight:800!important;
+ border-radius:9px!important;
+ box-shadow:0 4px 18px rgba(56,189,248,.32),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.big:hover:not(:disabled){
+ box-shadow:0 6px 24px rgba(56,189,248,.5),inset 0 1px 0 rgba(255,255,255,.6);
+ filter:brightness(1.06);
+}
+
+/* --- 1. DECK LAB (#app) OVERHAUL --- */
+#app{
+ background:
+  radial-gradient(ellipse 85% 60% at 15% 0%,rgba(14,165,233,.1) 0%,transparent 55%),
+  radial-gradient(ellipse 70% 50% at 88% 100%,rgba(234,179,8,.07) 0%,transparent 55%),
+  #070b14;
+ grid-template-columns:minmax(0,1.42fr) minmax(340px,1fr);
+}
+#app>header{
+ background:linear-gradient(180deg,rgba(11,18,32,.96),rgba(8,13,24,.92));
+ backdrop-filter:blur(12px);
+ border-bottom:1px solid rgba(148,163,184,.16);
+ box-shadow:0 4px 20px rgba(0,0,0,.38);
+ padding:8px max(14px,env(safe-area-inset-left,0px));
+ gap:8px;
+}
+#app>header h1{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:16px;font-weight:800;font-style:italic;letter-spacing:.06em;
+ color:#f8fafc;display:flex;align-items:center;gap:6px;
+}
+#app>header h1::before{
+ content:"D";display:inline-flex;align-items:center;justify-content:center;
+ width:22px;height:22px;border-radius:6px;font-style:normal;font-size:13px;font-weight:900;
+ background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;
+ box-shadow:0 2px 10px rgba(239,68,68,.45);
+}
+#app>header button:not(.big){
+ background:rgba(20,30,50,.82);border:1px solid rgba(148,163,184,.22);
+ border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600;color:#e2e8f0;
+}
+#app>header button:not(.big):hover{
+ border-color:var(--dd-cyan);background:rgba(24,42,72,.92);color:#fff;
+}
+#app>header #playBtn{padding:7px 16px;font-size:13.5px}
+#imgMenu{
+ background:rgba(11,18,32,.97);backdrop-filter:blur(14px);
+ border:1px solid rgba(148,163,184,.26);border-radius:12px;
+ padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.72);
+}
+#imgMenu button{
+ text-align:left;padding:8px 10px;border-radius:8px;font-size:12.5px;
+ background:rgba(24,35,58,.72);border:1px solid rgba(148,163,184,.16);
+}
+#imgMenu button:hover{border-color:var(--dd-cyan);background:rgba(30,52,86,.9)}
+
+/* Left Card Browser */
+#left{
+ background:rgba(8,13,24,.5);
+ border-right:1px solid rgba(148,163,184,.14);
+}
+.filters{
+ background:rgba(11,18,32,.78);
+ border-bottom:1px solid rgba(148,163,184,.12);
+ padding:9px 12px;gap:6px;
+}
+.filters input[type=search]{
+ background:rgba(6,11,22,.92);border-radius:9px;padding:7px 11px;font-size:13px;
+}
+.filters select{padding:6px 8px;font-size:12.5px;border-radius:8px}
+.filters #viewTog{
+ background:rgba(20,32,54,.88);border-color:rgba(148,163,184,.24);
+ border-radius:8px;font-weight:600;font-size:12.5px;padding:6px 10px;
+}
+
+/* Nation Quick-Filter Pill Bar */
+.nat-pills{
+ display:flex;gap:6px;align-items:center;padding:7px 12px;
+ overflow-x:auto;scrollbar-width:none;
+ background:rgba(8,14,26,.72);
+ border-bottom:1px solid rgba(148,163,184,.12);
+}
+.nat-pills::-webkit-scrollbar{display:none}
+.nat-pill{
+ flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+ padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;
+ background:rgba(19,29,48,.78);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;
+ white-space:nowrap;
+}
+.nat-pill .np-dot{width:8px;height:8px;border-radius:50%;background:var(--nc,#94a3b8);box-shadow:0 0 6px var(--nc,transparent)}
+.nat-pill:hover{border-color:var(--nc,#38bdf8);color:#fff}
+.nat-pill.on{
+ background:color-mix(in srgb,var(--nc,#38bdf8) 20%,rgba(12,20,36,.95));
+ border-color:var(--nc,#38bdf8);color:#fff;
+ box-shadow:0 0 12px color-mix(in srgb,var(--nc,#38bdf8) 32%,transparent);
+}
+
+/* Card Grid Tiles */
+.grid{padding:12px;gap:10px}
+.grid.imgmode{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.tile{
+ background:linear-gradient(180deg,rgba(19,28,46,.92),rgba(12,18,32,.96));
+ border:1px solid rgba(148,163,184,.18);
+ border-left:3.5px solid var(--nc,var(--n-other));
+ border-radius:10px;padding:9px;
+ box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);
+ transition:transform .15s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.tile:hover{
+ transform:translateY(-2px);
+ border-color:color-mix(in srgb,var(--nc,#38bdf8) 70%,#fff);
+ box-shadow:0 10px 24px rgba(0,0,0,.55);
+}
+.tile.vtile{padding:6px;border-left-width:1px;border-top:2.5px solid var(--nc,var(--n-other));gap:6px}
+.tile.vtile.in-deck{
+ border-color:rgba(56,189,248,.6);
+ box-shadow:0 6px 20px rgba(56,189,248,.18),inset 0 0 0 1px rgba(56,189,248,.22);
+}
+.tile.vtile .vart{border-radius:7px;overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.tile.vtile .vbadge{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ background:linear-gradient(135deg,#38bdf8,#0284c7)!important;color:#fff!important;
+ font-weight:800;font-size:11px;padding:1px 7px;border-radius:99px;
+ box-shadow:0 2px 8px rgba(0,0,0,.65);
+}
+.tile.vtile .vnm{font-size:11.5px;font-weight:600;color:#e2e8f0;line-height:1.25}
+.tile.vtile .vctrl,.tile .cnt{
+ background:rgba(6,11,20,.75);border:1px solid rgba(148,163,184,.18);
+ border-radius:99px;padding:2px;gap:2px;
+}
+.tile.vtile .vctrl button,.tile .cnt button,.li .cnt button{
+ width:24px;height:24px;padding:0;border-radius:50%;border:0;
+ background:rgba(30,41,59,.9);color:#e2e8f0;font-weight:800;
+ display:inline-flex;align-items:center;justify-content:center;
+}
+.tile.vtile .vctrl button:hover,.tile .cnt button:hover,.li .cnt button:hover{
+ background:var(--dd-cyan);color:#04131c;
+}
+.tile.vtile .vctrl b,.tile .cnt b,.li .cnt b{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:12.5px;min-width:1.4em;
+}
+
+/* Right Deck Builder Panel */
+#right{
+ background:linear-gradient(180deg,rgba(11,18,32,.92),rgba(8,13,24,.96));
+}
+.deckbar{
+ padding:9px 12px;gap:6px;background:rgba(14,22,38,.78);
+ border-bottom:1px solid rgba(148,163,184,.14);
+}
+.deckbar button{
+ background:rgba(24,36,60,.82);border-color:rgba(148,163,184,.22);
+ border-radius:8px;font-size:12px;font-weight:600;padding:5px 10px;
+}
+.deckbar #delDeck:hover{border-color:#ef4444;color:#fca5a5;background:rgba(127,29,29,.45)}
+.tabs{
+ background:rgba(8,14,26,.85);padding:5px 10px 0;gap:6px;
+ border-bottom:1px solid rgba(148,163,184,.14);
+}
+.tabs button{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:700;font-size:13px;
+ border-radius:8px 8px 0 0!important;padding:8px 6px;color:#94a3b8;
+ border-bottom:2.5px solid transparent!important;
+}
+.tabs button[aria-selected=true]{
+ background:rgba(56,189,248,.1)!important;
+ color:#f8fafc!important;border-bottom-color:#38bdf8!important;
+}
+.chips{padding:8px 12px;gap:6px;background:rgba(10,16,30,.55)}
+.chip{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:700;font-size:11.5px;
+ padding:3px 10px;background:rgba(19,29,48,.85);
+ border:1px solid rgba(148,163,184,.22);
+}
+.chip.ok{background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.55);color:#6ee7b7}
+.chip.bad{background:rgba(239,68,68,.14);border-color:rgba(248,113,113,.55);color:#fca5a5}
+.chip.warn{background:rgba(245,158,11,.14);border-color:rgba(251,191,36,.55);color:#fde047}
+
+/* Grade Curve Histogram */
+.hist{
+ height:52px;padding:12px 14px 2px;gap:6px;
+ background:rgba(8,14,26,.45);
+}
+.hist div{
+ background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%)!important;
+ opacity:.9!important;border-radius:4px 4px 0 0!important;
+ box-shadow:0 0 10px rgba(56,189,248,.22);
+ transition:height .2s ease;
+}
+.hist span{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:800;font-size:10.5px;
+ color:#e2e8f0!important;margin-bottom:2px;
+}
+.histlbl{
+ padding:2px 14px 7px;gap:6px;background:rgba(8,14,26,.45);
+ border-bottom:1px solid rgba(148,163,184,.12);
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:700;font-size:10.5px;color:#94a3b8;
+}
+
+/* Deck List Rows with Mini Card Thumbnails */
+.list{padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.li{
+ padding:5px 8px;border:1px solid rgba(148,163,184,.12);
+ border-left:3px solid var(--nc,rgba(148,163,184,.35));
+ border-radius:8px;background:rgba(16,24,42,.72);
+ transition:background .14s ease,border-color .14s ease;
+}
+.li:hover{background:rgba(24,38,66,.88);border-color:rgba(56,189,248,.38)}
+.li-thumb{
+ width:24px;height:33px;border-radius:4px;object-fit:cover;flex:0 0 auto;
+ border:1px solid rgba(255,255,255,.2);cursor:zoom-in;background:#0b1220;
+}
+.li .g{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:11px;font-weight:800;
+ padding:1px 6px;border-radius:5px;background:rgba(56,189,248,.16);color:#7dd3fc;
+}
+.li .nm{font-size:12.5px;font-weight:500}
+.li .cnt{
+ background:rgba(6,11,20,.65);border:1px solid rgba(148,163,184,.16);
+ border-radius:99px;padding:2px;gap:2px;
+}
+.foot{
+ background:rgba(10,16,30,.92);border-top:1px solid rgba(148,163,184,.14);
+ padding:9px 12px max(9px,env(safe-area-inset-bottom,0px));
+}
+.foot button{
+ background:rgba(22,34,58,.86);border-color:rgba(148,163,184,.22);
+ border-radius:8px;font-size:12px;font-weight:600;padding:6px 10px;
+}
+
+/* --- 2. BATTLE SETUP (#psetup) DEAR DAYS 2 VS SCREEN --- */
+#psetup{
+ background:
+  radial-gradient(ellipse 75% 50% at 22% 15%,rgba(56,189,248,.14) 0%,transparent 55%),
+  radial-gradient(ellipse 75% 50% at 78% 15%,rgba(244,63,94,.12) 0%,transparent 55%),
+  #060a13;
+ padding:clamp(12px,2.5vw,24px);
+}
+.sbox{
+ max-width:860px!important;width:100%;
+ background:linear-gradient(180deg,rgba(14,22,38,.94),rgba(9,15,28,.97));
+ border:1px solid rgba(148,163,184,.22);border-radius:16px;
+ padding:clamp(14px,2.4vw,22px);gap:14px!important;
+ box-shadow:0 20px 56px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.sbox-hd{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,.15);
+}
+.sbox-hd h2{
+ margin:0;font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:clamp(18px,2.5vw,23px);font-weight:800;font-style:italic;letter-spacing:.04em;
+ color:#f8fafc;
+}
+.sbox-hd small{color:#94a3b8;font-size:12px}
+
+/* VS Matchup Stage */
+.vs-stage{
+ display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(8px,2vw,18px);align-items:center;
+ padding:12px;border-radius:14px;position:relative;overflow:hidden;
+ background:
+  linear-gradient(115deg,rgba(14,165,233,.14) 0%,rgba(9,15,28,.85) 45%,rgba(9,15,28,.85) 55%,rgba(244,63,94,.14) 100%);
+ border:1px solid rgba(148,163,184,.2);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.vs-card{
+ display:flex;align-items:center;gap:12px;min-width:0;
+ padding:8px 10px;border-radius:11px;
+ background:rgba(8,14,26,.76);border:1px solid rgba(148,163,184,.18);
+ border-left:3.5px solid var(--vc,#38bdf8);
+}
+.vs-card.opp{
+ flex-direction:row-reverse;text-align:right;
+ border-left:1px solid rgba(148,163,184,.18);border-right:3.5px solid var(--vc,#f43f5e);
+}
+.vs-art{
+ width:clamp(46px,7vw,66px);aspect-ratio:63/88;border-radius:7px;flex:0 0 auto;
+ overflow:hidden;background:#0b1220;border:1.5px solid rgba(255,255,255,.22);
+ box-shadow:0 6px 16px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;
+ font-size:10px;color:#94a3b8;text-align:center;padding:3px;
+}
+.vs-art img{width:100%;height:100%;object-fit:cover;display:block}
+.vs-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.vs-meta .vs-role{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:10px;font-weight:800;
+ letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;
+}
+.vs-card.opp .vs-role{color:#fda4af}
+.vs-meta b{
+ font-size:clamp(13px,1.7vw,15.5px);color:#f8fafc;line-height:1.2;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.vs-meta small{
+ font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.vs-badge{
+ font-family:"Chakra Petch","Prompt",sans-serif;font-weight:900;font-style:italic;
+ font-size:clamp(20px,3vw,30px);letter-spacing:.06em;color:#fde047;
+ text-shadow:0 2px 14px rgba(250,204,21,.55),0 0 2px #000;
+ padding:0 4px;user-select:none;
+}
+
+/* Visual Mode Picker Grid */
+.mode-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+.mode-btn{
+ display:flex;align-items:center;gap:9px;text-align:left;
+ padding:9px 11px;border-radius:10px;
+ background:rgba(15,24,42,.85);border:1px solid rgba(148,163,184,.2);
+ color:#cbd5e1;
+}
+.mode-btn .m-ic{font-size:18px;flex:0 0 auto}
+.mode-btn .m-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mode-btn .m-tx b{font-size:12.5px;color:#f8fafc;line-height:1.2}
+.mode-btn .m-tx small{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-btn:hover{border-color:rgba(56,189,248,.6);background:rgba(22,38,68,.9)}
+.mode-btn.on{
+ background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(14,165,233,.1));
+ border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,.35),0 6px 18px rgba(14,165,233,.2);
+}
+.mode-btn.on .m-tx b{color:#7dd3fc}
+
+.setup-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+}
+.setup-grid .span2{grid-column:1/-1}
+.sbox label{font-size:12px;font-weight:600;color:#94a3b8;gap:5px}
+.sbox select,.sbox input{padding:8px 10px;font-size:13px;color:#f1f5f9}
+.sbox .mbtn{padding-top:6px;border-top:1px solid rgba(148,163,184,.14);justify-content:space-between}
+.sbox .mbtn #stBack{background:rgba(24,36,58,.85);border-radius:9px;padding:10px 16px;font-weight:600}
+.sbox .mbtn #stGo{padding:11px 28px;font-size:15px}
+
+/* --- 3. BATTLE ARENA (#play) POLISH + DECLUTTERED TOPBAR --- */
+#pbar{
+ height:46px!important;flex:0 0 46px!important;
+ background:linear-gradient(180deg,rgba(10,16,30,.97),rgba(6,11,22,.95))!important;
+ backdrop-filter:blur(12px);
+ border-bottom:1px solid rgba(148,163,184,.16)!important;
+ box-shadow:0 4px 18px rgba(0,0,0,.45);
+ padding:0 max(12px,env(safe-area-inset-left,0px))!important;
+ gap:6px!important;position:relative;z-index:25;
+}
+#pbar .ar-brand{font-family:"Chakra Petch","Prompt",sans-serif;font-size:15px;letter-spacing:.08em}
+#pphasebar{gap:4px!important}
+#pphasebar .phstep{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ padding:4px 10px!important;border-radius:5px!important;
+ transform:skewX(-10deg);font-size:11px;letter-spacing:.09em;
+ color:#64748b;background:rgba(15,23,42,.55)!important;
+ border:1px solid rgba(148,163,184,.12)!important;
+ transition:all .18s ease;
+}
+#pphasebar .phstep.on{
+ background:linear-gradient(135deg,#f8fafc,#e2e8f0)!important;
+ color:#07101f!important;border-color:#fff!important;
+ box-shadow:0 0 14px rgba(56,189,248,.55),0 2px 8px rgba(0,0,0,.5)!important;
+}
+.pbar-grp{
+ display:inline-flex;align-items:center;gap:4px;
+ padding:3px;border-radius:9px;
+ background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.16);
+}
+.pbar-grp button{border:0!important;background:transparent!important;padding:4px 7px!important;border-radius:6px!important}
+.pbar-grp button:hover{background:rgba(56,189,248,.16)!important;color:#fff!important}
+
+/* Settings Gear Popover inside #pbar */
+.pbar-menu-wrap{position:relative;display:inline-flex;align-items:center}
+#pgearBtn{
+ background:rgba(24,36,58,.86)!important;border:1px solid rgba(148,163,184,.25)!important;
+ border-radius:8px!important;padding:5px 10px!important;font-weight:700;
+}
+#pgearBtn.on{border-color:#38bdf8!important;background:rgba(14,165,233,.2)!important;color:#fff!important}
+#pgearMenu{
+ position:absolute;right:0;top:calc(100% + 8px);z-index:40;
+ min-width:210px;padding:8px;border-radius:12px;
+ background:rgba(10,16,30,.98);backdrop-filter:blur(14px);
+ border:1px solid rgba(148,163,184,.28);
+ box-shadow:0 18px 44px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.08);
+ display:flex;flex-direction:column;gap:6px;
+}
+#pgearMenu button{
+ width:100%;text-align:left;padding:8px 11px!important;border-radius:8px!important;
+ background:rgba(22,33,56,.82)!important;border:1px solid rgba(148,163,184,.16)!important;
+ font-size:12.5px!important;font-weight:600;color:#e2e8f0!important;
+ display:flex;align-items:center;gap:8px;
+}
+#pgearMenu button:hover{border-color:#38bdf8!important;background:rgba(30,52,86,.95)!important;color:#fff!important}
+#pgearMenu #pquit{border-color:rgba(239,68,68,.35)!important;color:#fca5a5!important}
+#pgearMenu #pquit:hover{background:rgba(127,29,29,.6)!important;border-color:#ef4444!important;color:#fff!important}
+
+/* Refined Arena Sidebars & HUD Depth */
+.ar-turnbox{
+ border-radius:11px!important;backdrop-filter:blur(8px);
+ box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.ar-hud{
+ border-radius:11px!important;backdrop-filter:blur(8px);
+ box-shadow:0 8px 22px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.ar-cinfo{
+ border-radius:11px!important;backdrop-filter:blur(8px);
+ box-shadow:0 8px 24px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.ar-feed-item{
+ border-radius:9px!important;backdrop-filter:blur(6px);
+ transition:background .15s ease;
+}
+.ar-statpill{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ padding:2px 7px!important;border-radius:6px!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.9)!important;
+}
+.dd-clash{
+ backdrop-filter:blur(10px);border-radius:12px!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.ar-gbarrier{backdrop-filter:blur(10px);border-radius:11px!important}
+
+/* Hand Dock Polish */
+#phand-wrap{
+ background:linear-gradient(180deg,rgba(8,14,26,.55),rgba(4,8,16,.98))!important;
+ border-top:1px solid rgba(148,163,184,.18)!important;
+ box-shadow:0 -8px 28px rgba(0,0,0,.55);
+}
+#phand-cnt{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ background:rgba(12,20,36,.88);border:1px solid rgba(148,163,184,.24);
+ padding:2px 9px;border-radius:99px;color:#cbd5e1!important;
+}
+
+/* --- 4. UNIFIED MODALS & CARD PICKERS --- */
+@keyframes ddModalIn{
+ from{opacity:0;transform:translateY(12px) scale(.97)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+#pmodal,#voiceModal,#htModal,#dlModal{
+ backdrop-filter:blur(6px);
+}
+.mbox{
+ background:linear-gradient(180deg,rgba(15,23,42,.97),rgba(9,14,26,.99))!important;
+ border:1px solid rgba(148,163,184,.26)!important;
+ border-radius:16px!important;
+ box-shadow:0 24px 64px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.1)!important;
+ animation:ddModalIn .18s cubic-bezier(.16,1,.3,1);
+}
+.mbox h2,.mbox h3{
+ font-family:"Chakra Petch","Prompt",sans-serif;letter-spacing:.03em;color:#f8fafc;
+}
+.mc{
+ background:rgba(15,24,44,.9)!important;
+ border:1px solid rgba(148,163,184,.24)!important;
+ border-radius:10px!important;padding:6px!important;
+ transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.mc:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.65)!important;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+.mc.on{
+ border-color:#38bdf8!important;
+ outline:2px solid #38bdf8!important;
+ background:rgba(14,165,233,.18)!important;
+ box-shadow:0 0 18px rgba(56,189,248,.35)!important;
+}
+.gd-vs{
+ background:linear-gradient(115deg,rgba(239,68,68,.12),rgba(9,15,28,.85) 50%,rgba(56,189,248,.12))!important;
+ border:1px solid rgba(148,163,184,.24)!important;border-radius:12px!important;
+}
+.gd-zone{border-radius:12px!important;background:rgba(7,12,24,.68)!important}
+
+/* --- 5. LOBBY POLISH --- */
+.lb-top{
+ background:rgba(8,14,26,.82)!important;
+ border:1px solid rgba(148,163,184,.2)!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.lb-btn{overflow:hidden}
+.lb-btn::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+ transform:translateX(-120%);transition:transform .45s ease;
+}
+.lb-btn:hover::after{transform:translateX(120%)}
+.lb-deck{
+ box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* --- 6. RESPONSIVE BREAKPOINTS (TABLET & MOBILE) --- */
+/* Tablet Pro Arena (920px - 1180px): keep 3-column layout crisp without squeezing board */
+@media(max-width:1180px) and (min-width:920px){
+ #parena{grid-template-columns:182px minmax(0,1fr) 194px!important;gap:8px!important;padding:6px 8px 4px!important}
+ .ar-turnbox{padding:8px 10px!important}
+ .ar-turnbox .tb-ph{font-size:21px!important}
+ .ar-mat{--cw-f:clamp(44px,min(calc((100dvh - 196px)/5.45),calc((100vw - 440px)/7.8)),72px)!important}
+ #app{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr)}
+}
+
+/* Mobile & Compact Tablet (<= 919px) */
+@media(max-width:919px){
+ #pbar{
+  height:auto!important;min-height:44px;flex:0 0 auto!important;
+  flex-wrap:nowrap!important;overflow-x:visible!important;
+  padding:5px 8px!important;gap:5px!important;
+ }
+ #pbar .ar-brand small{display:none}
+ #pbar .ar-brand{font-size:13px}
+ #pphasebar{display:none!important}
+ #pbar .sp{display:block!important;flex:1!important}
+ #pbar button{padding:5px 8px!important;font-size:12px!important}
+ .pbar-grp{padding:2px;gap:2px}
+ #pact{
+  background:linear-gradient(180deg,rgba(11,18,32,.96),rgba(7,12,22,.98))!important;
+  border-top:1px solid rgba(148,163,184,.18)!important;
+  padding:7px 8px!important;gap:6px!important;min-height:48px!important;
+ }
+ #pact button{
+  min-height:36px;padding:6px 12px!important;border-radius:9px!important;font-weight:700;font-size:12.5px!important;
+ }
+ .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Phone Layout (<= 640px) */
+@media(max-width:640px){
+ #app>header{padding:7px 10px;gap:6px}
+ #app>header h1{font-size:14px}
+ #app>header #stat{display:none}
+ #app>header button:not(.big){padding:5px 8px;font-size:12px}
+ #app>header #playBtn{padding:6px 12px;font-size:12.5px}
+ .grid.imgmode{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:8px}
+ #bnav{
+  background:rgba(9,15,28,.96)!important;backdrop-filter:blur(12px);
+  border-top:1px solid rgba(148,163,184,.2)!important;padding:4px 8px max(4px,env(safe-area-inset-bottom,0px))!important;gap:6px;
+ }
+ #bnav button{
+  border-radius:10px!important;padding:10px 8px!important;font-weight:700;font-size:13px;color:#94a3b8;
+ }
+ #bnav button[aria-selected=true]{
+  background:rgba(56,189,248,.16)!important;color:#7dd3fc!important;
+ }
+ .vs-stage{grid-template-columns:1fr auto 1fr;padding:8px;gap:6px}
+ .vs-card{flex-direction:column!important;text-align:center!important;padding:8px 6px;gap:6px}
+ .vs-card.opp{border-left:1px solid rgba(148,163,184,.18);border-right:1px solid rgba(148,163,184,.18);border-top:3px solid var(--vc,#f43f5e)}
+ .vs-card:not(.opp){border-left:1px solid rgba(148,163,184,.18);border-top:3px solid var(--vc,#38bdf8)}
+ .vs-meta{width:100%}
+ .vs-badge{font-size:18px}
+ .setup-grid{grid-template-columns:1fr}
+ .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .mode-btn{padding:8px 9px}
+ .mode-btn .m-tx small{display:none}
+ #pbar .ar-brand{display:none}
+ #pgearMenu{right:0;min-width:190px}
+}
 </style>
 </head>
 <body>
@@ -3177,6 +3764,7 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
    <select id="fRar"><option value="">ทุกระดับ</option></select>
    <button id="viewTog" title="สลับมุมมองรูปภาพ / ข้อความ">🖼️ รูปภาพ</button>
   </div>
+  <div class="nat-pills" id="natPills" aria-label="กรองด่วนตามเนชัน"></div>
   <div class="grid" id="grid"></div>
  </section>
  <section class="pane" id="right">
@@ -3201,7 +3789,7 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
    <button id="imp">นำเข้า</button>
   </div>
  </section>
- <nav id="bnav"><button data-v="cards" aria-selected="true">การ์ด</button><button data-v="deck">เด็ค <span id="bcount"></span></button></nav>
+ <nav id="bnav"><button data-v="cards" aria-selected="true">🃏 การ์ด</button><button data-v="deck">📦 เด็ค <span id="bcount"></span></button></nav>
 </div>
 
 <div id="play" hidden>
@@ -3213,16 +3801,23 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
   <div id="pphasebar"></div>
   <span class="sp"></span>
   <b id="phase" hidden></b>
-  <button id="pskin" title="อัปโหลดรูป Playmat / หลังการ์ดเอง">🖼️</button>
-  <button id="ptheme" title="เปลี่ยนธีมสีสนาม">🎨</button>
-  <button id="pbgm" title="เปิด/ปิดเพลงประกอบสนาม (BGM / เพลงธีมประจำเด็ค)">🎵 BGM</button>
-  <button id="pvoice" title="ห้องอัดเสียงพากย์ & เสียงญี่ปุ่น (ชาย/หญิง)">🎙️</button>
-  <button id="psfx" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
-  <button id="pspeed" title="เร่งความเร็วเทิร์นบอต 2 เท่า (หรือกดค้างที่สนามตอนเทิร์นบอต)">⚡ 1x</button>
-  <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩ ย้อนต้นเทิร์น</button>
-  <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">สับใหม่</button>
-  <button id="plogBtn">บันทึก</button>
-  <button id="pquit">ออก</button>
+  <span class="pbar-grp">
+   <button id="pbgm" title="เปิด/ปิดเพลงประกอบสนาม (BGM / เพลงธีมประจำเด็ค)">🎵 BGM</button>
+   <button id="pvoice" title="ห้องอัดเสียงพากย์ & เสียงญี่ปุ่น (ชาย/หญิง)">🎙️</button>
+   <button id="psfx" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+   <button id="pspeed" title="เร่งความเร็วเทิร์นบอต 2 เท่า (หรือกดค้างที่สนามตอนเทิร์นบอต)">⚡ 1x</button>
+  </span>
+  <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩ ย้อน</button>
+  <button id="plogBtn" title="ดูบันทึกการดวล">📋</button>
+  <div class="pbar-menu-wrap">
+   <button id="pgearBtn" title="ตั้งค่าสนาม สกิน ธีม และเมนูเกม">⚙️</button>
+   <div id="pgearMenu" hidden>
+    <button id="pskin" title="อัปโหลดรูป Playmat / หลังการ์ดเอง">🖼️ สกินสนาม / หลังการ์ด</button>
+    <button id="ptheme" title="เปลี่ยนธีมสีสนาม">🎨 เปลี่ยนธีมสีสนาม</button>
+    <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">🔄 สับเด็คเริ่มใหม่</button>
+    <button id="pquit" title="เลิกเกมนี้กลับหน้าตั้งค่า">🚪 เลิกเกม</button>
+   </div>
+  </div>
  </div>
  <div id="psetup" hidden></div>
  <div id="pgame" hidden>
@@ -3746,23 +4341,36 @@ function renderDeck(){
  $("#chips").innerHTML=stChip+validate().map(c=>`<span class="chip ${c.st}">${esc(c.txt)}</span>`).join("");
  const bb=$("#bgmDeckBtn");if(bb)bb.textContent=dk.bgm?"🎵 เพลงเด็ค ✓":"🎵 เพลงเด็ค";
  const items=Object.entries(dk[zone]).map(([no,k])=>[BY[no],k,no]).sort((a,b)=>(a[0]?a[0].grade:0)-(b[0]?b[0].grade:0)||(a[0]?a[0].name:"").localeCompare(b[0]?b[0].name:""));
- $("#list").innerHTML=items.length?items.map(([c,k,no])=>c?`<div class="li"><span class="g">${c.grade==null?"–":"G"+c.grade}</span><span class="nm ${nameCount(c.name)>nameLimit(c)?"over":""}" data-zoom="${no}">${esc(c.name)}${c.trig?` <span class="trg">(${c.trig})</span>`:""}</span><span class="cnt"><button data-no="${no}" data-d="-1">−</button><b>${k}</b><button data-no="${no}" data-d="1">+</button></span></div>`:`<div class="li"><span class="nm over">ไม่รู้จัก ${esc(no)}</span><b>${k}</b></div>`).join(""):'<div class="empty">ยังไม่มีการ์ดในโซนนี้ กด + ที่การ์ดทางซ้าย</div>';
+ $("#list").innerHTML=items.length?items.map(([c,k,no])=>c?`<div class="li" style="--nc:${ncolor(c)}">${IMG[no]?`<img class="li-thumb" src="${IMG[no]}" alt="" loading="lazy" data-zoom="${no}">`:""}<span class="g">${c.grade==null?"–":"G"+c.grade}</span><span class="nm ${nameCount(c.name)>nameLimit(c)?"over":""}" data-zoom="${no}">${esc(c.name)}${c.trig?` <span class="trg">(${c.trig})</span>`:""}</span><span class="cnt"><button data-no="${no}" data-d="-1">−</button><b>${k}</b><button data-no="${no}" data-d="1">+</button></span></div>`:`<div class="li"><span class="nm over">ไม่รู้จัก ${esc(no)}</span><b>${k}</b></div>`).join(""):'<div class="empty">ยังไม่มีการ์ดในโซนนี้ กด + ที่การ์ดทางซ้าย</div>';
  // grade histogram of main deck (units only)
  const h=Array(5).fill(0);for(const[no,k]of Object.entries(dk[zone])){const c=BY[no];if(c&&c.grade!=null)h[Math.min(c.grade,4)]+=k}
  const mx=Math.max(1,...h);
- $("#hist").innerHTML=h.map(v=>`<div style="height:${Math.max(2,v/mx*34)}px"><span>${v||""}</span></div>`).join("");
+ $("#hist").innerHTML=h.map(v=>`<div style="height:${Math.max(3,v/mx*34)}px"><span>${v||""}</span></div>`).join("");
  $("#histlbl").innerHTML=["G0","G1","G2","G3","G4+"].map(x=>`<span>${x}</span>`).join("");
  $("#aceBtn").textContent=dk.ace?"Ace: "+((BY[dk.ace]||{}).name||dk.ace).slice(0,18):"Ace: ไม่ได้ตั้ง";
  $("#bcount").textContent=`(${total("main")})`;
 }
 function renderBuilder(){renderGrid();renderDeck()}
+function syncNatPills(){
+ const cur=$("#fNat")?$("#fNat").value:"";
+ document.querySelectorAll("#natPills .nat-pill").forEach(b=>b.classList.toggle("on",b.dataset.nat===cur));
+}
 function buildFilters(){
  const fill=(sel,vals)=>{const el=$(sel),first=el.firstElementChild.outerHTML;el.innerHTML=first+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")};
  const u=f=>[...new Set(CARDS.map(f).filter(v=>v!=null))];
- fill("#fSet",u(c=>c.set));fill("#fNat",u(c=>c.nation).sort());
+ const nats=u(c=>c.nation).sort();
+ fill("#fSet",u(c=>c.set));fill("#fNat",nats);
  fill("#fGr",u(c=>c.grade).sort((a,b)=>a-b).map(String));
  fill("#fTy",[...u(c=>c.type),"Trigger"]);
  fill("#fRar",u(c=>c.rarity).filter(Boolean).sort());
+ const np=$("#natPills");
+ if(np){
+  const mainNats=Object.keys(NAT).filter(n=>nats.includes(n));
+  const shortNat={"Dragon Empire":"Dragon Empire","Dark States":"Dark States","Keter Sanctuary":"Keter Sanctuary","Brandt Gate":"Brandt Gate","Stoicheia":"Stoicheia","Lyrical Monasterio":"Lyrical"};
+  np.innerHTML=`<button type="button" class="nat-pill on" data-nat="" style="--nc:#38bdf8"><span class="np-dot"></span>ทุกเนชัน</button>`+
+   mainNats.map(n=>`<button type="button" class="nat-pill" data-nat="${esc(n)}" style="--nc:var(${NAT[n]||"--n-other"})"><span class="np-dot"></span>${esc(shortNat[n]||n)}</button>`).join("");
+  np.onclick=e=>{const b=e.target.closest(".nat-pill");if(!b)return;$("#fNat").value=b.dataset.nat;syncNatPills();renderGrid()};
+ }
 }
 
 /* ---------- preset (starter / trial) decks ---------- */
@@ -3818,7 +4426,7 @@ document.addEventListener("click",e=>{
  const z=e.target.closest("[data-zoom]");if(z){openZoom(z.dataset.zoom);return}
  const b=e.target.closest("button[data-d]");if(b){const no=b.dataset.no||b.closest(".tile").dataset.no;addCard(no,+b.dataset.d)}
 });
-let qTimer=0;$("#q").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(renderGrid,180)});["fSet","fNat","fGr","fTy","fRar"].forEach(id=>$("#"+id).addEventListener("change",renderGrid));
+let qTimer=0;$("#q").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(renderGrid,180)});["fSet","fNat","fGr","fTy","fRar"].forEach(id=>$("#"+id).addEventListener("change",()=>{if(id==="fNat")syncNatPills();renderGrid()}));
 $("#ztabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){zone=b.dataset.z;renderDeck();updateCounts()}});
 $("#deckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
@@ -12161,52 +12769,79 @@ function buildSetup(){
  const usable=ds.filter(d=>cntOf(d.deck)>=20);
  const myDef=(usable.find(d=>d.k==="d"+S.cur)||usable.find(d=>d.k[0]==="p")||ds[0]).k;
  const opDef=(ds.find(d=>d.k[0]==="p"&&d.k!==myDef)||ds[0]).k;
- $("#psetup").innerHTML=`<div class="sbox"><h2>ซ้อมเล่น / ดวลออนไลน์</h2>
- <label>โหมดการเล่น<select id="stMode">
+ $("#psetup").innerHTML=`<div class="sbox">
+ <div class="sbox-hd"><h2>⚔️ FIGHT SETUP · เตรียมดวล</h2><small>เลือกโหมดและเด็ค แล้วกด Stand Up!</small></div>
+ <div class="vs-stage" id="vsStage">
+  <div class="vs-card" id="vsMe"></div>
+  <div class="vs-badge">VS</div>
+  <div class="vs-card opp" id="vsOp"></div>
+ </div>
+ <select id="stMode" hidden>
   <option value="bot">🤖 เล่นกับบอต (Smart AI)</option>
   <option value="boss">👑 ท้าดวลบอสอนิเมะ (Boss Challenge)</option>
   <option value="dummy">🎯 ซ้อมคอมโบคนเดียว (เป้านิ่ง)</option>
   <option value="online_host">🌐 สร้างห้องออนไลน์ (Host)</option>
   <option value="online_guest">🔗 เข้าร่วมห้องออนไลน์ (Guest)</option>
   <option value="hotseat">👥 คุมเองทั้ง 2 ฝั่ง (จอเดียว)</option>
- </select></label>
- <label>เด็คของคุณ<select id="stMy">${opt(myDef)}</select></label>
- <label id="stOpWrap">เด็คอีกฝั่ง<select id="stOp">${opt(opDef)}</select></label>
- <div id="bossWrap" hidden style="display:flex;flex-direction:column;gap:8px">
-  <label>ระดับความยากบอส
-   <div class="boss-diff" id="bossDiff">
-    <button type="button" data-diff="normal" class="on">🟢 Normal</button>
-    <button type="button" data-diff="hard">🔥 Hard</button>
+ </select>
+ <div class="mode-grid" id="stModeGrid">
+  <button type="button" class="mode-btn on" data-mode="bot"><span class="m-ic">🤖</span><span class="m-tx"><b>สู้บอต AI</b><small>Smart AI ภาค D</small></span></button>
+  <button type="button" class="mode-btn" data-mode="boss"><span class="m-ic">👑</span><span class="m-tx"><b>ท้าดวลบอส</b><small>ตัวละครอนิเมะ Normal/Hard</small></span></button>
+  <button type="button" class="mode-btn" data-mode="dummy"><span class="m-ic">🎯</span><span class="m-tx"><b>ซ้อมคอมโบ</b><small>เป้านิ่ง ฝึกจัดบอร์ด</small></span></button>
+  <button type="button" class="mode-btn" data-mode="online_host"><span class="m-ic">🌐</span><span class="m-tx"><b>สร้างห้องออนไลน์</b><small>ส่งรหัส 4 หลักให้เพื่อน</small></span></button>
+  <button type="button" class="mode-btn" data-mode="online_guest"><span class="m-ic">🔗</span><span class="m-tx"><b>เข้าห้องออนไลน์</b><small>กรอกรหัสจากเพื่อน</small></span></button>
+  <button type="button" class="mode-btn" data-mode="hotseat"><span class="m-ic">👥</span><span class="m-tx"><b>เล่น 2 คน</b><small>คุมเองทั้ง 2 ฝั่ง</small></span></button>
+ </div>
+ <div class="setup-grid">
+  <label>เด็คของคุณ<select id="stMy">${opt(myDef)}</select></label>
+  <label id="stOpWrap">เด็คอีกฝั่ง<select id="stOp">${opt(opDef)}</select></label>
+  <div id="bossWrap" class="span2" hidden style="display:flex;flex-direction:column;gap:8px">
+   <div class="setup-grid">
+    <label>ระดับความยากบอส
+     <div class="boss-diff" id="bossDiff">
+      <button type="button" data-diff="normal" class="on">🟢 Normal</button>
+      <button type="button" data-diff="hard">🔥 Hard</button>
+     </div>
+    </label>
+    <label>เลือกบอสที่ต้องการท้าดวล<select id="stBoss"></select></label>
    </div>
-  </label>
-  <label>เลือกบอสที่ต้องการท้าดวล<select id="stBoss"></select></label>
-  <div id="bossCard" class="boss-card"></div>
+   <div id="bossCard" class="boss-card"></div>
+  </div>
+  <div id="netPanel" class="net-panel span2" hidden>
+   <label>ชื่อผู้เล่นของคุณ<input id="netName" value="${esc(lsGet("vg.nick","Fighter"))}"></label>
+   <label id="netJoinWrap" hidden>รหัสห้องจากเพื่อน (4 หลัก)<input id="netCodeIn" placeholder="เช่น 4821" maxlength="10"></label>
+   <div id="netCodeShow" class="net-code-box" hidden><b id="netCodeTxt">----</b><button id="netCopy" type="button">📋 คัดลอกรหัส</button></div>
+   <div id="netStatus" class="net-status">เชื่อมต่อผ่าน Firebase Realtime Database — สกิลรันอัตโนมัติ (ปิดเครื่องมือสกิลในห้องออนไลน์)</div>
+  </div>
+  <label id="stFirstWrap">ใครเล่นก่อน<select id="stFirst"><option value="rand" selected>สุ่ม (โยนเหรียญ)</option><option value="0">คุณ</option><option value="1">อีกฝั่ง</option></select></label>
+  <label>ธีมสนาม (Dear Days Style)<select id="stTheme">${MAT_THEMES.map(([k,l])=>`<option value="${k}" ${k===curTheme?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label>หน้าตาสนาม<select id="stMat"><option value="1">สนามทางการ (Dear Days Playmat)</option><option value="0">แบบเรียบ (Compact)</option></select></label>
+  <label id="stSpdWrap">ความเร็วเกม<select id="stSpd"><option value="900">ช้า (ดูทัน)</option><option value="450" selected>ปกติ</option><option value="120">เร็วมาก</option></select></label>
+  <label id="stBgmWrap" class="span2">🎵 เพลงประจำเด็คของคุณ (วางลิงก์ YouTube ได้ · เว้นว่าง = ใช้เพลงอัตโนมัติ)<input id="stBgm" placeholder="เช่น https://youtu.be/... (บันทึกผูกกับเด็คนี้)"></label>
  </div>
- <div id="netPanel" class="net-panel" hidden>
-  <label>ชื่อผู้เล่นของคุณ<input id="netName" value="${esc(lsGet("vg.nick","Fighter"))}"></label>
-  <label id="netJoinWrap" hidden>รหัสห้องจากเพื่อน (4 หลัก)<input id="netCodeIn" placeholder="เช่น 4821" maxlength="10"></label>
-  <div id="netCodeShow" class="net-code-box" hidden><b id="netCodeTxt">----</b><button id="netCopy" type="button">📋 คัดลอกรหัส</button></div>
-  <div id="netStatus" class="net-status">เชื่อมต่อผ่าน Firebase Realtime Database — สกิลรันอัตโนมัติ (ปิดเครื่องมือสกิลในห้องออนไลน์)</div>
- </div>
- <label id="stFirstWrap">ใครเล่นก่อน<select id="stFirst"><option value="rand" selected>สุ่ม (โยนเหรียญ)</option><option value="0">คุณ</option><option value="1">อีกฝั่ง</option></select></label>
- <label>ธีมสนาม (Dear Days Style)<select id="stTheme">${MAT_THEMES.map(([k,l])=>`<option value="${k}" ${k===curTheme?"selected":""}>${l}</option>`).join("")}</select></label>
- <label>หน้าตาสนาม<select id="stMat"><option value="1">สนามทางการ (Dear Days Playmat)</option><option value="0">แบบเรียบ (Compact)</option></select></label>
- <label id="stSpdWrap">ความเร็วเกม<select id="stSpd"><option value="900">ช้า (ดูทัน)</option><option value="450" selected>ปกติ</option><option value="120">เร็วมาก</option></select></label>
- <label id="stBgmWrap">🎵 เพลงประจำเด็คของคุณ (วางลิงก์ YouTube ได้ · เว้นว่าง = ใช้เพลงอัตโนมัติ)<input id="stBgm" placeholder="เช่น https://youtu.be/... (บันทึกผูกกับเด็คนี้)"></label>
- <div class="mbtn"><button id="stBack">กลับไปสร้างเด็ค</button><button id="stGo" class="big">เริ่มเกม</button></div><p id="stErr" class="err"></p></div>`;
+ <div class="mbtn"><button id="stBack">← กลับหน้าจัดเด็ค</button><button id="stGo" class="big">⚔️ STAND UP! เริ่มดวล</button></div><p id="stErr" class="err"></p></div>`;
+ const deckAce=dk=>{
+  if(!dk)return null;
+  const rKeys=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
+  if(rKeys.length)return rKeys[0];
+  const mKeys=Object.keys(dk.main||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
+  return mKeys[0]||null;
+ };
+ let paintVS=()=>{};
  const syncBgmInput=()=>{
   const sel=$("#stMy"),el=$("#stBgm");
   if(!sel||!el)return;
   const k=sel.value||"";
   if(k.startsWith("d")){const dk=S.decks[+k.slice(1)];el.disabled=false;el.value=(dk&&dk.bgm)||""}
   else{el.disabled=true;el.value=""}
+  paintVS();
  };
  $("#stMy").onchange=syncBgmInput;
+ $("#stOp").onchange=()=>paintVS();
  $("#stBgm").oninput=e=>{
   const k=$("#stMy").value||"";
   if(k.startsWith("d")){const dk=S.decks[+k.slice(1)];if(dk){dk.bgm=e.target.value.trim();save()}}
  };
- syncBgmInput();
  const BOSS_LIST=[
   {id:"yuyu",name:"ยูยุ คนโด",set:"D-SD01",nation:"Dragon Empire",ace:"Nirvana",hardAce:"Nirvana Jheva (XoverDress)",bgm:"5VBErIeKovc",theme:"dragon",
    quote:"สายสัมพันธ์แห่งเปลวเพลิง — overDress! มาสู้กันให้เต็มที่เลย!",
@@ -12247,6 +12882,37 @@ function buildSetup(){
  let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
  const sb=$("#stBoss");
+ paintVS=()=>{
+  const vm=$("#vsMe"),vo=$("#vsOp");if(!vm||!vo)return;
+  const m=$("#stMode").value;
+  const myObj=ds.find(d=>d.k===$("#stMy").value)||ds[0];
+  const myAce=deckAce(myObj&&myObj.deck);
+  const myNat=(myAce&&myAce.nation)||"";
+  vm.style.setProperty("--vc",myNat?`var(${NAT[myNat]||"--n-other"})`:"#38bdf8");
+  vm.innerHTML=`<div class="vs-art">${myAce&&IMG[myAce.no]?`<img src="${IMG[myAce.no]}" alt="">`:`<span>${esc(myAce?myAce.name.slice(0,18):"DECK")}</span>`}</div>
+   <div class="vs-meta"><span class="vs-role">YOU · ${cntOf(myObj.deck)+Object.keys(myObj.deck.ride||{}).length} ใบ</span><b>${esc(myObj.name)}</b><small>${esc(myAce?myAce.name:"ยังไม่มีแวนการ์ด")}</small></div>`;
+  if(m==="boss"&&BOSS_LIST.length){
+   const b=BOSS_LIST[+(sb&&sb.value)||0]||BOSS_LIST[0];
+   const isH=bossDiff==="hard";
+   const hardRe=b.hardCore&&b.hardCore[0]?b.hardCore[0][0]:null;
+   const aceC=(isH&&hardRe&&CARDS.find(c=>hardRe.test(c.name)))||CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
+   vo.style.setProperty("--vc",b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e");
+   vo.innerHTML=`<div class="vs-art">${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:`<span>BOSS</span>`}</div>
+    <div class="vs-meta"><span class="vs-role">${isH?"🔥 BOSS HARD":"👑 ANIME BOSS"}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
+  }else if(m==="online_host"||m==="online_guest"){
+   vo.style.setProperty("--vc","#38bdf8");
+   vo.innerHTML=`<div class="vs-art"><span>🌐</span></div>
+    <div class="vs-meta"><span class="vs-role">ONLINE DUEL</span><b>${m==="online_host"?"รอเพื่อนเข้าห้อง…":"เชื่อมต่อห้อง Host"}</b><small>Firebase Realtime Sync</small></div>`;
+  }else{
+   const opObj=ds.find(d=>d.k===$("#stOp").value)||ds[0];
+   const opAce=deckAce(opObj&&opObj.deck);
+   const opNat=(opAce&&opAce.nation)||"";
+   const roleLbl=m==="dummy"?"🎯 DUMMY TARGET":m==="hotseat"?"👥 PLAYER 2":"🤖 SMART AI";
+   vo.style.setProperty("--vc",opNat?`var(${NAT[opNat]||"--n-other"})`:"#f43f5e");
+   vo.innerHTML=`<div class="vs-art">${opAce&&IMG[opAce.no]?`<img src="${IMG[opAce.no]}" alt="">`:`<span>${esc(opAce?opAce.name.slice(0,18):"OPP")}</span>`}</div>
+    <div class="vs-meta"><span class="vs-role">${roleLbl}</span><b>${esc(opObj.name)}</b><small>${esc(opAce?opAce.name:"ยังไม่มีแวนการ์ด")}</small></div>`;
+  }
+ };
  const paintBossList=()=>{
   if(!sb)return;
   const cur=sb.value||"0";
@@ -12267,6 +12933,7 @@ function buildSetup(){
   const hardRe=b.hardCore&&b.hardCore[0]?b.hardCore[0][0]:null;
   const aceC=(isH&&hardRe&&CARDS.find(c=>hardRe.test(c.name)))||CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
   if(bc)bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${isH?"🔥 [HARD]":"👑"} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
+  paintVS();
  };
  if(sb){sb.onchange=paintBoss;paintBossList()}
  document.querySelectorAll("#bossDiff button").forEach(btn=>{
@@ -12326,12 +12993,15 @@ function buildSetup(){
  }
  const syncModeUI=()=>{
   const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG,isB=m==="boss";
+  document.querySelectorAll("#stModeGrid .mode-btn").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   $("#stOpWrap").hidden=on||isB;$("#bossWrap").hidden=!isB;$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!isG;
   $("#stFirstWrap").hidden=isG;$("#stSpdWrap").hidden=isG;$("#netCodeShow").hidden=true;
-  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"เริ่มเกม";
+  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"⚔️ STAND UP! เริ่มดวล";
   $("#stErr").textContent="";
+  paintVS();
  };
- $("#stMode").onchange=syncModeUI;syncModeUI();
+ $("#stModeGrid").onclick=e=>{const b=e.target.closest(".mode-btn");if(!b)return;$("#stMode").value=b.dataset.mode;syncModeUI()};
+ $("#stMode").onchange=syncModeUI;syncBgmInput();syncModeUI();
  $("#stBack").onclick=()=>{netClose();$("#play").hidden=true};
  $("#stGo").onclick=async()=>{
   const my=ds.find(d=>d.k===$("#stMy").value),op=ds.find(d=>d.k===$("#stOp").value);
@@ -13025,8 +13695,10 @@ function bindPlay(){
  $("#play").addEventListener("click",onPlayClick);
  $("#play").addEventListener("mouseover",e=>{if(!G)return;const ch=e.target.closest(".ch,.ar-dmgitem[data-id],.ar-arm[data-id]");const id=ch&&ch.dataset.id?+ch.dataset.id:null;if(id===(G.hover||null))return;G.hover=id;peekShow(id||G.sel)});
  let q=0;
+ function closeGear(){const gm=$("#pgearMenu"),gb=$("#pgearBtn");if(gm)gm.hidden=true;if(gb)gb.classList.remove("on")}
  function cleanPlayOverlays(){
   holdFast=false;
+  closeGear();
   try{VOICE.stop()}catch(_){}
   try{clearFlame()}catch(_){}
   const rv=$("#reveal");if(rv){rv.hidden=true;rv.innerHTML="";rv.className=""}
@@ -13036,9 +13708,14 @@ function bindPlay(){
   const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null;delete m.dataset.over}
   document.body.classList.remove("fx-quiet");
  }
+ const gb=$("#pgearBtn"),gm=$("#pgearMenu");
+ if(gb&&gm){
+  gb.onclick=e=>{e.stopPropagation();const open=gm.hidden;gm.hidden=!open;gb.classList.toggle("on",open)};
+  document.addEventListener("click",e=>{if(!gm.hidden&&!e.target.closest(".pbar-menu-wrap"))closeGear()});
+ }
  $("#pquit").onclick=()=>{
-  if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="กดอีกครั้งเพื่อเลิกเกมนี้";setTimeout(()=>{q=0;$("#pquit").textContent="เลิกเกม"},2500);return}
-   q=0;$("#pquit").textContent="เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
+  if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="⚠️ กดอีกครั้งเพื่อเลิกเกมนี้";setTimeout(()=>{q=0;$("#pquit").textContent="🚪 เลิกเกม"},2500);return}
+   q=0;$("#pquit").textContent="🚪 เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
   cleanPlayOverlays();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
  $("#pclose").onclick=()=>{cleanPlayOverlays();BGM.stop();$("#play").hidden=true};
  $("#pbgm").onclick=()=>BGM.toggle();BGM.ui();
@@ -13047,11 +13724,11 @@ function bindPlay(){
  $("#fVoiceOne").onchange=async e=>{if(e.target.files[0]&&VOICE.uploadKey){await VOICE.setBlob(VOICE.uploadKey,e.target.files[0]);VOICE.play(VOICE.uploadKey,true);VOICE.renderModal()}e.target.value=""};
  $("#fVoicePack").onchange=async e=>{if(e.target.files[0])await VOICE.importPack(e.target.files[0]);e.target.value=""};
  VOICE.load();
- $("#pskin").onclick=openSkinMenu;
+ $("#pskin").onclick=()=>{closeGear();openSkinMenu()};
  $("#fMat0").onchange=e=>{if(e.target.files[0])saveSkin("mat0",e.target.files[0]);e.target.value=""};
  $("#fMat1").onchange=e=>{if(e.target.files[0])saveSkin("mat1",e.target.files[0]);e.target.value=""};
  $("#fSleeve").onchange=e=>{if(e.target.files[0])saveSkin("sleeve",e.target.files[0]);e.target.value=""};
- $("#ptheme").onclick=()=>{const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);showPhaseBanner(MAT_THEMES[idx][0]==="digital"?"DIGITAL FIGHT SPACE":MAT_THEMES[idx][0].toUpperCase(),MAT_THEMES[idx][1]);log(`เปลี่ยนธีมสนามเป็น: ${MAT_THEMES[idx][1]}`);render()};
+ $("#ptheme").onclick=()=>{closeGear();const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);showPhaseBanner(MAT_THEMES[idx][0]==="digital"?"DIGITAL FIGHT SPACE":MAT_THEMES[idx][0].toUpperCase(),MAT_THEMES[idx][1]);log(`เปลี่ยนธีมสนามเป็น: ${MAT_THEMES[idx][1]}`);render()};
  $("#psfx").onclick=()=>{sfxOn=!sfxOn;lsSet("vg.sfx",sfxOn);syncSfxBtn();if(sfxOn)SFX.turn()};
 $("#pspeed").onclick=()=>{botFast=!botFast;const b=$("#pspeed");b.classList.toggle("on",botFast);b.textContent=botFast?"⚡ 2x":"⚡ 1x"};
 $("#pboard").addEventListener("pointerdown",e=>{if(G&&G.cfg.bots[G.turn]&&!e.target.closest(".ch,button"))holdFast=true});
@@ -13079,6 +13756,7 @@ window.addEventListener("error",e=>recoverSoftlock("Error",e.error||e.message));
 window.addEventListener("unhandledrejection",e=>recoverSoftlock("AsyncError",e.reason));
  $("#pundo").onclick=()=>{if(!G||!G.snap||!myMove())return;const st=JSON.parse(G.snap);G.p=st.p;G.laterTurn=st.laterTurn;G.log.length=Math.min(G.log.length,st.logLen);G.sel=null;G.mode=null;G.battle=null;G.rem=[];log("↩ ย้อนกลับไปยังต้นเฟสเมนของเทิร์นนี้");if(G.phase==="battle"){G.rewind=true;if(G.next)G.next()}else render()};
  $("#prestart").onclick=()=>{
+  closeGear();
   if(!G||!G.cfg)return;
   const oldCfg=G.cfg;
   G.quit=true;G.over={winner:1,why:"เริ่มใหม่"};
@@ -14857,7 +15535,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v89";
+const APP_VER="v90";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
