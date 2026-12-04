@@ -4035,11 +4035,75 @@ input:focus,select:focus{
 .lb-mode-opt b{font-size:13.5px;color:#fff}
 .lb-mode-opt small{font-size:11px;color:#94a3b8}
 
+/* Fluid Proportional Scaling for Tablet / Laptop / Full-HD / 4K Monitors */
 @media(min-width:780px){
- .lb-bnav{
-  width:min(680px,100%);margin:0 auto;border-radius:14px 14px 0 0;
-  border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(255,255,255,.12);
+ .lb-hud-top{
+  width:min(1480px,100%);
+  padding:clamp(14px,1.8vh,24px) clamp(18px,2.4vw,38px) 0;
  }
+ .lb-mid{
+  width:min(1480px,100%);
+  padding:0 clamp(18px,2.4vw,38px);
+ }
+ .lb-prof-wrap{max-width:clamp(260px,24vw,360px);gap:10px}
+ .lb-prof{padding:clamp(10px,1.1vh,14px) clamp(26px,2.4vw,34px) clamp(10px,1.1vh,14px) clamp(12px,1.2vw,16px);gap:12px}
+ .lb-av{width:clamp(42px,3.6vw,56px);height:clamp(42px,3.6vw,56px);font-size:clamp(18px,1.5vw,23px);border-width:2.5px}
+ .lb-pname{font-size:clamp(15.5px,1.35vw,21px)}
+ .lb-psub{font-size:clamp(11.5px,.95vw,14px)}
+ .lb-status-pill{padding:clamp(8px,.9vh,12px) clamp(20px,1.8vw,28px) clamp(9px,1vh,13px) clamp(12px,1.1vw,16px);font-size:clamp(12px,.95vw,14.5px);gap:6px}
+ .lb-st-bar{height:5px}
+
+ .lb-top-btns{gap:10px}
+ .lb-sqbtn{
+  height:clamp(40px,3.4vw,48px);padding:0 clamp(14px,1.3vw,22px);gap:7px;
+  font-size:clamp(12.5px,1vw,15px);
+ }
+ .lb-sqbtn svg{width:clamp(18px,1.45vw,22px);height:clamp(18px,1.45vw,22px)}
+ .lb-op-mini{padding:6px 12px;font-size:clamp(11.5px,.9vw,13.5px);max-width:clamp(260px,24vw,360px)}
+ .lb-op-mini button{padding:3px 8px;font-size:clamp(12px,.95vw,14px)}
+
+ .lb-rail{gap:clamp(12px,1.5vh,20px)}
+ .lb-rail-ic{
+  width:clamp(54px,4.4vw,70px);height:clamp(54px,4.4vw,70px);
+  border-radius:clamp(13px,1.1vw,18px);
+ }
+ .lb-rail-ic svg{width:clamp(25px,2.05vw,33px);height:clamp(25px,2.05vw,33px)}
+ .lb-rail-dot{width:11px;height:11px}
+ .lb-rail-lbl{font-size:clamp(11.5px,.95vw,14px)}
+
+ .lb-hero-frame{
+  width:clamp(200px,min(24vw,34dvh),310px);
+  top:45%;border-radius:16px;
+ }
+ .lb-halo{width:clamp(310px,min(36vw,50dvh),470px);top:45%}
+
+ .lb-dock{gap:clamp(10px,1.2vh,16px)}
+ .lb-dock-inner{width:clamp(540px,46vw,700px);gap:clamp(10px,1.2vh,14px)}
+ .lb-ace-strip{padding:clamp(10px,1.2vh,15px) clamp(14px,1.4vw,20px);gap:14px}
+ .lb-ace-kicker{font-size:clamp(10.5px,.85vw,13px)}
+ .lb-ace-deck{font-size:clamp(15.5px,1.35vw,20px)}
+ .lb-ace-sub{font-size:clamp(11.5px,.95vw,14px)}
+ .lb-switch-btn{padding:clamp(9px,1vh,13px) clamp(15px,1.4vw,22px);font-size:clamp(13px,1.05vw,15.5px)}
+
+ .lb-cta-row{gap:10px}
+ .lb-mode-btn{
+  flex:0 0 clamp(92px,8vw,122px);
+  min-height:clamp(62px,6.8vh,80px);border-radius:12px;
+ }
+ .lb-mode-btn b{font-size:clamp(13.5px,1.15vw,17px)}
+ .lb-mode-btn small{font-size:clamp(11px,.9vw,13px)}
+ .lb-battle-btn{min-height:clamp(62px,6.8vh,80px);padding:10px 28px}
+ .lb-battle-btn b{font-size:clamp(22px,2.1vw,30px)}
+ .lb-battle-btn small{font-size:clamp(12px,1vw,15px)}
+
+ .lb-bnav{
+  width:clamp(680px,58vw,900px);margin:0 auto;
+  border-radius:16px 16px 0 0;
+  border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(255,255,255,.12);
+  padding:clamp(8px,1vh,13px) 10px clamp(10px,1.2vh,15px);
+ }
+ .lb-bnav button{gap:5px;font-size:clamp(11.5px,.95vw,14px);padding:6px 4px}
+ .lb-bnav button svg{width:clamp(22px,1.85vw,29px);height:clamp(22px,1.85vw,29px)}
 }
 @media(max-height:660px){
  .lb-rail{gap:6px}
@@ -17090,7 +17154,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v99";
+const APP_VER="v100";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
