@@ -2823,46 +2823,128 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
  100%{opacity:0;transform:scale(1.04)}
 }
 
-/* 2. Vanguard G3/G4 Eye-Catch Sliver Cut-in + Manga Speedlines */
+/* 2. Vanguard G3/G4 Clean-Art Parallelogram Attack Cut-In (v85) */
 .vfx-eyecatch{
  position:fixed;inset:0;z-index:26;pointer-events:none;overflow:hidden;
  display:flex;align-items:center;justify-content:center;
- animation:ecFade .62s cubic-bezier(.16,1,.3,1) forwards;
+ animation:ecFade var(--ec-dur,1.05s) cubic-bezier(.16,1,.3,1) forwards;
 }
-.vfx-eyecatch .ec-speed{
- position:absolute;inset:-40%;
- background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.16) 0deg 2deg,transparent 2deg 9deg);
- animation:ecSpin 1.2s linear infinite;opacity:.85;
-}
-.vfx-eyecatch .ec-bar{
- position:relative;width:118%;height:clamp(88px,16vh,148px);
- transform:rotate(-3deg);overflow:hidden;
- border-top:3px solid var(--ec-c,#fbbf24);border-bottom:3px solid var(--ec-c,#fbbf24);
- background:#070b14;
- box-shadow:0 0 42px var(--ec-c,#fbbf24),0 14px 40px rgba(0,0,0,.9);
- display:flex;align-items:center;justify-content:space-between;padding:0 clamp(32px,8vw,110px);
- animation:ecSlide .62s cubic-bezier(.16,1,.3,1) forwards;
-}
-.vfx-eyecatch .ec-art{
- position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;
- opacity:.62;filter:contrast(1.18) saturate(1.25);transform:scale(1.12);
-}
-.vfx-eyecatch .ec-grad{
+.vfx-eyecatch .ec-dim{
  position:absolute;inset:0;
- background:linear-gradient(90deg,rgba(4,8,18,.92) 0%,rgba(4,8,18,.35) 45%,rgba(4,8,18,.82) 100%);
+ background:radial-gradient(ellipse at 50% 50%,rgba(6,10,22,.28) 0%,rgba(2,4,12,.72) 100%);
 }
-.vfx-eyecatch .ec-txt{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px}
+.vfx-eyecatch .ec-canvas{
+ position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;
+}
+.vfx-eyecatch .ec-strip{
+ position:absolute;left:-6%;right:-6%;height:clamp(124px,21vh,196px);
+ transform:rotate(-2.4deg);
+ background:linear-gradient(90deg,var(--ec-a,#0f172a) 0%,rgba(9,13,24,.94) 48%,var(--ec-b,#1e293b) 100%);
+ border-top:2.5px solid var(--ec-c,#fbbf24);border-bottom:2.5px solid var(--ec-c,#fbbf24);
+ box-shadow:0 0 38px var(--ec-gl,rgba(251,191,36,.45)),0 14px 44px rgba(0,0,0,.85);
+ overflow:hidden;z-index:1;
+ animation:ecStripIn var(--ec-dur,1.05s) cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch .ec-strip::before{
+ content:"";position:absolute;inset:0;opacity:.22;
+ background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.1px);
+ background-size:6px 6px;
+}
+.vfx-eyecatch .ec-stage{
+ position:relative;z-index:3;width:min(920px,94vw);
+ display:flex;align-items:center;justify-content:center;gap:clamp(16px,3.2vw,40px);
+ padding:0 16px;
+}
+.vfx-eyecatch.opp .ec-stage{flex-direction:row-reverse}
+.vfx-eyecatch .ec-panel{
+ position:relative;flex:0 0 auto;
+ width:min(340px,42vw,calc(38vh * 1.062));
+ aspect-ratio:287 / 270.3;
+ transform:skewX(-7deg);overflow:hidden;border-radius:6px;
+ border:3px solid var(--ec-c,#fbbf24);
+ background:#070b14;
+ box-shadow:0 16px 46px rgba(0,0,0,.92),0 0 34px var(--ec-gl,rgba(251,191,36,.72)),inset 0 0 0 1px rgba(255,255,255,.35);
+ animation:ecPanelIn var(--ec-dur,1.05s) cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch.opp .ec-panel{
+ transform:skewX(7deg);
+ animation:ecPanelInOpp var(--ec-dur,1.05s) cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch .ec-inner{
+ position:absolute;inset:0;transform:skewX(7deg) scale(1.13);overflow:hidden;
+}
+.vfx-eyecatch.opp .ec-inner{transform:skewX(-7deg) scale(1.13)}
+.vfx-eyecatch .ec-art{
+ position:absolute;left:-17.07%;top:-7.55%;width:121.95%;height:188.68%;
+ max-width:none;display:block;
+ filter:contrast(1.12) saturate(1.18);
+ animation:ecArtDrift var(--ec-dur,1.05s) ease-out forwards;
+}
+.vfx-eyecatch .ec-halftone{
+ position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.24;
+ background-image:radial-gradient(rgba(0,0,0,.85) 1px,transparent 1.15px);
+ background-size:4px 4px;
+}
+.vfx-eyecatch .ec-sheen{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 72%);
+ transform:translateX(-135%);
+ animation:vfxSheen .62s ease-out .12s forwards;
+}
+.vfx-eyecatch .ec-txt{
+ flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;
+ align-items:flex-start;text-align:left;
+ animation:ecTxtIn var(--ec-dur,1.05s) cubic-bezier(.16,1,.3,1) forwards;
+}
+.vfx-eyecatch.opp .ec-txt{align-items:flex-end;text-align:right}
 .vfx-eyecatch .ec-tag{
+ display:inline-block;padding:2px 12px;border-radius:4px;transform:skewX(-10deg);
  font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(11px,1.5vw,14px);font-weight:900;
- letter-spacing:.2em;color:var(--ec-c,#fde047);text-shadow:0 2px 8px #000;
+ letter-spacing:.18em;background:#fff;color:#090d16;
+ box-shadow:0 4px 16px rgba(0,0,0,.65),0 0 18px var(--ec-gl,rgba(251,191,36,.75));
 }
 .vfx-eyecatch .ec-nm{
- font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(20px,3.8vw,38px);font-weight:900;font-style:italic;
- color:#fff;text-shadow:0 3px 16px #000,0 0 22px var(--ec-c,#fbbf24);line-height:1.05;
+ font-family:"Chakra Petch","Prompt",sans-serif;font-size:clamp(18px,3.2vw,34px);font-weight:900;font-style:italic;
+ color:#fff;text-shadow:0 3px 16px #000,0 0 24px var(--ec-c,#fbbf24);line-height:1.1;
 }
-@keyframes ecFade{0%{opacity:0}16%{opacity:1}78%{opacity:1}100%{opacity:0}}
-@keyframes ecSlide{0%{transform:translateX(-12%) rotate(-3deg) scaleY(.4)}20%{transform:translateX(0) rotate(-3deg) scaleY(1)}80%{transform:translateX(0) rotate(-3deg) scaleY(1)}100%{transform:translateX(10%) rotate(-3deg) scaleY(.85)}}
-@keyframes ecSpin{from{transform:rotate(0deg)}to{transform:rotate(25deg)}}
+.vfx-eyecatch .ec-sub{
+ font-size:clamp(11px,1.4vw,13px);font-weight:700;color:#e2e8f0;
+ text-shadow:0 2px 8px #000;opacity:.92;
+}
+@keyframes ecFade{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes ecStripIn{
+ 0%{opacity:0;transform:rotate(-2.4deg) scaleY(.2)}
+ 16%{opacity:1;transform:rotate(-2.4deg) scaleY(1)}
+ 82%{opacity:1;transform:rotate(-2.4deg) scaleY(1)}
+ 100%{opacity:0;transform:rotate(-2.4deg) scaleY(.65)}
+}
+@keyframes ecPanelIn{
+ 0%{opacity:0;transform:translateX(-48px) skewX(-7deg) scale(.9)}
+ 18%{opacity:1;transform:translateX(0) skewX(-7deg) scale(1)}
+ 82%{opacity:1;transform:translateX(8px) skewX(-7deg) scale(1.02)}
+ 100%{opacity:0;transform:translateX(28px) skewX(-7deg) scale(.96)}
+}
+@keyframes ecPanelInOpp{
+ 0%{opacity:0;transform:translateX(48px) skewX(7deg) scale(.9)}
+ 18%{opacity:1;transform:translateX(0) skewX(7deg) scale(1)}
+ 82%{opacity:1;transform:translateX(-8px) skewX(7deg) scale(1.02)}
+ 100%{opacity:0;transform:translateX(-28px) skewX(7deg) scale(.96)}
+}
+@keyframes ecArtDrift{
+ 0%{transform:translate3d(-2%,0,0) scale(1.04)}
+ 100%{transform:translate3d(2%,0,0) scale(1)}
+}
+@keyframes ecTxtIn{
+ 0%{opacity:0;transform:translateX(26px)}
+ 20%{opacity:1;transform:translateX(0)}
+ 82%{opacity:1;transform:translateX(0)}
+ 100%{opacity:0;transform:translateX(-16px)}
+}
+@media(max-width:600px){
+ .vfx-eyecatch .ec-stage{gap:12px;padding:0 10px}
+ .vfx-eyecatch .ec-panel{width:min(176px,46vw)}
+ .vfx-eyecatch .ec-nm{font-size:clamp(15px,4.4vw,22px)}
+}
 
 /* 3. Kinetic Ride Chant Text */
 .sm-chant-kin{
@@ -10287,17 +10369,62 @@ function showScreenCrack(label="",cyan=false){
 function showEyeCatch(u,side){
  const c=cd(u);if(!c)return;
  const img=IMG[u.no];
- const natCol=(c.nation&&NAT_SM[c.nation])?NAT_SM[c.nation][2]:"#fbbf24";
+ const pal=(c.nation&&NAT_SM[c.nation])||["#0f172a","#1e293b","#fbbf24","rgba(251,191,36,.7)"];
+ const[a,b,ln,gl]=pal;
+ const durMs=Math.round(1050*fxK());
+ const isOpp=side===1;
  const d=document.createElement("div");
- d.className="vfx-eyecatch";
- d.style.setProperty("--ec-c",natCol);
- d.innerHTML=`<div class="ec-speed"></div><div class="ec-bar">
-  ${img?`<img class="ec-art" src="${img}" alt="">`:""}
-  <div class="ec-grad"></div>
-  <div class="ec-txt"><span class="ec-tag">⚡ VANGUARD ATTACK!!</span><span class="ec-nm">${esc(c.name)}</span></div>
+ d.className="vfx-eyecatch"+(isOpp?" opp":"");
+ d.style.setProperty("--ec-a",a);
+ d.style.setProperty("--ec-b",b);
+ d.style.setProperty("--ec-c",ln);
+ d.style.setProperty("--ec-gl",gl);
+ d.style.setProperty("--ec-dur",(durMs/1000).toFixed(2)+"s");
+ d.innerHTML=`<div class="ec-dim"></div><div class="ec-strip"></div><canvas class="ec-canvas"></canvas>
+ <div class="ec-stage">
+  ${img?`<div class="ec-panel"><div class="ec-inner"><img class="ec-art" src="${img}" alt="${esc(c.name)}"></div><div class="ec-halftone"></div><div class="ec-sheen"></div></div>`:""}
+  <div class="ec-txt">
+   <span class="ec-tag">VANGUARD ATTACK!</span>
+   <span class="ec-nm">${esc(c.name)}</span>
+   <span class="ec-sub">${esc(c.nation||"")}${c.grade!=null?` · G${c.grade}`:""}</span>
+  </div>
  </div>`;
  document.body.appendChild(d);
- setTimeout(()=>d.remove(),650);
+ // Lightweight horizontal speedlines canvas (no radial center burst)
+ const cv=d.querySelector(".ec-canvas");
+ let raf=0,alive=true;
+ if(cv&&cv.getContext){
+  const ctx=cv.getContext("2d");
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=window.innerWidth,H=window.innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const dir=isOpp?-1:1;
+  const bandTop=H*0.26,bandH=H*0.48;
+  const lines=Array.from({length:28},()=>({
+   x:Math.random()*W,y:bandTop+Math.random()*bandH,
+   len:90+Math.random()*240,sp:(1200+Math.random()*1400)*dir,
+   w:1+Math.random()*2.4,col:Math.random()>.42?"#ffffff":ln,
+   al:.25+Math.random()*.55
+  }));
+  let lt=performance.now();
+  const draw=(now)=>{
+   if(!alive)return;
+   const dt=Math.min(.04,(now-lt)/1000);lt=now;
+   ctx.clearRect(0,0,W,H);
+   for(const s of lines){
+    s.x+=s.sp*dt;
+    if(dir>0&&s.x-s.len>W){s.x=-s.len;s.y=bandTop+Math.random()*bandH}
+    else if(dir<0&&s.x+s.len<0){s.x=W+s.len;s.y=bandTop+Math.random()*bandH}
+    ctx.globalAlpha=s.al;ctx.strokeStyle=s.col;ctx.lineWidth=s.w;
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+s.len*dir,s.y);ctx.stroke();
+   }
+   ctx.globalAlpha=1;
+   raf=requestAnimationFrame(draw);
+  };
+  raf=requestAnimationFrame(draw);
+ }
+ setTimeout(()=>{alive=false;if(raf)cancelAnimationFrame(raf);d.remove()},durMs+60);
 }
 function showPGShield(s,tk){
  const pt=(typeof VFX!=="undefined"&&VFX.cellCenter)?VFX.cellCenter(s,tk):{x:window.innerWidth*0.5,y:window.innerHeight*0.5};
@@ -13667,7 +13794,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v84";
+const APP_VER="v85";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
