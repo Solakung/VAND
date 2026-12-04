@@ -2170,11 +2170,13 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
 
 /* =====================  v24: BACKGROUND 5-PART IMAGE LOADER  ===================== */
 #bgLoad{
- position:fixed;right:14px;bottom:14px;z-index:25;width:min(290px,calc(100vw - 28px));
- padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.95);
- border:1px solid rgba(79,209,197,.45);box-shadow:0 10px 30px rgba(0,0,0,.65);
- display:flex;flex-direction:column;gap:7px;font-size:12px;
- backdrop-filter:blur(8px);
+ position:fixed;right:12px;bottom:70px;z-index:25;width:min(270px,calc(100vw - 24px));
+ padding:8px 11px;border-radius:10px;background:rgba(13,18,30,.92);
+ border:1px solid rgba(79,209,197,.45);box-shadow:0 8px 24px rgba(0,0,0,.6);
+ display:flex;flex-direction:column;gap:6px;font-size:11.5px;
+}
+@media(max-width:780px){
+ #bgLoad{bottom:auto;right:auto;left:12px;top:calc(max(10px,env(safe-area-inset-top,10px)) + 112px);width:min(220px,62vw);padding:6px 10px;font-size:11px}
 }
 .bgl-hd{display:flex;align-items:center;gap:7px}
 .bgl-hd b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1f5f9;font-size:12px}
@@ -3721,59 +3723,311 @@ input:focus,select:focus{
  .boss-card .bc-info small{font-size:11px!important}
 }
 
-/* 2. Refined Open-Canvas Lobby (#lobby) — Clean Floating Ace + Master Duel Ribbons (Zero Overlap) */
+/* 2. v97 Full-Bleed Vanguard Ace Lobby (#lobby) — Ultra-Smooth Zero-Lag AAA Mobile + Desktop */
 #lobby{
- overflow-x:hidden!important;
+ position:fixed!important;inset:0!important;z-index:17!important;
+ height:100dvh!important;max-height:100dvh!important;
+ overflow:hidden!important;padding:0!important;
+ background:#070a12!important;
+ display:flex;flex-direction:column;
+ --lb-gold:#f5c542;--lb-gold2:#e09614;
 }
-.lb-hero-bg{
- position:absolute;inset:-24px;z-index:1;pointer-events:none;
- background-size:cover;background-position:center 22%;
- filter:blur(26px) saturate(1.25) brightness(.44);
- opacity:.32;transform:scale(1.06);
- transition:opacity .55s ease,background-image .4s ease;
+#lobby[hidden]{display:none!important}
+#lobby.op-on{background:transparent!important}
+#lobby.op-on .lb-cray,#lobby.op-on .lb-stage{opacity:0;pointer-events:none}
+
+/* Full-Bleed Sharp Ace Art Stage (Zero Heavy Blur Lag) */
+.lb-stage{
+ position:absolute;inset:0;z-index:1;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--lb-c) 24%,#11192c) 0%,#070a12 76%);
+ transition:opacity .4s ease;
 }
-#lobby.op-on .lb-hero-bg{opacity:0}
-.lb-fg{min-width:0;max-width:100%}
-.lb-top{
- background:rgba(7,12,24,.72)!important;
- border:1px solid rgba(255,255,255,.12)!important;
- box-shadow:0 8px 24px rgba(0,0,0,.4)!important;
+.lb-hero-amb{
+ display:none;position:absolute;inset:-16px;
+ background-size:cover;background-position:center 20%;
+ opacity:.2;filter:saturate(1.1) brightness(.5);pointer-events:none;
 }
-.lb-quick{
- display:flex;gap:8px;flex-wrap:wrap;
+.lb-hero-frame{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ cursor:pointer;
 }
-.lb-quick button{
- flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
- padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700;
- background:rgba(10,17,32,.72);border:1px solid rgba(148,163,184,.24);
- backdrop-filter:blur(8px);color:#e2e8f0;
+.lb-hero-img{
+ width:100%;height:100%;object-fit:cover;object-position:center 14%;
+ display:block;user-select:none;-webkit-user-drag:none;
+ transition:opacity .28s ease;
 }
-.lb-quick button:hover{
- border-color:var(--lb-c);background:rgba(18,30,54,.88);color:#fff;
+.lb-hero-empty{
+ display:flex;flex-direction:column;align-items:center;gap:10px;
+ color:#cbd5e1;font-size:15px;font-weight:800;letter-spacing:.06em;text-align:center;padding:24px;
 }
-.lb-deck-thumb{
- width:28px;height:39px;border-radius:5px;flex:0 0 auto;overflow:hidden;
- background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.22);
- display:flex;align-items:center;justify-content:center;font-size:12px;cursor:zoom-in;
+.lb-halo{
+ position:absolute;left:50%;top:36%;width:min(320px,78vw);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+ color:var(--lb-c);opacity:.26;
+ animation:lbSpin 38s linear infinite;
 }
-.lb-deck-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.lb-ace-card::after{
- content:"";position:absolute;inset:-40%;z-index:3;pointer-events:none;
- background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.24) 50%,transparent 60%);
- animation:lbFoilSweep 4.6s ease-in-out infinite;
+.lb-scrim{
+ position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:
+  linear-gradient(180deg,rgba(5,8,15,.82) 0%,rgba(5,8,15,.22) 19%,rgba(5,8,15,0) 36%,rgba(5,8,15,0) 56%,rgba(5,8,15,.72) 77%,rgba(5,8,15,.96) 94%);
 }
-@keyframes lbFoilSweep{
- 0%,20%{transform:translateX(-85%)}
- 58%,100%{transform:translateX(85%)}
+@media(min-width:780px){
+ .lb-hero-amb{display:block}
+ .lb-hero-frame{
+  left:50%;right:auto;width:min(580px,54vw);transform:translateX(-50%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
+ }
+ .lb-hero-img{object-position:center 12%}
 }
-@media(max-width:860px){
- #lobby{overflow-y:auto!important;overflow-x:hidden!important}
- .lb-fg{flex:0 0 auto!important;justify-content:flex-start!important;gap:14px!important}
- .lb-main{flex:0 0 auto!important;min-height:auto!important;align-items:stretch!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;padding:6px 0!important}
- .lb-right{order:-1;padding:6px 0 2px}
- .lb-ace-stage{width:clamp(146px,40vw,190px)!important}
- .lb-left{min-width:0}
- .lb-ytbar .opname{max-width:130px}
+
+/* Foreground HUD Grid */
+.lb-fg{
+ position:relative!important;z-index:18!important;flex:1!important;min-height:0!important;
+ width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+ pointer-events:none;
+}
+.lb-fg button,.lb-fg select,.lb-fg input,.lb-prof,.lb-status-pill,.lb-ace-strip,.lb-bnav,.lb-op-mini{pointer-events:auto}
+
+/* Top HUD */
+.lb-hud-top{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+ padding:max(10px,env(safe-area-inset-top,10px)) 12px 0;
+ width:min(1160px,100%);margin:0 auto;box-sizing:border-box;
+}
+.lb-prof-wrap{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:min(248px,66vw)}
+.lb-prof{
+ display:flex;align-items:center;gap:10px;
+ padding:8px 22px 8px 10px;
+ background:rgba(13,17,27,.88);
+ border-left:3.5px solid var(--lb-gold);
+ border-top:1px solid rgba(255,255,255,.12);
+ border-bottom:1px solid rgba(255,255,255,.08);
+ clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);
+ text-align:left;color:#f8fafc;cursor:pointer;
+ transition:background .15s;
+}
+.lb-prof:hover{background:rgba(20,27,42,.94)}
+.lb-av{
+ width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+ display:flex;align-items:center;justify-content:center;
+ background:#111827;border:2px solid var(--lb-gold);
+ color:#fde68a;font-size:16px;font-weight:900;
+}
+.lb-pmeta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lb-pname{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-psub{font-size:10.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em}
+.lb-psub b{color:#fde68a;font-weight:800}
+
+.lb-status-pill{
+ display:flex;flex-direction:column;gap:5px;
+ padding:7px 18px 8px 11px;
+ background:rgba(13,17,27,.82);
+ border-left:3px solid rgba(245,197,66,.7);
+ border-top:1px solid rgba(255,255,255,.1);
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 100%,0 100%);
+ color:#e2e8f0;font-size:11.5px;cursor:pointer;
+}
+.lb-st-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.lb-st-row b{color:#34d399;font-weight:800}
+.lb-st-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.lb-st-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fde047)}
+
+.lb-top-acts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.lb-top-btns{display:flex;align-items:center;gap:7px}
+.lb-sqbtn{
+ width:40px;height:36px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:rgba(13,17,27,.86);
+ border:1px solid rgba(255,255,255,.16);
+ clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+ color:#e2e8f0;transition:background .15s,border-color .15s,color .15s;
+}
+.lb-sqbtn:hover,.lb-sqbtn.on{background:rgba(245,197,66,.2);border-color:var(--lb-gold);color:#fde68a}
+.lb-sqbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lb-op-mini{
+ display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;
+ background:rgba(10,14,24,.9);border:1px solid rgba(245,197,66,.38);
+ font-size:11px;color:#e2e8f0;max-width:min(240px,62vw);
+}
+.lb-op-mini[hidden]{display:none!important}
+.lb-op-mini .opname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.lb-op-mini button{padding:2px 6px;font-size:11px;border-radius:6px;background:rgba(255,255,255,.1);border:0;color:#fff}
+
+/* Right Floating Icon Rail */
+.lb-mid{
+ position:relative;flex:1;min-height:0;
+ width:min(1160px,100%);margin:0 auto;
+ display:flex;align-items:center;justify-content:flex-end;
+ padding:0 12px;box-sizing:border-box;
+ pointer-events:none;
+}
+.lb-rail{
+ display:flex;flex-direction:column;gap:10px;align-items:center;
+ pointer-events:auto;
+}
+.lb-rail-btn{
+ position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+ padding:0;background:transparent!important;border:0!important;
+ color:#fff;cursor:pointer;
+}
+.lb-rail-ic{
+ position:relative;width:46px;height:46px;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(14,19,31,.82);
+ border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 4px 14px rgba(0,0,0,.45);
+ color:#f8fafc;transition:transform .14s,border-color .14s,background .14s;
+}
+.lb-rail-btn:hover .lb-rail-ic,.lb-rail-btn:active .lb-rail-ic{
+ transform:scale(1.06);border-color:var(--lb-gold);background:rgba(26,34,54,.94);color:#fde68a;
+}
+.lb-rail-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lb-rail-dot{
+ position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;
+ background:#ef4444;border:1.5px solid #0b101d;
+}
+.lb-rail-lbl{
+ font-size:10.5px;font-weight:700;color:#f8fafc;letter-spacing:.01em;
+ text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85);
+ white-space:nowrap;
+}
+
+/* Bottom Dock: Ace Strip + CTA Row + Navigation Bar */
+.lb-dock{
+ display:flex;flex-direction:column;gap:10px;width:100%;
+ padding-top:4px;box-sizing:border-box;
+}
+.lb-dock-inner{
+ width:min(540px,100%);margin:0 auto;padding:0 12px;
+ display:flex;flex-direction:column;gap:10px;box-sizing:border-box;
+}
+
+/* Ace Unit / Deck Switcher Bar */
+.lb-ace-strip{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:9px 12px 9px 13px;
+ background:rgba(12,16,26,.88);
+ border-left:3.5px solid var(--lb-gold);
+ border-top:1px solid rgba(255,255,255,.12);
+ border-right:1px solid rgba(255,255,255,.08);
+ border-bottom:1px solid rgba(255,255,255,.08);
+ border-radius:0 8px 8px 0;
+}
+.lb-ace-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lb-ace-kicker{
+ font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+ color:var(--lb-gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lb-ace-deck{
+ font-size:14.5px;font-weight:800;color:#fff;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lb-ace-sub{
+ font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lb-switch-btn{
+ flex:0 0 auto;padding:8px 14px;border-radius:6px;
+ background:rgba(22,26,38,.92);
+ border:1.5px solid rgba(245,197,66,.78);
+ color:#fde68a;font-size:12.5px;font-weight:800;white-space:nowrap;
+ transition:background .15s,transform .12s;
+}
+.lb-switch-btn:hover{background:rgba(245,197,66,.16)}
+.lb-switch-btn:active{transform:scale(.97)}
+
+/* Mode Selector + Iconic Chamfered Gold BATTLE START Row */
+.lb-cta-row{display:flex;align-items:stretch;gap:8px}
+.lb-mode-btn{
+ flex:0 0 82px;min-height:58px;padding:6px 4px;border-radius:10px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:rgba(12,16,26,.92);
+ border:1.5px solid rgba(245,197,66,.75);
+ color:#fde68a;cursor:pointer;
+ transition:background .15s,transform .12s;
+}
+.lb-mode-btn:hover{background:rgba(245,197,66,.14)}
+.lb-mode-btn:active{transform:scale(.97)}
+.lb-mode-btn b{font-size:12.5px;font-weight:900;letter-spacing:.02em;color:#fde68a;line-height:1.15;text-align:center}
+.lb-mode-btn small{font-size:10.5px;color:#cbd5e1;letter-spacing:.12em}
+
+.lb-battle-btn{
+ flex:1;min-width:0;min-height:58px;padding:8px 22px;border:0!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+ background:linear-gradient(180deg,#ffdc73 0%,#f5b625 52%,#d6870a 100%);
+ color:#131722;cursor:pointer;
+ box-shadow:0 8px 24px rgba(245,182,37,.35);
+ transition:filter .15s,transform .12s;
+}
+.lb-battle-btn:hover{filter:brightness(1.06)}
+.lb-battle-btn:active{transform:scale(.985)}
+.lb-battle-btn b{
+ font-size:clamp(19px,5vw,23px);font-weight:900;font-style:italic;
+ letter-spacing:.06em;line-height:1.1;color:#111521;
+}
+.lb-battle-btn small{
+ font-size:11.5px;font-weight:700;color:rgba(17,21,33,.82);
+ max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Bottom Docked Navigation Bar */
+.lb-bnav{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ width:100%;max-width:100%;box-sizing:border-box;
+ background:rgba(10,13,20,.96);
+ border-top:1px solid rgba(255,255,255,.14);
+ padding:6px 4px max(8px,env(safe-area-inset-bottom,8px));
+}
+.lb-bnav button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ padding:5px 2px;background:transparent!important;border:0!important;
+ color:#cbd5e1;font-size:10.5px;font-weight:700;cursor:pointer;min-width:0;
+ transition:color .14s;
+}
+.lb-bnav button:hover,.lb-bnav button:active{color:#fde68a}
+.lb-bnav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.lb-bnav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Quick Sheet Modals inside #dlModal for Deck Switcher / Mode Picker */
+.lb-sheet-list{display:flex;flex-direction:column;gap:8px;max-height:58dvh;overflow-y:auto;padding-right:2px}
+.lb-deck-opt{
+ display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;text-align:left;
+ background:rgba(15,23,42,.88);border:1.5px solid rgba(148,163,184,.24);color:#f8fafc;width:100%;
+}
+.lb-deck-opt.on{border-color:#f5c542;background:rgba(245,197,66,.12)}
+.lb-deck-opt .opt-th{
+ width:34px;height:48px;border-radius:5px;overflow:hidden;flex:0 0 auto;
+ background:#0b1120;border:1px solid rgba(255,255,255,.2);
+ display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.lb-deck-opt .opt-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-deck-opt .opt-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lb-deck-opt .opt-tx b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-deck-opt .opt-tx small{font-size:11px;color:#94a3b8}
+.lb-mode-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lb-mode-opt{
+ display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+ padding:11px 12px;border-radius:10px;text-align:left;
+ background:rgba(15,23,42,.9);border:1.5px solid rgba(148,163,184,.24);color:#f8fafc;
+}
+.lb-mode-opt.on{border-color:#f5c542;background:rgba(245,197,66,.14)}
+.lb-mode-opt b{font-size:13.5px;color:#fff}
+.lb-mode-opt small{font-size:11px;color:#94a3b8}
+
+@media(min-width:780px){
+ .lb-bnav{
+  width:min(680px,100%);margin:0 auto;border-radius:14px 14px 0 0;
+  border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(255,255,255,.12);
+ }
+}
+@media(max-height:660px){
+ .lb-rail{gap:6px}
+ .lb-rail-ic{width:40px;height:40px;border-radius:10px}
+ .lb-rail-ic svg{width:19px;height:19px}
+ .lb-mode-btn,.lb-battle-btn{min-height:50px}
+ .lb-dock,.lb-dock-inner{gap:7px}
 }
 
 /* =====================  v92: MOBILE TOPBAR ZERO-CUTOFF + HUD SPACING + COMPACT REMINDERS  ===================== */
@@ -3813,61 +4067,135 @@ input:focus,select:focus{
 <div class="lb-ytwrap off" id="lbYtWrap"><div id="lbYtSlot"></div></div>
 <div id="lobby" hidden>
  <div class="lb-cray"></div>
- <div class="lb-hero-bg" id="lbHeroBg" aria-hidden="true"></div>
- <div class="lb-vignette"></div>
- <div class="lb-fg">
-  <div class="lb-top">
-   <div class="lb-logo"><h1><b>V</b>ANGUARD D-LAB</h1><small>OVERDRESS · WILL+DRESS · DIVINEZ</small></div>
-   <div class="lb-ytbar">
-    <span class="opname" id="lbOpName">กำลังเตรียม OP…</span>
-    <button id="lbYtMute" title="เปิด/ปิดเสียงเพลง OP">🔇 เสียง</button>
-    <button id="lbYtNext" title="สุ่มเปลี่ยน OP ภาค D">⏭️ สุ่ม OP</button>
-    <button id="lbYtTog" title="สลับพื้นหลัง OP / ดาวเครย์">🎬 OP: เปิด</button>
-    <button id="lbUpdateBtn" title="เช็กและโหลดอัปเดตเวอร์ชันล่าสุด (แก้แคชค้างบนมือถือ)">🔄 อัปเดต</button>
-   </div>
-  </div>
-  <div class="lb-main">
-   <div class="lb-left">
-    <div class="lb-menu">
-     <button class="lb-btn primary" id="lbPlay">
-      <span class="lb-ico">⚔️</span>
-      <span class="lb-txt"><b>STAND UP! (เริ่มดวล)</b><small>สู้บอต · บอสอนิเมะ · เล่น 2 คน · ออนไลน์</small></span>
-     </button>
-     <button class="lb-btn" id="lbDeckBtn">
-      <span class="lb-ico">🃏</span>
-      <span class="lb-txt"><b>DECK LAB (จัดเด็ค)</b><small>คลังการ์ดแบบรูปภาพเต็มใบ ครบถึง D-BT13</small></span>
-     </button>
-     <button class="lb-btn" id="lbTestBtn">
-      <span class="lb-ico">🎴</span>
-      <span class="lb-txt"><b>HAND TESTER (เทสต์มือ)</b><small>สุ่มจั่วมือ 5 ใบ + ทดลองมัลลิแกนก่อนดวลจริง</small></span>
-     </button>
-    </div>
-    <div class="lb-quick">
-     <button id="lbBossBtn" title="เข้าโหมดท้าดวลบอสอนิเมะทันที">👑 ท้าดวลบอส</button>
-     <button id="lbVoiceBtn" title="ตั้งค่าเสียงพากย์ญี่ปุ่น / อัดเสียง">🎙️ เสียงพากย์</button>
-    </div>
-    <div class="lb-deck">
-     <label for="lbDeckSel">เด็คที่ใช้งานอยู่ปัจจุบัน</label>
-     <div class="lb-deck-row"><div class="lb-deck-thumb" id="lbDeckThumb"></div><select id="lbDeckSel" aria-label="เลือกเด็คหน้าแรก"></select></div>
-     <div class="lb-dstats" id="lbStats"></div>
-    </div>
-   </div>
-   <div class="lb-right">
-    <div class="lb-ace-stage">
-     <svg class="lb-rune" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="10 6"/>
-      <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
-      <polygon points="100,14 174,143 26,143" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/>
-      <polygon points="100,186 26,57 174,57" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/>
-      <circle cx="100" cy="100" r="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/>
-     </svg>
-     <div class="lb-ace-card" id="lbCover">กำลังโหลด…</div>
-    </div>
-    <div class="lb-ace-bar"><b id="lbAceName">—</b><button id="lbRandAce" title="สุ่มการ์ดเอซโชว์">🎲 สุ่มตัวโชว์</button></div>
-   </div>
-  </div>
-  <div class="lb-foot"><span id="lbCardStat"></span><span id="lbImgStat"></span></div>
+ <div class="lb-stage" id="lbStage">
+  <div class="lb-hero-amb" id="lbHeroAmb" aria-hidden="true"></div>
+  <svg class="lb-halo" viewBox="0 0 200 200" aria-hidden="true">
+   <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 6"/>
+   <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="1" opacity=".65"/>
+   <polygon points="100,16 172,142 28,142" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+   <polygon points="100,184 28,58 172,58" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+  </svg>
+  <div class="lb-hero-frame" id="lbCover" title="แตะเพื่อดูรายละเอียดการ์ดเอซ"></div>
  </div>
+ <div class="lb-scrim" aria-hidden="true"></div>
+ <div class="lb-fg">
+  <div class="lb-hud-top">
+   <div class="lb-prof-wrap">
+    <button type="button" class="lb-prof" id="lbProfBtn" title="แตะเพื่อเปลี่ยนชื่อผู้เล่น">
+     <span class="lb-av" id="lbAv">F</span>
+     <span class="lb-pmeta">
+      <span class="lb-pname" id="lbPname">Fighter</span>
+      <span class="lb-psub" id="lbPsub">VANGUARD D-LAB · <b>v97</b></span>
+     </span>
+    </button>
+    <div class="lb-status-pill" id="lbStatusPill" title="แตะเพื่อเปิดคลังการ์ด">
+     <div class="lb-st-row"><span id="lbCardStat">ฐานข้อมูลการ์ด</span><b id="lbDeckCnt">50 / 50</b></div>
+     <div class="lb-st-bar"><div class="lb-st-fill" id="lbDeckFill"></div></div>
+    </div>
+   </div>
+   <div class="lb-top-acts">
+    <div class="lb-top-btns">
+     <button type="button" class="lb-sqbtn" id="lbYtTog" title="เปิด/ปิดวิดีโอ OP อนิเมะเป็นพื้นหลัง">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+     </button>
+     <button type="button" class="lb-sqbtn" id="lbUpdateBtn" title="เช็กและโหลดอัปเดตเวอร์ชันล่าสุด">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+     </button>
+    </div>
+    <div class="lb-op-mini" id="lbOpMini" hidden>
+     <span class="opname" id="lbOpName">OP</span>
+     <button type="button" id="lbYtMute" title="เปิด/ปิดเสียง OP">🔇</button>
+     <button type="button" id="lbYtNext" title="เปลี่ยนเพลง OP">⏭</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="lb-mid">
+   <div class="lb-rail">
+    <button type="button" class="lb-rail-btn" id="lbBossBtn" title="ท้าดวลบอสอนิเมะ Normal / Hard">
+     <span class="lb-rail-ic">
+      <span class="lb-rail-dot"></span>
+      <svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/></svg>
+     </span>
+     <span class="lb-rail-lbl">ท้าบอส</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbOnlineBtn" title="สร้างหรือเข้าห้องดวลออนไลน์ 2P">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+     </span>
+     <span class="lb-rail-lbl">ออนไลน์</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbTestBtn" title="สุ่มจั่วมือ 5 ใบ + ลองมัลลิแกน">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><rect x="7" y="3" width="11" height="15" rx="2"/><path d="M5 7v11a2 2 0 0 0 2 2h8"/></svg>
+     </span>
+     <span class="lb-rail-lbl">เทสต์มือ</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbVoiceBtn" title="ตั้งค่าเสียงพากย์ญี่ปุ่น / อัดเสียง">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+     </span>
+     <span class="lb-rail-lbl">เสียงพากย์</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbSkinBtn" title="อัปโหลด Playmat & ลายหลังการ์ด">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+     </span>
+     <span class="lb-rail-lbl">สกินสนาม</span>
+    </button>
+   </div>
+  </div>
+
+  <div class="lb-dock">
+   <div class="lb-dock-inner">
+    <div class="lb-ace-strip">
+     <div class="lb-ace-meta">
+      <span class="lb-ace-kicker" id="lbAceNat">ACE UNIT</span>
+      <span class="lb-ace-deck" id="lbDeckTitle">—</span>
+      <span class="lb-ace-sub" id="lbAceName">—</span>
+     </div>
+     <button type="button" class="lb-switch-btn" id="lbSwitchDeck">เปลี่ยนเด็ค ⇄</button>
+    </div>
+    <div class="lb-cta-row">
+     <button type="button" class="lb-mode-btn" id="lbModeBtn" title="เปลี่ยนโหมดการเล่น">
+      <b id="lbModeShort">VS บอต</b>
+      <small>โหมด</small>
+     </button>
+     <button type="button" class="lb-battle-btn" id="lbPlay">
+      <b>BATTLE START</b>
+      <small id="lbPlaySub">สู้บอต AI</small>
+     </button>
+    </div>
+   </div>
+   <nav class="lb-bnav" aria-label="เมนูหลัก">
+    <button type="button" id="lbDeckBtn">
+     <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+     <span>จัดเด็ค</span>
+    </button>
+    <button type="button" id="lbCardsBtn">
+     <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>
+     <span>คลังการ์ด</span>
+    </button>
+    <button type="button" id="lbRandAce">
+     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+     <span>สุ่มตัวโชว์</span>
+    </button>
+    <button type="button" id="lbThemeBtn">
+     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.3 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.1A3.5 3.5 0 0 0 21 10.5C21 6.4 17 3 12 3z"/></svg>
+     <span>ธีมสนาม</span>
+    </button>
+    <button type="button" id="lbNavSkin">
+     <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
+     <span>ปรับแต่ง</span>
+    </button>
+    <button type="button" id="lbNavProf">
+     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+     <span>โปรไฟล์</span>
+    </button>
+   </nav>
+  </div>
+ </div>
+ <select id="lbDeckSel" hidden aria-hidden="true"></select>
 </div>
 <div id="app" data-v="cards">
  <header>
@@ -4403,22 +4731,33 @@ const YT_FADE=(()=>{
  return{send,listen,ramp,fadeOutAndRemove,fadeOutAll,mount,setMuted};
 })();
 
-let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn",true),lbOpMuted=true,lbRandNo=null;
+let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn2",false),lbOpMuted=true,lbRandNo=null,lbMode=lsGet("vg.lbMode","bot");
+const LB_MODES=[
+ {k:"bot",short:"VS บอต",name:"สู้บอต AI",sub:"Smart AI ภาค D"},
+ {k:"boss",short:"ท้าบอส",name:"ท้าดวลบอสอนิเมะ",sub:"Normal / Hard Challenge"},
+ {k:"dummy",short:"ซ้อมมือ",name:"ซ้อมคอมโบ (เป้านิ่ง)",sub:"ฝึกจัดบอร์ด-รันคอมโบ"},
+ {k:"online_host",short:"สร้างห้อง",name:"สร้างห้องออนไลน์",sub:"ส่งรหัส 4 หลักให้เพื่อน"},
+ {k:"online_guest",short:"เข้าห้อง",name:"เข้าห้องออนไลน์",sub:"กรอกรหัสห้องจากเพื่อน"},
+ {k:"hotseat",short:"เล่น 2P",name:"เล่น 2 คน (จอเดียว)",sub:"คุมเองทั้ง 2 ฝั่ง"}
+];
+function lbModeInfo(){return LB_MODES.find(x=>x.k===lbMode)||LB_MODES[0]}
 function stopLobbyOP(fadeMs=550){
- const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),lb=$("#lobby");
+ const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),lb=$("#lobby"),mini=$("#lbOpMini");
  if(slot)YT_FADE.fadeOutAll(slot,fadeMs);
  if(wrap){wrap.classList.add("off");wrap.classList.remove("audio-only")}
  if(lb)lb.classList.remove("op-on");
+ if(mini)mini.hidden=true;
 }
 function loadLobbyOP(forceNext=false,reloadMute=false){
- const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),nm=$("#lbOpName"),bt=$("#lbYtTog"),bm=$("#lbYtMute");
+ const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),nm=$("#lbOpName"),bt=$("#lbYtTog"),bm=$("#lbYtMute"),mini=$("#lbOpMini");
  if(!slot||!wrap)return;
- if(bt)bt.textContent=lbOpOn?"🎬 OP: เปิด":"🪐 ดาวเครย์";
- if(bm)bm.textContent=lbOpMuted?"🔇 เสียง":"🔊 เสียง";
- if(!lbOpOn){stopLobbyOP(500);if(nm)nm.textContent="พื้นหลัง: ดาวเครย์";return}
+ if(bt)bt.classList.toggle("on",!!lbOpOn);
+ if(bm)bm.textContent=lbOpMuted?"🔇":"🔊";
+ if(!lbOpOn){stopLobbyOP(400);return}
  if($("#lobby").hidden){wrap.classList.add("audio-only");$("#lobby").classList.remove("op-on");return}
  wrap.classList.remove("audio-only");
  $("#lobby").classList.add("op-on");
+ if(mini)mini.hidden=false;
  const liveIfr=[...slot.querySelectorAll("iframe")].find(x=>!x._dying);
  if(lbOpIdx<0||forceNext){
   let n=Math.random()*D_OPS.length|0;
@@ -4436,9 +4775,17 @@ function loadLobbyOP(forceNext=false,reloadMute=false){
  YT_FADE.mount(slot,op.id,{muted:lbOpMuted,title:op.title,fadeOutMs:650,fadeInMs:900,visual:true});
 }
 function pickRandomAce(){
- const pool=CARDS.filter(c=>IMG[c.no]&&(c.rarity==="RRR"||c.rarity==="ORR"||c.rarity==="10thRRR"||(c.grade||0)>=3));
- const arr=pool.length?pool:CARDS;
- return arr.length?arr[Math.random()*arr.length|0]:null;
+ const pool=CARDS.filter(c=>IMG[c.no]&&c.type==="Normal Unit"&&(c.rarity==="RRR"||c.rarity==="ORR"||c.rarity==="10thRRR"||(c.grade||0)>=3));
+ const arr=pool.length?pool:CARDS.filter(c=>c.type==="Normal Unit"&&(c.grade||0)>=3);
+ return arr.length?arr[Math.random()*arr.length|0]:(CARDS[0]||null);
+}
+function deckLeadCard(dk){
+ if(!dk)return null;
+ if(dk.ace&&BY[dk.ace])return BY[dk.ace];
+ const rKeys=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
+ if(rKeys.length)return rKeys[0];
+ const mKeys=Object.keys(dk.main||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
+ return mKeys[0]||null;
 }
 function renderLobby(){
  const lb=$("#lobby");if(!lb)return;
@@ -4446,41 +4793,141 @@ function renderLobby(){
  const sel=$("#lbDeckSel");
  if(sel)sel.innerHTML=S.decks.map((d,i)=>`<option value="${i}" ${i===S.cur?"selected":""}>${esc(d.name)}</option>`).join("");
  const pickCover=()=>{
-  if(lbRandNo&&BY[lbRandNo])return BY[lbRandNo];
-  const rKeys=Object.keys(dk.ride).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
-  if(rKeys.length)return rKeys[0];
-  const mKeys=Object.keys(dk.main).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
-  if(mKeys.length)return mKeys[0];
+  if(lbRandNo&&BY[lbRandNo]){
+   if(IMG[lbRandNo]||!CARDS.some(c=>IMG[c.no]))return BY[lbRandNo];
+  }
+  const lead=deckLeadCard(dk);
+  if(lead)return lead;
   const rnd=pickRandomAce();if(rnd)lbRandNo=rnd.no;return rnd;
  };
- const cov=pickCover(),cel=$("#lbCover"),anm=$("#lbAceName");
+ const cov=pickCover(),cel=$("#lbCover"),amb=$("#lbHeroAmb");
  if(cov&&cov.nation)lb.dataset.nat=cov.nation;else delete lb.dataset.nat;
- const hbg=$("#lbHeroBg");
- if(hbg){hbg.style.backgroundImage=(cov&&IMG[cov.no])?`url("${IMG[cov.no]}")`:"none"}
+ if(amb){amb.style.backgroundImage=(cov&&IMG[cov.no])?`url("${IMG[cov.no]}")`:"none"}
  if(cel){
-  if(cov&&IMG[cov.no]){cel.innerHTML=`<img src="${IMG[cov.no]}" alt="${esc(cov.name)}">`;cel.dataset.zoom=cov.no}
-  else if(cov){cel.innerHTML=`<span>${esc(cov.name)}</span>`;cel.dataset.zoom=cov.no}
-  else{cel.innerHTML="<span>ยังไม่มีการ์ด</span>";delete cel.dataset.zoom}
+  if(cov&&IMG[cov.no]){
+   const curImg=cel.querySelector("img");
+   if(!curImg||curImg.dataset.no!==cov.no){
+    cel.innerHTML=`<img class="lb-hero-img" data-no="${esc(cov.no)}" src="${IMG[cov.no]}" alt="${esc(cov.name)}">`;
+   }
+   cel.dataset.zoom=cov.no;
+  }else if(cov){
+   cel.innerHTML=`<div class="lb-hero-empty"><span>${esc(cov.name)}</span><small style="opacity:.7">กำลังโหลดภาพการ์ด…</small></div>`;
+   cel.dataset.zoom=cov.no;
+  }else{
+   cel.innerHTML=`<div class="lb-hero-empty"><span>VANGUARD D-LAB</span></div>`;
+   delete cel.dataset.zoom;
+  }
  }
- if(anm)anm.textContent=cov?cov.name:"—";
- const anat=$("#lbAceNat"),astat=$("#lbAceStat"),azoom=$("#lbZoomAce");
- if(anat)anat.textContent=(cov&&cov.nation)?cov.nation:"VANGUARD ACE";
- if(astat)astat.textContent=cov?[cov.grade!=null?`G${cov.grade}`:"",cov.power?`${cov.power.toLocaleString()}`:""].filter(Boolean).join(" · "):"";
- if(azoom){if(cov){azoom.dataset.zoom=cov.no;azoom.hidden=false}else{delete azoom.dataset.zoom;azoom.hidden=true}}
- const deckCov=(()=>{const rk=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));if(rk.length)return rk[0];const mk=Object.keys(dk.main||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));return mk[0]||cov})();
- const dth=$("#lbDeckThumb");
- if(dth){
-  if(deckCov&&IMG[deckCov.no]){dth.innerHTML=`<img src="${IMG[deckCov.no]}" alt="">`;dth.dataset.zoom=deckCov.no}
-  else{dth.innerHTML="🃏";delete dth.dataset.zoom}
- }
- const ver=$("#lbVer");if(ver&&typeof APP_VER!=="undefined")ver.textContent=APP_VER;
+ // Top-left Profile (No fake rank)
+ const nick=String(lsGet("vg.nick","Fighter")||"Fighter").trim()||"Fighter";
+ const av=$("#lbAv"),pn=$("#lbPname"),ps=$("#lbPsub");
+ if(av)av.textContent=nick[0].toUpperCase();
+ if(pn)pn.textContent=nick;
+ const allW=S.decks.reduce((a,d)=>a+((d.stats&&d.stats.w)||0),0);
+ const allL=S.decks.reduce((a,d)=>a+((d.stats&&d.stats.l)||0),0);
+ const verTxt=typeof APP_VER!=="undefined"?APP_VER:"";
+ if(ps)ps.innerHTML=allW+allL>0?`สถิติรวม <b>${allW}W - ${allL}L</b> · ${esc(verTxt)}`:`VANGUARD D-LAB · <b>${esc(verTxt)}</b>`;
+
+ // Deck / Card Readiness Bar
  const nm=total("main"),nr=total("ride"),tot=nm+nr;
- const st=$("#lbStats");
- const dSt=dk.stats||{w:0,l:0},dTot=dSt.w+dSt.l;
- if(st)st.innerHTML=`<span class="chip ${tot===50?"ok":"warn"}">รวม ${tot}/50</span><span class="chip ${nr>=4?"ok":"warn"}">ไรด์ ${nr}</span><span class="chip">${deckCov&&deckCov.nation?esc(deckCov.nation):"สุ่มการ์ดเอซ"}</span>${dTot?`<span class="chip ${dSt.w>=dSt.l?"ok":"warn"}">🏆 ${dSt.w}W-${dSt.l}L</span>`:""}`;
- const cs=$("#lbCardStat"),is=$("#lbImgStat");
- if(cs)cs.textContent=CARDS.length?`ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบ (ครบถึง D-BT13) · ${APP_VER}`:APP_VER;
- if(is){const n=Object.keys(imgBlobs).length;is.textContent=n?`รูปการ์ดพร้อมใช้ ${n.toLocaleString()} ใบ`:"กำลังโหลดรูปการ์ด…"}
+ const cs=$("#lbCardStat"),dc=$("#lbDeckCnt"),df=$("#lbDeckFill");
+ if(cs)cs.textContent=CARDS.length?`การ์ด ${CARDS.length.toLocaleString()} ใบ`:"กำลังโหลดการ์ด";
+ if(dc){dc.textContent=`เด็ค ${tot} / 50`;dc.style.color=tot===50?"#34d399":"#fde047"}
+ if(df)df.style.width=Math.min(100,Math.round(tot/50*100))+"%";
+
+ // Bottom Ace Strip + Mode + BATTLE START
+ const anat=$("#lbAceNat"),dtitle=$("#lbDeckTitle"),anm=$("#lbAceName");
+ const deckCov=deckLeadCard(dk)||cov;
+ const natTxt=(deckCov&&deckCov.nation)?deckCov.nation:"D-SERIES";
+ if(anat)anat.textContent=`ACE UNIT · ${natTxt}`;
+ if(dtitle)dtitle.textContent=dk.name||"เด็คของฉัน";
+ if(anm){
+  const dSt=dk.stats||{w:0,l:0};
+  const parts=[cov?cov.name:"—",`รวม ${tot}/50`,nr?`ไรด์ ${nr}`:null,(dSt.w+dSt.l)?`${dSt.w}W-${dSt.l}L`:null].filter(Boolean);
+  anm.textContent=parts.join(" · ");
+ }
+ const mi=lbModeInfo();
+ const ms=$("#lbModeShort"),psub=$("#lbPlaySub");
+ if(ms)ms.textContent=mi.short;
+ if(psub)psub.textContent=`${mi.name} · ${dk.name||"เด็คของฉัน"}`;
+}
+function openLobbyDeckSheet(){
+ const m=$("#dlModal");if(!m)return;
+ const cntOf=d=>Object.values(d.main||{}).reduce((a,b)=>a+b,0)+Object.keys(d.ride||{}).length;
+ m.hidden=false;
+ m.innerHTML=`<div class="mbox">
+  <h3>เปลี่ยนเด็คที่ใช้งาน</h3>
+  <div class="lb-sheet-list">${S.decks.map((d,i)=>{
+   const lead=deckLeadCard(d),tot=cntOf(d),st=d.stats||{w:0,l:0};
+   return `<button type="button" class="lb-deck-opt ${i===S.cur?"on":""}" data-pick="${i}">
+    <span class="opt-th">${lead&&IMG[lead.no]?`<img src="${IMG[lead.no]}" alt="">`:"🃏"}</span>
+    <span class="opt-tx"><b>${esc(d.name)}</b><small>${tot}/50 ใบ${lead&&lead.nation?" · "+esc(lead.nation):""}${(st.w+st.l)?` · ${st.w}W-${st.l}L`:""}</small></span>
+    ${i===S.cur?'<span class="chip ok">ใช้อยู่</span>':""}
+   </button>`;
+  }).join("")}</div>
+  <div class="mbtn">
+   <button type="button" data-act="preset">📦 โหลดเด็คสำเร็จรูป</button>
+   <button type="button" data-act="edit">🛠️ ไปหน้าจัดเด็ค</button>
+   <button type="button" data-act="close" class="big">ปิด</button>
+  </div>
+ </div>`;
+ m.onclick=e=>{
+  if(e.target===m){m.hidden=true;m.innerHTML="";return}
+  const pb=e.target.closest("[data-pick]");
+  if(pb){S.cur=+pb.dataset.pick;lbRandNo=null;save();renderDeck();updateCounts();renderLobby();m.hidden=true;m.innerHTML="";return}
+  const ab=e.target.closest("[data-act]");if(!ab)return;
+  if(ab.dataset.act==="close"){m.hidden=true;m.innerHTML=""}
+  else if(ab.dataset.act==="edit"){m.hidden=true;m.innerHTML="";closeLobby(false);$("#app").dataset.v="deck";document.querySelectorAll("#bnav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v==="deck"))}
+  else if(ab.dataset.act==="preset"){
+   const cnt={};CARDS.forEach(c=>cnt[c.set]=(cnt[c.set]||0)+1);
+   const sets=Object.keys(cnt).filter(k=>/^D-(SD|LTD|TD|SS)\d+$/.test(k)&&cnt[k]<=20).sort();
+   m.innerHTML=`<div class="mbox"><h3>โหลดเด็คสำเร็จรูป (Starter / Trial)</h3><div class="lb-sheet-list">${sets.map(k=>`<button type="button" class="lb-deck-opt" data-pset="${esc(k)}"><span class="opt-tx"><b>${esc(PNAME[k]||k)}</b><small>${esc(k)}</small></span></button>`).join("")}</div><div class="mbtn"><button type="button" data-act="close" class="big">ปิด</button></div></div>`;
+   m.onclick=ev=>{
+    if(ev.target===m||ev.target.closest("[data-act=close]")){m.hidden=true;m.innerHTML="";return}
+    const psb=ev.target.closest("[data-pset]");
+    if(psb){loadPreset(psb.dataset.pset);lbRandNo=null;renderLobby();m.hidden=true;m.innerHTML=""}
+   };
+  }
+ };
+}
+function openLobbyModeSheet(){
+ const m=$("#dlModal");if(!m)return;
+ m.hidden=false;
+ m.innerHTML=`<div class="mbox">
+  <h3>เลือกโหมดการเล่น</h3>
+  <div class="lb-mode-list">${LB_MODES.map(x=>`<button type="button" class="lb-mode-opt ${x.k===lbMode?"on":""}" data-mk="${x.k}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></button>`).join("")}</div>
+  <div class="mbtn"><button type="button" data-act="close" class="big">ปิด</button></div>
+ </div>`;
+ m.onclick=e=>{
+  if(e.target===m||e.target.closest("[data-act=close]")){m.hidden=true;m.innerHTML="";return}
+  const b=e.target.closest("[data-mk]");
+  if(b){lbMode=b.dataset.mk;lsSet("vg.lbMode",lbMode);renderLobby();m.hidden=true;m.innerHTML=""}
+ };
+}
+function openLobbyProfile(){
+ const m=$("#dlModal");if(!m)return;
+ const nick=String(lsGet("vg.nick","Fighter")||"Fighter");
+ const allW=S.decks.reduce((a,d)=>a+((d.stats&&d.stats.w)||0),0);
+ const allL=S.decks.reduce((a,d)=>a+((d.stats&&d.stats.l)||0),0);
+ m.hidden=false;
+ m.innerHTML=`<div class="mbox">
+  <h3>โปรไฟล์ผู้เล่น</h3>
+  <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#cbd5e1">ชื่อผู้เล่น (แสดงในหน้าหลัก & ห้องออนไลน์)
+   <input id="lbNickIn" value="${esc(nick)}" maxlength="24" style="padding:9px 11px;border-radius:8px;background:#0b1120;border:1px solid #334155;color:#fff;font-size:14px">
+  </label>
+  <p class="note">สถิติรวมทุกเด็ค: <b>${allW} ชนะ / ${allL} แพ้</b> · จำนวนเด็คที่บันทึกไว้: <b>${S.decks.length}</b> · เวอร์ชัน <b>${esc(typeof APP_VER!=="undefined"?APP_VER:"")}</b></p>
+  <div class="mbtn">
+   <button type="button" data-act="close">ยกเลิก</button>
+   <button type="button" data-act="save" class="big">บันทึกชื่อ</button>
+  </div>
+ </div>`;
+ m.onclick=e=>{
+  if(e.target===m||e.target.closest("[data-act=close]")){m.hidden=true;m.innerHTML="";return}
+  if(e.target.closest("[data-act=save]")){
+   const v=($("#lbNickIn").value||"").trim()||"Fighter";
+   lsSet("vg.nick",v);renderLobby();m.hidden=true;m.innerHTML="";flash("บันทึกชื่อผู้เล่นแล้ว: "+v);
+  }
+ };
 }
 function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();loadLobbyOP(false)}
 function closeLobby(stopAudio=false){const lb=$("#lobby");if(lb)lb.hidden=true;const wrap=$("#lbYtWrap");if(stopAudio)stopLobbyOP();else if(wrap)wrap.classList.add("audio-only")}
@@ -4585,16 +5032,27 @@ $("#deckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCount
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
 $("#viewTog").onclick=()=>{gridView=gridView==="img"?"text":"img";lsSet("vg.gridView",gridView);paintGrid()};
 $("#homeBtn").onclick=openLobby;
-$("#lbDeckBtn").onclick=()=>closeLobby(false);
-$("#lbPlay").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("bot")};
+const openLabView=v=>{closeLobby(false);$("#app").dataset.v=v;document.querySelectorAll("#bnav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v))};
+$("#lbDeckBtn").onclick=()=>openLabView("deck");
+if($("#lbCardsBtn"))$("#lbCardsBtn").onclick=()=>openLabView("cards");
+if($("#lbStatusPill"))$("#lbStatusPill").onclick=()=>openLabView("cards");
+$("#lbPlay").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay(lbMode)};
 $("#lbBossBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("boss")};
+if($("#lbOnlineBtn"))$("#lbOnlineBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("online_host")};
 $("#lbVoiceBtn").onclick=()=>{if(typeof VOICE!=="undefined")VOICE.open()};
 $("#lbTestBtn").onclick=()=>{$("#testHandBtn").click()};
+if($("#lbSkinBtn"))$("#lbSkinBtn").onclick=()=>openSkinMenu();
+if($("#lbNavSkin"))$("#lbNavSkin").onclick=()=>openSkinMenu();
+if($("#lbSwitchDeck"))$("#lbSwitchDeck").onclick=openLobbyDeckSheet;
+if($("#lbModeBtn"))$("#lbModeBtn").onclick=openLobbyModeSheet;
+if($("#lbProfBtn"))$("#lbProfBtn").onclick=openLobbyProfile;
+if($("#lbNavProf"))$("#lbNavProf").onclick=openLobbyProfile;
+if($("#lbThemeBtn"))$("#lbThemeBtn").onclick=()=>{const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);flash("🎨 ธีมสนาม: "+MAT_THEMES[idx][1])};
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;lbRandNo=null;save();renderDeck();updateCounts();renderLobby()};
 $("#lbRandAce").onclick=()=>{const r=pickRandomAce();if(r){lbRandNo=r.no;renderLobby()}};
-$("#lbYtNext").onclick=()=>{lbOpOn=true;lsSet("vg.lbOpOn",true);loadLobbyOP(true)};
+$("#lbYtNext").onclick=()=>{lbOpOn=true;lsSet("vg.lbOpOn2",true);loadLobbyOP(true)};
 $("#lbYtMute").onclick=()=>{lbOpMuted=!lbOpMuted;loadLobbyOP(false,true)};
-$("#lbYtTog").onclick=()=>{lbOpOn=!lbOpOn;lsSet("vg.lbOpOn",lbOpOn);loadLobbyOP(false)};
+$("#lbYtTog").onclick=()=>{lbOpOn=!lbOpOn;lsSet("vg.lbOpOn2",lbOpOn);loadLobbyOP(false)};
 $("#deckName").oninput=e=>{D().name=e.target.value||"เด็ค";save();const o=$("#deckSel").selectedOptions[0];if(o)o.textContent=D().name};
 $("#newDeck").onclick=()=>{S.decks.push({name:"เด็คใหม่ "+(S.decks.length+1),main:{},ride:{},g:{},ace:null});S.cur=S.decks.length-1;save();renderDeck();updateCounts()};
 $("#dupDeck").onclick=()=>{const d=D();S.decks.push({name:d.name+" (สำเนา)",main:{...d.main},ride:{...d.ride},g:{...d.g},ace:d.ace});S.cur=S.decks.length-1;save();renderDeck();updateCounts();flash("คัดลอกเด็คแล้ว")};
@@ -13570,8 +14028,7 @@ async function saveSkin(key,file){
  }catch(e){console.error(e)}
 }
 function openSkinMenu(){
- if(!$("#pmodal").hidden)return;
- sheet(`<h3>🖼️ ปรับแต่งสนาม & หลังการ์ด (Playmat / Sleeve)</h3>
+ const html=`<h3>🖼️ ปรับแต่งสนาม & หลังการ์ด (Playmat / Sleeve)</h3>
   <p class="note">อัปโหลดรูปแผ่นรองเล่น (Playmat) หรือลายซองใส่การ์ด (Sleeve) ของคุณเอง รูปจะถูกย่อและเก็บไว้ในเครื่องอัตโนมัติ</p>
   <div class="mrow2">
    <button data-m="mat0" class="big">อัปโหลด Playmat ฝั่งคุณ</button>
@@ -13583,16 +14040,26 @@ function openSkinMenu(){
    <button data-m="clr:mat1">คืนค่า Playmat มาตรฐาน (อีกฝ่าย)</button>
    <button data-m="clr:sleeve">ล้างลายหลังการ์ด</button>
   </div>
-  <div class="mbtn"><button data-m="close">ปิด</button></div>`,async(k,b,done)=>{
+  <div class="mbtn"><button data-m="close">ปิด</button></div>`;
+ const handle=async(k,done)=>{
   if(k==="mat0"){done();$("#fMat0").click()}
   else if(k==="mat1"){done();$("#fMat1").click()}
   else if(k==="sleeve"){done();$("#fSleeve").click()}
   else if(k.startsWith("clr:")){
    const key=k.slice(4);
    try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").delete("skin:"+key);t.oncomplete=r;t.onerror=r})}catch(e){}
-   if(SKINS[key])URL.revokeObjectURL(SKINS[key]);SKINS[key]=null;applySkins();done();
+   if(SKINS[key])URL.revokeObjectURL(SKINS[key]);SKINS[key]=null;applySkins();done();flash("คืนค่าสกินเรียบร้อย");
   }
- });
+ };
+ if($("#play").hidden){
+  const m=$("#dlModal");if(!m)return;
+  const done=()=>{m.hidden=true;m.innerHTML=""};
+  m.hidden=false;m.innerHTML=`<div class="mbox">${html}</div>`;
+  m.onclick=e=>{if(e.target===m){done();return}const b=e.target.closest("[data-m]");if(!b)return;if(b.dataset.m==="close"){done();return}handle(b.dataset.m,done)};
+  return;
+ }
+ if(!$("#pmodal").hidden)return;
+ sheet(html,(k,b,done)=>handle(k,done));
 }
 let pbTimer=0;
 function showPhaseBanner(phaseLabel,sub,fromNet=false){
@@ -14009,7 +14476,7 @@ function buildSetup(initMode){
  if(initMode&&$("#stMode"))$("#stMode").value=initMode;
  $("#stModeGrid").onclick=e=>{const b=e.target.closest(".mode-btn");if(!b)return;$("#stMode").value=b.dataset.mode;syncModeUI()};
  $("#stMode").onchange=syncModeUI;syncBgmInput();syncModeUI();
- $("#stBack").onclick=()=>{netClose();$("#play").hidden=true};
+ $("#stBack").onclick=()=>{netClose();$("#play").hidden=true;openLobby()};
  $("#stGo").onclick=async()=>{
   const my=ds.find(d=>d.k===$("#stMy").value),op=ds.find(d=>d.k===$("#stOp").value);
   const clone=d=>({main:{...d.main},ride:{...(d.ride||{})},g:{...(d.g||{})}});
@@ -16547,7 +17014,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v96";
+const APP_VER="v97";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
