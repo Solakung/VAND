@@ -4144,7 +4144,9 @@ function norm(r){
  const m=r.card_no.match(/^(.+)\/(\d+)EN$/);
  const gr=num(r.grade);
  const isUnitType=r.type==="Normal Unit"||r.type==="Trigger Unit";
- return {no:r.card_no.replace(/EN$/,""),set:m?m[1]:"?",n:m?+m[2]:0,name:r.name||r.card_no,type:r.type||"?",
+ let cType=r.type||"?";
+ if(cType==="Normal Order"&&body.some(l=>/^\[(?:AUTO|ACT|CONT)\]\[?Order Zone\]?(?:\[[^\]]*\])?:/i.test(l)||/After a set order is played/i.test(l)))cType="Set Order";
+ return {no:r.card_no.replace(/EN$/,""),set:m?m[1]:"?",n:m?+m[2]:0,name:r.name||r.card_no,type:cType,
   nation:nul(r.nation),race:nul(r.race),grade:gr,power:num(r.power),crit:num(r.critical),shield:num(r.shield),rarity:r.rarity||"",
   trig,tpow:(()=>{for(const l of body.slice(0,3)){if(/^(Critical|Draw|Stand|Heal|Front|Over)\b/.test(l)){const m=l.match(/\+([\d,]+)/);if(m)return parseInt(m[1].replace(/,/g,""),10)}}return 0})(),
   boost:body.slice(0,2).some(l=>/^(?:Boost\b|ブースト)/.test(l))||(isUnitType&&gr!=null&&gr<=1),
@@ -4941,7 +4943,7 @@ const EVENTS=[
  [/^When you \[Soul-Charge\](?: by your card's ability)?$/i,()=>({t:["soulCharge"]})],
  [/^When your card is put into your soul by \[Soul-Charge\]$/i,()=>({t:["soulCharge"]})],
  [/^When your (other )?rear-guard is placed$/i,m=>({t:["rgPlaced"],other:!!m[1]})],
- [/^When your grade (\d) or greater vanguard is placed(?: during the ride phase)?$/i,m=>({t:["vgPlaced"],g:+m[1]})],
+ [/^When your grade (\d) or greater vanguard is placed( during the ride phase)?$/i,m=>({t:["vgPlaced"],g:+m[1],...(m[2]?{phase:"ride"}:{})})],
  [/^When your vanguard is placed$/i,()=>({t:["vgPlaced"],g:0})],
  [/^When this unit is put from \(RC\) into your soul (?:for|by) your vanguard's ability$/i,()=>({t:["rcToSoulByVg"]})],
  [/^When this unit in the \[(X?)overDress\] state attacks( a vanguard)?$/i,m=>({t:["attack"],od:m[1]?"x":"over",tgt:m[2]?"vg":null})],
@@ -5025,7 +5027,7 @@ const EVENTS=[
  [/^When this unit is placed on \(RC\) from drop during your turn$/i,()=>({t:["place_rc"],from:"drop",myTurn:true})],
  [/^when you persona ride$/i,()=>({t:["personaRide"]})],
  [/^When this card is put from hand or order zone into drop during your turn$/i,()=>({t:["discarded","orderDrop"],myTurn:true})],
- [/^When this card is put into the order zone or discarded from hand for the cost of your vanguard's ability$/i,()=>({t:["orderput","discarded"]})],
+ [/^When this card is put into the order zone or discarded from hand for the cost of your vanguard's ability$/i,()=>({t:["orderput","discarded"],discardByVg:true})],
  [/^When any player's unit is placed on \(RC\) from your order zone during any player's main phase$/i,()=>({t:["oppPrisonPlaced","rgPlaced"]})],
  [/^When your rear-guard is bound by this unit's effect$/i,()=>({t:["anyBound"]})],
  [/^When you \[Soul-Blast (\d+)\] or more at the same time for the cost of your card's ability$/i,m=>({t:["sbVgBatch"],n:+m[1]})],
@@ -5056,14 +5058,14 @@ const EVENTS=[
  [/^When this card is put into (?:your )?soul (?:by a card's ability during your turn|from deck)$/i,()=>({t:["rcToSoulTurn"]})],
  [/^When this unit is placed on \(RC\) from deck by your vanguard's ability$/i,()=>({t:["place_rc"],from:"deck",byAbility:true})],
  [/^When a set order you played from hand is put into the order zone$/i,()=>({t:["setOrderPut"]})],
- [/^When your vanguard with "([^"]+)" in its card name is placed during your ride phase$/i,m=>({t:["vgPlaced"],vgHas:m[1]})],
+ [/^When your vanguard with "([^"]+)" in its card name is placed during your ride phase$/i,m=>({t:["vgPlaced"],vgHas:m[1],phase:"ride"})],
  [/^When your opponent's rear-guard is retired by your card's ability during your main phase$/i,()=>({t:["oppRetire"],phase:"main"})],
  [/^When this unit boosts a vanguard with "([^"]+)" in its card name$/i,m=>({t:["boost"],boostedVg:true,boostedHas:m[1]})],
  [/^When this unit's attack or the attack it boosted hits a vanguard$/i,()=>({t:["hit","boosthit"],tgt:"vg"})],
  [/^When this unit's attack hits a grade (\d) or greater vanguard$/i,m=>({t:["hit"],tgt:"vg",tgtGrade:+m[1]})],
  [/^When this unit boosts "([^"]+)"$/i,m=>({t:["boost"],boostedHas:m[1]})],
  [/^When this card is placed on \(RC\) other than by a unit card's ability$/i,()=>({t:["place_rc"]})],
- [/^When this unit is placed by riding from a grade (\d) with "([^"]+)" in its card name(?: during the ride phase)?$/i,m=>({t:["place_vc"],rodeFromG:+m[1],rodeFromHas:m[2]})],
+ [/^When this unit is placed by riding from a grade (\d) with "([^"]+)" in its card name( during the ride phase)?$/i,m=>({t:["place_vc"],rodeFromG:+m[1],rodeFromHas:m[2],...(m[3]?{phase:"ride"}:{})})],
  [/^When this card is discarded from deck or hand during your turn$/i,()=>({t:["discarded"]})],
  [/^When this unit attacks while boosted by "([^"]+)"$/i,()=>({t:["attack"]})],
  [/^When this unit is put from \(RC\) or hand into soul by your vanguard's ability$/i,()=>({t:["rcToSoulByVg"]})],
@@ -5169,7 +5171,8 @@ const CONDS=[
  [/^if it has (\w+) or more cards$/i,m=>({t:"oppDropGE",n:numOf(m[1])})],
  [/^if (\w+) or more are imprisoned$/i,m=>({t:"prisonGE",n:numOf(m[1])})],
  [/^if you played an order card this turn$/i,()=>({t:"orderPlayed"})],
- [/^if (?:you drew|it was imprisoned|you returned (?:\w+) or more cards|you returned (?:\w+) cards|it was put by your vanguard's ability)$/i,()=>({t:"didPrev"})],
+ [/^if it was put by your vanguard's ability$/i,()=>({t:"putByVgAbility"})],
+ [/^if (?:you drew|it was imprisoned|you returned (?:\w+) or more cards|you returned (?:\w+) cards)$/i,()=>({t:"didPrev"})],
  [/^if it (?:is|was) the (first|second|third|fourth|fifth) battle of this turn$/i,m=>({t:"battleEQ",n:{first:1,second:2,third:3,fourth:4,fifth:5}[m[1].toLowerCase()]})],
  [/^if the total number of attacks this turn is (\w+) or more$/i,m=>({t:"battleGE",n:numOf(m[1])})],
  [/^if your damage zone has a face up card$/i,()=>({t:"dmgUpGE",n:1})],
@@ -6372,6 +6375,7 @@ function parseAbility(line){
   if(!st){r.manualRest=cl.slice(i).join(", ");break}
   started=true;
   if(st.t==="buff"&&!st.dur&&pendDur){st.dur=pendDur}
+  if(st.t==="noIntercept"&&pendDur){st.dur=pendDur}
   if(st.t==="grant")st.text=r.grants[st.g];
   if(st.t==="fullBlastTiers"){r.usedBullets=true}
   if(st.t==="tiers"||st.t==="tiersDriveTrig"||st.t==="byCircle"||st.t==="oneOf"||st.t==="allOf"){
@@ -6523,7 +6527,7 @@ const actSide=()=>G?(isOnline()?mySide():(G.cfg.bots[G.turn]?0:G.turn)):0;
 function log(t){if(!t||!G)return;G.log.push(t);if(G.log.length>500)G.log.shift();const el=$("#plogList");if(el&&!$("#plog").hidden){el.innerHTML=G.log.slice(-100).map(x=>`<div>${esc(x)}</div>`).join("");el.scrollTop=1e9}}
 
 function mkPlayer(deck){
- const P={deck:shuf(expand(deck.main)),ride:expand(deck.ride),gz:expand(deck.g),hand:[],drop:[],soul:[],damage:[],order:[],removed:[],exile:[],guard:[],attached:[],scouted:[],ordersPlayed:0,persona:false,personaCount:0,personaRode:false,states:{},mk:{},battles:0,jail:[],arms:[],operated:false,extraArms:false,heart:[],alch:false,regalisUsed:false,vg3:false,oppRet:0,myRet:0,scTurn:0,ccTurn:0,boostCountTurn:0,botDeckTurn:false,rodeThisTurn:false,rodeFromG3:false,rodeG3ThisTurn:false,rodeByEffTurn:false,vgHitTurn:false,vgAttackedTurn:false,vgHitByOppTurn:false,blasterRetCost:0,rgDrive:false,fightVgPow:0,fightVgCrit:0,crest:null,nullTrigIcons:false,shieldMinusTrigIcons:false,noBlitzTurn:false,atkBackRow:false,moveSameRow:false,actCBRed:0,attachedThisTurn:false,cantRide:false,fromSoulCountTurn:0,rcToSoulCountTurn:0,vermilionMulti:false,bindOnHit:false,noRgFrontPow:0,
+ const P={deck:shuf(expand(deck.main)),ride:expand(deck.ride),gz:expand(deck.g),hand:[],drop:[],soul:[],damage:[],order:[],removed:[],exile:[],guard:[],attached:[],scouted:[],ordersPlayed:0,persona:false,personaCount:0,personaRode:false,states:{},mk:{},battles:0,jail:[],arms:[],operated:false,extraArms:false,heart:[],alch:false,regalisUsed:false,vg3:false,oppRet:0,myRet:0,scTurn:0,ccTurn:0,boostCountTurn:0,botDeckTurn:false,rodeThisTurn:false,rodeFromName:null,rodeFromNames:[],rodeFromG3:false,rodeG3ThisTurn:false,rodeByEffTurn:false,vgHitTurn:false,vgAttackedTurn:false,vgHitByOppTurn:false,blasterRetCost:0,rgDrive:false,fightVgPow:0,fightVgCrit:0,crest:null,nullTrigIcons:false,shieldMinusTrigIcons:false,noBlitzTurn:false,atkBackRow:false,moveSameRow:false,actCBRed:0,attachedThisTurn:false,cantRide:false,fromSoulCountTurn:0,rcToSoulCountTurn:0,vermilionMulti:false,bindOnHit:false,noRgFrontPow:0,orderDropTurn:false,forgeActTurn:false,
   c:{FL:null,VC:null,FR:null,BL:null,BC:null,BR:null}};
  P.ride.forEach(u=>u.fromRide=true);P.ride.sort((a,b)=>(cd(a).grade||0)-(cd(b).grade||0));P.gz.forEach(u=>u.down=true);
  let i=P.ride.findIndex(u=>cd(u).grade===0),v;
@@ -6585,16 +6589,25 @@ function unitGrade(u){
  return g;
 }
 function vgGrade(s){const v=G.p[s].c.VC;return v?unitGrade(v):0}
-function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.placedByVgAbility=false;u.attacksThisTurn=0;u.cantAtkTurn=false;u.gauges=0;u.interFromBack=false;u.interFromMk=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
+function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.aliasName=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.placedByVgAbility=false;u.attacksThisTurn=0;u.cantAtkTurn=false;u.gauges=0;u.interFromBack=false;u.interFromMk=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
 const inOD=(u,v)=>!!u.od&&u.od.length>0&&(v==="any"||u.odType===v);
 const hasODAbility=u=>cd(u).body.some(l=>/^\[X?overDress\]/.test(l));
 const _lb=new Map();
 const baseLines=u=>{let b=_lb.get(u.no);if(!b){b=cd(u).body.map(stripKw);_lb.set(u.no,b)}return b};
 const linesOf=u=>{const a=u.granted&&u.granted.length?[...baseLines(u),...u.granted]:baseLines(u);return u.noContTurn?a.filter(l=>!/^\[CONT\]/.test(l)):a};
 const METEORITES=/^(Neatness Meteor Shower|Falling Hellhazard)$/;
-const RESEARCH_NAMES=/^(Experiment Successful!|The World is a Blue Research Lab|Torrential Energy Research)$/i;
+const RESEARCH_NAMES=/^(Experiment Successful!|The World is a Blue Research Lab|Torrential Energy Research|Result of the Experiment Henceforth)$/i;
 const CALAMITY_NAMES=/^(Coming of Demise|Ill-omened Transmogrification|Beginning of The End|Looming Demise|Minacious Metamorphosis|The Start of the End)$/i;
 const raceHas=(u,r)=>new RegExp(r,"i").test(cd(u).race||"")||(r==="Prison"&&/Prison/.test(cd(u).name)&&cd(u).type==="Set Order")||(r==="Meteorite"&&METEORITES.test(cd(u).name))||(r==="Research"&&RESEARCH_NAMES.test(cd(u).name))||(r==="Calamity"&&CALAMITY_NAMES.test(cd(u).name));
+function isRetireProtected(u,bySide){
+ if(!u||!G)return false;
+ const w=whereIs(u);if(!w||w.k==="VC")return false;
+ if(bySide!=null&&bySide===w.s)return false;
+ const OP=G.p[w.s];
+ if(cd(u).name.includes("Obscudeid")&&OP.order.some(x=>cd(x).name==="Result of the Experiment Henceforth"))return true;
+ if(cd(u).body.some(l=>/cannot be retired by your opponent's card effects/i.test(l)))return true;
+ return false;
+}
 const prisonCount=s=>G.p[1-s].jail.length;
 const hasPrison=s=>G.p[s].order.some(u=>raceHas(u,"Prison"));
 const _gl=new Map();
@@ -6683,7 +6696,8 @@ function condSync(c,ctx){
   case"unitsHasGE":return units(s).filter(x=>cd(x[1]).name.includes(c.s)).length>=c.n;
   case"rgGrade":return units(s).some(x=>x[0]!=="VC"&&(cd(x[1]).grade||0)===c.g);
   case"rgHas":return units(s).some(x=>x[0]!=="VC"&&cd(x[1]).name.includes(c.s));
-  case"didPrev":return!ctx.declined;
+  case"didPrev":return ctx.didPrev!=null?!!ctx.didPrev:!ctx.declined;
+  case"putByVgAbility":return !!ctx.byVgAbility;
   case"ctxUnlocked":return(ctx.unlocked||0)>0;
   case"dmgDownGE":return P.damage.filter(x=>x.down).length>=c.n;
   case"ctxOD":return!!ctx.by&&(ctx.by===c.v||ctx.by==="over"||ctx.by==="x");
@@ -6812,7 +6826,7 @@ function condSync(c,ctx){
   case"bindTrigTypesGE":return new Set(P.removed.map(x=>cd(x).trig).filter(Boolean)).size>=c.n;
   case"vgCritGE":return !!P.c.VC&&unitCrit(P.c.VC)>=c.n;
   case"vgAttackingNow":return !!B&&B.a===s&&B.ak==="VC";
-  case"orderDropTurn":return P.drop.some(x=>cd(x).type==="Set Order");
+  case"orderDropTurn":return !!P.orderDropTurn;
   case"unitsGradeSumGE":return units(s).reduce((t,[,x])=>t+unitGrade(x),0)>=c.n;
   case"rgMoreThanOppBy":return (units(s).filter(x=>x[0]!=="VC").length-units(1-s).filter(x=>x[0]!=="VC").length)>=c.n;
   case"anyUnitStoodTurn":return units(s).some(([,x])=>x.stoodByEff);
@@ -7947,7 +7961,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromNames=[];P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.orderDropTurn=false;P.forgeActTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
  if(!bot)await sleep(420);
@@ -7989,7 +8003,7 @@ async function playTurn(s){
  if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();
  if(typeof REVOL_FX!=="undefined")REVOL_FX.stop();
  unstride(s);
- for(const t of[0,1]){for(const[k,u]of units(t)){u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.dr=0;u.kw={};u.granted=[];u.backAtk=false;u.noIntUnit=false;u.tempGrade=null;u.attacksThisTurn=0;u.cantAtkTurn=false}G.p[t].persona=false;G.p[t].personaCount=0;if(G.p[t].stateHold){if(t!==s){G.p[t].states={};G.p[t].stateHold=false}}else G.p[t].states={};G.p[t].noIntTurn=false;G.p[t].noBlitzTurn=false;G.p[t].nullTrigIcons=false;G.p[t].shieldMinusTrigIcons=false;G.p[t].atkBackRow=false;G.p[t].moveSameRow=false;G.p[t].cantRide=false;G.p[t].vermilionMulti=false;G.p[t].bindOnHit=false;G.p[t].noRgFrontPow=0;G.p[t].alchRed=0;G.p[t].alchFree=false}
+ for(const t of[0,1]){for(const[k,u]of units(t)){u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.dr=0;u.kw={};u.granted=[];u.backAtk=false;u.noIntUnit=false;u.tempGrade=null;u.aliasName=null;u.attacksThisTurn=0;u.cantAtkTurn=false}G.p[t].persona=false;G.p[t].personaCount=0;if(G.p[t].stateHold){if(t!==s){G.p[t].states={};G.p[t].stateHold=false}}else G.p[t].states={};G.p[t].noIntTurn=false;G.p[t].noBlitzTurn=false;G.p[t].nullTrigIcons=false;G.p[t].shieldMinusTrigIcons=false;G.p[t].atkBackRow=false;G.p[t].moveSameRow=false;G.p[t].cantRide=false;G.p[t].vermilionMulti=false;G.p[t].bindOnHit=false;G.p[t].noRgFrontPow=0;G.p[t].alchRed=0;G.p[t].alchFree=false}
  const keep=[];P.order.forEach(u=>{if(cd(u).type==="Set Order")keep.push(u);else P.drop.push(u)});P.order=keep;
  log(`${SIDE[s]}จบเทิร์น`);render();await pause(.7);
 }
@@ -8032,7 +8046,7 @@ async function releasePrisoners(s,mode){ // player s frees own cards from the op
 }
 /* ----- ride (6.3, 9.7) ----- */
 function canRide(s,u){
- const P=G.p[s],vg=P.c.VC;if(!vg)return false;const v=cd(vg),g=unitGrade(vg),c=cd(u);
+ const P=G.p[s],vg=P.c.VC;if(!vg||P.cantRide)return false;const v=cd(vg),g=unitGrade(vg),c=cd(u);
  if(!isUnit(u)||c.grade==null)return false;
  if(P.crest==="Chronojet Dragon"&&(c.grade||0)>=3&&!c.name.includes("Chronojet"))return false;
  if(P.crest==="Alter Ego Messiah"&&(c.grade||0)>=3&&!c.name.includes("Messiah"))return false;
@@ -8046,26 +8060,27 @@ function canRide(s,u){
 async function doRide(s,u,from,disc,opts){
  opts=opts||{};
  const P=G.p[s],old=P.c.VC,oc=cd(old),c=cd(u);
+ const oldAlias=old.aliasName||null;
  const persona=!opts.superior&&from==="hand"&&crossPersona(oc,c);
  P[from].splice(P[from].indexOf(u),1);
  if(from==="ride"&&disc){P.hand.splice(P.hand.indexOf(disc),1);P.drop.push(disc)}
  P.soul.push(old);resetUnit(old);resetUnit(u);P.c.VC=u;if(opts.rest)u.rest=true;if(opts.driveDelta)u.dr+=opts.driveDelta;
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
- P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=old.aliasName?[oc.name,old.aliasName]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
+ P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=oldAlias?[oc.name,oldAlias]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
  const vRide=VOICE.speakAction(persona?"persona":(opts.by==="revol"?"revol":"ride"),c.name);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showSummonCutin(u,"PERSONA RIDE! · จั่ว 1 / แถวหน้า +10,000",false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว 1 ใบ ยูนิตแถวหน้า +10000 จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await Promise.all([pause(.5),vRide]);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
  await fire("rode",s,old,{where:"Soul",by:u});remind(s,old,"rodeUpon");
  const preRevol=new Set();
  if(opts.by==="revol")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x)&&abilitiesOf(x).some(({a})=>a.kind==="AUTO"&&a.ev&&a.ev.t.includes("vgRevol")&&a.steps.some(st=>st.t==="driveTo"))){preRevol.add(x);await fire("vgRevol",s,x,{where:"RC",k})}}
- await fire("place_vc",s,u,{where:"VC",k:"VC",from,old,by:opts.by||null,rodeFromG:oc.grade||0,rodeFromName:oc.name});
+ await fire("place_vc",s,u,{where:"VC",k:"VC",from,old,by:opts.by||null,rodeFromG:oc.grade||0,rodeFromName:oc.name,phase:G.phase});
  if(opts.by==="revol")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&!preRevol.has(x)&&whereIs(x))await fire("vgRevol",s,x,{where:"RC",k})}
- for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("vgPlaced",s,x,{where:"RC",k,vgGrade:c.grade||0})}
- for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("vgPlaced",s,x,{where:"Drop",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0})}
- for(const x of P.order.slice()){if(G.over)break;if(P.order.includes(x))await fire("vgPlaced",s,x,{where:"Order",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0})}
+ for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("vgPlaced",s,x,{where:"RC",k,vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0,phase:G.phase})}
+ for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("vgPlaced",s,x,{where:"Drop",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0,phase:G.phase})}
+ for(const x of P.order.slice()){if(G.over)break;if(P.order.includes(x))await fire("vgPlaced",s,x,{where:"Order",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0,phase:G.phase})}
  if(persona&&!G.over){for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("personaRide",s,x,{where:k==="VC"?"VC":"RC",k})}}
  remind(s,u,"placeVC","VC");
  render();
@@ -8244,6 +8259,22 @@ function mergeOrders(a,b){ // 7.44: B's cost after A's cost, B's text after A's 
  const steps=[...(items.length?[{t:"cost",items}]:[]),...ra,...(a.manualRest?[{t:"manualText",text:a.manualRest}]:[]),...rb];
  return{...a,text:a.text+"\n+ "+b.text,conds:[...a.conds,...b.conds],steps,manualRest:b.manualRest,auto:a.auto&&b.auto};
 }
+async function fireOrderPut(s,u,opts){
+ opts=opts||{};
+ const P=G.p[s];
+ if(!G||G.over||!P.order.includes(u))return;
+ await fire("orderput",s,u,{where:"Order",byVgAbility:!!opts.byVgAbility});
+ if(!G.over&&cd(u).type==="Set Order"){
+  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("setOrderPut",s,x,{where:k==="VC"?"VC":"RC",k})}
+ }
+ if(!G.over&&raceHas(u,"Research")){
+  showArchFX("eva",{side:s,slash:false});
+  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("researchPut",s,x,{where:k==="VC"?"VC":"RC",k})}
+ }
+ if(!G.over&&raceHas(u,"Strategy")){
+  showArchFX("avantgarda",{side:s,richter:!!(P.c.VC&&cd(P.c.VC).name.includes("Richter"))});
+ }
+}
 async function playOrder(s,u,alchB,fromZone){
  const P=G.p[s],c=cd(u),a=orderAbility(c),fz=fromZone||"hand";
  if(P.ordersPlayed>=1&&P.extraArms)P.extraArms=false;
@@ -8277,10 +8308,7 @@ async function playOrder(s,u,alchB,fromZone){
    ab={...ab,steps:[...(items.length?[{t:"cost",items}]:[]),...ab.steps.slice(1)]};P.alchRed=0;P.alchFree=false}
   await VOICE.playWait("alch");showArchFX("alchemagic",{sub:`${c.name} + ${cd(alchB).name}`,noA:u.no,noB:alchB.no});log(`Alchemagic: รวม ${cd(alchB).name} (ไบนด์) เข้ากับ ${c.name}`)}}
  if(ab)await runAbility(ab,-1,ctx);
- await fire("orderput",s,u,{where:"Order"});
- if(!G.over&&cd(u).type==="Set Order")for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("setOrderPut",s,x,{where:k==="VC"?"VC":"RC",k})}
- if(!G.over&&raceHas(u,"Research")){showArchFX("eva",{side:s,slash:false});for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("researchPut",s,x,{where:k==="VC"?"VC":"RC",k})}}
- if(!G.over&&raceHas(u,"Strategy")){showArchFX("avantgarda",{side:s,richter:!!(P.c.VC&&cd(P.c.VC).name.includes("Richter"))})}
+ await fireOrderPut(s,u,{byVgAbility:false});
  const opMeta={alch:!!ctx.alch,ordGrade:c.grade||0,ordType:c.type};
  if(c.type==="Normal Order"||c.type==="Set Order"){
   for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,...opMeta})}
@@ -9120,6 +9148,23 @@ const ORDER_SCRIPTS={
     render();return true;
    }}
   ]
+ },
+ // D-BT13/048: Eled Antiwaver (Blitz Order)
+ "D-BT13/048":{
+  kind:"ACT",auto:true,hasCost:false,conds:[{t:"setOrder"}],
+  text:`[ACT]:Play this if your order zone has a set order! Choose a unit being attacked, and it gets [Power] +15000 until end of that battle. If your opponent's vanguard was placed by a card's ability this turn, it gets +30000 instead of +15000.`,
+  steps:[
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,name=cd(ctx.u).name;
+    const tg=G.battle&&G.battle.tg;
+    if(tg){
+     const bonus=G.p[1-s].rodeByEffTurn?30000:15000;
+     tg.bpw=(tg.bpw||0)+bonus;
+     log(`${name}: ${cd(tg).name} ได้รับ [Power] +${bonus} จนจบแบทเทิลนี้!`);
+    }
+    render();return true;
+   }}
+  ]
  }
 };
 
@@ -9661,6 +9706,24 @@ const CARD_SCRIPTS={
  // D-PR/222: Mobile Kennel, Eingarten
  "D-PR/222":[
   {
+   match:/When this card is put from hand or order zone into drop during your turn/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["discarded","orderDrop"],myTurn:true},conds:[],steps:[],
+   text:`[AUTO]:When this card is put from hand or order zone into drop during your turn, put this card into order zone or soul.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(!P.drop.includes(u))return true;
+    const toOrd=bot?true:await askYN(name,`นำ ${name} จากดรอปเข้าโซนออเดอร์ หรือเข้าโซล?`,"เข้าโซนออเดอร์","เข้าโซล");
+    if(toOrd){
+     moveCard(u,"order");log(`${name}: นำกลับเข้าโซนออเดอร์!`);
+     await fireOrderPut(s,u,{byVgAbility:false});
+    }else{
+     moveCard(u,"soul");log(`${name}: นำเข้าโซล!`);
+    }
+    render();return true;
+   }
+  },
+  {
    match:/When this card is operated/i,
    kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
    ev:{t:["operated"]},conds:[],steps:[],
@@ -9678,6 +9741,399 @@ const CARD_SCRIPTS={
      G.laterTurn.push({fn:async()=>{if(whereIs(u)){moveCard(u,"order");log(`${name}: จบเทิร์น — กลับเข้าโซนออเดอร์`);render()}}});
     }
     render();return true;
+   }
+  }
+ ],
+ // D-BT06/087: Galactic Base "A.E.G.I.S."
+ "D-BT06/087":[
+  {
+   match:/When this card is put into your Order Zone/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["orderput"]},conds:[],steps:[],
+   text:`[AUTO]:When this card is put into your Order Zone, look at the top seven cards of your deck, choose up to three cards with "B-Hero" in its card name from among them and reveal them, put up to one card from among them into your hand, and Scout up to two cards from among them to your Base, and shuffle your deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const top=P.deck.slice(0,7);
+    const bheroes=top.filter(x=>cd(x).name.includes("B-Hero"));
+    if(bheroes.length){
+     const picked=bot?bheroes.slice(0,3):((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือก "B-Hero" สูงสุด 3 ใบ (ขึ้นมือสูงสุด 1 / Scout เข้าฐานสูงสุด 2)`,bheroes,3,'เลือกการ์ด "B-Hero" สูงสุด 3 ใบ',{min:0,max:Math.min(3,bheroes.length),varMode:true}))||[]);
+     let toHand=null;
+     if(picked.length&&!G.over){
+      if(bot)toHand=picked[0];
+      else{
+       const hp=await chooseCards(`${name}: เลือกขึ้นมือสูงสุด 1 ใบ (ใบที่เหลือสูงสุด 2 ใบจะถูก Scout เข้าฐาน)`,picked,1,'เลือกการ์ดที่จะนำขึ้นมือ (หรือกดยืนยันไม่เลือกเพื่อ Scout ทั้งหมด)',{min:0,max:1,varMode:true});
+       toHand=hp&&hp[0]||null;
+      }
+     }
+     if(toHand&&!G.over){moveCard(toHand,"hand");log(`${name}: นำ ${cd(toHand).name} ขึ้นมือ`)}
+     const toScout=picked.filter(x=>x!==toHand).slice(0,2);
+     for(const x of toScout){
+      if(G.over)break;
+      moveCard(x,"scouted");log(`${name}: Scout ${cd(x).name} เข้าฐาน!`);
+      await fire("scouted",s,x,{where:"Order"});
+     }
+    }else log(`${name}: ดูบนเด็ค ${top.length} ใบ ไม่พบ "B-Hero"`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT07/073: Heavy Strike Cannon Fortress, Freischutz
+ "D-BT07/073":[
+  {
+   match:/When your grade 3 or greater vanguard is placed by riding from a grade 3/i,
+   kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["vgPlaced"],g:3,rodeFromG:3},conds:[],steps:[{t:"cost",items:[{t:"dropSelf"}]}],
+   text:`[AUTO]Order Zone:When your grade 3 or greater vanguard is placed by riding from a grade 3, [COST][put this card into your drop], search your deck or hand for up to one "Mobile Fortress of Obliteration, Freischutz Maximum", put it into your order zone, and if you searched your deck, shuffle your deck. If you put a card from your hand, draw a card.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(!P.order.includes(u))return false;
+    const candH=P.hand.filter(x=>cd(x).name==="Mobile Fortress of Obliteration, Freischutz Maximum");
+    const candD=P.deck.filter(x=>cd(x).name==="Mobile Fortress of Obliteration, Freischutz Maximum");
+    if(!bot&&!(await askYN(name,`ส่ง ${name} ลงดรอป เพื่อค้นหา "Mobile Fortress of Obliteration, Freischutz Maximum" จากเด็คหรือมือวางในโซนออเดอร์?`,"จ่ายคอสต์และใช้","ไม่ใช้")))return false;
+    moveCard(u,"drop");if(!G.over)await fire("orderDrop",s,u,{where:"Drop"});
+    const all=[...candH,...candD];
+    let picked=null;
+    if(all.length){
+     if(bot)picked=candH[0]||candD[0];
+     else{
+      const r=await chooseCards(`${name}: เลือก "Mobile Fortress of Obliteration, Freischutz Maximum" จากมือหรือเด็ค (สูงสุด 1 ใบ)`,all,1,'หากเลือกจากมือจะได้จั่ว 1 ใบ · หากค้นจากเด็คจะสับเด็ค',{min:0,max:1,varMode:true});
+      picked=r&&r[0]||null;
+     }
+    }
+    const fromHand=!!(picked&&P.hand.includes(picked));
+    if(picked&&!G.over){
+     moveCard(picked,"order");log(`${name}: วาง ${cd(picked).name} ลงโซนออเดอร์${fromHand?" (จากมือ)":" (จากเด็ค)"}!`);
+     await fireOrderPut(s,picked,{byVgAbility:false});
+    }
+    if(!fromHand){shuf(P.deck);log(`${name}: สับเด็ค`)}
+    else if(!G.over){draw(s,1);log(`${name}: วางจากมือ → จั่ว 1 ใบ!`)}
+    render();return true;
+   }
+  }
+ ],
+ // D-BT08/025: The World is a Blue Research Lab
+ "D-BT08/025":[
+  {
+   match:/When this card is put into the order zone/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["orderput"]},conds:[],steps:[],
+   text:`[AUTO]:When this card is put into the order zone, look at the top five cards of your deck, choose up to one card from among them, call it to (RC), and shuffle your deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const top=P.deck.slice(0,5);
+    const unitsTop=top.filter(isUnit);
+    if(unitsTop.length){
+     const picked=bot?[unitsTop.sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]]:((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือกคอลลง (RC) สูงสุด 1 ใบ`,unitsTop,1,"เลือกยูนิตคอลลง (RC) สูงสุด 1 ใบ",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]&&!G.over)await callTo(s,picked[0],"deck");
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT08/045: Torrential Energy Research
+ "D-BT08/045":[
+  {
+   match:/When this card is put into the order zone/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["orderput"]},conds:[],steps:[],
+   text:`[AUTO]:When this card is put into the order zone, reveal the top five cards of your deck, choose up to two cards with "Monster" in their card names from among them, put one of them into your hand, put one of them into your drop, and shuffle your deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const top=P.deck.slice(0,5);
+    const mons=top.filter(x=>cd(x).name.includes("Monster"));
+    if(mons.length){
+     const picked=bot?mons.slice(0,2):((await chooseCards(`${name}: เปิดบนเด็ค ${top.length} ใบ — เลือก "Monster" สูงสุด 2 ใบ (1 ขึ้นมือ / 1 ลงดรอป)`,mons,Math.min(2,mons.length),'เลือกการ์ด "Monster" สูงสุด 2 ใบ',{min:0,max:Math.min(2,mons.length),varMode:true}))||[]);
+     if(picked.length===1&&!G.over){
+      const toHand=bot?true:await askYN(name,`นำ ${cd(picked[0]).name} ขึ้นมือ หรือลงดรอป?`,"ขึ้นมือ","ลงดรอป");
+      moveCard(picked[0],toHand?"hand":"drop");log(`${name}: ${cd(picked[0]).name} → ${toHand?"ขึ้นมือ":"ดรอป"}`);
+     }else if(picked.length>=2&&!G.over){
+      const hp=bot?[picked[0]]:((await chooseCards(`${name}: เลือก 1 ใบที่จะนำขึ้นมือ (อีกใบลงดรอป)`,picked,1,"",{min:1,max:1}))||[picked[0]]);
+      const hCard=hp[0]||picked[0];
+      const dCard=picked.find(x=>x!==hCard);
+      moveCard(hCard,"hand");log(`${name}: ${cd(hCard).name} → ขึ้นมือ`);
+      if(dCard){moveCard(dCard,"drop");log(`${name}: ${cd(dCard).name} → ดรอป`)}
+     }
+    }else log(`${name}: เปิดบนเด็ค ${top.length} ใบ ไม่พบ "Monster"`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT09/047: Assault Flight Carrier, Lubetzal
+ "D-BT09/047":[
+  {
+   match:/When this card is operated/i,
+   kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["operated"]},conds:[],steps:[],
+   text:`[AUTO]Order Zone:When this card is operated, if it is your main phase, look at the top five cards of your deck, choose up to one unit card from among them with grade less than or equal to your vanguard, call it to (RC), and shuffle your deck. If it is your battle phase, draw a card.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(G.phase==="main"){
+     const top=P.deck.slice(0,5);
+     const vg=vgGrade(s);
+     const cand=top.filter(x=>isUnit(x)&&unitGrade(x)<=vg);
+     if(cand.length){
+      const picked=bot?[cand.sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]]:((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือกคอลยูนิตเกรด ≤ ${vg} ลง (RC) สูงสุด 1 ใบ`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+      if(picked[0]&&!G.over)await callTo(s,picked[0],"deck");
+     }
+     shuf(P.deck);log(`${name}: (Main Phase) สับเด็ค`);
+    }else if(G.phase==="battle"){
+     draw(s,1);log(`${name}: (Battle Phase) จั่ว 1 ใบ!`);
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT11/047: Machineries Factory
+ "D-BT11/047":[
+  {
+   match:/\[Rest\] this card/i,
+   kind:"ACT",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"restSelf"}]}],
+   text:`[ACT]Order Zone:[COST][[Rest] this card], look at the top seven cards of your deck, choose up to one card with "Armed Arms" in its card name from among them and reveal it, put it into hand if your drop has a card with the same card name, and discard it if your drop does not. If you put a card into hand, put this card into soul. Shuffle the deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"restSelf"}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    const top=P.deck.slice(0,7);
+    const arms=top.filter(x=>cd(x).name.includes("Armed Arms"));
+    if(arms.length){
+     const picked=bot?[arms.find(x=>P.drop.some(d=>cd(d).name===cd(x).name))||arms[0]]:((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือก "Armed Arms" สูงสุด 1 ใบ`,arms,1,'หากมีชื่อซ้ำในดรอปจะขึ้นมือและส่งโรงงานเข้าโซล · หากไม่มีจะทิ้งลงดรอป',{min:0,max:1,varMode:true}))||[]);
+     const x=picked[0];
+     if(x&&!G.over){
+      const inDrop=P.drop.some(d=>cd(d).name===cd(x).name);
+      if(inDrop){
+       moveCard(x,"hand");log(`${name}: พบชื่อซ้ำในดรอป → นำ ${cd(x).name} ขึ้นมือ และส่ง ${name} เข้าโซล!`);
+       if(P.order.includes(u))moveCard(u,"soul");
+      }else{
+       moveCard(x,"drop");log(`${name}: ไม่มีชื่อซ้ำในดรอป → ทิ้ง ${cd(x).name} ลงดรอป`);
+      }
+     }
+    }else log(`${name}: ดูบนเด็ค ${top.length} ใบ ไม่พบ "Armed Arms"`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  },
+  {
+   match:/with "Silhouette" in its card name/i,
+   kind:"ACT",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[{t:"vgGradeHas",n:3,s:"Silhouette"}],steps:[{t:"cost",items:[{t:"soulSelf"}]}],
+   text:`[ACT]Order Zone:If you have a grade 3 or greater vanguard with "Silhouette" in its card name, [COST][put this card into soul], choose up to two cards with "Armed Arms" in their different card names from your drop, and call them to open (RC).`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"soulSelf"}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    const chosen=[];const usedNames=new Set();
+    for(let k=0;k<2&&!G.over;k++){
+     const openRC=["FL","FR","BL","BC","BR"].filter(c=>!P.c[c]);
+     if(!openRC.length)break;
+     const cand=P.drop.filter(x=>isUnit(x)&&cd(x).name.includes("Armed Arms")&&!usedNames.has(cd(x).name));
+     if(!cand.length)break;
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือก "Armed Arms" ชื่อไม่ซ้ำจากดรอปคอลลงช่องว่าง (${k+1}/2)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     const x=picked[0];if(!x||G.over)break;
+     usedNames.add(cd(x).name);chosen.push(x);
+     await callTo(s,x,"drop",`เลือกช่องว่างที่จะคอล ${cd(x).name}`,openRC);
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-PR/141: Resolute Pair of Eyes
+ "D-PR/141":[
+  {
+   match:/When this card is put into the Order Zone/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["orderput"]},conds:[],steps:[],
+   text:`[AUTO]:When this card is put into the Order Zone, search your deck for up to one card with "Radylina" in its card name, reveal it and put it into your hand, and shuffle your deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const cand=P.deck.filter(x=>cd(x).name.includes("Radylina"));
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: ค้นหา "Radylina" จากเด็คขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]&&!G.over){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-PR/318: Forge
+ "D-PR/318":[
+  {
+   match:/Put a card other than \[Heal\] trigger and \[Over\] trigger/i,
+   kind:"ACT",zones:["Order"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"dropNonHealOverBottom"}]}],
+   text:`[ACT]Order Zone[1/turn]:[COST][Put a card other than [Heal] trigger and [Over] trigger from drop on the bottom of the deck], reveal cards from the top of your deck until the same number of normal units as the number of "Forge" in your order zone is revealed, choose one of the revealed normal units, and call it to (RC) as [Rest]. If that called unit's grade is less than or equal to your vanguard, [Stand] that unit, and it gets [Power] +5000 until end of turn for every other normal unit revealed by this effect. Shuffle the deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(P.forgeActTurn){log(`${name}: ใช้ความสามารถ [ACT] ของ "Forge" ไปแล้วในเทิร์นนี้ (รวมทุกใบใช้ได้ 1 ครั้ง/เทิร์น)`);return false}
+    const items=[{t:"dropNonHealOverBottom"}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    P.forgeActTurn=true;
+    const need=P.order.filter(x=>cd(x).name==="Forge").length||1;
+    const rev=[],norms=[];
+    for(const x of P.deck){
+     rev.push(x);
+     if(cd(x).type==="Normal Unit"){norms.push(x);if(norms.length>=need)break}
+    }
+    log(`${name}: เปิดการ์ดจากบนเด็ค ${rev.length} ใบ พบ Normal Unit ${norms.length} ใบ (${norms.map(x=>cd(x).name).join(", ")||"ไม่มี"})`);
+    if(norms.length&&!G.over){
+     const vg=vgGrade(s);
+     const picked=bot?[norms.slice().sort((a,b)=>((unitGrade(b)<=vg?1:0)-(unitGrade(a)<=vg?1:0))||((cd(b).power||0)-(cd(a).power||0)))[0]]:((await chooseCards(`${name}: เลือก Normal Unit 1 ใบคอลลง (RC) (ถ้าเกรด ≤ ${vg} จะสแตนด์และ +${(norms.length-1)*5000})`,norms,1,"",{min:1,max:1}))||[norms[0]]);
+     const x=picked[0];
+     if(x&&!G.over){
+      const ok=await callTo(s,x,"deck");
+      if(ok&&whereIs(x)){
+       x.rest=true;
+       if(unitGrade(x)<=vg){
+        x.rest=false;
+        const bonus=(norms.length-1)*5000;
+        if(bonus>0)x.pw+=bonus;
+        log(`${name}: ${cd(x).name} เกรด ≤ VG → [Stand]${bonus>0?` และได้รับ [Power] +${bonus}`:""}!`);
+       }else log(`${name}: คอล ${cd(x).name} แบบ [Rest]`);
+      }
+     }
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT05/081: Beneath the Brilliant Light, Thegrea
+ "D-BT05/081":[
+  {
+   match:/When this unit is rode upon by "Harsh Training, Thegrea"/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["rode"],byName:"Harsh Training, Thegrea"},conds:[],steps:[],
+   text:`[AUTO]:When this unit is rode upon by "Harsh Training, Thegrea", reveal the top card of your deck, and if it is a grade 2 or less unit card, you may call it to (RC) as [Rest]. (Return it to its original spot if you do not call)`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(!P.deck.length)return true;
+    const top=P.deck[0],tc=cd(top);
+    log(`${name}: เปิดใบบนสุดของเด็ค — ${tc.name} (G${tc.grade??"-"})`);
+    if(isUnit(top)&&(tc.grade??99)<=2){
+     const doC=bot?true:await askYN(name,`เปิดพบ ${tc.name} (G${tc.grade}) — คอลลง (RC) แบบ [Rest] ไหม? (ถ้าไม่คอลจะคืนไว้บนสุดของเด็ค)`,"คอลลง (RC) [Rest]","คืนไว้บนเด็ค");
+     if(doC&&!G.over){
+      const ok=await callTo(s,top,"deck");
+      if(ok&&whereIs(top)){top.rest=true;log(`${name}: คอล ${tc.name} ลง (RC) แบบ [Rest]`)}
+     }
+    }else log(`${name}: ไม่ใช่ยูนิตเกรด 2 หรือต่ำกว่า → คืนไว้บนสุดของเด็ค`);
+    render();return true;
+   }
+  }
+ ],
+ // D-BT05/047: Harsh Training, Thegrea
+ "D-BT05/047":[
+  {
+   match:/When this unit is rode upon by a grade 3 with "Thegrea"/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["rode"],byGrade:3,byHas:"Thegrea"},conds:[],steps:[],
+   text:`[AUTO]:When this unit is rode upon by a grade 3 with "Thegrea" in its card name, look at the top five cards of your deck, choose up to one card with "Thegrea" or "Maple" in its card name from among it, reveal it and put it into your hand, and shuffle your deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const top=P.deck.slice(0,5);
+    const cand=top.filter(x=>cd(x).name.includes("Thegrea")||cd(x).name.includes("Maple"));
+    if(cand.length){
+     const picked=bot?[cand.slice().sort((a,b)=>(cd(b).grade||0)-(cd(a).grade||0))[0]]:((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือก "Thegrea" หรือ "Maple" ขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]&&!G.over){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }else log(`${name}: ดูบนเด็ค ${top.length} ใบ ไม่พบ "Thegrea" หรือ "Maple"`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT05/010: One Who Walks the Path of Light, Thegrea
+ "D-BT05/010":[
+  {
+   match:/look at the top five cards of your deck/i,
+   kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+   text:`[ACT](VC)[1/turn]:[COST][Counter-Blast 1], look at the top five cards of your deck, choose up to one grade 2 or less unit card from among them, call it to (RC), and shuffle your deck. If "One Who Blooms in the Dark, Thegrea" is in your soul, choose up to two instead of one.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"cb",n:1}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    const hasDark=P.soul.some(x=>cd(x).name==="One Who Blooms in the Dark, Thegrea");
+    const maxPick=hasDark?2:1;
+    const top=P.deck.slice(0,5);
+    const cand=top.filter(x=>isUnit(x)&&(cd(x).grade??99)<=2);
+    if(cand.length){
+     const picked=bot?cand.slice().sort((a,b)=>(cd(b).power||0)-(cd(a).power||0)).slice(0,maxPick):((await chooseCards(`${name}: ดูบนเด็ค ${top.length} ใบ — เลือกคอลยูนิตเกรด ≤ 2 สูงสุด ${maxPick} ใบ${hasDark?" (มี Dark Thegrea ในโซล!)":""}`,cand,maxPick,"",{min:0,max:Math.min(maxPick,cand.length),varMode:true}))||[]);
+     for(const x of picked){if(G.over)break;if(P.deck.includes(x))await callTo(s,x,"deck")}
+    }else log(`${name}: ดูบนเด็ค ${top.length} ใบ ไม่พบยูนิตเกรด ≤ 2`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT11/010: Epee De Justice, Thegrea
+ "D-BT11/010":[
+  {
+   match:/When this unit is placed by riding from a grade 3 with "Thegrea"/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_vc"],rodeFromG:3,rodeFromHas:"Thegrea",phase:"ride"},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed by riding from a grade 3 with "Thegrea" in its card name during the ride phase, until end of turn, this unit is also regarded as having the same card name as the card this unit rode upon. Search your deck for up to one unit card with "Thegrea" in its card name, put it into the soul, and shuffle the deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(P.rodeFromName){u.aliasName=P.rodeFromName;log(`${name}: นับชื่อเหมือน "${P.rodeFromName}" จนจบเทิร์น!`)}
+    const cand=P.deck.filter(x=>isUnit(x)&&cd(x).name.includes("Thegrea"));
+    if(cand.length){
+     const picked=bot?[cand.find(x=>cd(x).name!==name&&cd(x).name!==u.aliasName&&(cd(x).grade||0)===3)||cand[0]]:((await chooseCards(`${name}: ค้นหายูนิต "Thegrea" จากเด็คใส่โซล (สูงสุด 1 ใบ)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]&&!G.over){moveCard(picked[0],"soul");log(`${name}: นำ ${cd(picked[0]).name} จากเด็คเข้าโซล`)}
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  },
+  {
+   match:/different card name from this unit from your soul/i,
+   kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"discard",n:1}]}],
+   text:`[ACT](VC)[1/turn]:[COST][Discard a card from hand], choose up to one grade 3 unit card with "Thegrea" in its different card name from this unit from your soul, and ride it as [Stand]. If you rode a card, bind this card, activate persona ride, and you cannot ride until end of turn.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"discard",n:1}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    if(P.cantRide){log(`${name}: เทิร์นนี้ไม่สามารถไรด์ได้`);render();return true}
+    const ex=new Set([name,u.aliasName].filter(Boolean));
+    const cand=P.soul.filter(x=>isUnit(x)&&(cd(x).grade||0)===3&&cd(x).name.includes("Thegrea")&&!ex.has(cd(x).name));
+    let picked=null;
+    if(cand.length){
+     if(bot)picked=cand[0];
+     else{
+      const r=await chooseCards(`${name}: เลือก G3 "Thegrea" ชื่อต่างจากใบนี้จากโซลเพื่อไรด์แบบ [Stand] (สูงสุด 1 ใบ)`,cand,1,`ชื่อที่ถูกยกเว้น: ${[...ex].join(" / ")}`,{min:0,max:1,varMode:true});
+      picked=r&&r[0]||null;
+     }
+    }else log(`${name}: ไม่มี G3 "Thegrea" ชื่อต่างในโซล`);
+    if(picked&&P.soul.includes(picked)&&!G.over){
+     await doRide(s,picked,"soul",null,{superior:true,rest:false});
+     if(!G.over){
+      moveCard(u,"removed");log(`${name}: ไบนด์ ${name}!`);
+      await runStep({t:"personaRide"},ctx,null);
+      P.cantRide=true;log(`${name}: เทิร์นนี้ไม่สามารถไรด์ได้อีกจนจบเทิร์น`);
+     }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT11/028: Retrospective Dragon
+ "D-BT11/028":[
+  {
+   match:/search your deck for up to one grade 3 or 2 set order/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["place_rc"]},conds:[{t:"vgHas",s:"Thegrea"}],steps:[{t:"cost",items:[{t:"sb",n:1},{t:"discard",n:1}]}],
+   text:`[AUTO]:When this unit is placed on (RC), if you have a vanguard with "Thegrea" in its card name, [COST][Soul-Blast 1 & discard a card from hand], search your deck for up to one grade 3 or 2 set order, reveal it and put it into hand, and shuffle the deck.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"sb",n:1},{t:"discard",n:1}];
+    if(!canPay(items,ctx))return false;
+    if(!bot&&!(await askYN(name,"จ่าย [SB1 & ทิ้งมือ 1 ใบ] ค้นหา Set Order เกรด 2 หรือ 3 จากเด็คขึ้นมือ?","จ่ายคอสต์และใช้","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const cand=P.deck.filter(x=>cd(x).type==="Set Order"&&((cd(x).grade||0)===2||(cd(x).grade||0)===3));
+    if(cand.length){
+     const picked=bot?[cand.find(x=>cd(x).name.includes("Oath of Vengeance"))||cand[0]]:((await chooseCards(`${name}: ค้นหา Set Order เกรด 2 หรือ 3 จากเด็คขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]&&!G.over){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }else log(`${name}: ไม่พบ Set Order เกรด 2 หรือ 3 ในเด็ค`);
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
    }
   }
  ],
@@ -9789,6 +10245,9 @@ function evMatch(ev,ctx){
  if(ev.boostedTok&&!(G.battle&&G.battle.att.no==="TK/"+ev.boostedTok))return false;
  if(ev.boosterTok&&!(G.battle&&G.battle.boost&&G.battle.boost.no==="TK/"+ev.boosterTok))return false;
  if(ev.n!=null&&ctx.sbCount!=null&&ctx.sbCount<ev.n)return false;
+ if(ctx.ev==="otherStand"&&ctx.src===ctx.u)return false;
+ if(ev.col&&!(ctx.k&&ctx.srcK&&COLOF[ctx.k]===COLOF[ctx.srcK]))return false;
+ if(ev.discardByVg&&ctx.ev==="discarded"&&!ctx.fromVg)return false;
  return true;
 }
 async function fire(ev,s,u,ctx){
@@ -9820,7 +10279,7 @@ function canPay(items,ctx){
   if(c.t==="revealDiffGrades"&&new Set(P.hand.map(x=>cd(x).grade).filter(g=>g!=null)).size<c.n)return false;
   if(c.t==="discard"||c.t==="handToSoul")handNeed+=c.n;
   if((c.t==="retireSelf"||c.t==="soulSelf"||c.t==="bindSelf"||c.t==="bottomSelf")&&!onField&&!P.guard.includes(u)&&ctx.where!=="Order"&&ctx.where!=="Hand"&&ctx.where!=="Drop"&&ctx.where!=="Soul")return false;
-  if(c.t==="restSelf"&&(!onField||u.rest))return false;
+  if(c.t==="restSelf"&&((!onField&&!P.order.includes(u))||u.rest))return false;
   if(c.t==="retireOther"&&rgs.filter(x=>c.any||x!==u).length<c.n)return false;
   if(c.t==="rgToSoul"&&rgs.filter(x=>x!==u).length<c.n)return false;
   if(c.t==="restOther"&&rgs.filter(x=>x!==u&&!x.rest).length<c.n)return false;
@@ -9869,7 +10328,7 @@ function canPay(items,ctx){
   if(c.t==="strategyToSoul"&&!P.order.some(x=>raceHas(x,"Strategy")))return false;
   if(c.t==="scoutHand"&&(!P.order.some(x=>raceHas(x,"Base"))||!P.hand.some(x=>cd(x).name.includes("B-Hero"))))return false;
   if(c.t==="orderSameNameBottom"&&!(ctx.src&&P.order.some(x=>cd(x).name===cd(ctx.src).name)))return false;
-  if(c.t==="retireG2LE"&&rgs.filter(x=>(cd(x).grade||0)<=(c.maxG||2)&&(c.maxG==null||x!==u)).length<c.n)return false;
+  if(c.t==="retireG2LE"&&rgs.filter(x=>unitGrade(x)<=(c.maxG||2)&&(c.maxG==null||x!==u)).length<c.n)return false;
   if(c.t==="retireRestRG"&&!rgs.some(x=>x.rest))return false;
   if(c.t==="handGradeToSoul"&&!P.hand.some(x=>x!==u&&(c.le?(cd(x).grade||0)<=c.g:(cd(x).grade||0)===c.g)))return false;
   if(c.t==="bindOtherRG"&&!rgs.some(x=>x!==u))return false;
@@ -9908,6 +10367,17 @@ function moveCard(u,to){ // move any card of a player to one of their zones (its
  const s=sideOfCard(u),P=G.p[s];
  const h=holderOf(u);
  const w0=h?null:whereIs(u);
+ const fromOrder=!h&&!w0&&P.order.includes(u);
+ // Chakrabarthi Dance, "Saien" [CONT]Order Zone replacement: Vairina RG put into deck/bind by opp effect -> Trickstar in oD to hand, unit + rest of oD to drop
+ if(G&&G.abd>0&&G.abdSide!=null&&G.abdSide!==s&&w0&&w0.k!=="VC"&&cd(u).name.includes("Vairina")&&(to==="deckTop"||to==="deckBottom"||to==="deckShuffle"||to==="removed"||to==="removedDown")&&P.c.VC&&cd(P.c.VC).name.includes("Nirvana")&&P.order.some(x=>cd(x).name==='Chakrabarthi Dance, "Saien"')){
+  P.c[w0.k]=null;
+  const od=u.od||[];u.od=[];u.odType=null;resetUnit(u);P.drop.push(u);
+  const kept=[];
+  for(const ox of od){resetUnit(ox);if(cd(ox).name==="Trickstar"){P.hand.push(ox);kept.push(cd(ox).name)}else P.drop.push(ox)}
+  log(`Chakrabarthi Dance, "Saien": ปกป้อง ${cd(u).name}!${kept.length?` นำ Trickstar (${kept.length} ใบ) ขึ้นมือ`:""} และส่งยูนิต+originalDress ที่เหลือลงดรอปแทน`);
+  return;
+ }
+ if(fromOrder&&to==="drop"&&cd(u).type==="Set Order")P.orderDropTurn=true;
  if(h){h.x.od.splice(h.x.od.indexOf(u),1);if(!h.x.od.length)h.x.odType=null}
  else{if(w0){
   if(w0.k!=="VC"&&to==="deckBottom"&&G){G.p[0].botDeckTurn=true;G.p[1].botDeckTurn=true}
@@ -9974,8 +10444,8 @@ async function payCost(items,ctx){
   else if(c.t==="discard"||c.t==="handToSoul"){
    for(let i=0;i<c.n;i++){const L=P.hand.filter(x=>x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,c.t==="discard"?"คอสต์: เลือกการ์ดที่จะทิ้ง":"คอสต์: เลือกการ์ดที่จะใส่เข้าโซล",false,L);if(!x||x==="back")x=L[0];(ctx.costPutCards=ctx.costPutCards||[]).push(x);moveCard(x,c.t==="discard"?"drop":"soul");if(c.t==="discard")await fire("discarded",s,x,{where:"Drop",phase:G.phase==="ride"?"ride":null,fromVg:ctx.where==="VC"?cd(u).name:null,fromBase:ctx.where==="Order"&&raceHas(u,"Base")})}
   }
-  else if(c.t==="retireSelf"||c.t==="dropSelf")moveCard(u,"drop");
-  else if(c.t==="soulSelf")moveCard(u,"soul");
+  else if(c.t==="retireSelf"||c.t==="dropSelf"){const wasOrd=P.order.includes(u);moveCard(u,"drop");if(wasOrd&&!G.over)await fire("orderDrop",s,u,{where:"Drop"})}
+  else if(c.t==="soulSelf"){const wasOrd=P.order.includes(u);moveCard(u,"soul");if(wasOrd&&!G.over)await fire("orderToSoul",s,u,{where:"Soul"})}
   else if(c.t==="bindSelf")moveCard(u,"removed");
   else if(c.t==="bottomSelf")moveCard(u,"deckBottom");
   else if(c.t==="restSelf")u.rest=true;
@@ -10093,7 +10563,7 @@ async function payCost(items,ctx){
   else if(c.t==="orderToDropOne"){
    const L=P.order.filter(x=>c.name?cd(x).name===c.name:raceHas(x,"Product"));
    let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,"คอสต์: เลือก Product ที่จะส่งลงดรอป",false,L))||L[0];
-   if(x&&x!=="back"){moveCard(x,"drop");log(`${SIDE[s]}ส่ง ${cd(x).name} ลงดรอป`)}
+   if(x&&x!=="back"){moveCard(x,"drop");log(`${SIDE[s]}ส่ง ${cd(x).name} ลงดรอป`);if(!G.over)await fire("orderDrop",s,x,{where:"Drop"})}
   }
   else if(c.t==="soulCalamityToRide"){
    const L=P.soul.filter(x=>raceHas(x,"Calamity")).slice(0,c.n);
@@ -10112,8 +10582,22 @@ async function payCost(items,ctx){
   }
   else if(c.t==="sbVar"){
    let pick=[P.soul[0]];
+   if(bot&&P.soul.length>=2&&cd(u).name.includes("Maple")){
+    // Prefer Soul-Blasting card(s) whose grade sum matches another card still left in soul (highest grade first)
+    let best=null,bestG=-1;
+    for(const target of P.soul){
+     const tg=unitGrade(target);
+     const rest=P.soul.filter(y=>y!==target);
+     const exact=rest.find(y=>unitGrade(y)===tg);
+     if(exact&&tg>bestG){best=[exact];bestG=tg}
+     else for(let a=0;a<rest.length;a++)for(let b=a+1;b<rest.length;b++){
+      if(unitGrade(rest[a])+unitGrade(rest[b])===tg&&tg>bestG){best=[rest[a],rest[b]];bestG=tg}
+     }
+    }
+    if(best)pick=best;
+   }
    if(!bot&&P.soul.length>1){const r=await ask(`<h3>คอสต์: โซลบลาสต์ 1 ใบขึ้นไป</h3><div class="mrow">${P.soul.map(y=>mcard(y)).join("")}</div><div class="mbtn"><button data-m="ok" class="big">ยืนยัน</button></div>`,(b,m)=>{if(b.dataset.m==="tg"){b.classList.toggle("on");return}if(b.dataset.m==="ok")return[...m.querySelectorAll("[data-m=tg].on")].map(z=>P.soul.find(y=>y.id===+z.dataset.id))});if(r&&r.length)pick=r}
-   ctx.varCount=pick.length;ctx.varGradeSum=pick.reduce((t,x)=>t+(cd(x).grade||0),0);
+   ctx.varCount=pick.length;ctx.varGradeSum=pick.reduce((t,x)=>t+unitGrade(x),0);
    pick.forEach(x=>moveCard(x,"drop"));log(`${SIDE[s]}โซลบลาสต์ ${pick.length} ใบ (เกรดรวม ${ctx.varGradeSum})`);
   }
   else if(c.t==="bindSelfDown"){moveCard(u,"removedDown");log(`${SIDE[s]}ไบนด์ ${cd(u).name} แบบคว่ำหน้า`)}
@@ -10150,7 +10634,7 @@ async function payCost(items,ctx){
   }
   else if(c.t==="retireG2LE"){
    for(let i=0;i<c.n;i++){
-    const L=units(s).filter(x=>x[0]!=="VC"&&(cd(x[1]).grade||0)<=(c.maxG||2)&&(c.maxG==null||x[1]!==u));if(!L.length)break;
+    const L=units(s).filter(x=>x[0]!=="VC"&&unitGrade(x[1])<=(c.maxG||2)&&(c.maxG==null||x[1]!==u));if(!L.length)break;
     let x=bot?L[0][1]:await chooseUnit(s,`คอสต์: รีไทร์เรียร์การ์ดเกรด ≤2 (${i+1}/${c.n})`,L);if(!x)x=L[0][1];
     moveCard(x,"drop");P.myRet=(P.myRet||0)+1;if(!G.over)await fire("retire_rc",s,x,{where:"Drop"});
    }
@@ -10229,7 +10713,7 @@ function candidates(st,ctx){
   if(st.has&&!cd(u).name.includes(st.has))return false;
   if(st.name&&cd(u).name!==st.name)return false;
   if(st.clan&&!hasOnlyClan(u,st.clan))return false;
-  if(st.glitter&&!cd(u).body.some(l=>/^\[Glitter\]/.test(l)))return false;
+  if(st.glitter&&!cd(u).body.some(l=>/^\[Glitter\](?:\s*\(|$)/.test(l)))return false;
   if(st.od&&!inOD(u,st.od))return false;
   if(st.odAbility&&!hasODAbility(u))return false;
   if(st.attacked&&!(G.battle&&G.battle.tg===u))return false;
@@ -10268,7 +10752,9 @@ function buildSearchFilter(text,s,u,ctx){
  const branches=(segs.length?segs:[t]).flatMap(cl=>cl.split(/\bor up to (?:one|two|three|a) \b/i));
  const mkBranch=seg=>{
   const fns=[],tags=[];
-  if(/grade \+1 of the card put on the bottom/i.test(t)&&ctx.bottomGrade!=null){
+  if(/same grade as the sum of the grades/i.test(seg)&&ctx&&ctx.varGradeSum!=null){
+   const tg=ctx.varGradeSum;fns.push(x=>unitGrade(x)===tg);tags.push("G"+tg+" (ผลรวม SB)");
+  }else if(/grade \+1 of the card put on the bottom/i.test(t)&&ctx.bottomGrade!=null){
    const tg=ctx.bottomGrade+1;fns.push(x=>(cd(x).grade||0)===tg);tags.push("G"+tg);
   }else if(/grade equal to your vanguard's grade \+1 or greater/i.test(seg)){
    const tg=vgGrade(s)+1;fns.push(x=>(cd(x).grade||0)>=tg);tags.push(`G${tg}+`);
@@ -10289,12 +10775,21 @@ function buildSearchFilter(text,s,u,ctx){
   else if(/\bblitz order/i.test(seg)){fns.push(x=>cd(x).type==="Blitz Order");tags.push("Blitz Order")}
   else if(/\border card/i.test(seg)){fns.push(x=>!isUnit(x));tags.push("ออเดอร์")}
   if(/without \[Regalis Piece\]/i.test(seg)){fns.push(x=>!cd(x).regalis);tags.push("ไม่ใช่ Regalis")}
+  if(/different card name from your vanguard/i.test(seg)){
+   const vc=P.c.VC;const ex=new Set([vc&&cd(vc).name,vc&&vc.aliasName].filter(Boolean));
+   fns.push(x=>!ex.has(cd(x).name));tags.push("ชื่อต่างจาก VG");
+  }
+  if(/different card name from this (?:card|unit)/i.test(seg)){
+   const ex=new Set([u&&cd(u).name,u&&u.aliasName].filter(Boolean));
+   fns.push(x=>!ex.has(cd(x).name));tags.push("ชื่อต่างจากใบนี้");
+  }
   if(/same card name as your vanguard/i.test(seg)){fns.push(x=>P.c.VC&&cd(x).name===cd(P.c.VC).name);tags.push("ชื่อเหมือน VG")}
   if(/same card name as this (?:card|unit)/i.test(seg)){fns.push(x=>cd(x).name===cd(u).name);tags.push(`"${cd(u).name}"`)}
   if(/with the \[overDress\] ability/i.test(seg)){fns.push(x=>hasODAbility(x));tags.push("[overDress]")}
   const qs=(seg.match(/"([^"]+)"/g)||[]).map(x=>x.replace(/"/g,""));
   if(qs.length){fns.push(x=>qs.some(n=>cd(x).name===n||cd(x).name.includes(n)));tags.push(qs.map(n=>`"${n}"`).join("/"))}
-  const tw=(seg.match(/\b(World|Meteorite|Arms|Product|Prison|Research|Calamity|Prayer Dragon|Base|Strategy|Monster|Blue Storm Armada|Fox Art)\b/)||[])[1];
+  const segNoQ=seg.replace(/"[^"]*"/g,"");
+  const tw=(segNoQ.match(/\b(World|Meteorite|Arms|Product|Prison|Research|Calamity|Prayer Dragon|Base|Strategy|Monster|Blue Storm Armada|Fox Art)\b/)||[])[1];
   if(tw){fns.push(x=>raceHas(x,tw)||(tw==="Arms"&&!!armSide(x)));tags.push(tw)}
   const rc=seg.match(/[<＜]([^>＞]+)[>＞]/);
   if(rc){const rv=rc[1].trim();fns.push(x=>raceHas(x,rv));tags.push(`<${rv}>`)}
@@ -10372,14 +10867,14 @@ async function runStep(st,ctx,a){
    }
    if(ctx.where==="VC"&&!st.opp)for(const x of ctx.it){if(G.over)break;const w=whereIs(x);if(w)await fire("chosenByVg",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k})}
    return true}
-  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){const savedOd=x.od?x.od.slice():[];ctx.retiredCol=COLOF[w.k];ctx.retiredSide=w.s;log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"});if(!G.over&&savedOd.length&&G.turn!==w.s)for(const ox of savedOd){if(G.over)break;if(G.p[w.s].drop.includes(ox))await fire("outerRetired",w.s,ox,{where:"Drop"})}}}return true}
+  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){if(w.s!==s&&isRetireProtected(x,s)){log(`${cd(x).name} ไม่สามารถถูกรีไทร์ด้วยสกิลอีกฝ่ายได้!`);continue}const savedOd=x.od?x.od.slice():[];ctx.retiredCol=COLOF[w.k];ctx.retiredSide=w.s;log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"});if(!G.over&&savedOd.length&&G.turn!==w.s)for(const ox of savedOd){if(G.over)break;if(G.p[w.s].drop.includes(ox))await fire("outerRetired",w.s,ox,{where:"Drop"})}}}return true}
   case"stand":{const tg=(st.who==="this"?[u]:(ctx.it||[]));const stoodNm=tg.length===1?cd(tg[0]).name:name;if(tg.length){if(name.includes("Overlord"))showArchFX("overlord",{side:s});else if(name.includes("Bastion"))showArchFX("bastion",{side:s});else if(name.includes("Greedon"))showArchFX("greedon",{side:s,masques:name.includes("Masques")});else if(name.includes("Avantgarda"))showArchFX("avantgarda",{side:s,richter:name.includes("Richter"),cutin:true});await VOICE.speakAction("stand",stoodNm)}for(const x of tg){const w=whereIs(x);x.rest=false;x.stoodByEff=true;if(w&&!G.over){await fire("standed",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k});for(const[k2,y]of units(w.s)){if(G.over)break;if(whereIs(y))await fire("otherStand",w.s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:w.k})}}}log(`${name}: สแตนด์`);return true}
   case"rest":{const tg=(ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]);tg.forEach(x=>{x.rest=true});return true}
-  case"standAll":{const L=units(s).filter(([k,u2])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.marker||P.mk[k])&&(st.grade==null||unitGrade(u2)===st.grade));ctx.it=L.map(x=>x[1]);L.forEach(([k,x])=>{x.rest=false;x.stoodByEff=true});if(L.length){if(name.includes("Bruce"))showArchFX("finalrush",{side:s,burst:!!P.states["Final Burst"],standFront:true});else if(name.includes("Bastion"))showArchFX("bastion",{side:s});await VOICE.speakAction("stand",L.length===1?cd(L[0][1]).name:name)}log(`${name}: สแตนด์ยูนิต${st.row==="front"?"แถวหน้า":""}`);for(const[k,x]of L){if(G.over)break;if(whereIs(x))await fire("standed",s,x,{where:k==="VC"?"VC":"RC",k})}return true}
+  case"standAll":{const L=units(s).filter(([k,u2])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.marker||P.mk[k])&&(st.grade==null||unitGrade(u2)===st.grade));ctx.it=L.map(x=>x[1]);L.forEach(([k,x])=>{x.rest=false;x.stoodByEff=true});if(L.length){if(name.includes("Bruce"))showArchFX("finalrush",{side:s,burst:!!P.states["Final Burst"],standFront:true});else if(name.includes("Bastion"))showArchFX("bastion",{side:s});await VOICE.speakAction("stand",L.length===1?cd(L[0][1]).name:name)}log(`${name}: สแตนด์ยูนิต${st.row==="front"?"แถวหน้า":""}`);for(const[k,x]of L){if(G.over)break;if(whereIs(x)){await fire("standed",s,x,{where:k==="VC"?"VC":"RC",k});for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("otherStand",s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:k})}}}return true}
   case"self":if(whereIs(u)||P.guard.includes(u)){moveCard(u,st.to);log(`${name} → ${DEST[st.to]||st.to}`)}return true;
-  case"selfCard":if(st.opt&&!(await yn(`ใส่ ${name} เข้าโซล?`)))return true;moveCard(u,st.to);return true;
+  case"selfCard":{if(st.opt&&!(await yn(`ใส่ ${name} เข้าโซล?`)))return true;const wasOrd=P.order.includes(u);moveCard(u,st.to);if(!G.over){if(st.to==="order")await fireOrderPut(s,u,{byVgAbility:ctx.where==="VC"});else if(wasOrd&&st.to==="drop")await fire("orderDrop",s,u,{where:"Drop"});else if(wasOrd&&st.to==="soul")await fire("orderToSoul",s,u,{where:"Soul"})}return true}
   case"nohit":(ctx.it||[]).forEach(x=>x.nohit=true);if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} กันโดนไม่ได้จนจบแบทเทิลนี้`);return true;
-  case"itTo":{for(const x of ctx.it||[]){const wasHand=st.to==="drop"&&G.p[sideOfCard(x)].hand.includes(x),xs=sideOfCard(x);const wPre=whereIs(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);if(wPre&&wPre.k!=="VC"&&!G.over){if(st.to==="drop"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("myRgRetired",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}else if(st.to==="hand"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("rgToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}}log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(G.turn===s&&!G.over)for(const y of P.drop.slice()){if(G.over)break;if(P.drop.includes(y))await fire("anyBound",s,y,{where:"Drop"})}}}if(st.to==="hand"&&name.includes("Kairi")&&(ctx.it||[]).length)showArchFX("kairi",{side:s});return true}
+  case"itTo":{for(const x of ctx.it||[]){const xs=sideOfCard(x),wasHand=st.to==="drop"&&G.p[xs].hand.includes(x),wasOrd=G.p[xs].order.includes(x);const wPre=whereIs(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);if(wPre&&wPre.k!=="VC"&&!G.over){if(st.to==="drop"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("myRgRetired",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}else if(st.to==="hand"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("rgToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}}log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(!G.over&&st.to==="order")await fireOrderPut(xs,x,{byVgAbility:ctx.where==="VC"});if(!G.over&&wasOrd&&st.to==="drop"&&G.p[xs].drop.includes(x))await fire("orderDrop",xs,x,{where:"Drop"});if(!G.over&&wasOrd&&st.to==="soul"&&G.p[xs].soul.includes(x))await fire("orderToSoul",xs,x,{where:"Soul"});if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(G.turn===s&&!G.over)for(const y of P.drop.slice()){if(G.over)break;if(P.drop.includes(y))await fire("anyBound",s,y,{where:"Drop"})}}}if(st.to==="hand"&&name.includes("Kairi")&&(ctx.it||[]).length)showArchFX("kairi",{side:s});return true}
   case"chooseHand":{ctx.it=[];for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>!ctx.it.includes(x)&&x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];ctx.it.push(x)}return true}
   case"discard":{for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดที่จะทิ้ง`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];moveCard(x,"drop");if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null})}return true}
   case"shuffle":shuf(P.deck);return true;
@@ -10504,7 +10999,7 @@ async function runStep(st,ctx,a){
   case"chooseAll":{const ts=st.opp?1-s:s;ctx.it=units(ts).filter(([k])=>st.kind!=="rear-guards"||k!=="VC").map(x=>x[1]);return true}
   case"chooseOppPerSoul":{const cnt=Math.floor(P.soul.length/(st.div||4));const L=units(1-s).filter(x=>x[0]!=="VC");if(!cnt||!L.length){ctx.it=[];return true}const pick=bot?L.slice(0,cnt).map(x=>x[1]):(await chooseCards(`${name}: เลือกเรียร์การ์ดอีกฝ่ายสูงสุด ${cnt} ใบ`,L.map(x=>x[1]),cnt,true))||[];ctx.it=pick;return true}
   case"colRetireSelf":{const c0=ctx.k?COLOF[ctx.k]:null;if(c0)for(const[k2,x]of units(s).slice())if(k2!=="VC"&&COLOF[k2]===c0){moveCard(x,"drop");log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}return true}
-  case"colRetireOpp":{const refU=st.ref==="this"?ctx.u:(ctx.it&&ctx.it[0]);const w=refU?whereIs(refU):null;const oc=w?(w.s===s?({L:"R",R:"L",C:"C"})[COLOF[w.k]]:COLOF[w.k]):(st.ref!=="this"?ctx.retiredCol:null);if(oc){for(const[k2,x]of units(1-s).slice())if(k2!=="VC"&&COLOF[k2]===oc){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}}return true}
+  case"colRetireOpp":{const refU=st.ref==="this"?ctx.u:(ctx.it&&ctx.it[0]);const w=refU?whereIs(refU):null;const oc=w?(w.s===s?({L:"R",R:"L",C:"C"})[COLOF[w.k]]:COLOF[w.k]):(st.ref!=="this"?ctx.retiredCol:null);if(oc){for(const[k2,x]of units(1-s).slice())if(k2!=="VC"&&COLOF[k2]===oc){if(st.to==="deckBottom"){moveCard(x,"deckBottom");log(`${name}: ส่ง ${cd(x).name} ในแถวเดียวกันไว้ใต้เด็ค`)}else{if(isRetireProtected(x,s)){log(`${cd(x).name} ไม่สามารถถูกรีไทร์ด้วยสกิลอีกฝ่ายได้!`);continue}moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name} ในแถวเดียวกัน`)}}}return true}
   case"grantKwAll":{for(const[,x]of units(s))if(st.grade==null||unitGrade(x)===st.grade){x.kw=x.kw||{};x.kw[st.kw]=true}log(`${name}: ยูนิตเกรด ${st.grade} ทั้งหมดได้รับ "${st.kw}" จนจบเทิร์น`);return true}
   case"lookOpenRC":{const openN=5-units(1-s).filter(x=>x[0]!=="VC").length;if(openN<=0||!P.deck.length)return true;return await runStep({t:"look",n:openN,assist:true,text:st.text||`Look at ${openN} cards from top of deck`},ctx,a)}
   case"hexaorbTop":{const L=P.hand.filter(x=>cd(x).trig==="Critical"||cd(x).trig==="Front");if(!L.length)return true;const x=bot?L[0]:await chooseHandCard(s,`${name}: เลือก Critical/Front Trigger วางบนสุดของเด็ค`,false,L);if(x&&x!=="back"){moveCard(x,"deckTop");log(`${name}: วาง ${cd(x).name} ไว้บนสุดของเด็ค`)}return true}
@@ -10514,26 +11009,26 @@ async function runStep(st,ctx,a){
   case"scPerDmg":{const n=Math.floor(P.damage.length/(st.div||2))*(st.n||1);if(n>0)await runStep({t:"sc",n},ctx,a);return true}
   case"freezeOppFront":{for(const[k2,x]of units(1-s))if(k2!=="VC"&&FRONT.includes(k2))x.cantStand=true;log(`${name}: เรียร์การ์ดแถวหน้าของอีกฝ่ายทั้งหมดไม่สามารถสแตนด์ในเทิร์นหน้า!`);return true}
   case"chooseWorldHandDrop":{const L=[...P.hand,...P.drop].filter(x=>raceHas(x,"World"));if(!L.length){ctx.it=[];return true}const x=bot?L[0]:await chooseHandCard(s,`${name}: เลือกการ์ด World จากมือหรือดรอป`,false,L);ctx.it=x&&x!=="back"?[x]:[];return true}
-  case"orfistMasquesTokens":{const n=Math.max(1,ctx.varCount||ctx.orderDropCount||1);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");P.c[c]=mkToken("Shadow Army");showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`)}render();return true}
-  case"tokenSelfRC":{if(ctx.k&&ctx.k!=="VC"){if(P.c[ctx.k])moveCard(P.c[ctx.k],"drop");const tk=mkToken(st.kind||"Shadow Army");if(st.rest)tk.rest=true;P.c[ctx.k]=tk;showArchFX("shadow");log(`${name}: คอล ${st.kind} โทเคนที่ ${ctx.k}${st.rest?" (เรสต์)":""}`);render()}return true}
+  case"orfistMasquesTokens":{const n=Math.max(1,ctx.varCount||ctx.orderDropCount||1);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
+  case"tokenSelfRC":{if(ctx.k&&ctx.k!=="VC"){if(P.c[ctx.k])moveCard(P.c[ctx.k],"drop");const tk=mkToken(st.kind||"Shadow Army");if(st.rest)tk.rest=true;P.c[ctx.k]=tk;showArchFX("shadow");log(`${name}: คอล ${st.kind} โทเคนที่ ${ctx.k}${st.rest?" (เรสต์)":""}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:ctx.k})}render()}return true}
   case"nohitGradeLE":{if(G.battle&&unitGrade(G.battle.att)<=(st.g||2)){G.battle.tg.nohit=true;log(`${name}: การโจมตีจากเกรด ${st.g||2} หรือต่ำกว่าจะไม่โดน!`)}return true}
   case"bothChooseRg":{const myL=units(s).filter(x=>x[0]!=="VC"),opL=units(1-s).filter(x=>x[0]!=="VC");ctx.it=[];if(myL.length){const x=bot?myL[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดของคุณ 1 ใบ`,myL);if(x)ctx.it.push(x)}if(opL.length){const y=G.cfg.bots[1-s]?opL[0][1]:await chooseUnit(1-s,`${name}: ฝ่ายตรงข้ามเลือกเรียร์การ์ด 1 ใบ`,opL);if(y)ctx.it.push(y)}return true}
   case"trigPowBonus":{P.trigPowBonus=(P.trigPowBonus||0)+(st.n||5000);log(`${name}: พลังจากทริกเกอร์ไดรฟ์เช็คเทิร์นนี้ +${st.n||5000}!`);return true}
   case"scBonusTurn":{P.scBonusTurn=(P.scBonusTurn||0)+(st.n||1);log(`${name}: เทิร์นนี้เวลา Soul-Charge จะได้เพิ่ม +${st.n||1} ใบ!`);return true}
-  case"rideSelf":{const w=whereIs(u);if(w)G.p[w.s].c[w.k]=null;else{for(const z of["hand","drop","soul","order","removed"]){const i=P[z].indexOf(u);if(i>=0){P[z].splice(i,1);break}}}const old=P.c.VC;if(old){resetUnit(old);P.soul.push(old)}resetUnit(u);if(st.rest)u.rest=true;P.c.VC=u;const vRs=VOICE.speakAction("ride",name);SFX.epic();showSummonCutin(u,"SUPERIOR RIDE!");log(`${name}: ไรด์ตัวเองลง (VC)${st.rest?" (เรสต์)":" (สแตนด์)"}!`);render();await vRs;return true}
+  case"rideSelf":{if(P.cantRide){log(`${name}: เทิร์นนี้ไม่สามารถไรด์ได้`);return true}const w=whereIs(u);if(w)G.p[w.s].c[w.k]=null;else{for(const z of["hand","drop","soul","order","removed"]){const i=P[z].indexOf(u);if(i>=0){P[z].splice(i,1);break}}}const old=P.c.VC;if(old){resetUnit(old);P.soul.push(old)}resetUnit(u);if(st.rest)u.rest=true;P.c.VC=u;const vRs=VOICE.speakAction("ride",name);SFX.epic();showSummonCutin(u,"SUPERIOR RIDE!");log(`${name}: ไรด์ตัวเองลง (VC)${st.rest?" (เรสต์)":" (สแตนด์)"}!`);render();await vRs;return true}
   case"clearOppMarkers":{G.p[1-s].mk={};log(`${name}: ลบ Marker ทั้งหมดบน (RC) ของอีกฝ่าย!`);render();return true}
   case"griphoOrderToken":{P.griphoToken=true;log(`${name}: วาง Gripho Eschatologui โทเคนลงโซนออเดอร์!`);return true}
   case"revealRideHas":{const L=P.ride.filter(x=>(cd(x).grade||0)===st.g&&cd(x).name.includes(st.has));if(L.length){ctx.revealed=true;ctx.it=[L[0]];log(`${name}: โชว์ ${cd(L[0]).name} จากไรด์เด็ค!`)}else{ctx.revealed=false}return true}
   case"chooseRideTrig":{const L=P.ride.filter(x=>!!cd(x).trig);if(L.length){const x=L[0];ctx.it=[x];log(`${name}: เลือกทริกเกอร์ ${cd(x).name} จากไรด์เด็ค`)}return true}
   case"drawPerVar":{const n=Math.floor((ctx.varCount||ctx.orderDropCount||0)/(st.div||2));if(n>0){draw(s,n);log(`${name}: จั่ว ${n} ใบ`)}return true}
-  case"orfistRegisTokens":{const n=Math.floor(P.order.filter(x=>raceHas(x,"World")).length/2);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");P.c[c]=mkToken("Shadow Army");showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`)}render();return true}
+  case"orfistRegisTokens":{const n=Math.floor(P.order.filter(x=>raceHas(x,"World")).length/2);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
   case"fullBlastTiers":{const hasN=nm=>P.soul.some(x=>cd(x).name.includes(nm));if(hasN("Zest")){u.cr+=1;log(`${name} (Zest): คริติคอล +1 จนจบเทิร์น!`);const w=whereIs(u);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,"CRIT +1","crit")}if(hasN("Gust")){u.dr+=1;log(`${name} (Gust): ไดรฟ์ +1 จนจบเทิร์น!`);const w=whereIs(u);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,"DRIVE +1","crit")}if(hasN("Tempest")){const L=units(1-s).filter(([,x])=>x!==G.p[1-s].c.VC&&!x.locked&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));if(L.length){const tg=bot?L[0][1]:await chooseUnit(s,`${name} (Tempest): เลือกเรียร์การ์ดอีกฝ่ายไว้ใต้เด็ค`,L);if(tg){moveCard(tg,"deckBottom");log(`${name} (Tempest): นำ ${cd(tg).name} ไว้ใต้เด็ค!`)}}}render();return true}
   case"cantRideTurn":{P.cantRide=true;return true}
   case"moveSelfToGC":{const w=whereIs(u);if(w&&G.battle){G.p[w.s].c[w.k]=null;u.rest=true;G.p[w.s].guard.push(u);ctx.it=[u];log(`${name}: ย้ายตัวเองลง (GC) ช่วยป้องกัน!`);render()}return true}
   case"oppFrontBottom":{for(const[k2,x]of units(1-s).slice())if(k2!=="VC"&&FRONT.includes(k2)){moveCard(x,"deckBottom");log(`${name}: ส่ง ${cd(x).name} แถวหน้าอีกฝ่ายไว้ใต้เด็ค!`)}return true}
   case"scPerPrison":{const n=prisonCount(s)*(st.n||1);if(n>0)await runStep({t:"sc",n},ctx,a);return true}
   case"oppReleasePrison":{const J=G.p[1-s].jail;for(let i=0;i<(st.n||1)&&J.length;i++){const x=J.shift();G.p[1-s].hand.push(x);log(`${name}: อีกฝ่ายนำ ${cd(x).name} จาก Prison ขึ้นมือ`)}render();return true}
-  case"retireAllOpp":{let cnt=0;for(const[k2,x]of units(1-s).slice()){if(k2==="VC")continue;if(st.row&&((st.row==="front")!==FRONT.includes(k2)))continue;moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;cnt++}log(`${name}: รีไทร์เรียร์การ์ด${st.row==="front"?"แถวหน้า":st.row==="back"?"แถวหลัง":""}ของอีกฝ่ายทั้งหมด (${cnt} ใบ)!`);render();return true}
+  case"retireAllOpp":{let cnt=0;for(const[k2,x]of units(1-s).slice()){if(k2==="VC")continue;if(st.row&&((st.row==="front")!==FRONT.includes(k2)))continue;if(isRetireProtected(x,s)){log(`${cd(x).name} ไม่สามารถถูกรีไทร์ด้วยสกิลอีกฝ่ายได้!`);continue}moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;cnt++}log(`${name}: รีไทร์เรียร์การ์ด${st.row==="front"?"แถวหน้า":st.row==="back"?"แถวหลัง":""}ของอีกฝ่ายทั้งหมด (${cnt} ใบ)!`);render();return true}
   case"oppFrontPowTo":{for(const[k2,x]of units(1-s)){if(FRONT.includes(k2)){const diff=(st.val||0)-unitPower(x);x.pw+=diff;queueFx(1-s,k2,"drop1")}}SFX.epic();if(name.includes("Drajeweled")&&typeof DRAJ_FX!=="undefined"){DRAJ_FX.play(s,name.includes("Ignis")||(st.val||0)===0?"ignis":name.includes("Masques")?"masques":"draj")}else showArchFX("drajeweled");log(`${name}: พลังยูนิตแถวหน้าของอีกฝ่ายทั้งหมดกลายเป็น ${st.val||0} จนจบเทิร์น!`);render();return true}
   case"restArmsToSoul":{if(ctx.it&&ctx.it.length>1){for(const x of ctx.it.slice(1)){moveCard(x,"soul");log(`${name}: นำ ${cd(x).name} ที่เหลือเข้าโซล`)}}render();return true}
   case"magnoliaExtra2":{if(!P.personaRode)return true;for(let i=0;i<2;i++){const L=units(s).filter(([k2,x])=>k2!=="VC"&&!x.backAtk);if(!L.length)break;const tg=bot?L[0][1]:await chooseUnit(s,`${name} (Persona Ride): เลือกเรียร์การ์ดเพิ่ม (${i+2}/3)`,L);if(!tg)break;tg.backAtk=true;tg.pw+=5000;log(`${name}: ${cd(tg).name} โจมตีจากแถวหลังได้ +5000!`)}render();return true}
@@ -10623,7 +11118,7 @@ async function runStep(st,ctx,a){
     if(sf.hasFilter){L=L.filter(sf.fn)}
    }
    ctx.it=[];
-   if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขใน${ZN[st.zone]}`);return true}
+   if(!L.length){ctx.declined=true;if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขใน${ZN[st.zone]}`);return true}
    for(let i=0;i<st.n&&L.length;i++){
     let x;
     if(bot)x=L.slice().sort((p,q)=>(cd(q).power||0)-(cd(p).power||0))[0];
@@ -10631,6 +11126,7 @@ async function runStep(st,ctx,a){
     if(G.over||!x||x==="none")break;
     ctx.it.push(x);L=L.filter(y=>y!==x);
    }
+   ctx.declined=ctx.it.length===0;
    if(st.t==="callFromZone"){
     const only=st.row==="front"?["FL","FR"]:st.row==="back"?["BL","BC","BR"]:null;
     for(const x of ctx.it.slice()){
@@ -10922,7 +11418,11 @@ async function runStep(st,ctx,a){
    for(const[k,x]of L){x.rest=false;x.stoodByEff=true}
    if(L.length)log(`${name}: สแตนด์เรียร์การ์ด "${st.has}" ในคอลัมน์ (${L.length} ตัว)!`);return true}
   case"moveToGC":{
-   for(const x of(ctx.it||[]).slice()){const w=whereIs(x);if(w){G.p[w.s].c[w.k]=null;x.rest=true;G.p[w.s].guard.push(x);log(`${name}: ย้าย ${cd(x).name} ไปยัง (GC)`)}}
+   for(const x of(ctx.it||[]).slice()){
+    const w=whereIs(x);
+    if(w){G.p[w.s].c[w.k]=null;x.rest=true;G.p[w.s].guard.push(x);log(`${name}: ย้าย ${cd(x).name} ไปยัง (GC)`)}
+    else{const xs=sideOfCard(x),si=G.p[xs].scouted.indexOf(x);if(si>=0){G.p[xs].scouted.splice(si,1);x.rest=true;G.p[xs].guard.push(x);log(`${name}: คอลการ์ดที่ Scout (${cd(x).name}) ไปยัง (GC)`)}}
+   }
    return true}
   case"chooseHandDiffHas":{
    const L=P.hand.filter(x=>isUnit(x)&&cd(x).name.includes(st.has)&&cd(x).name!==ctx.returnedName);ctx.it=[];
@@ -10949,7 +11449,7 @@ async function runStep(st,ctx,a){
    else{const r=await ask(`<h3>${esc(name)}: เลือกคอลัมน์ (มุมมองของคุณ)</h3><div class="mrow2"><button data-m="L">ซ้าย</button><button data-m="C">กลาง</button><button data-m="R">ขวา</button></div>`,b=>b.dataset.m);ctx.col=r||"C"}
    log(`${name}: เลือกคอลัมน์ ${({L:"ซ้าย",C:"กลาง",R:"ขวา"})[ctx.col]}`);return true}
   case"colEffect":{const oc=({L:"R",R:"L",C:"C"})[ctx.col];if(!oc)return true;
-   for(const[k,x]of units(1-s).slice()){if(k==="VC"||COLOF[k]!==oc||!whereIs(x))continue;if(st.act==="retire"){log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop")}else{log(`${name}: ${cd(x).name} → ใต้เด็ค`);moveCard(x,"deckBottom")}}
+   for(const[k,x]of units(1-s).slice()){if(k==="VC"||COLOF[k]!==oc||!whereIs(x))continue;if(st.act==="retire"){if(isRetireProtected(x,s)){log(`${cd(x).name} ไม่สามารถถูกรีไทร์ด้วยสกิลอีกฝ่ายได้!`);continue}log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop")}else{log(`${name}: ${cd(x).name} → ใต้เด็ค`);moveCard(x,"deckBottom")}}
    return true}
   case"colSoul":{const w0=whereIs(u),c0=ctx.k?COLOF[ctx.k]:(w0?COLOF[w0.k]:null);if(!c0)return true;ctx.colSoulNames=[];for(const[k,x]of units(s).slice())if(k!=="VC"&&COLOF[k]===c0&&whereIs(x)){ctx.colSoulNames.push(cd(x).name);log(`${name}: ${cd(x).name} → โซล`);moveCard(x,"soul")}return true}
   case"later":{const e={ctx:{...ctx,it:[...(ctx.it||[])]},steps:st.steps,a};if(st.when==="battle"&&G.battle)G.battle.later.push(e);else(G.laterTurn=G.laterTurn||[]).push(e);return true}
@@ -10988,25 +11488,26 @@ async function runStep(st,ctx,a){
    if(G.over||!x||x==="none")return false;ctx.it=[x];return true}
   case"chooseSoulRevol":{const L=P.soul.filter(x=>cd(x).body.some(l=>/^\[RevolDress\]/.test(l)));ctx.it=[];if(!L.length)return false;let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือกการ์ดจากโซล`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
   case"rideIt":{
-   const x=(ctx.it||[])[0];if(!x)return true;
-   const z=["hand","soul","drop","deck","removed"].find(zz=>P[zz].includes(x));if(!z)return true;
+   const x=(ctx.it||[])[0];if(!x||P.cantRide){if(P.cantRide&&x)log(`${name}: เทิร์นนี้ไม่สามารถไรด์ได้`);ctx.didRide=false;ctx.declined=true;return true}
+   const z=["hand","soul","drop","deck","removed"].find(zz=>P[zz].includes(x));if(!z){ctx.didRide=false;ctx.declined=true;return true}
    const isRevol=!st.rest&&((a.ev&&a.ev.t&&a.ev.t.includes("endatk"))||z==="hand")&&cd(u).body.some(l=>/^\[RevolDress\]/.test(l));
    const drvStep=isRevol?(a.steps||[]).find(q=>q&&q.t==="drive"&&q.n<0):null;
    if(drvStep)ctx.appliedRideDrive=true;
    await doRide(s,x,z,null,{superior:true,by:isRevol?"revol":null,rest:st.rest,driveDelta:drvStep?drvStep.n:0});
-   ctx.didRide=true;ctx.it=[P.c.VC];return true}
+   ctx.didRide=true;ctx.declined=false;ctx.it=[P.c.VC];return true}
   case"rideFromZone":{
+   if(P.cantRide){log(`${name}: เทิร์นนี้ไม่สามารถไรด์ได้`);ctx.didRide=false;ctx.declined=true;return true}
    let L=P[st.zone].filter(isUnit);
    if(st.zone==="hand")L=L.filter(x=>x!==u);
    if(st.desc){const sf=buildSearchFilter("choose "+st.desc,s,u,ctx);if(sf.hasFilter)L=L.filter(sf.fn)}
-   if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขสำหรับไรด์ใน${ZN[st.zone]}`);return true}
+   if(!L.length){ctx.didRide=false;ctx.declined=true;if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขสำหรับไรด์ใน${ZN[st.zone]}`);return true}
    let x;
    if(bot)x=L.slice().sort((p,q)=>(cd(q).grade||0)-(cd(p).grade||0))[0];
    else x=await ask(`<h3>${esc(name)}: เลือกการ์ดที่จะไรด์จาก${ZN[st.zone]}</h3>${st.desc?`<p class="note">เงื่อนไข: ${esc(st.desc)}</p>`:""}<div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?'<div class="mbtn"><button data-m="none">ไม่ไรด์</button></div>':""}`,b=>b.dataset.m==="none"?null:L.find(y=>y.id===+b.dataset.id));
    if(x&&P[st.zone].includes(x)){
     await doRide(s,x,st.zone,null,{superior:true,by:a.text.includes("[RevolDress]")?"revol":null,rest:st.rest});
-    ctx.didRide=true;ctx.it=[P.c.VC];
-   }
+    ctx.didRide=true;ctx.declined=false;ctx.it=[P.c.VC];
+   }else{ctx.didRide=false;ctx.declined=true}
    return true}
   case"alchReduce":P.alchRed=(P.alchRed||0)+st.n;log(`${name}: Alchemagic ครั้งต่อไปในเทิร์นนี้ ลดต้นทุนเคาน์เตอร์บลาสต์ ${st.n}`);return true;
   case"alchFreeSB":P.alchFree=true;log(`${name}: Alchemagic ครั้งต่อไปในเทิร์นนี้ ไม่ต้องจ่ายโซลบลาสต์`);return true;
@@ -11127,7 +11628,7 @@ async function runStep(st,ctx,a){
     else if(d==="hand"){moveCard(x,"hand");ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → ขึ้นมือ`)}
     else if(d==="drop"){moveCard(x,"drop");ctx.lastPicked=x;(ctx.putCards=ctx.putCards||[]).push(x);log(`${name}: ${cd(x).name} → ดรอป`)}
     else if(d==="soul"){moveCard(x,"soul");ctx.lastPicked=x;(ctx.putCards=ctx.putCards||[]).push(x);log(`${name}: ${cd(x).name} → โซล`)}
-    else if(d==="order"){moveCard(x,"order");ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → โซนออเดอร์`);await fire("orderput",s,x,{where:"Order"})}
+    else if(d==="order"){moveCard(x,"order");ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → โซนออเดอร์`);await fireOrderPut(s,x,{byVgAbility:ctx.where==="VC"})}
     else if(d==="call"){toCall.push(x);ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);(ctx.calledCards=ctx.calledCards||[]).push(x)}
    }
    // Re-order cards kept on top according to topOrd (index 0 = very top of deck)
@@ -11172,7 +11673,7 @@ async function runStep(st,ctx,a){
       else if(autoDest==="drop"){moveCard(x,"drop")}
       else if(autoDest==="hand"){moveCard(x,"hand")}
       else if(autoDest==="soul"){moveCard(x,"soul")}
-      else if(autoDest==="order"){moveCard(x,"order");await fire("orderput",s,x,{where:"Order"});await fire("setOrderPut",s,x)}
+      else if(autoDest==="order"){moveCard(x,"order");await fireOrderPut(s,x,{byVgAbility:ctx.where==="VC"})}
       else if(autoDest==="bind"){moveCard(x,"removed")}
       else if(autoDest==="bindDown"){moveCard(x,"removedDown")}
       log(`${name}: ค้นหาและส่ง ${cd(x).name} ${dLbl}`);
@@ -11189,7 +11690,7 @@ async function runStep(st,ctx,a){
  return true;
 }
 const OPT_RT=new Set(["stand","buff","drive","token","grant","grantKw","self","nohit","noIntercept","itTo","standAll","buffAll","backAttack","lockIt","unlockIt","retireIt"]);
-async function runAbility(a,i,ctx){const prevSrc=G.abdSrc;G.abd=(G.abd||0)+1;if(ctx&&ctx.where==="VC")G.abdSrc="VC";try{return await runAbility0(a,i,ctx)}finally{if(G){G.abd=Math.max(0,(G.abd||1)-1);G.abdSrc=prevSrc}}}
+async function runAbility(a,i,ctx){const prevSrc=G.abdSrc,prevSide=G.abdSide;G.abd=(G.abd||0)+1;if(ctx&&ctx.where==="VC")G.abdSrc="VC";if(ctx&&ctx.s!=null)G.abdSide=ctx.s;try{return await runAbility0(a,i,ctx)}finally{if(G){G.abd=Math.max(0,(G.abd||1)-1);G.abdSrc=prevSrc;G.abdSide=prevSide}}}
 async function runAbility0(a,i,ctx){
  const s=ctx.s,u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;let gated=false;ctx.abIdx=i;if(a.kind==="ACT"&&u&&i>=0){u.actCount=u.actCount||{};u.actCount[i]=(u.actCount[i]||0)+1}
  for(const cn of a.conds){
@@ -13644,8 +14145,8 @@ function renderAct(){
    if(G.phase==="main"&&(f.z==="field"||ZMAP[f.z])){
     const where=f.z==="field"?(f.k==="VC"?"VC":"RC"):ZMAP[f.z];
     for(const{a,i}of abilitiesOf(f.u)){if(a.kind!=="ACT")continue;if(a.zones?!a.zones.includes(where):f.z!=="field")continue;
-     const used=a.once&&f.u.used[i]===G.n,cs=a.steps[0]&&a.steps[0].t==="cost"?a.steps[0]:null,pay=!cs||canPay(cs.items,{s:me,u:f.u,where});
-     const btn=`<button data-a="act" data-i="${i}" ${used||!pay?"disabled":""} title="${esc(a.text)}">⚡ สกิล ACT${cs?` (${esc(costLabel(cs.items))})`:""}${used?" · ใช้แล้ว":!pay?" · คอสต์ไม่พอ":""}</button>`;
+     const used=(a.once&&f.u.used[i]===G.n)||(c.name==="Forge"&&P0.forgeActTurn),condOk=!a.conds.some(cn=>condSync(cn,{s:me,u:f.u,where})===false),cs=a.steps[0]&&a.steps[0].t==="cost"?a.steps[0]:null,pay=!cs||canPay(cs.items,{s:me,u:f.u,where});
+     const btn=`<button data-a="act" data-i="${i}" ${used||!pay||!condOk?"disabled":""} title="${esc(a.text)}">⚡ สกิล ACT${cs?` (${esc(costLabel(cs.items))})`:""}${used?" · ใช้แล้ว":!condOk?" · เงื่อนไขไม่ครบ":!pay?" · คอสต์ไม่พอ":""}</button>`;
      b.push(btn);dBtns.push(btn)}
    }
    if(G.phase==="main"&&f.z==="field"&&f.k!=="VC"&&(f.k!=="BC"||canMoveSameRow(me))){const btn=`<button data-a="swap">${canMoveSameRow(me)?"ย้าย/สลับช่อง":"สลับหน้า-หลัง"}</button>`;b.push(btn);dBtns.push(btn)}
@@ -13674,17 +14175,22 @@ function renderAct(){
   const offZones=[["drop","Drop","ดรอป"],["hand","Hand","มือ"],["soul","Soul","โซล"],["order","Order","ออเดอร์"],["removed","Bind","ไบนด์"]];
   for(const[zk,wh,zth]of offZones){
    for(const u0 of P0[zk]){
-    const c0=cd(u0);if(offSeen.has(c0.name+":"+zk))continue;
+    const c0=cd(u0);if(offSeen.has(c0.name))continue;
+    let actIdx=0;
     for(const{a,i}of abilitiesOf(u0)){
      if(a.kind!=="ACT"||!a.zones||!a.zones.includes(wh))continue;
+     actIdx++;
+     if(offSeen.has(c0.name+":"+zk+":"+i))continue;
      if(a.once&&u0.used[i]===G.n)continue;
+     if(c0.name==="Forge"&&P0.forgeActTurn)continue;
      if(a.gb&&gbCount(me)<a.gb)continue;
      if(a.conds.some(cn=>condSync(cn,{s:me,u:u0,where:wh})===false))continue;
      const cs=a.steps[0]&&a.steps[0].t==="cost"?a.steps[0]:null;
      if(cs&&!canPay(cs.items,{s:me,u:u0,where:wh}))continue;
-     offSeen.add(c0.name+":"+zk);
-     const btn=`<button data-a="offAct" data-uid="${u0.id}" data-i="${i}" data-wh="${wh}" title="${esc(a.text)}">⚡ [${zth}] ${esc(c0.name.slice(0,22))}</button>`;
-     b.push(btn);dBtns.push(btn);break;
+     offSeen.add(c0.name+":"+zk+":"+i);
+     const multi=abilitiesOf(u0).filter(x=>x.a.kind==="ACT"&&x.a.zones&&x.a.zones.includes(wh)).length>1;
+     const btn=`<button data-a="offAct" data-uid="${u0.id}" data-i="${i}" data-wh="${wh}" title="${esc(a.text)}">⚡ [${zth}] ${esc(c0.name.slice(0,22))}${multi?` #${actIdx}`:""}</button>`;
+     b.push(btn);dBtns.push(btn);
     }
    }
   }
@@ -15689,7 +16195,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v94";
+const APP_VER="v95";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
