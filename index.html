@@ -5688,14 +5688,14 @@ async function unlockCard(u){
  return true;
 }
 async function unlockAll(s){for(const k of CIRC){const u=G.p[s].c[k];if(u&&u.locked&&!G.over)await unlockCard(u)}}
-async function runLater(){const B=G.battle;if(!B||!B.later)return;const L=B.later.splice(0);for(const x of L){if(G.over)return;for(const st of x.steps){const ok=await runStep(st,x.ctx,x.a);if(ok===false)break}}}
-async function runLaterTurn(){const L=(G.laterTurn||[]).splice(0);for(const x of L){if(G.over)return;for(const st of x.steps){const ok=await runStep(st,x.ctx,x.a);if(ok===false)break}}}
+async function runLater(){const B=G.battle;if(!B||!B.later)return;const L=B.later.splice(0);for(const x of L){if(G.over)return;if(typeof x.fn==="function"){await x.fn();continue}for(const st of(x.steps||[])){const ok=await runStep(st,x.ctx,x.a);if(ok===false)break}}}
+async function runLaterTurn(){const L=(G.laterTurn||[]).splice(0);for(const x of L){if(G.over)return;if(typeof x.fn==="function"){await x.fn();continue}for(const st of(x.steps||[])){const ok=await runStep(st,x.ctx,x.a);if(ok===false)break}}}
 function whereIs(u){for(const s of[0,1])for(const k of CIRC)if(G.p[s].c[k]===u)return{s,k};return null}
 function holderOf(u){for(const s of[0,1])for(const k of CIRC){const x=G.p[s].c[k];if(x&&x.od&&x.od.includes(u))return{s,k,x}}return null}
 function sideOfCard(u){const h=holderOf(u);if(h)return h.s;for(const s of[0,1]){const P=G.p[s];if(CIRC.some(k=>P.c[k]===u))return s;for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","guard","gz","jail","arms","attached","scouted"])if(P[z].includes(u))return s}return 0}
 const unitGrade=u=>(u&&u.tempGrade!=null)?u.tempGrade:(u&&cd(u)&&cd(u).grade!=null?cd(u).grade:0);
 function vgGrade(s){const v=G.p[s].c.VC;return v?unitGrade(v):0}
-function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0;u.gauges=0;u.interFromBack=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
+function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0;u.cantAtkTurn=false;u.gauges=0;u.interFromBack=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
 const inOD=(u,v)=>!!u.od&&u.od.length>0&&(v==="any"||u.odType===v);
 const hasODAbility=u=>cd(u).body.some(l=>/^\[X?overDress\]/.test(l));
 const _lb=new Map();
@@ -6892,7 +6892,7 @@ async function playTurn(s){
     await fireAll(s,"battlestart");if(dead())return;
     if(bot)await botBattle(s);
     else{
-     if(!CIRC.some(k=>{const y=G.p[s].c[k];return y&&!y.rest&&!y.locked&&(FRONT.includes(k)||canBackAtk(y))}))log("ตีครบแล้ว · กดจบเทิร์นเมื่อพร้อม");
+     if(!CIRC.some(k=>{const y=G.p[s].c[k];return y&&!y.rest&&!y.locked&&!y.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(y))}))log("ตีครบแล้ว · กดจบเทิร์นเมื่อพร้อม");
      await waitNext();
     }
    }
@@ -6911,7 +6911,7 @@ async function playTurn(s){
  if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();
  if(typeof REVOL_FX!=="undefined")REVOL_FX.stop();
  unstride(s);
- for(const t of[0,1]){for(const[k,u]of units(t)){u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.dr=0;u.kw={};u.granted=[];u.backAtk=false;u.noIntUnit=false;u.tempGrade=null;u.attacksThisTurn=0}G.p[t].persona=false;G.p[t].personaCount=0;if(G.p[t].stateHold){if(t!==s){G.p[t].states={};G.p[t].stateHold=false}}else G.p[t].states={};G.p[t].noIntTurn=false;G.p[t].noBlitzTurn=false;G.p[t].nullTrigIcons=false;G.p[t].shieldMinusTrigIcons=false;G.p[t].atkBackRow=false;G.p[t].moveSameRow=false;G.p[t].cantRide=false;G.p[t].vermilionMulti=false;G.p[t].bindOnHit=false;G.p[t].noRgFrontPow=0;G.p[t].alchRed=0;G.p[t].alchFree=false}
+ for(const t of[0,1]){for(const[k,u]of units(t)){u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.dr=0;u.kw={};u.granted=[];u.backAtk=false;u.noIntUnit=false;u.tempGrade=null;u.attacksThisTurn=0;u.cantAtkTurn=false}G.p[t].persona=false;G.p[t].personaCount=0;if(G.p[t].stateHold){if(t!==s){G.p[t].states={};G.p[t].stateHold=false}}else G.p[t].states={};G.p[t].noIntTurn=false;G.p[t].noBlitzTurn=false;G.p[t].nullTrigIcons=false;G.p[t].shieldMinusTrigIcons=false;G.p[t].atkBackRow=false;G.p[t].moveSameRow=false;G.p[t].cantRide=false;G.p[t].vermilionMulti=false;G.p[t].bindOnHit=false;G.p[t].noRgFrontPow=0;G.p[t].alchRed=0;G.p[t].alchFree=false}
  const keep=[];P.order.forEach(u=>{if(cd(u).type==="Set Order")keep.push(u);else P.drop.push(u)});P.order=keep;
  log(`${SIDE[s]}จบเทิร์น`);render();await pause(.7);
 }
@@ -7081,6 +7081,7 @@ function orderLines(c){
  return ls;
 }
 function orderAbility(c){
+ if(typeof ORDER_SCRIPTS!=="undefined"&&ORDER_SCRIPTS[c.no])return ORDER_SCRIPTS[c.no];
  const ls=orderLines(c).filter(l=>!/^\[(AUTO|ACT|CONT)\]/.test(l)&&!/^\w+ - \[(AUTO|ACT|CONT)\]/.test(l));if(!ls.length)return null;
  let cost="",cond="";const eff=[];
  for(const l of ls){
@@ -7717,7 +7718,7 @@ async function botBattle(s){
  for(let step=0;step<14&&!G.over;step++){
   const ready=CIRC.filter(k=>{
    const u=G.p[s].c[k];
-   return u&&!u.rest&&!u.locked&&(FRONT.includes(k)||canBackAtk(u));
+   return u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(u));
   });
   if(!ready.length)break;
   const vgPow=PD.c.VC?unitPower(PD.c.VC):0;
@@ -7816,7 +7817,186 @@ function botGuard(d,a,tk,need){
 
 /* =====================  ABILITY RUNTIME  ===================== */
 const _ab=new Map();
+const ORDER_SCRIPTS={
+ // D-BT02/024: Regurgitation from the Underworld
+ "D-BT02/024":{
+  kind:"ACT",auto:true,hasCost:true,conds:[],
+  text:`[ACT]:[COST][Counter-Blast 1 & Soul-Blast 1], Choose any player's rear-guard, retire it, choose up to one card with the same grade as that card from your drop, and call it to (RC). If this is part of Alchemagic, you may choose up to two instead of one to call.`,
+  steps:[
+   {t:"cost",items:[{t:"cb",n:1},{t:"sb",n:1}]},
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+    const oppRgs=units(1-s).filter(([k,x])=>k!=="VC"&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));
+    const myRgs=units(s).filter(([k,x])=>k!=="VC");
+    const all=[...oppRgs.map(([k,x])=>({side:1-s,k,x})),...myRgs.map(([k,x])=>({side:s,k,x}))];
+    let target=null;
+    if(all.length){
+     if(bot)target=(oppRgs[0]?oppRgs[0][1]:myRgs[0][1]);
+     else{
+      const picked=await chooseCards(`${name}: เลือกเรียร์การ์ดของผู้เล่นฝ่ายใดก็ได้ 1 ใบเพื่อรีไทร์`,all.map(z=>z.x),1,"เลือกเรียร์การ์ดที่จะรีไทร์",{min:1,max:1});
+      target=picked&&picked[0];
+     }
+    }
+    if(!target||G.over)return true;
+    const g=unitGrade(target),ts=sideOfCard(target);
+    moveCard(target,"drop");
+    if(ts!==s)P.oppRet=(P.oppRet||0)+1;else P.myRet=(P.myRet||0)+1;
+    log(`${name}: รีไทร์ ${cd(target).name} (G${g})`);render();
+    const maxCall=ctx.alch?2:1;
+    const cand=P.drop.filter(x=>isUnit(x)&&unitGrade(x)===g);
+    if(cand.length){
+     const picked=bot?cand.slice(0,maxCall):((await chooseCards(`${name}: เลือกการ์ดเกรด ${g} จากดรอปคอลลง (RC) (สูงสุด ${maxCall} ใบ${ctx.alch?" · Alchemagic":""})`,cand,maxCall,"",{min:0,max:maxCall,varMode:true}))||[]);
+     for(const x of picked){if(G.over)break;await callTo(s,x,"drop")}
+    }
+    render();return true;
+   }}
+  ]
+ },
+ // D-BT13/036: Command of Death's Restraint
+ "D-BT13/036":{
+  kind:"ACT",auto:true,hasCost:false,conds:[],
+  text:`[ACT]:Discard the top card of your deck, choose a card with grade less than or equal to your vanguard from your drop, call it to (RC) if it is a unit card, and put it into hand if it is a normal order not named "Command of Death's Restraint".`,
+  steps:[
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+    if(P.deck.length){const m=P.deck.shift();P.drop.push(m);log(`${name}: ทิ้งใบบนสุดของเด็ค (${cd(m).name})`)}
+    const vg=vgGrade(s);
+    const cand=P.drop.filter(x=>(cd(x).grade??99)<=vg&&(isUnit(x)||(cd(x).type==="Normal Order"&&cd(x).name!=="Command of Death's Restraint")));
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์ดเกรด ≤ ${vg} จากดรอป (ยูนิตคอลลง RC / Normal Order ขึ้นมือ)`,cand,1,"",{min:1,max:1}))||[]);
+     const x=picked[0];
+     if(x&&!G.over){
+      if(isUnit(x)){await callTo(s,x,"drop")}
+      else{moveCard(x,"hand");log(`${name}: นำ ${cd(x).name} จากดรอปขึ้นมือ`)}
+     }
+    }
+    render();return true;
+   }}
+  ]
+ },
+ // D-BT11/065: Defensing Roar (Blitz Order)
+ "D-BT11/065":{
+  kind:"ACT",auto:true,hasCost:false,conds:[],
+  text:`[ACT]:Choose one of your guardians without sentinel, and until end of that battle, it gets "[AUTO]:When this unit is retired from (GC), put this card into hand.", and [Shield] +10000.`,
+  steps:[
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+    const cand=P.guard.filter(x=>!cd(x).sentinel);
+    if(!cand.length){log(`${name}: ไม่มีการ์เดียนที่ไม่ใช่ Sentinel บน (GC)`);return true}
+    const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์เดียนที่ไม่ใช่ Sentinel 1 ใบ (+10000 ชีลด์ และจบแบทเทิลขึ้นมือ)`,cand,1,"",{min:1,max:1}))||[]);
+    const x=picked[0];
+    if(x&&!G.over){
+     x.bsh=(x.bsh||0)+10000;
+     if(G.battle){
+      G.battle.shield=(G.battle.shield||0)+10000;
+      G.battle.later=G.battle.later||[];
+      G.battle.later.push({fn:async()=>{if(P.drop.includes(x)||P.guard.includes(x)){moveCard(x,"hand");log(`${name}: นำ ${cd(x).name} กลับขึ้นมือจาก (GC)!`);render()}}});
+     }
+     log(`${name}: ${cd(x).name} ได้รับ [Shield] +10000 และจะกลับขึ้นมือเมื่อจบแบทเทิล`);
+    }
+    render();return true;
+   }}
+  ]
+ },
+ // D-BT08/061: Return to The Other Shore
+ "D-BT08/061":{
+  kind:"ACT",auto:true,hasCost:false,conds:[{t:"vgHas",s:"Shojodoji"}],
+  text:`[ACT]:If you have a vanguard with "Shojodoji" in its card name, You and your opponent both choose one of their (RC), bind all of the cards on the chosen (RC), and at the end of that turn, put each of their cards bound by this effect into their hands. If both you and your opponent's cards were bound by this effect, put this card into the soul.`,
+  steps:[
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,o=1-s,P=G.p[s],O=G.p[o],bot=G.cfg.bots[s],obot=G.cfg.bots[o],name=cd(ctx.u).name;
+    const myRgs=units(s).filter(([k])=>k!=="VC");
+    const oppRgs=units(o).filter(([k])=>k!=="VC");
+    let myPick=null,oppPick=null;
+    if(myRgs.length)myPick=bot?myRgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดฝั่งเรา 1 ใบไบนด์ชั่วคราว`,myRgs,false);
+    if(oppRgs.length&&!G.over)oppPick=obot?oppRgs[0][1]:await chooseUnit(o,`${name}: อีกฝ่ายเลือกเรียร์การ์ดของตน 1 ใบไบนด์ชั่วคราว`,oppRgs,false);
+    const boundPairs=[];
+    if(myPick){moveCard(myPick,"removed");boundPairs.push([s,myPick]);log(`${name}: ไบนด์ ${cd(myPick).name} (คืนมือตอนจบเทิร์น)`)}
+    if(oppPick){moveCard(oppPick,"removed");boundPairs.push([o,oppPick]);log(`${name}: อีกฝ่ายไบนด์ ${cd(oppPick).name} (คืนมือตอนจบเทิร์น)`)}
+    if(boundPairs.length){
+     G.laterTurn=G.laterTurn||[];
+     G.laterTurn.push({fn:async()=>{for(const[sd,c]of boundPairs){if(G.p[sd].removed.includes(c)){moveCard(c,"hand");log(`${name}: จบเทิร์น — นำ ${cd(c).name} จากไบนด์โซนขึ้นมือ`)}}render()}});
+    }
+    if(myPick&&oppPick&&ctx.u){moveCard(ctx.u,"soul");log(`${name}: ทั้งสองฝ่ายไบนด์การ์ด → นำ ${name} เข้าโซล`)}
+    render();return true;
+   }}
+  ]
+ },
+ // D-BT12/048: Midnight Recycleaners
+ "D-BT12/048":{
+  kind:"ACT",auto:true,hasCost:false,conds:[],
+  text:`[ACT]:Look at a number of cards from the top of your deck equal to the number of set orders in your order zone, choose a card from among them, bind it face down, and shuffle the deck. At the end of that turn, put the card bound by this effect into hand.`,
+  steps:[
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+    const n=P.order.filter(x=>cd(x).type==="Set Order").length;
+    if(!n||!P.deck.length){log(`${name}: ไม่มี Set Order ในโซนออเดอร์หรือเด็คหมด`);return true}
+    const top=P.deck.slice(0,Math.min(n,P.deck.length));
+    const picked=bot?[top[0]]:((await chooseCards(`${name}: ดูบนสุด ${top.length} ใบ เลือก 1 ใบไบนด์คว่ำหน้า (จบเทิร์นขึ้นมือ)`,top,1,"",{min:1,max:1}))||[]);
+    const x=picked[0];
+    if(x&&!G.over){
+     moveCard(x,"removedDown");
+     log(`${name}: ไบนด์คว่ำหน้า 1 ใบ (จบเทิร์นนำขึ้นมือ)`);
+     G.laterTurn=G.laterTurn||[];
+     G.laterTurn.push({fn:async()=>{if(P.removed.includes(x)){moveCard(x,"hand");log(`${name}: จบเทิร์น — นำ ${cd(x).name} จากไบนด์โซนขึ้นมือ`);render()}}});
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }}
+  ]
+ },
+ // D-BT07/050: Sympathize dB
+ "D-BT07/050":{
+  kind:"ACT",auto:true,hasCost:true,conds:[],
+  text:`[ACT]:[COST][Counter-Blast 1], Draw a card, choose a card from your hand, call it to (RC), or discard it. If you called a card, until end of turn, that called unit cannot attack, and gets [Power] +10000.`,
+  steps:[
+   {t:"cost",items:[{t:"cb",n:1}]},
+   {t:"custom",async fn(ctx){
+    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+    draw(s,1);log(`${name}: จั่ว 1 ใบ`);render();
+    if(!P.hand.length)return true;
+    const x=bot?P.hand[0]:await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ 1 ใบ (คอลลง RC หรือทิ้ง)`,false,P.hand);
+    const chosen=(x&&x!=="back")?x:P.hand[0];
+    if(!chosen||G.over)return true;
+    const canCall=isUnit(chosen)&&unitGrade(chosen)<=vgGrade(s);
+    let doCallIt=false;
+    if(canCall)doCallIt=bot?true:await askYN(name,`ต้องการคอล ${cd(chosen).name} ลง (RC) หรือทิ้งลงดรอป?\n(ถ้าคอล จะได้พลัง +10000 แต่โจมตีไม่ได้จนจบเทิร์น)`,"คอลลง (RC)","ทิ้งลงดรอป");
+    if(doCallIt){
+     const ok=await callTo(s,chosen,"hand");
+     if(ok&&whereIs(chosen)){chosen.pw+=10000;chosen.cantAtkTurn=true;log(`${name}: ${cd(chosen).name} ได้พลัง +10000 แต่โจมตีไม่ได้จนจบเทิร์น`)}
+    }else{
+     moveCard(chosen,"drop");log(`${name}: ทิ้ง ${cd(chosen).name}`);
+     if(!G.over&&P.drop.includes(chosen))await fire("discarded",s,chosen,{where:"Drop"});
+    }
+    render();return true;
+   }}
+  ]
+ }
+};
+
+async function _runG4Cycle(ctx,rcFn){
+ const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+ const g4Hand=P.hand.filter(x=>(cd(x).grade||0)===4);
+ let revealed=false;
+ if(g4Hand.length){
+  if(bot){revealed=true;log(`${name}: เปิดเผย ${cd(g4Hand[0]).name} (G4) จากมือ`)}
+  else{
+   const pick=await chooseCards(`${name}: เลือกการ์ดเกรด 4 จากมือเปิดเผยได้สูงสุด 1 ใบ`,g4Hand,1,"เปิดเผยเกรด 4 เพื่อเปิดใช้งานสกิล (หรือกดยืนยันไม่เปิดถ้าแวนการ์ดเกรด 4 อยู่แล้ว)",{min:0,max:1,varMode:true});
+   if(pick&&pick.length){revealed=true;log(`${name}: เปิดเผย ${cd(pick[0]).name} (G4) จากมือ`)}
+  }
+ }
+ if(!revealed&&vgGrade(s)!==4)return false;
+ if(ctx.where==="GC"){
+  u.bsh=(u.bsh||0)+15000;
+  if(G.battle)G.battle.shield=(G.battle.shield||0)+15000;
+  log(`${name}: (GC) ได้รับ [Shield] +15000 จนจบแบทเทิลนี้`);
+  render();return true;
+ }
+ if(ctx.where==="RC")return await rcFn(ctx);
+ return false;
+}
+
 const CARD_SCRIPTS={
+ // D-BT13/032: Bard of Brave Instrument, Corino
  "D-BT13/032":[
   {
    kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
@@ -7850,15 +8030,519 @@ const CARD_SCRIPTS={
     return true;
    }
   }
+ ],
+ // D-BT09/016: Dragontree of Ecliptic Decimation, Griphogila
+ "D-BT09/016":[
+  {
+   match:/When this unit attacks a vanguard/i,
+   kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["attack"],tgt:"vg"},conds:[],steps:[],
+   text:`[AUTO](VC)[1/turn]:When this unit attacks a vanguard, choose a face up Calamity card from your ride deck, and remove it. If you did not remove a card, choose a [Over] trigger from your ride deck, reveal it, activate all of its trigger effects and additional effects, remove it, and [Stand] all of your rear-guards on (RC) with a Dragontree marker.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],name=cd(u).name;
+    const cal=P.ride.find(x=>raceHas(x,"Calamity")&&x.faceUp);
+    if(cal){
+     moveCard(cal,"exile");
+     log(`${name}: Remove การ์ด Calamity (${cd(cal).name}) จากไรด์เด็ค`);
+     render();return true;
+    }
+    const ot=P.ride.find(x=>cd(x).trig==="Over");
+    if(ot){
+     P.ride.splice(P.ride.indexOf(ot),1);
+     log(`${name}: เปิดใช้งาน Over Trigger จากไรด์เด็ค (${cd(ot).name})!`);
+     await applyTrigger(s,ot,true,u);
+     if(!P.exile.includes(ot))moveCard(ot,"exile");
+     for(const[k,x]of units(s)){if(k!=="VC"&&P.mk[k]&&x.rest){x.rest=false;x.stoodByEff=true}}
+     log(`${name}: [Stand] เรียร์การ์ดทั้งหมดบนช่องที่มี Dragontree Marker!`);
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT13/016: Supreme Dragontree of Annihilation, Griphogila Vartex
+ "D-BT13/016":[
+  {
+   match:/When this unit attacks a vanguard/i,
+   kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["attack"],tgt:"vg"},conds:[],steps:[],
+   text:`[AUTO](VC)[1/turn]:When this unit attacks a vanguard, choose a face up Calamity card from your ride deck, and remove it. If you did not remove a card, choose a trigger unit from your ride deck, reveal it, activate all of its trigger effects and additional effects, remove it, and [Stand] all of your rear-guards on (RC) with Dragontree markers.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const cal=P.ride.find(x=>raceHas(x,"Calamity")&&x.faceUp);
+    if(cal){
+     moveCard(cal,"exile");
+     log(`${name}: Remove การ์ด Calamity (${cd(cal).name}) จากไรด์เด็ค`);
+     render();return true;
+    }
+    const trigs=P.ride.filter(x=>!!cd(x).trig);
+    if(trigs.length){
+     const picked=bot?[trigs.find(x=>cd(x).trig==="Over")||trigs[0]]:((await chooseCards(`${name}: เลือกทริกเกอร์จากไรด์เด็คเพื่อเปิดใช้งานเอฟเฟกต์`,trigs,1,"",{min:1,max:1}))||[]);
+     const tr=picked[0];
+     if(tr&&!G.over){
+      P.ride.splice(P.ride.indexOf(tr),1);
+      log(`${name}: เปิดใช้งานทริกเกอร์จากไรด์เด็ค (${cd(tr).name})!`);
+      await applyTrigger(s,tr,true,u);
+      if(!P.exile.includes(tr))moveCard(tr,"exile");
+      for(const[k,x]of units(s)){if(k!=="VC"&&P.mk[k]&&x.rest){x.rest=false;x.stoodByEff=true}}
+      log(`${name}: [Stand] เรียร์การ์ดทั้งหมดบนช่องที่มี Dragontree Marker!`);
+     }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT13/002: Pealing Dragon, Bliorvis
+ "D-BT13/002":[
+  {
+   match:/When this unit is placed on \(RC\) or put on \(GC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","gc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) or put on (GC), choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or your vanguard is grade 4, perform one of the following according to the circle this unit is on. ◆(RC)‐Choose one of your opponent's rear-guards, retire it, and this unit gets [Power] +5000 until end of turn. ◆(GC)‐This unit gets [Shield] +15000 until end of that battle.`,
+   async customRun(ctx){
+    return _runG4Cycle(ctx,async()=>{
+     const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+     const oppRgs=units(1-s).filter(([k,x])=>k!=="VC"&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));
+     if(oppRgs.length){
+      const x=bot?oppRgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดอีกฝ่าย 1 ใบเพื่อรีไทร์`,oppRgs,false);
+      if(x&&!G.over){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name}`)}
+     }
+     u.pw+=5000;log(`${name}: ได้พลัง +5000 จนจบเทิร์น`);render();return true;
+    });
+   }
+  }
+ ],
+ // D-BT13/005: Soul Funeral Dragon, Noctursio
+ "D-BT13/005":[
+  {
+   match:/When this unit is placed on \(RC\) or put on \(GC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","gc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) or put on (GC), choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or your vanguard is grade 4, perform one of the following according to the circle this unit is on. ◆(RC)‐[COST][Counter-Blast 1], draw a card, choose two cards from your drop, and put them into soul. ◆(GC)‐This unit gets [Shield] +15000 until end of that battle.`,
+   async customRun(ctx){
+    return _runG4Cycle(ctx,async()=>{
+     const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+     const items=[{t:"cb",n:1}];
+     if(!canPay(items,ctx))return false;
+     if(!bot&&!(await askYN(name,"จ่าย [Counter-Blast 1] เพื่อจั่ว 1 ใบ และเลือกการ์ดจากดรอป 2 ใบเข้าโซล?","จ่ายคอสต์","ไม่ใช้")))return false;
+     await payCost(items,ctx);
+     draw(s,1);log(`${name}: จั่ว 1 ใบ`);
+     if(P.drop.length){
+      const n=Math.min(2,P.drop.length);
+      const picked=bot?P.drop.slice(0,n):((await chooseCards(`${name}: เลือกการ์ดจากดรอป ${n} ใบใส่เข้าโซล`,P.drop,n,"",{min:n,max:n}))||[]);
+      for(const x of picked){moveCard(x,"soul");log(`${name}: นำ ${cd(x).name} จากดรอปเข้าโซล`)}
+     }
+     render();return true;
+    });
+   }
+  }
+ ],
+ // D-BT13/007: Macrocosmic Dragon, Marstoge
+ "D-BT13/007":[
+  {
+   match:/When this unit is placed on \(RC\) or put on \(GC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","gc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) or put on (GC), choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or your vanguard is grade 4, perform one of the following according to the circle this unit is on. ◆(RC)‐[Soul-Charge 1], and this unit gets [Power] +10000 until end of turn. ◆(GC)‐This unit gets [Shield] +15000 until end of that battle.`,
+   async customRun(ctx){
+    return _runG4Cycle(ctx,async()=>{
+     const s=ctx.s,u=ctx.u,P=G.p[s],name=cd(u).name;
+     if(P.deck.length){const c0=P.deck.shift();P.soul.push(c0);P.scTurn=true;log(`${name}: โซลชาร์จ 1 (${cd(c0).name})`)}
+     u.pw+=10000;log(`${name}: ได้พลัง +10000 จนจบเทิร์น`);render();return true;
+    });
+   }
+  }
+ ],
+ // D-BT13/010: Sword Light Dragon, Skylizen
+ "D-BT13/010":[
+  {
+   match:/When this unit is placed on \(RC\) or put on \(GC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","gc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) or put on (GC), choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or your vanguard is grade 4, perform one of the following according to the circle this unit is on. ◆(RC)‐Choose two of your rear-guards, and they get "Boost" until end of turn. ◆(GC)‐This unit gets [Shield] +15000 until end of that battle.`,
+   async customRun(ctx){
+    return _runG4Cycle(ctx,async()=>{
+     const s=ctx.s,u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+     const rgs=units(s).filter(([k])=>k!=="VC");
+     const picked=[];
+     for(let i=0;i<2;i++){
+      const rest=rgs.filter(z=>!picked.includes(z[1]));if(!rest.length)break;
+      const x=bot?rest[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดได้รับ "Boost" (${i+1}/2)`,rest,false);
+      if(!x||G.over)break;
+      picked.push(x);x.kw.Boost=true;log(`${name}: ${cd(x).name} ได้รับ "Boost" จนจบเทิร์น`);
+     }
+     render();return true;
+    });
+   }
+  }
+ ],
+ // D-BT13/013: Sea Strike Dragon, Enlargulv
+ "D-BT13/013":[
+  {
+   match:/When this unit is placed on \(RC\) or put on \(GC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","gc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) or put on (GC), choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or your vanguard is grade 4, perform one of the following according to the circle this unit is on. ◆(RC)‐[COST][Soul-Blast 1], choose a grade 2 or greater card with a different card name from this unit from your drop, and put it into hand. ◆(GC)‐This unit gets [Shield] +15000 until end of that battle.`,
+   async customRun(ctx){
+    return _runG4Cycle(ctx,async()=>{
+     const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+     const items=[{t:"sb",n:1}];
+     if(!canPay(items,ctx))return false;
+     if(!bot&&!(await askYN(name,"จ่าย [Soul-Blast 1] เพื่อเลือกการ์ดเกรด 2+ ชื่ออื่นจากดรอปขึ้นมือ?","จ่ายคอสต์","ไม่ใช้")))return false;
+     await payCost(items,ctx);
+     const cand=P.drop.filter(x=>(cd(x).grade??-1)>=2&&cd(x).name!==name);
+     if(cand.length){
+      const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์ดเกรด 2+ ชื่ออื่นจากดรอปขึ้นมือ 1 ใบ`,cand,1,"",{min:1,max:1}))||[]);
+      if(picked[0]){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+     }
+     render();return true;
+    });
+   }
+  }
+ ],
+ // D-BT13/022: Soul Severing Demonic Spear Knight, Zagan
+ "D-BT13/022":[
+  {
+   match:/When this unit is placed on \(RC\) during your main phase/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc"],phase:"main"},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) during your main phase, you may [Soul-Charge 1]. Choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or you have a grade 4 or greater vanguard with "Drajeweled" in its card name, choose up to one card from your soul with a different card name from this unit and grade less than or equal to your vanguard, and call it to (RC). At the end of that turn, put that called unit into soul.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(P.deck.length&&(bot||await askYN(name,"โซลชาร์จ 1?","โซลชาร์จ 1","ข้าม"))){
+     const c0=P.deck.shift();P.soul.push(c0);P.scTurn=true;log(`${name}: โซลชาร์จ 1 (${cd(c0).name})`);render();
+    }
+    const g4Hand=P.hand.filter(x=>(cd(x).grade||0)===4);
+    let rev=false;
+    if(g4Hand.length){
+     if(bot){rev=true;log(`${name}: เปิดเผย ${cd(g4Hand[0]).name} (G4) จากมือ`)}
+     else{
+      const p=await chooseCards(`${name}: เปิดเผยการ์ดเกรด 4 จากมือได้สูงสุด 1 ใบ`,g4Hand,1,"",{min:0,max:1,varMode:true});
+      if(p&&p.length){rev=true;log(`${name}: เปิดเผย ${cd(p[0]).name} (G4) จากมือ`)}
+     }
+    }
+    const isDrajG4=P.c.VC&&vgGrade(s)>=4&&cd(P.c.VC).name.includes("Drajeweled");
+    if(!rev&&!isDrajG4)return true;
+    const vg=vgGrade(s);
+    const cand=P.soul.filter(x=>isUnit(x)&&cd(x).name!==name&&(cd(x).grade??99)<=vg);
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์ดจากโซลชื่ออื่นเกรด ≤ ${vg} คอลลง (RC) (จบเทิร์นเข้าโซล)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     const x=picked[0];
+     if(x&&!G.over){
+      const ok=await callTo(s,x,"soul");
+      if(ok){
+       G.laterTurn=G.laterTurn||[];
+       G.laterTurn.push({fn:async()=>{if(whereIs(x)){moveCard(x,"soul");log(`${name}: จบเทิร์น — นำ ${cd(x).name} กลับเข้าโซล`);render()}}});
+      }
+     }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT13/024: Wise Demonic Lordling, Varpula
+ "D-BT13/024":[
+  {
+   match:/When you \[Soul-Blast 4\] or more/i,
+   kind:"AUTO",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["sbVgBatch"],n:4},conds:[],steps:[],
+   text:`[AUTO](RC):When you [Soul-Blast 4] or more cards at the same time for the cost of your vanguard's ability, [COST][put this unit into soul], and draw a card. Then, choose up to one grade 4 card from your hand, and reveal it. If you revealed a card, or you have a grade 4 or greater vanguard with "Drajeweled" in its card name, choose one of your rear-guards, and if your rear-guards did not [Stand] by a card's ability this turn, [Stand] it.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(!whereIs(u))return false;
+    if(!bot&&!(await askYN(name,"นำยูนิตนี้เข้าโซลเพื่อจั่ว 1 ใบ (และสแตนด์เรียร์การ์ด 1 ใบถ้าเปิด G4 / แวน Drajeweled G4+)?","ใช้สกิล","ไม่ใช้")))return false;
+    moveCard(u,"soul");draw(s,1);log(`${name}: เข้าโซลและจั่ว 1 ใบ`);render();
+    const g4Hand=P.hand.filter(x=>(cd(x).grade||0)===4);
+    let rev=false;
+    if(g4Hand.length){
+     if(bot){rev=true;log(`${name}: เปิดเผย ${cd(g4Hand[0]).name} (G4) จากมือ`)}
+     else{
+      const p=await chooseCards(`${name}: เปิดเผยการ์ดเกรด 4 จากมือได้สูงสุด 1 ใบ`,g4Hand,1,"",{min:0,max:1,varMode:true});
+      if(p&&p.length){rev=true;log(`${name}: เปิดเผย ${cd(p[0]).name} (G4) จากมือ`)}
+     }
+    }
+    const isDrajG4=P.c.VC&&vgGrade(s)>=4&&cd(P.c.VC).name.includes("Drajeweled");
+    if(!rev&&!isDrajG4)return true;
+    const rgs=units(s).filter(([k])=>k!=="VC");
+    if(rgs.length){
+     const x=bot?(rgs.find(([,y])=>y.rest)||rgs[0])[1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ด 1 ใบเพื่อ [Stand]`,rgs,false);
+     const anyStood=units(s).some(([k,y])=>k!=="VC"&&y.stoodByEff);
+     if(x&&!anyStood){x.rest=false;x.stoodByEff=true;log(`${name}: [Stand] ${cd(x).name}!`)}
+     else if(x&&anyStood)log(`${name}: เทิร์นนี้มีเรียร์การ์ด [Stand] จากสกิลไปแล้ว จึงไม่สแตนด์`);
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT13/043: Hoardslash Dracokid
+ "D-BT13/043":[
+  {
+   match:/When this unit is placed on \(RC\)/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["place_rc"]},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC), [COST][Counter-Blast 1], look at the top seven cards of your deck, choose up to one grade 4 card with "Drajeweled" in its card name, reveal it and put it into hand, and shuffle the deck. If you did not reveal a card, choose up to one grade 4 card from your hand, reveal it, and if you revealed a card from hand, or have a grade 4 or greater vanguard with "Drajeweled" in its card name, draw a card.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"cb",n:1}];
+    if(!canPay(items,ctx))return false;
+    if(!bot&&!(await askYN(name,"จ่าย [Counter-Blast 1] ดูบนสุด 7 ใบหา Drajeweled G4 (ถ้าไม่เจอ เปิด G4 จากมือหรือแวน Drajeweled G4+ จั่ว 1)?","จ่ายคอสต์","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const top=P.deck.slice(0,Math.min(7,P.deck.length));
+    const cand=top.filter(x=>(cd(x).grade||0)===4&&cd(x).name.includes("Drajeweled"));
+    let gotDeck=false;
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: พบ Drajeweled เกรด 4 ใน 7 ใบบนสุด เลือกขึ้นมือสูงสุด 1 ใบ`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]){moveCard(picked[0],"hand");gotDeck=true;log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();
+    if(!gotDeck){
+     const g4Hand=P.hand.filter(x=>(cd(x).grade||0)===4);
+     let revH=false;
+     if(g4Hand.length){
+      if(bot){revH=true;log(`${name}: เปิดเผย ${cd(g4Hand[0]).name} (G4) จากมือ`)}
+      else{
+       const p=await chooseCards(`${name}: ไม่พบจากเด็ค — เปิดเผยการ์ดเกรด 4 จากมือเพื่อจั่ว 1 ใบ`,g4Hand,1,"",{min:0,max:1,varMode:true});
+       if(p&&p.length){revH=true;log(`${name}: เปิดเผย ${cd(p[0]).name} (G4) จากมือ`)}
+      }
+     }
+     const isDrajG4=P.c.VC&&vgGrade(s)>=4&&cd(P.c.VC).name.includes("Drajeweled");
+     if(revH||isDrajG4){draw(s,1);log(`${name}: จั่ว 1 ใบ`)}
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT11/009: Lady Fencer of Bipolar Nebula
+ "D-BT11/009":[
+  {
+   match:/At the end of the battle this unit attacked a vanguard/i,
+   kind:"AUTO",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["endatk"],tgt:"vg"},conds:[],steps:[],
+   text:`[AUTO](RC):At the end of the battle this unit attacked a vanguard, [COST][Counter-Blast 1 & bind this unit], search your deck for up to one grade 2 or greater blitz order without [Regalis Piece], reveal it and put it into hand, and shuffle the deck. If your drop has a blitz order, you may search for a set order instead of a blitz order.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"cb",n:1},{t:"bindSelf"}];
+    if(!canPay(items,ctx))return false;
+    if(!bot&&!(await askYN(name,"จ่าย [CB1 & ไบนด์ใบนี้] ค้นหา Blitz Order G2+ (หรือ Set Order ถ้าดรอปมี Blitz Order) ขึ้นมือ?","จ่ายคอสต์","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const hasBlitzDrop=P.drop.some(x=>cd(x).type==="Blitz Order");
+    const cand=P.deck.filter(x=>!cd(x).regalis&&((cd(x).type==="Blitz Order"&&(cd(x).grade||0)>=2)||(hasBlitzDrop&&cd(x).type==="Set Order")));
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: ค้นหาการ์ดขึ้นมือสูงสุด 1 ใบ (${hasBlitzDrop?"Blitz G2+ หรือ Set Order":"Blitz Order G2+"})`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT11/015: Hallucinatory Morpho
+ "D-BT11/015":[
+  {
+   match:/At the end of the battle this unit attacked a vanguard/i,
+   kind:"AUTO",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["endatk"],tgt:"vg"},conds:[],steps:[],
+   text:`[AUTO](RC):At the end of the battle this unit attacked a vanguard, [COST][Counter-Blast 1 & bind this unit], search your deck for up to one grade 2 or greater blitz order without [Regalis Piece], reveal it and put it into hand, and shuffle the deck. If your drop has a blitz order, you may search for a normal order instead of a blitz order.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"cb",n:1},{t:"bindSelf"}];
+    if(!canPay(items,ctx))return false;
+    if(!bot&&!(await askYN(name,"จ่าย [CB1 & ไบนด์ใบนี้] ค้นหา Blitz Order G2+ (หรือ Normal Order ถ้าดรอปมี Blitz Order) ขึ้นมือ?","จ่ายคอสต์","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const hasBlitzDrop=P.drop.some(x=>cd(x).type==="Blitz Order");
+    const cand=P.deck.filter(x=>!cd(x).regalis&&((cd(x).type==="Blitz Order"&&(cd(x).grade||0)>=2)||(hasBlitzDrop&&cd(x).type==="Normal Order")));
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: ค้นหาการ์ดขึ้นมือสูงสุด 1 ใบ (${hasBlitzDrop?"Blitz G2+ หรือ Normal Order":"Blitz Order G2+"})`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+     if(picked[0]){moveCard(picked[0],"hand");log(`${name}: นำ ${cd(picked[0]).name} ขึ้นมือ`)}
+    }
+    shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
+   }
+  }
+ ],
+ // D-BT05/024: Steam Maiden, Barni
+ "D-BT05/024":[
+  {
+   match:/When this unit is placed on \(RC\) from hand/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:{t:["place_rc"],from:"hand"},conds:[{t:"soulNames",n:8}],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) from hand, if your soul has eight or more cards with different card names, [COST][Counter-Blast 1], choose a grade 1 or less card from your soul, and call it to (RC). If your soul has ten or more cards with different card names, choose a grade 4 or less card instead of a grade 1 or less card.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"cb",n:1}];
+    if(!canPay(items,ctx))return false;
+    const diffNames=new Set(P.soul.map(x=>cd(x).name)).size;
+    const maxG=diffNames>=10?4:1;
+    if(!bot&&!(await askYN(name,`จ่าย [Counter-Blast 1] คอลการ์ดเกรด ${maxG} ลงมาจากโซล (ชื่อต่างในโซล ${diffNames} ชื่อ)?`,"จ่ายคอสต์","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const cand=P.soul.filter(x=>isUnit(x)&&(cd(x).grade??99)<=maxG);
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์ดเกรด ≤ ${maxG} จากโซลคอลลง (RC)`,cand,1,"",{min:1,max:1}))||[]);
+     if(picked[0])await callTo(s,picked[0],"soul");
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT09/020: Seal-break Dragon
+ "D-BT09/020":[
+  {
+   match:/If your \(VC\) has an Arms/i,
+   kind:"ACT",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[{t:"armsGE",n:1}],steps:[],
+   text:`[ACT](RC):If your (VC) has an Arms, [COST][put this unit into soul], choose a "Sealed Blaze Sword, Prithivih" or "Sealed Blaze Gun, Chandra" from your (VC), and the cost of all original [AUTO] abilities of that card is reduced by [Counter-Blast 1] until end of turn.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],name=cd(u).name;
+    if(!whereIs(u))return false;
+    moveCard(u,"soul");
+    const hasTarget=P.arms.some(x=>cd(x).name==="Sealed Blaze Sword, Prithivih"||cd(x).name==="Sealed Blaze Gun, Chandra");
+    P.actCBRed=(P.actCBRed||0)+1;
+    log(`${name}: เข้าโซล → ลดคอสต์ [Counter-Blast 1] ให้ Arms บน (VC) จนจบเทิร์น${hasTarget?"":" (ไม่มี Prithivih/Chandra บน VC)"}`);
+    render();return true;
+   }
+  }
+ ],
+ // D-PR/346: Concert of Many Emotions, Parsea
+ "D-PR/346":[
+  {
+   match:/When this unit is placed on \(RC\) other than during the battle phase/i,
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc"],notBattle:true},conds:[],steps:[],
+   text:`[AUTO]:When this unit is placed on (RC) other than during the battle phase, choose up to one card with the UnisonDress ability from your hand, and reveal it. If you revealed a card, or your vanguard is in the UnisonDress state, [COST][Soul-Blast 1], choose a card from your drop with a different card name from this unit and grade less than or equal to your vanguard, and call it to (RC).`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const uHand=P.hand.filter(x=>cd(x).body.some(l=>/UnisonDress/i.test(l)));
+    let rev=false;
+    if(uHand.length){
+     if(bot){rev=true;log(`${name}: เปิดเผย ${cd(uHand[0]).name} (UnisonDress) จากมือ`)}
+     else{
+      const p=await chooseCards(`${name}: เปิดเผยการ์ด UnisonDress จากมือได้สูงสุด 1 ใบ`,uHand,1,"",{min:0,max:1,varMode:true});
+      if(p&&p.length){rev=true;log(`${name}: เปิดเผย ${cd(p[0]).name} จากมือ`)}
+     }
+    }
+    const vgUD=P.c.VC&&cd(P.c.VC).body.some(l=>/UnisonDress/i.test(l));
+    if(!rev&&!vgUD)return true;
+    const items=[{t:"sb",n:1}];
+    if(!canPay(items,ctx))return false;
+    if(!bot&&!(await askYN(name,"จ่าย [Soul-Blast 1] ชุบการ์ดชื่ออื่นเกรด ≤ แวนการ์ดจากดรอปลง (RC)?","จ่ายคอสต์","ไม่ใช้")))return false;
+    await payCost(items,ctx);
+    const vg=vgGrade(s);
+    const cand=P.drop.filter(x=>isUnit(x)&&cd(x).name!==name&&(cd(x).grade??99)<=vg);
+    if(cand.length){
+     const picked=bot?[cand[0]]:((await chooseCards(`${name}: เลือกการ์ดชื่ออื่นเกรด ≤ ${vg} จากดรอปคอลลง (RC)`,cand,1,"",{min:1,max:1}))||[]);
+     if(picked[0])await callTo(s,picked[0],"drop");
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT07/042: Mobile Fortress of Obliteration, Freischutz Maximum
+ "D-BT07/042":[
+  {
+   match:/When this card is operated/i,
+   kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["operated"]},conds:[],steps:[],
+   text:`[AUTO]Order Zone:When this card is operated, choose one of your opponent's rear-guards, retire it, choose one of your opponent's vanguards, and it gets [Power] -5000 until end of turn. [COST][Counter-Blast 1 & return a rear-guard to your hand], and call this card as a [Power] 23000/[Critical] 1 normal unit to an open (RC). If you called a card, put that unit into the order zone at the end of turn.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],O=G.p[1-s],bot=G.cfg.bots[s],name=cd(u).name;
+    const oppRgs=units(1-s).filter(([k,x])=>k!=="VC"&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));
+    if(oppRgs.length){
+     const x=bot?oppRgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดอีกฝ่าย 1 ใบเพื่อรีไทร์`,oppRgs,false);
+     if(x&&!G.over){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name}`)}
+    }
+    if(O.c.VC){O.c.VC.pw-=5000;log(`${name}: แวนการ์ดอีกฝ่ายพลัง -5000 จนจบเทิร์น`)}
+    render();
+    const items=[{t:"cb",n:1},{t:"rgToHand",n:1}];
+    const openRC=["FL","FR","BL","BC","BR"].filter(k=>!P.c[k]);
+    if(canPay(items,ctx)&&P.order.includes(u)&&(openRC.length||units(s).some(([k])=>k!=="VC"))){
+     if(bot||await askYN(name,"จ่าย [CB1 & นำเรียร์การ์ด 1 ใบขึ้นมือ] คอล Freischutz Maximum ลงช่องว่าง (RC) เป็นยูนิตพลัง 23000 (จบเทิร์นกลับเข้าโซนออเดอร์)?","คอลลง (RC)","ไม่คอล")){
+      await payCost(items,ctx);
+      const open2=["FL","FR","BL","BC","BR"].filter(k=>!P.c[k]);
+      if(open2.length&&P.order.includes(u)){
+       const k=bot?open2[0]:await pickCircle(s,`เลือกช่องว่างที่จะคอล ${name} (พลัง 23000)`,open2);
+       if(k&&!G.over){
+        const idx=P.order.indexOf(u);if(idx>=0)P.order.splice(idx,1);
+        resetUnit(u);u.tempUnit=true;u.tempPow=23000;P.c[k]=u;
+        log(`${SIDE[s]}คอล ${name} ลงช่อง ${k} เป็นยูนิตพลัง 23000!`);
+        G.laterTurn=G.laterTurn||[];
+        G.laterTurn.push({fn:async()=>{if(whereIs(u)){moveCard(u,"order");log(`${name}: จบเทิร์น — กลับเข้าโซนออเดอร์`);render()}}});
+       }
+      }
+     }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-PR/222: Mobile Kennel, Eingarten
+ "D-PR/222":[
+  {
+   match:/When this card is operated/i,
+   kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["operated"]},conds:[],steps:[],
+   text:`[AUTO]Order Zone:When this card is operated, call this card as a [Power] 10000/[Critical] 1 normal unit with "Boost" to an open (RC), and put that unit into the order zone at the end of that turn.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const openRC=["FL","FR","BL","BC","BR"].filter(k=>!P.c[k]);
+    if(!openRC.length||!P.order.includes(u)){log(`${name}: ไม่มีช่องว่างให้คอล`);return true}
+    const k=bot?openRC[0]:await pickCircle(s,`เลือกช่องว่างที่จะคอล ${name} (พลัง 10000 / Boost)`,openRC);
+    if(k&&!G.over){
+     const idx=P.order.indexOf(u);if(idx>=0)P.order.splice(idx,1);
+     resetUnit(u);u.tempUnit=true;u.tempPow=10000;u.kw.Boost=true;P.c[k]=u;
+     log(`${SIDE[s]}คอล ${name} ลงช่อง ${k} (พลัง 10000 · Boost)!`);
+     G.laterTurn=G.laterTurn||[];
+     G.laterTurn.push({fn:async()=>{if(whereIs(u)){moveCard(u,"order");log(`${name}: จบเทิร์น — กลับเข้าโซนออเดอร์`);render()}}});
+    }
+    render();return true;
+   }
+  }
+ ],
+ // D-BT08/001: Peak Personage Stealth Rogue, Shojodoji
+ "D-BT08/001":[
+  {
+   match:/Bind two cards with "Stealth"/i,
+   kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"bindSoulHas",n:2,has:"Stealth"}]}],
+   text:`[ACT](VC)[1/turn]:[COST][Bind two cards with "Stealth" in their card names from soul], choose two of your opponent's (RC), bind all of the cards on the chosen (RC), and your opponent puts those cards into their hand at the end of that turn.`,
+   async customRun(ctx){
+    const s=ctx.s,o=1-s,u=ctx.u,P=G.p[s],O=G.p[o],bot=G.cfg.bots[s],name=cd(u).name;
+    const items=[{t:"bindSoulHas",n:2,has:"Stealth"}];
+    if(!canPay(items,ctx))return false;
+    await payCost(items,ctx);
+    const L=units(o).filter(([k,x])=>k!=="VC"&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));
+    const picked=[];
+    for(let i=0;i<2;i++){
+     const rest=L.filter(z=>!picked.includes(z[1]));if(!rest.length)break;
+     const x=bot?rest[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดอีกฝ่ายไบนด์ชั่วคราว (${i+1}/2)`,rest,true);
+     if(!x||G.over)break;
+     picked.push(x);
+    }
+    for(const x of picked){moveCard(x,"removed");log(`${name}: ไบนด์ ${cd(x).name} (อีกฝ่ายนำขึ้นมือตอนจบเทิร์น)`)}
+    if(picked.length){
+     G.laterTurn=G.laterTurn||[];
+     G.laterTurn.push({fn:async()=>{for(const x of picked){if(O.removed.includes(x)){moveCard(x,"hand");log(`${name}: จบเทิร์น — อีกฝ่ายนำ ${cd(x).name} จากไบนด์โซนขึ้นมือ`)}}render()}});
+    }
+    render();return true;
+   }
+  }
  ]
 };
 function abilitiesOf(u){
  if(u.locked)return[];
  let base=_ab.get(u.no);
  if(!base){
-  if(CARD_SCRIPTS[u.no]){
-   const raw=typeof CARD_SCRIPTS[u.no]==="function"?CARD_SCRIPTS[u.no](u):CARD_SCRIPTS[u.no];
-   base=raw.map((a,i)=>({a:{evOK:true,auto:true,conds:[],steps:[],...a},i}));
+  const cs=CARD_SCRIPTS[u.no];
+  if(cs){
+   const raw=typeof cs==="function"?cs(u):cs;
+   const hasMatch=raw.some(a=>a.match);
+   if(hasMatch){
+    base=[];
+    baseLines(u).forEach((l,i)=>{
+     if(!/^\[(AUTO|ACT)\]/.test(l))return;
+     const hit=raw.find(a=>a.match&&a.match.test(l));
+     if(hit)base.push({a:{evOK:true,auto:true,conds:[],steps:[],...hit},i});
+     else{const a=parseAbility(l);if(a)base.push({a,i})}
+    });
+   }else{
+    base=raw.map((a,i)=>({a:{evOK:true,auto:true,conds:[],steps:[],...a},i}));
+   }
   }else{
    base=[];baseLines(u).forEach((l,i)=>{if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)base.push({a,i})}});
   }
@@ -8511,6 +9195,7 @@ async function runStep(st,ctx,a){
   case"state":{P.states[st.s]=true;if(st.s==="Final Burst")P.states["Final Rush"]=true;if(ctx.holdState)P.stateHold=true;SFX.epic();showCutin(st.s.toUpperCase()+"!",`${SIDE[s]}เข้าสู่สถานะ ${st.s}`,"state");log(`${SIDE[s]}เข้าสู่สถานะ "${st.s}"${ctx.holdState?" จนจบเทิร์นถัดไปของอีกฝ่าย":" จนจบเทิร์น"}`);if(st.s==="Final Rush"||st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalRush",s,x,{where:"RC",k})}
    if(st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalBurst",s,x,{where:"RC",k})}return true}
   case"noop":return true;
+  case"custom":{if(typeof st.fn==="function")return await st.fn(ctx,a)!==false;return true}
   case"setMaxOrders":{P.maxOrders=Math.max(P.maxOrders||1,st.n||2);log(`${name}: เทิร์นนี้สามารถเล่นออเดอร์ได้สูงสุด ${P.maxOrders} ใบ`);return true}
   case"freeSetOrder":{P.freeSetOrder=true;log(`${name}: Set Order ใบถัดไปในเทิร์นนี้เล่นได้ฟรีไม่ต้องจ่ายคอสต์!`);return true}
   case"autoHitGuard":{if(G.battle){if(st.kind==="grade")G.battle.autoHitGradeLT=st.n;else G.battle.autoHitShieldLT=st.n;log(`${name}: หากผลรวม${st.kind==="grade"?"เกรด":"ชิลด์"}ของการ์เดียนน้อยกว่า ${st.n} การโจมตีจะโดนทันที!`)}return true}
@@ -11243,7 +11928,7 @@ function hlCell(s,k){
  const me=actSide(),opp=1-me;
  const f=G.sel?findCard(G.sel):null;if(!f||f.s!==me)return false;
  if(G.phase==="main"&&f.z==="hand"&&canCall(me,f.u))return s===me&&k!=="VC";
- if(G.phase==="battle"&&f.z==="field"&&(FRONT.includes(f.k)||canBackAtk(f.u))&&!f.u.rest&&!f.u.locked&&G.n>1)return s===opp&&(FRONT.includes(k)||canAttackBackRow(me,f.k,f.u,k))&&!!G.p[opp].c[k]&&!G.p[opp].c[k].locked;
+ if(G.phase==="battle"&&f.z==="field"&&(FRONT.includes(f.k)||canBackAtk(f.u))&&!f.u.rest&&!f.u.locked&&!f.u.cantAtkTurn&&G.n>1)return s===opp&&(FRONT.includes(k)||canAttackBackRow(me,f.k,f.u,k))&&!!G.p[opp].c[k]&&!G.p[opp].c[k].locked;
  return false;
 }
 function qchip(u,s,z,extra=""){
@@ -11294,7 +11979,7 @@ function cell(s,k){
  }
  let auraCls="";
  if(u&&!u.locked&&!u.down){const pNow=unitPower(u);if(pNow>=100000000)auraCls="aura-over";else if(pNow>=50000)auraCls="aura-50k";else if(pNow>=30000)auraCls="aura-30k"}
- const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
+ const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
  return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(isDT?"DT":"R")}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
@@ -11626,7 +12311,7 @@ function renderAct(){
    }
    if(G.phase==="main"&&f.z==="field"&&f.k!=="VC"&&(f.k!=="BC"||canMoveSameRow(me))){const btn=`<button data-a="swap">${canMoveSameRow(me)?"ย้าย/สลับช่อง":"สลับหน้า-หลัง"}</button>`;b.push(btn);dBtns.push(btn)}
    if(G.phase==="battle"&&f.z==="field"&&(FRONT.includes(f.k)||canBackAtk(f.u))&&!f.u.locked&&G.n>1){
-    if(f.u.rest)hintTxt="ยูนิตนี้เรสต์แล้ว";
+    if(f.u.rest)hintTxt="ยูนิตนี้เรสต์แล้ว";else if(f.u.cantAtkTurn)hintTxt="ยูนิตนี้โจมตีไม่ได้จนจบเทิร์น";
     else{hintTxt="แตะเป้าหมายฝั่งตรงข้ามที่เรืองแสง";const bo=boosterOf(me,f.k);if(bo){const btn=`<button data-a="tgboost">${G.useBoost?"✓ บูสต์ด้วย":"✗ ไม่บูสต์"} ${esc(cd(bo).name)} (+${unitPower(bo).toLocaleString()})</button>`;b.push(btn);dBtns.push(btn)}}
    }
   }
@@ -11747,7 +12432,7 @@ async function cellAction(s,k,forceSide){
  if(G.phase==="battle"&&s===opp){
   const ub=G.useBoost;G.useBoost=true;
   await doAttack(me,f.k,k,ub);
-  if(G&&!G.over&&G.next&&G.phase==="battle"&&!CIRC.some(x=>{const y=G.p[me].c[x];return y&&!y.rest&&!y.locked&&(FRONT.includes(x)||canBackAtk(y))})){log("โจมตีครบทุกยูนิตแล้ว · กดจบเทิร์นเมื่อพร้อม");render()}
+  if(G&&!G.over&&G.next&&G.phase==="battle"&&!CIRC.some(x=>{const y=G.p[me].c[x];return y&&!y.rest&&!y.locked&&!y.cantAtkTurn&&(FRONT.includes(x)||canBackAtk(y))})){log("โจมตีครบทุกยูนิตแล้ว · กดจบเทิร์นเมื่อพร้อม");render()}
  }
 }
 function onPlayClick(e){
@@ -12982,7 +13667,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v81";
+const APP_VER="v82";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
@@ -13095,7 +13780,7 @@ window.auditEngine=function(){
  const cpH=new Set([...cpSrc.matchAll(/c\.t==="([^"]+)"/g)].map(m=>m[1]));
  const pcH=new Set([...pcSrc.matchAll(/c\.t==="([^"]+)"/g)].map(m=>m[1]));
  const missStep=new Set(),missCond=new Set(),missCanPay=new Set(),missPayCost=new Set();
- const noops=[],scripts=Object.keys(CARD_SCRIPTS).length;
+ const noops=[],scripts=Object.keys(CARD_SCRIPTS).length+Object.keys(ORDER_SCRIPTS).length;
  const walkSteps=(steps,c)=>{
   if(!Array.isArray(steps))return;
   for(const st of steps){
@@ -13116,10 +13801,15 @@ window.auditEngine=function(){
   }
  };
  for(const c of CARDS){
-  if(CARD_SCRIPTS[c.no])continue;
+  const cs=CARD_SCRIPTS[c.no];
   const abs=[];
-  if(/Order/.test(c.type)){const oa=orderAbility(c);if(oa)abs.push(oa)}
-  for(const l0 of c.body){const l=stripKw(l0);if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)abs.push(a)}}
+  if(/Order/.test(c.type)&&!ORDER_SCRIPTS[c.no]){const oa=orderAbility(c);if(oa)abs.push(oa)}
+  for(const l0 of c.body){
+   const l=stripKw(l0);
+   if(!/^\[(AUTO|ACT)\]/.test(l))continue;
+   if(cs&&(!cs.some(x=>x.match)||cs.some(x=>x.match&&x.match.test(l))))continue;
+   const a=parseAbility(l);if(a)abs.push(a);
+  }
   for(const a of abs){
    for(const cn of(a.conds||[]))if(cn.t&&cn.t!=="ask"&&!condH.has(cn.t))missCond.add(cn.t);
    walkSteps(a.steps,c);
