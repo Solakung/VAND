@@ -3392,7 +3392,20 @@ let clrArm=0;$("#imClear").onclick=async()=>{if(!clrArm){clrArm=1;$("#imClear").
 const nul=v=>(v==null||v===""||v==="-"||v==="ー")?null:v;
 const num=v=>{v=nul(v);if(v==null)return null;const n=parseInt(String(v).replace(/[^\d]/g,""),10);return isNaN(n)?null:n};
 function norm(r){
- const body=[];for(const l of (r.body_lines||[])){if(l==="-"||l==="Standard")continue;if(/^[・•]/.test(l)&&body.length)body[body.length-1]+=" ◆"+l.replace(/^[・•]\s*/,"");else body.push(l)}
+ const no0=String(r.card_no||"").replace(/EN$/,"");
+ const CLAN_FIX={"D-PR/250":"<Gear Chronicle>","D-PR/252":"<Genesis>","D-PR/308":"<Narukami>","D-PR/310":"<Gold Paladin>"};
+ const body=[];
+ for(let l of (r.body_lines||[])){
+  if(l==="-"||l==="Standard")continue;
+  l=l.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/（/g,"(").replace(/）/g,")").replace(/‐/g,"-")
+   .replace(/^自@/,"[AUTO]")
+   .replace(/, \[Counter-Blast (\d+)\],/,", [COST][Counter-Blast $1],")
+   .replace(/\[COST\]\[Soul-Blast\](\d+)\]/,"[COST][Soul-Blast $1]");
+  if(/^[・•]/.test(l)&&body.length)body[body.length-1]+=" ◆"+l.replace(/^[・•]\s*/,"");
+  else if(/^for its clan\b/i.test(l)&&body.length)body[body.length-1]+=" "+(CLAN_FIX[no0]||"<Clan>")+" "+l;
+  else if(/^,\s/.test(l)&&body.length)body[body.length-1]+=l;
+  else body.push(l);
+ }
  let trig=null;
  for(const l of body.slice(0,3)){const m=l.match(/^(Critical|Draw|Stand|Heal|Front|Over)\s+Trigger/i);if(m){trig=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();break}}
  if(!trig&&r.type==="Trigger Unit"){for(const l of body.slice(0,3)){const m=l.match(TRIG);if(m){trig=m[1];break}}}
@@ -4486,7 +4499,8 @@ const CONDS=[
  [/^if your vanguard is placed this turn by riding from a unit with "([^"]+)" in its card name$/i,m=>({t:"rodeFromHasTurn",s:m[1]})],
  [/^if a grade (\d) was revealed for your drive check this turn$/i,()=>({t:"always"})],
  [/^if you chose a (?:grade \d (?:card|unit)|unit with "[^"]+" in its card name)$/i,()=>({t:"didPrev"})],
- [/^if your other rear-guard with "([^"]+)" in its card name was placed by your unit's ability this turn$/i,()=>({t:"placedByAbility"})],
+ [/^if your other rear-guard with "([^"]+)" in its card name was placed by your unit's ability this turn$/i,m=>({t:"otherNamePlacedByAb",s:m[1]})],
+ [/^during the (fourth|fifth|sixth) battle(?: or more)? of (?:this|your) turn(?: or more)?$/i,m=>({t:"battleGE",n:{fourth:4,fifth:5,sixth:6}[m[1].toLowerCase()]})],
  [/^if you called a grade (\d)$/i,m=>({t:"calledGrade",g:+m[1]})],
  [/^if it is a unit card$/i,()=>({t:"lastIsUnit"})],
  [/^if it is a grade (\d) or less unit card$/i,m=>({t:"lastIsUnitGradeLE",g:+m[1]})],
@@ -5277,6 +5291,7 @@ function parseStep0(c,opt,s){
  if(/^call this card to the back row \(RC\) in the same column as your front row unit with "([^"]+)" in its card name$/i.test(s)){const mm=s.match(/"([^"]+)"/);return{t:"callSelfBackPartner",has:mm[1]}}
  if(/^choose a card from your drop with only [《<]([^>》]+)[》>] for its clan$/i.test(s)){const mm=s.match(/[《<]([^>》]+)[》>]/);return{t:"chooseDropClan",cl:mm[1].trim()}}
  if(/^choose a card with only [《<]([^>》]+)[》>] for its clan and grade less than or equal to your vanguard from your soul$/i.test(s)){const mm=s.match(/[《<]([^>》]+)[》>]/);return{t:"chooseSoulClanLE",cl:mm[1].trim()}}
+ if((m=s.match(/^choose (up to )?(\w+) of your (front row |back row )?(units|rear-guards) with only [《<]([^>》]+)[》>] for (?:its|their) clan$/i)))return{t:"choose",upto:!!m[1],n:numOf(m[2]),opp:false,row:m[3]?m[3].trim().split(" ")[0].toLowerCase():null,kind:m[4].toLowerCase(),clan:m[5].trim()};
  if(/^all of your opponent's front row units get \[Power\] -(\d+)$/i.test(s)){const mm=s.match(/-(\d+)/);return{t:"debuffOppFront",n:+mm[1]}}
  if(/^this unit's drive cannot decrease from card effects$/i.test(s))return{t:"noop"};
  if(/your opponent cannot increase \[Power\] with trigger effects of cards with the same trigger icon as any card in your bind zone/i.test(s))return{t:"nullBindTrig"};
@@ -5555,6 +5570,8 @@ function parseAbility(line){
  body=body.replace(/your opponent chooses (\w+) cards?(?: each)? from their hand, (?:(?:\w+ (?:of their )?)?rear-guards|\(RC\)), and (?:(?:\w+ cards? from their )?)?soul(?: each)?, and imprisons them in your Prison/i,"§OPPIMP$1§");
  body=body.replace(/when your opponent would call cards from (?:their )?hand to \(GC\), they must call (two|three) or more at the same time/gi,(_,w)=>"§GUARDMIN"+numOf(w)+"§");
  body=body.replace(/\.(Shuffle\b)/g,". $1");
+ body=body.replace(/this card gets grade [+-]\d+\/(\[Power\])/gi,"this unit gets $1");
+ body=body.replace(/this unit gets "(Intercept|Boost)" and (\[Power\] ?[+-] ?\d+)/gi,'this unit gets "$1", and this unit gets $2');
  body=body.replace(/\s*\([^)]*$/,"").trim();
  const cl=splitClauses(body);
  let started=false,pendDur=null;
@@ -5565,7 +5582,7 @@ function parseAbility(line){
   if(!started&&/^(When|At the) /i.test(c)&&!r.ev){let hit=null;for(const[re,f]of EVENTS){const mm=c.match(re);if(mm){hit=f(mm);break}}r.ev=hit||{t:["unknown"],text:c};if(hit&&/during your turn/i.test(c))r.ev={...r.ev,myTurn:true};continue}
   if(!started&&/^during your turn$/i.test(c)){r.conds.push({t:"myTurn"});continue}
   if(!started&&/^during your opponent's turn$/i.test(c)){r.conds.push({t:"oppTurn"});continue}
-  if(/^(if|during the battle) /i.test(c)){
+  if(/^(if|during the battle|during the (?:fourth|fifth|sixth) battle) /i.test(c)){
    let hit=null;for(const[re,f]of CONDS){const mm=c.match(re);if(mm){hit=f(mm);break}}
    if(!started){r.conds.push(hit||{t:"ask",text:c});continue}
    if(hit){r.steps.push({t:"if",cond:hit});continue}
@@ -5654,10 +5671,11 @@ function parseAuraAll(line){
  if(_ca.has(line))return _ca.get(line);
  const clean=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
  const out=[];
- const hm=clean.match(/^\[CONT\]\s*(?:\((VC|RC|VC\/RC)\)|(Order Zone))\s*:\s*([\s\S]+)$/);
+ const hm=clean.match(/^\[CONT\]\s*(?:(Front Row |Back Row Center |Back Row Middle |Back Row )?\((VC|RC|VC\/RC)\)|\[?(Order Zone)\]?)\s*:\s*([\s\S]+)$/);
  if(!hm){_ca.set(line,out);return out}
- const zones=hm[2]?["Order"]:hm[1].split("/");
- let body=hm[3].trim();
+ const srcRow=hm[1]?(/center|middle/i.test(hm[1])?"bc":/front/i.test(hm[1])?"front":"back"):null;
+ const zones=hm[3]?["Order"]:hm[2].split("/");
+ let body=hm[4].trim();
  for(let g=0;g<3;g++)body=body.replace(/\s*[(（][^()（）]*[)）]\s*$/,"").trim();
  const clauses=splitClauses(body);
  let baseConds=[],curConds=[],lastMeta=null;
@@ -5665,37 +5683,37 @@ function parseAuraAll(line){
   if(/^during your turn$/i.test(c)){baseConds.push({t:"myTurn"});continue}
   if(/^during your opponent's turn$/i.test(c)){baseConds.push({t:"oppTurn"});continue}
   if(/^cannot get them$/i.test(c))continue;
-  if(/^if /i.test(c)){
+  if(/^(?:if|during the (?:fourth|fifth|sixth) battle) /i.test(c)){
    let hit=null;for(const[re,f]of CONDS){const mm=c.match(re);if(mm){hit=f(mm);break}}
    if(hit){curConds.push(hit);continue}
    out.length=0;break;
   }
   const lm=c.match(/^all of your (opponent's )?(other )?(front row |back row )?(?:grade (\d) )?(units|rear-guards)( in the same column as this unit)? loses? "Intercept" and "Boost"$/i);
   if(lm){
-   out.push({zones,conds:[...baseConds,...curConds],selfOnly:false,opp:!!lm[1],other:!!lm[2],row:lm[3]?lm[3].trim().split(" ")[0].toLowerCase():null,grade:lm[4]!=null?+lm[4]:null,kind:(lm[5]||"units").toLowerCase(),sameCol:!!lm[6],power:0,crit:0,kw:null,loseKw:["Intercept","Boost"],per:null});
+   out.push({zones,srcRow,conds:[...baseConds,...curConds],selfOnly:false,opp:!!lm[1],other:!!lm[2],row:lm[3]?lm[3].trim().split(" ")[0].toLowerCase():null,grade:lm[4]!=null?+lm[4]:null,kind:(lm[5]||"units").toLowerCase(),sameCol:!!lm[6],power:0,crit:0,kw:null,loseKw:["Intercept","Boost"],per:null});
    curConds=[];continue;
   }
-  const m=c.match(/^(?:all of your (opponent's )?(other )?(front row |back row )?(?:grade (\d) )?(units|rear-guards)( in the same column as this unit)?|this unit|they|it) gets? ((?:\[(?:Power|Critical|Shield)\] ?[+-] ?\d+(?:\/| and | & )?)+|"(Boost|Intercept)")(?: instead of ?(?:\[Power\] ?)?\+(\d+))?(?: for (each|every (\w+)) (.+?))?$/i);
+  const m=c.match(/^(?:(?:all of )?your (opponent's )?(other )?(front row |back row )?(?:grade (\d) )?(vanguards|token units|units|rear-guards)(?: with "([^"]+)" in their card names|( with originalDress)|( placed by your vanguard's ability this turn))?( in the same column as this unit)?|this unit|they|it) gets? ((?:\[(?:Power|Critical|Shield)\] ?[+-] ?\d+(?:\/| and | & )?)+|"(Boost|Intercept)")(?: instead of ?(?:\[Power\] ?)?\+(\d+))?(?: for (each|every (\w+)) (.+?))?$/i);
   if(m){
    const isSelf=/^this unit\b/i.test(c);
    const isRef=/^(?:they|it)\b/i.test(c);
-   const meta=isSelf?{selfOnly:true,opp:false,other:false,row:null,grade:null,kind:"units",sameCol:false}:(isRef&&lastMeta?lastMeta:{selfOnly:false,opp:!!m[1],other:!!m[2],row:m[3]?m[3].trim().split(" ")[0].toLowerCase():null,grade:m[4]!=null?+m[4]:null,kind:(m[5]||"units").toLowerCase(),sameCol:!!m[6]});
+   const meta=isSelf?{selfOnly:true,opp:false,other:false,row:null,grade:null,kind:"units",nameHas:null,origDress:false,vgCalled:false,sameCol:false}:(isRef&&lastMeta?lastMeta:{selfOnly:false,opp:!!m[1],other:!!m[2],row:m[3]?m[3].trim().split(" ")[0].toLowerCase():null,grade:m[4]!=null?+m[4]:null,kind:(m[5]||"units").toLowerCase(),nameHas:m[6]||null,origDress:!!m[7],vgCalled:!!m[8],sameCol:!!m[9]});
    if(!isSelf&&!isRef)lastMeta=meta;
-   let power=0,crit=0,kw=m[8]||null,per=null;
+   let power=0,crit=0,kw=m[11]||null,per=null;
    if(!kw){
     let x;STAT.lastIndex=0;
-    while((x=STAT.exec(m[7]))){
+    while((x=STAT.exec(m[10]))){
      const v=(x[2]==="-"?-1:1)*+x[3];
      if(x[1].toLowerCase()==="power")power+=v;
      else if(x[1].toLowerCase()==="critical")crit+=v;
     }
    }
-   if(m[9])power-=+m[9];
-   if(m[10]){
-    let mhit=null;for(const[re,k]of METRICS)if(re.test(m[12].trim())){mhit=k;break}
-    if(mhit)per={metric:mhit,div:m[11]?numOf(m[11]):1};
+   if(m[12])power-=+m[12];
+   if(m[13]){
+    let mhit=null;for(const[re,k]of METRICS)if(re.test(m[15].trim())){mhit=k;break}
+    if(mhit)per={metric:mhit,div:m[14]?numOf(m[14]):1};
    }
-   out.push({zones,conds:[...baseConds,...curConds],...meta,power,crit,kw,per});
+   out.push({zones,srcRow,conds:[...baseConds,...curConds],...meta,power,crit,kw,per});
    curConds=[];
    continue;
   }
@@ -5776,7 +5794,7 @@ function end(w,why){
 }
 function draw(s,n=1){for(let i=0;i<n;i++){const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return false}P.hand.push(P.deck.shift())}if(G&&G.phase!=="setup"&&n>0)SFX.draw();return true}
 function units(s){const o=[];for(const k of CIRC){const u=G.p[s].c[k];if(u&&!u.locked)o.push([k,u])}return o}
-const canBackAtk=u=>{if(!u||u.locked)return false;if(u.backAtk||u.no==="TK/Momokke")return true;const w=whereIs(u);if(w){const P=G.p[w.s];if(P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&G.turn===w.s&&P.mk[w.k])return true}return false};
+const canBackAtk=u=>{if(!u||u.locked)return false;if(u.backAtk||u.no==="TK/Momokke")return true;const w=whereIs(u);if(w){const P=G.p[w.s];if(P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&G.turn===w.s&&P.mk[w.k])return true;if(P.c.VC&&cd(P.c.VC).name==="Sylvan Horned Beast Emperor, Magnolia Elder"&&(P.soul.some(x=>cd(x).name.includes("Magnolia"))||units(w.s).some(x=>x[0]!=="VC"&&cd(x[1]).name.includes("Magnolia"))))return true}return false};
 const anyLocked=()=>[0,1].some(t=>CIRC.some(k=>{const x=G.p[t].c[k];return x&&x.locked}));
 function lockCard(u){const w=whereIs(u);if(!w||u.locked||w.k==="VC")return false;u.locked=true;u.rest=false;log(`${cd(u).name} ถูกล็อก (คว่ำหน้า ทำอะไรไม่ได้จนกว่าจะปลดล็อก)`);render();try{if(typeof VFX!=="undefined"&&VFX.lockSeal)VFX.lockSeal(w.s,w.k)}catch(_){}return true}
 async function unlockCard(u){
@@ -5793,9 +5811,22 @@ async function runLaterTurn(){const L=(G.laterTurn||[]).splice(0);for(const x of
 function whereIs(u){for(const s of[0,1])for(const k of CIRC)if(G.p[s].c[k]===u)return{s,k};return null}
 function holderOf(u){for(const s of[0,1])for(const k of CIRC){const x=G.p[s].c[k];if(x&&x.od&&x.od.includes(u))return{s,k,x}}return null}
 function sideOfCard(u){const h=holderOf(u);if(h)return h.s;for(const s of[0,1]){const P=G.p[s];if(CIRC.some(k=>P.c[k]===u))return s;for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","guard","gz","jail","arms","attached","scouted"])if(P[z].includes(u))return s}return 0}
-const unitGrade=u=>(u&&u.tempGrade!=null)?u.tempGrade:(u&&cd(u)&&cd(u).grade!=null?cd(u).grade:0);
+function unitGrade(u){
+ if(!u)return 0;
+ let g=u.tempGrade!=null?u.tempGrade:(cd(u)&&cd(u).grade!=null?cd(u).grade:0);
+ if(!G||!cd(u)||u.locked||u.noContTurn)return g;
+ const nm=cd(u).name,s=sideOfCard(u),P=G.p[s],vc=P&&P.c.VC?cd(P.c.VC):null;
+ if(!vc)return g;
+ const w=whereIs(u),onRC=!!(w&&w.k!=="VC"),onGC=P.guard&&P.guard.includes(u),inSoul=P.soul&&P.soul.includes(u),inHand=P.hand&&P.hand.includes(u),inDeck=P.deck&&P.deck.includes(u);
+ if(nm==="Knight of Heavenly Omen, Grandir"&&vc.name==="Apex-surpassing Sword, Bastion Prime"&&(onRC||(G.battle&&G.battle.trigZone===u)))g+=2;
+ else if(nm==="Sapient Owl"&&G.turn===s&&vc.name.includes("Bastion")&&(onRC||inHand||(G.battle&&G.battle.trigZone===u)))g+=2;
+ else if(nm==="Exaggerate Dracokid"&&(vc.grade||0)>=3&&(onRC||onGC||inSoul))g+=2;
+ else if(nm==="Squalid Freaks"&&inSoul&&!P.rodeThisTurn)g+=2;
+ else if(nm==="Sylvan Horned Beast, Winnsapooh"&&(inHand||inDeck)&&(vc.grade||0)>=2&&vc.name.includes("Sylvan Horned Beast")&&vc.name!==nm)g=Math.max(0,g-1);
+ return g;
+}
 function vgGrade(s){const v=G.p[s].c.VC;return v?unitGrade(v):0}
-function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0;u.cantAtkTurn=false;u.gauges=0;u.interFromBack=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
+function resetUnit(u){u.rest=false;u.pw=0;u.cr=0;u.bpw=0;u.bcr=0;u.bsh=0;u.dr=0;u.tempGrade=null;u.down=false;u.faceDown=false;u.cantStand=false;u.noIntUnit=false;u.nohit=false;u.locked=false;u.backAtk=false;u.stoodByEff=false;u.placedByAbility=false;u.placedByVgAbility=false;u.attacksThisTurn=0;u.cantAtkTurn=false;u.gauges=0;u.interFromBack=false;u.interFromMk=false;u.tempUnit=false;u.tempPow=0;u.cantMove=false;u.cantSoulByVg=false;u.cantBeChosen=0;u.noContTurn=false;u.used={};u.kw={};u.granted=[];u.odType=u.od&&u.od.length?u.odType:null}
 const inOD=(u,v)=>!!u.od&&u.od.length>0&&(v==="any"||u.odType===v);
 const hasODAbility=u=>cd(u).body.some(l=>/^\[X?overDress\]/.test(l));
 const _lb=new Map();
@@ -5836,7 +5867,7 @@ function condSync(c,ctx){
   case"personaOrVgG":return !!P.personaRode||!!(P.c.VC&&unitGrade(P.c.VC)===c.g);
   case"revOrVgG":return !!ctx.revealed||!!(P.c.VC&&unitGrade(P.c.VC)===c.g);
   case"sbCostTrig":return !!(ctx.sbCards&&ctx.sbCards.some(x=>cd(x).trig));
-  case"oppVgTripleDrive":return !!(G.p[1-s].c.VC&&cd(G.p[1-s].c.VC).drive>=3);
+  case"oppVgTripleDrive":return !!(G.p[1-s].c.VC&&(unitDrive(G.p[1-s].c.VC)>=3||cd(G.p[1-s].c.VC).body.some(l=>/Triple Drive/i.test(l))));
   case"soulGE":return P.soul.length>=c.n;
   case"handGE":return P.hand.length>=c.n;
   case"handLE":return P.hand.length<=c.n;
@@ -5859,7 +5890,7 @@ function condSync(c,ctx){
   case"oppHandGE":return O.hand.length>=c.n;
   case"oppRgGE":return units(1-s).filter(x=>x[0]!=="VC").length>=c.n;
   case"oppDmgGE":return O.damage.length>=c.n;
-  case"battleGE":return(P.battles||0)>=c.n;
+  case"battleGE":return((G.p[G.turn]&&G.p[G.turn].battles)||P.battles||0)>=c.n;
   case"soulLE":return P.soul.length<=c.n;
   case"rgLE":return units(s).filter(x=>x[0]!=="VC").length<=c.n;
   case"oppVgGradeEQ":return vgGrade(1-s)===c.n;
@@ -5915,6 +5946,7 @@ function condSync(c,ctx){
   case"researchGE":return P.order.filter(x=>raceHas(x,"Research")).length>=c.n;
   case"setOrdersGE":return P.order.filter(x=>cd(x).type==="Set Order").length>=c.n;
   case"placedByAbility":return!!ctx.u&&!!ctx.u.placedByAbility;
+  case"otherNamePlacedByAb":return units(s).some(([k2,x])=>k2!=="VC"&&x!==ctx.u&&x.placedByAbility&&cd(x).name.includes(c.s));
   case"vgGradeWithout":return vgGrade(s)===c.g&&(!vg||!vg.name.includes(c.s));
   case"vgHasAny":return!!vg&&c.names.some(h=>vg.name.includes(h));
   case"vgHydragrum":return!!vg&&(/Hydragrum/.test(cd(vg).race||"")||cd(vg).name.includes("Hydragrum")||cd(vg).name.includes("Griphogila"));
@@ -6170,23 +6202,35 @@ function contBonus(u,stat,where,s,k){
 function auraFor(u,w){ // power, critical, and keywords given by "All of your ... get ..." abilities
  let pow=0,crit=0;const kw={},loseKw={};
  for(const t of[0,1]){
-  const src=[...units(t).map(([k,x])=>[x,k==="VC"?"VC":"RC",k]),...G.p[t].order.map(x=>[x,"Order",null])];
+  const P=G.p[t];
+  if(t===w.s&&w.k==="VC"&&G.turn===t&&cd(u).name==="Avaricious Demonic Dragon, Greedon"&&P.damage.length>=4){
+   pow+=P.soul.filter(y=>cd(y).name==="Desire Devil, Boshokku").length*5000;
+  }
+  const src=[...units(t).map(([k,x])=>[x,k==="VC"?"VC":"RC",k]),...P.order.map(x=>[x,"Order",null])];
   for(const[x,zone,k]of src){
    if(x.locked||x.noContTurn)continue;
    const xn=cd(x).name;
-   if(zone==="VC"&&xn==="Demonic Lord of Hades Blaze, Baphormedes"&&t===w.s&&unitGrade(u)===3&&G.p[t].soul.filter(y=>(cd(y).grade||0)===3).length>=3)kw.Boost=true;
-   if(k==="BC"&&xn==="Knight of Old Fate, Cordiela"&&t===w.s&&w.k!=="VC"&&unitGrade(u)===2&&G.p[t].c.VC&&cd(G.p[t].c.VC).name==="Majesty Lord Blaster"&&vgGrade(1-t)>=3)kw.Boost=true;
+   if(zone==="VC"&&xn==="Demonic Lord of Hades Blaze, Baphormedes"&&t===w.s&&unitGrade(u)===3&&P.soul.filter(y=>(cd(y).grade||0)===3).length>=3)kw.Boost=true;
+   if(k==="BC"&&xn==="Knight of Old Fate, Cordiela"&&t===w.s&&w.k!=="VC"&&unitGrade(u)===2&&P.c.VC&&cd(P.c.VC).name==="Majesty Lord Blaster"&&vgGrade(1-t)>=3)kw.Boost=true;
+   if(zone==="VC"&&xn==="Sylvan Horned Beast Emperor, Magnolia Elder"&&t===w.s&&w.k!=="VC"&&(P.soul.some(y=>cd(y).name.includes("Magnolia"))||units(t).some(y=>y[0]!=="VC"&&cd(y[1]).name.includes("Magnolia"))))pow+=5000;
+   if(zone==="RC"&&xn==="Divine Sister, Amaretti"&&t===w.s&&w.k!=="VC"&&G.turn===t&&(cd(u).name==="Divine Sister, Cassatella"||cd(u).name==="Divine Sister, Spumone"))pow+=5000;
    for(const l of linesOf(x)){
     if(l[1]!=="C")continue;
     const list=parseAuraAll(l);if(!list.length)continue;
     const contHandled=parseContAll(l).some(p=>!p.kw&&p.stats&&p.stats.length);
     for(const a of list){
      if(!a.zones.includes(zone))continue;
+     if(a.srcRow&&k&&(a.srcRow==="bc"?k!=="BC":((a.srcRow==="front")!==FRONT.includes(k))))continue;
      if(a.selfOnly){if(x!==u||(!a.kw&&!a.loseKw&&contHandled))continue}
      else{
       if((t===w.s)===a.opp)continue;
       if(a.other&&x===u)continue;
       if(a.kind==="rear-guards"&&w.k==="VC")continue;
+      if(a.kind==="vanguards"&&w.k!=="VC")continue;
+      if(a.kind==="token units"&&!u.token)continue;
+      if(a.nameHas&&!cd(u).name.includes(a.nameHas))continue;
+      if(a.origDress&&!(u.od&&u.od.length))continue;
+      if(a.vgCalled&&!u.placedByVgAbility)continue;
       if(a.row&&((a.row==="front")!==FRONT.includes(w.k)))continue;
       if(a.sameCol){
        if(!k)continue;
@@ -6214,6 +6258,7 @@ function hasKw(u,kw){
  const c=cd(u);if(kw==="Boost"&&c.boost)return true;if(kw==="Intercept"&&c.intercept)return true;
  if(u.kw&&u.kw[kw])return true;
  if(!w)return false;
+ if(kw==="Intercept"&&w.k!=="VC"&&!u.noContTurn&&c.name==="Sealed Blaze Dragon, Samsara"&&G.p[w.s].arms.some(a=>armSide(a)==="left"))return true;
  const where=w.k==="VC"?"VC":"RC";
  for(const l of linesOf(u)){
   if(l[1]!=="C")continue;
@@ -6232,12 +6277,22 @@ function unitPower(u){
  const c=cd(u),w=whereIs(u);let p=(u.tempPow||c.power||0)+u.pw+u.bpw;
  if(w){const P=G.p[w.s];
   const pMult=P.personaCount||(P.persona?1:0);
-  const backPersona=P.c.VC&&cd(P.c.VC).body.some(l=>/persona ride also increases the \[Power\] of your back row/i.test(l));
+  const backPersona=(P.c.VC&&cd(P.c.VC).body.some(l=>/persona ride also increases the \[Power\] of your back row/i.test(l)))||(P.c.VC&&(cd(P.c.VC).grade||0)===3&&cd(P.c.VC).name.includes("Magnolia")&&units(w.s).some(([k2,x])=>k2!=="VC"&&cd(x).name==="Sylvan Horned Beast, Seroll"));
   if(pMult&&(FRONT.includes(w.k)||backPersona)){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");p+=(oathV?15000:10000)*pMult}
   if(w.k==="VC"&&P.attached.length)for(const at of P.attached)p+=(cd(at).power||0)+at.pw+at.bpw;
   if(w.k!=="VC"&&FRONT.includes(w.k)&&P.noRgFrontPow&&!units(1-w.s).some(x=>x[0]!=="VC"))p+=P.noRgFrontPow;
   if(w.k!=="VC"&&FRONT.includes(w.k)&&(c.grade||0)>=3&&P.c.VC&&cd(P.c.VC).name==="Sword of the Nation, Bastion Accord")p+=5000;
   p+=contBonus(u,"power",w.k==="VC"?"VC":"RC",w.s,w.k)+auraFor(u,w).pow;
+  if(w.k!=="VC"&&!u.locked&&!u.noContTurn){
+   if(c.name==="Vairina Exspecta"&&u.od&&u.od.length)for(const ox of u.od)p+=(cd(ox).power||0);
+   if(c.name==="Jeweled Sword Equip, Garou Vairina"&&inOD(u,"x"))p+=10000;
+   if(FRONT.includes(w.k)&&G.turn===w.s&&c.name==="Blazing Holy Sword Equip, Stravairina"&&inOD(u,"x"))p+=10000;
+   if(c.name==="Aurora Battle Princess, Penetrate Aquas"&&prisonCount(w.s)>=2)p+=5000;
+   if(c.name==="Spinning Knight, Gwendolen"&&G.battle&&G.battle.att===u&&P.personaRode)p+=5000;
+   if(c.name==="Spouting Intimacy, Amlia"&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="Servitude of Funeral Procession, Lianorn Masques")p+=5000;
+   if((c.name==="Generous Evil Swordsman, Zaleos"||c.name==="Sylvan Horned Beast, Kornms")&&P.mk[w.k])p+=5000;
+   if(c.name==="Sealed Blaze Dragon, Samsara"&&G.turn===w.s&&P.arms.some(a=>armSide(a)==="right"))p+=5000;
+  }
   if(w.k==="VC"&&c.isG)for(const h of P.heart)p+=cd(h).power||0;
   if(w.k==="VC")for(const a of P.arms)for(const l of cd(a).body){const m=l.match(/^\[CONT\]\(VC\):(During your turn, )?the unit Armed with this card gets \[Power\] ?\+ ?(\d+)/i);if(m&&(!m[1]||G.turn===w.s))p+=+m[2]}
   if(P.mk[w.k]&&G.turn===w.s&&P.c.VC&&/Dragontree|Masques/.test(cd(P.c.VC).name))p+=5000;
@@ -6249,8 +6304,27 @@ function unitPower(u){
  return p;
 }
 function unitCrit(u){const c=cd(u),w=whereIs(u);const fg=(w&&w.k==="VC"&&G.turn===w.s)?(G.p[w.s].fightVgCrit||0):0;return Math.max(0,(c.crit==null?1:c.crit)+u.cr+u.bcr+fg+(w?contBonus(u,"critical",w.k==="VC"?"VC":"RC",w.s,w.k)+auraFor(u,w).crit:0))}
-function guardShield(u,s){let sh=(cd(u).shield||0)+u.bsh+contBonus(u,"shield","GC",s,null);const P=G.p[s];if(P&&P.c.VC&&cd(P.c.VC).name==="Demonic Lord of Hades Blaze, Baphormedes"&&unitGrade(u)===3&&P.soul.filter(y=>(cd(y).grade||0)===3).length>=3)sh+=5000;const O=G.p[1-s];if(O&&O.shieldMinusTrigIcons&&cd(u).trig&&O.removed.some(x=>cd(x).trig===cd(u).trig))sh=Math.max(0,sh-5000);return sh}
-function unitDrive(u){const w=whereIs(u);const stravTD=w&&w.k==="VC"&&G.turn===w.s&&cd(u).name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x"));const base=Math.max(cd(u).drive||1,(hasKw(u,"Triple Drive")||stravTD)?3:hasKw(u,"Twin Drive")?2:1);return Math.max(0,base+u.dr+(w?contBonus(u,"drive",w.k==="VC"?"VC":"RC",w.s,w.k):0))}
+function guardShield(u,s){
+ let sh=(cd(u).shield||0)+u.bsh+contBonus(u,"shield","GC",s,null);
+ const P=G.p[s],cn=cd(u).name;
+ if(P){
+  const vcN=P.c.VC?cd(P.c.VC).name:"";
+  if(vcN==="Demonic Lord of Hades Blaze, Baphormedes"&&unitGrade(u)===3&&P.soul.filter(y=>(cd(y).grade||0)===3).length>=3)sh+=5000;
+  if(cn==="Actual Analyst, Kokabiel"&&vcN==="Apex Ruler, Bastion"){
+   const g3s=units(s).filter(([,x])=>unitGrade(x)===3).length+(P.guard||[]).filter(x=>unitGrade(x)===3).length+(P.guard&&P.guard.includes(u)?0:(unitGrade(u)===3?1:0));
+   sh+=Math.floor(g3s/2)*5000;
+  }
+  if(unitGrade(u)===3&&(P.guard||[]).some(x=>cd(x).name==="Knight of Heavenly Release, Hulp"))sh+=5000;
+  if(cn==="Diverse Wild Master, Honoratio"&&soulDiffNames(P)>=8)sh+=5000;
+  if(cn==="Aurora Battle Princess, Penetrate Aquas"&&prisonCount(s)>=2)sh+=10000;
+  if(cn==="Sylvan Horned Beast, Maleeva"&&vcN==="Sylvan Horned Beast King of Calamity, Magnolia Masques")sh+=Object.values(P.mk||{}).filter(Boolean).length*5000;
+  if((cn==="Generous Evil Swordsman, Zaleos"||cn==="Sylvan Horned Beast, Kornms")&&u.interFromMk)sh+=5000;
+ }
+ const O=G.p[1-s];
+ if(O&&O.shieldMinusTrigIcons&&cd(u).trig&&O.removed.some(x=>cd(x).trig===cd(u).trig))sh=Math.max(0,sh-5000);
+ return sh;
+}
+function unitDrive(u){const w=whereIs(u);const stravTD=w&&w.k==="VC"&&G.turn===w.s&&cd(u).name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x"));const aquaDr=(w&&w.k==="VC"&&cd(u).name.includes("Aquamarine")&&G.p[w.s].personaRode)?1:0;const base=Math.max(cd(u).drive||1,(hasKw(u,"Triple Drive")||stravTD)?3:hasKw(u,"Twin Drive")?2:1);return Math.max(0,base+u.dr+aquaDr+(w?contBonus(u,"drive",w.k==="VC"?"VC":"RC",w.s,w.k):0))}
 
 /* fallback reminders for texts whose timing the parser does not know */
 const REM={rodeUpon:/rode upon|placed by riding/i,placeVC:/placed on \(VC\)|placed by riding/i,placeRC:/placed on \(RC\)|\(VC\) or \(RC\)/i,attack:/attacks/i,hit:/hits/i,boost:/boosts/i,gc:/put on \(GC\)|\(GC\)/i};
@@ -6996,7 +7070,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.placedByAbility=false;u.attacksThisTurn=0}P.order.forEach(u=>u.rest=false);P.ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.turn)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;P.vgAttackedTurn=false;P.vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.trigPowBonus=0;P.scBonusTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
  if(!bot)await sleep(420);
@@ -7192,7 +7266,7 @@ async function doCall(s,u,circ,from){
  const idx=P[from].indexOf(u);if(idx<0)return false;
  if(from==="deck"&&cd(u).body.some(l=>/When this card would be called from deck to \(RC\), put it into hand/i.test(l))){moveCard(u,"hand");log(`${cd(u).name}: ถูกคอลจากเด็ค → นำขึ้นมือแทน!`);render();return true}
  const old=P.c[circ];if(old){log(`${cd(old).name} ถูกรีไทร์เพราะคอลทับ`);moveCard(old,"drop")}
- P[from].splice(idx,1);resetUnit(u);if(G.abd>0)u.placedByAbility=true;if(from==="soul")P.fromSoulCountTurn=(P.fromSoulCountTurn||0)+1;if(from==="drop")P.placedFromDropTurn=true;P.c[circ]=u;
+ P[from].splice(idx,1);resetUnit(u);if(G.abd>0){u.placedByAbility=true;if(G.abdSrc==="VC")u.placedByVgAbility=true}if(from==="soul")P.fromSoulCountTurn=(P.fromSoulCountTurn||0)+1;if(from==="drop")P.placedFromDropTurn=true;P.c[circ]=u;
  SFX.call();pushFeed(s,`CALL (${circ})`,cd(u).name,u.no);log(`${SIDE[s]}คอล ${cd(u).name} ที่ ${circ}`);render();try{VFX.summonCall(s,circ,cd(u).grade||0,cd(u).nation)}catch(e){}
  await fire("place_rc",s,u,{where:"RC",k:circ,from,phase:G.phase});
  for(const[k,x]of units(s)){if(G.over)break;if(x!==u&&whereIs(x))await fire("rgPlaced",s,x,{where:k==="VC"?"VC":"RC",k,src:u,fromZone:from})}
@@ -7328,6 +7402,7 @@ async function playOrder(s,u,alchB,fromZone){
  if(c.type==="Normal Order"||c.type==="Set Order"){
   for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,...opMeta})}
   for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("orderplayed",s,x,{where:"Drop",...opMeta})}
+  for(const x of P.removed.slice()){if(G.over)break;if(P.removed.includes(x))await fire("orderplayed",s,x,{where:"Bind",...opMeta})}
  }
  if(c.type!=="Set Order"&&P.order.includes(u)){if(armSide(u))await armCard(s,u);else{P.order.splice(P.order.indexOf(u),1);P.drop.push(u)}}
  sweep();
@@ -7362,7 +7437,8 @@ function canBackRowIntercept(d,k,u){
  if(c.name==="Cardinal Draco, Culjameed")return["Dark Night","Abyssal Dark Night"].includes(worldOf(d));
  if(c.name==="Leapmya")return!u.rest;
  if(c.name==="Aurora Battle Princess, Trace Jeune")return prisonCount(d)>=1;
- if(c.name==="Diverse Wild Master, Honoratio")return new Set(P.soul.map(x=>cd(x).name)).size>=8;
+ if(c.name==="Diverse Wild Master, Honoratio")return soulDiffNames(P)>=8;
+ if(c.name==="Sylvan Horned Beast, Maleeva")return!!(P.c.VC&&cd(P.c.VC).name==="Sylvan Horned Beast King of Calamity, Magnolia Masques");
  if(c.name==="Spry Cactus")return!!P.mk[k];
  if(c.name==="Gear Serow of Magnetic Resonance")return gbCount(d)>=1;
  if(c.name==="Explorer of the Grand Ravine, C. K. Sakatt")return k==="BC";
@@ -7408,6 +7484,16 @@ async function doAttack(a,ak,tk,useBoost=true){
  const boost=useBoost?boosterOf(a,ak):null;
  att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats)G.stats.atk[a]++;
  if(tk==="VC")PD.vgAttackedTurn=true;const B=G.battle={a,d,ak,tk,att,boost,tg,shield:0,trigZone:null,hit:null,noInt:false,guardMin:0,noHandGuard:false,noG1Guard:false,rgDriveThis:false,driveTrigs:0,driveMaxGrade:-1,driveGrades:[],later:[]};
+ if(!att.noContTurn){
+  const an=cd(att).name;
+  if(ak!=="VC"&&an==="Gravidia Laigle"&&PA.order.filter(x=>METEORITES.test(cd(x).name)).length>=3)B.guardMin=Math.max(B.guardMin,2);
+  if(BACK.includes(ak)&&an==="Sylvan Horned Beast, Alvan")B.guardMin=Math.max(B.guardMin,2);
+  if(ak!=="VC"&&an==="Jeweled Sword Equip, Garou Vairina"&&inOD(att,"x"))B.guardMin=Math.max(B.guardMin,2);
+  if(ak!=="VC"&&an==="Spinning Knight, Gwendolen"&&PA.personaRode)B.guardMin=Math.max(B.guardMin,2);
+  if(ak!=="VC"&&an==="Aurora Battle Princess, Penetrate Aquas"&&prisonCount(a)>=2)B.guardMin=Math.max(B.guardMin,2);
+  if(ak==="VC"&&an==="Demonic Lord of Hades Blaze, Baphormedes"&&PA.soul.filter(y=>(cd(y).grade||0)===3).length>=6)B.guardMin=Math.max(B.guardMin,3);
+ }
+ if(att.od&&att.od.length){const kCnt=att.od.filter(ox=>cd(ox).name==="Blazing Heavenly Break Equip Dragon, Kalmodak").length;if(kCnt){const bonus=kCnt*2000*vgGrade(d);if(bonus){att.bpw+=bonus;log(`Kalmodak: ${cd(att).name} +${bonus} จนจบแบทเทิลนี้!`)}}}
  const fin=()=>{for(const t of[0,1])for(const[k,u]of units(t)){u.bpw=0;u.bcr=0;u.bsh=0;u.nohit=false}PD.guard.forEach(u=>{resetUnit(u);PD.drop.push(u)});PD.guard=[];G.battle=null;G.busy=false;render()};
  SFX.attack();if(ak==="VC"&&(cd(att).grade||0)>=3){try{showEyeCatch(att,a)}catch(_){}}pushFeed(a,"ATTACK",`${cd(att).name} (${atkPower().toLocaleString()}) → ${cd(tg).name}`,att.no);log(`${SIDE[a]}: ${cd(att).name} (${atkPower()}) โจมตี ${cd(tg).name} (${unitPower(tg)})${boost?` บูสต์ด้วย ${cd(boost).name}`:""}`);
  render();await pause(.8);
@@ -7425,13 +7511,13 @@ async function doAttack(a,ak,tk,useBoost=true){
  // guard step (10.5)
  const gres=G.cfg.bots[d]?botGuard(d,a,tk,atkPower()-unitPower(tg)):await humanGuard(d,a,tk);
  if(G.over){fin();return}
- for(const u of gres.inter){const k=CIRC.find(x=>PD.c[x]===u);if(k){u.interFromBack=BACK.includes(k);PD.c[k]=null;u.rest=true;PD.guard.push(u)}}
+ for(const u of gres.inter){const k=CIRC.find(x=>PD.c[x]===u);if(k){u.interFromBack=BACK.includes(k);u.interFromMk=!!PD.mk[k];PD.c[k]=null;u.rest=true;PD.guard.push(u)}}
  for(const u of(gres.scout||[])){const base=PD.order.find(x=>raceHas(x,"Base")&&!x.rest);if(base&&PD.soul.length){base.rest=true;moveCard(PD.soul[0],"drop");PD.scouted.splice(PD.scouted.indexOf(u),1);u.rest=true;PD.guard.push(u);log(`${SIDE[d]}ใช้ฐาน ${cd(base).name} (SB1+เรสต์ฐาน) คอล ${cd(u).name} ลง (GC)!`)}}
  const fromHand=[];
  for(const u of gres.hand){PD.hand.splice(PD.hand.indexOf(u),1);u.rest=true;PD.guard.push(u);fromHand.push(u)}
  B.extra=gres.extra||0;
  render();
- if(gres.blitz&&!G.over){const bz=gres.blitz;PD.hand.splice(PD.hand.indexOf(bz),1);PD.ordersPlayed++;PD.drop.push(bz);log(`${SIDE[d]}เล่นบลิตซ์ออเดอร์ ${cd(bz).name}`);const oa=orderAbility(cd(bz));if(oa)await runAbility(oa,-1,{s:d,u:bz,where:"Order",ev:"order",noAsk:true})}
+ if(gres.blitz&&!G.over){await playOrder(d,gres.blitz)}
  for(const u of gres.inter){if(G.over)break;await fire("intercept",d,u,{where:"GC",fromBack:!!u.interFromBack});await fire("gc",d,u,{where:"GC"})}
  for(const u of(gres.scout||[])){if(G.over)break;await fire("gc",d,u,{where:"GC"})}
  for(const u of fromHand){if(G.over)break;await fire("gc",d,u,{where:"GC",from:"hand"});remind(d,u,"gc","GC")}
@@ -7465,20 +7551,23 @@ async function doAttack(a,ak,tk,useBoost=true){
  else if(mt==="col"){const c0=COLOF[tk];tKeys=CIRC.filter(k=>COLOF[k]===c0&&PD.c[k]&&!PD.c[k].locked);}
  if(tKeys.length>1){if(cd(att).name.includes("Obscudeid"))showArchFX("eva",{slash:true});log(`⚡ โจมตีหลายเป้าหมายพร้อมกัน: ${tKeys.map(k=>cd(PD.c[k]).name).join(" + ")}`);}
  const A=atkPower();let anyHit=false,hitVg=false;
+ const statolOn=!PD.vgAttackedTurn&&units(d).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&!x.noContTurn&&cd(x).name==="Green-scaled Flame Knight, Statol");
  for(const tk2 of tKeys){
   if(G.over)break;
   const tg2=PD.c[tk2];if(!tg2||PA.c[ak]!==att)continue;
   const sh2=(tk2===tk)?shieldNow():0;
   const D2=unitPower(tg2)+sh2;
-  const gGradeSum=PD.guard.reduce((acc,g)=>acc+(unitGrade(g)||0),0);const autoHitByGuard=(B.autoHitGradeLT&&gGradeSum<B.autoHitGradeLT)||(B.autoHitShieldLT&&sh2<B.autoHitShieldLT);const h2=!tg2.nohit&&(A>=D2||autoHitByGuard);
-  log(`พลังโจมตี ${A} เทียบ ${cd(tg2).name} (${D2})${tg2.nohit?" (กันโดนไม่ได้)":""} → ${h2?"โดน":"กันได้"}`);
-  try{VFX.attackImpact(a,ak,d,tk2,A,unitCrit(att),h2,!!tg2.nohit);if(h2&&sh2>0)showScreenCrack("GUARD BREAK!!",true)}catch(e){}
+  const baxterNoHit=tk2!=="VC"&&!tg2.noContTurn&&cd(tg2).name==="Inscribing Bullet of Dust Storm, Baxter"&&COLOF[tk2]!==({L:"R",R:"L",C:"C"})[COLOF[ak]];
+  const contNoHit=(tk2!=="VC"&&statolOn)||baxterNoHit;
+  const gGradeSum=PD.guard.reduce((acc,g)=>acc+(unitGrade(g)||0),0);const autoHitByGuard=(B.autoHitGradeLT&&gGradeSum<B.autoHitGradeLT)||(B.autoHitShieldLT&&sh2<B.autoHitShieldLT);const h2=!tg2.nohit&&!contNoHit&&(A>=D2||autoHitByGuard);
+  log(`พลังโจมตี ${A} เทียบ ${cd(tg2).name} (${D2})${(tg2.nohit||contNoHit)?" (กันโดนไม่ได้)":""} → ${h2?"โดน":"กันได้"}`);
+  try{VFX.attackImpact(a,ak,d,tk2,A,unitCrit(att),h2,!!(tg2.nohit||contNoHit));if(h2&&sh2>0)showScreenCrack("GUARD BREAK!!",true)}catch(e){}
   await pause(h2?.38:.28);
   if(h2){
    anyHit=true;if(tk2==="VC")hitVg=true;
    if(tk2==="VC"){SFX.hit();shakeSide(d);const cr=unitCrit(att);for(let i=0;i<cr&&!G.over;i++){await damageCheck(d);await pause(.5)}}
    else if(ak==="VC"&&PA.bindOnHit){log(`${cd(tg2).name} ถูกไบนด์ (Eternal Thunderbolt)!`);moveCard(tg2,"removed");for(const y of PA.drop.slice()){if(G.over)break;if(PA.drop.includes(y))await fire("anyBound",a,y,{where:"Drop"})}}
-   else{log(`${cd(tg2).name} ถูกรีไทร์`);moveCard(tg2,"drop")}
+   else{const savedOd=tg2.od?tg2.od.slice():[];log(`${cd(tg2).name} ถูกรีไทร์`);moveCard(tg2,"drop");if(savedOd.length&&G.turn!==d)for(const ox of savedOd){if(G.over)break;if(PD.drop.includes(ox))await fire("outerRetired",d,ox,{where:"Drop"})}}
   }
  }
  B.hit=anyHit;B.hitVg=hitVg;
@@ -7888,15 +7977,16 @@ async function botBattle(s){
 function botGuard(d,a,tk,need){
  const PD=G.p[d],res={hand:[],inter:[],extra:0,blitz:null};
  if(G.cfg.dummy&&d===1)return res;
- if(G.battle&&G.battle.noHandGuard)return res;
  if(tk!=="VC"||need<0)return res;
+ const noHG=!!(G.battle&&G.battle.noHandGuard);
+ const gMin=(G.battle&&G.battle.guardMin)||0;
  const dmg=PD.damage.length,md=maxDmg(d),crit=unitCrit(G.battle.att);
  const isVG=G.battle.ak==="VC",drive=isVG?unitDrive(G.battle.att):0;
  const lethal=dmg+crit>=md;
  const danger=lethal||(dmg+crit>=md-1&&isVG)||(crit>=2&&dmg>=md-2);
  const inter=interceptors(d,tk);
- const cards=PD.hand.filter(u=>isUnit(u)&&(!(G.battle&&G.battle.noG1Guard)||(cd(u).grade||0)<1));
- const sent=PD.hand.length>=2?cards.find(u=>cd(u).sentinel):null;
+ const cards=noHG?[]:PD.hand.filter(u=>isUnit(u)&&(!(G.battle&&G.battle.noG1Guard)||unitGrade(u)<1));
+ const sent=(!noHG&&PD.hand.length>=Math.max(2,gMin)&&cards.length>=Math.max(1,gMin))?cards.find(u=>cd(u).sentinel):null;
  const vgName=PD.c.VC?cd(PD.c.VC).name:"";
  const cardVal=(u,isInter)=>{
   if(isInter)return 1; // prefer intercepting before burning hand
@@ -7905,6 +7995,23 @@ function botGuard(d,a,tk,need){
   if(c.trig==="Heal")return 6;
   if(c.trig)return 3;
   return 4;
+ };
+ const enforceMinHand=sel=>{
+  const h=sel.filter(p=>!p.i);
+  if(!gMin||h.length===0||h.length>=gMin)return sel;
+  const used=new Set(h.map(p=>p.u));
+  const extraCards=cards.filter(u=>!used.has(u)&&!cd(u).sentinel).sort((x,y)=>cardVal(x,false)-cardVal(y,false));
+  if(h.length+extraCards.length<gMin)return null;
+  const out=[...sel];
+  for(let j=0;j<gMin-h.length;j++)out.push({u:extraCards[j],i:false,sh:guardShield(extraCards[j],d),v:cardVal(extraCards[j],false)});
+  return out;
+ };
+ const sentPack=()=>{
+  if(!sent)return null;
+  if(!gMin||gMin<=1)return [sent];
+  const extras=cards.filter(u=>u!==sent&&!cd(u).sentinel).sort((x,y)=>cardVal(x,false)-cardVal(y,false));
+  if(1+extras.length<gMin)return null;
+  return [sent,...extras.slice(0,gMin-1)];
  };
  const pool=[
   ...inter.map(u=>({u,i:true,sh:guardShield(u,d),v:cardVal(u,true)})),
@@ -7915,7 +8022,9 @@ function botGuard(d,a,tk,need){
   for(const p of pool){if(tot>=target)break;sel.push(p);tot+=p.sh}
   sel.sort((x,y)=>x.sh-y.sh);
   for(let i=0;i<sel.length;){if(tot-sel[i].sh>=target){tot-=sel[i].sh;sel.splice(i,1)}else i++}
-  return{ok:tot>=target,sel,tot};
+  if(tot<target)return{ok:false,sel:[],tot:0};
+  const fixed=enforceMinHand(sel);
+  return fixed?{ok:true,sel:fixed,tot:fixed.reduce((s0,p)=>s0+p.sh,0)}:{ok:false,sel:[],tot:0};
  };
  // Smart Guard & CB awareness: take early safe damage for CB, save Sentinel for lethal/Crit 2+/huge power
  const openCB=PD.damage.filter(x=>!x.down).length;
@@ -7923,19 +8032,20 @@ function botGuard(d,a,tk,need){
  const p2=isVG&&drive>=2?pickFor(need+10001):{ok:false,sel:[]};
  const p1=pickFor(need+1);
  let chosen=null;
+ const sp=sentPack();
  if(lethal){
-  if(sent&&(need>=20000||crit>=2||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=[sent];return res}
-  if(p2.ok&&p2.sel.length<=2)chosen=p2.sel;
+  if(sp&&(need>=20000||crit>=2||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=sp;return res}
+  if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
   else if(p1.ok)chosen=p1.sel;
-  else if(sent){res.hand=[sent];return res}
+  else if(sp){res.hand=sp;return res}
  }else if(danger){
-  if(sent&&(need>=25000||crit>=2)){res.hand=[sent];return res}
-  if(p2.ok&&p2.sel.length<=2)chosen=p2.sel;
-  else if(p1.ok&&p1.sel.length<=2)chosen=p1.sel;
+  if(sp&&(need>=25000||crit>=2)){res.hand=sp;return res}
+  if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
+  else if(p1.ok&&p1.sel.length<=Math.max(2,gMin))chosen=p1.sel;
  }else if(needCB){
   // Intentionally take 1 early damage to unlock Counter-Blast (unless free intercept at 2 dmg)
   if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i)chosen=p1.sel;
- }else if(dmg>=3&&p1.ok&&p1.sel.length<=1&&PD.hand.length>=3){
+ }else if(dmg>=3&&p1.ok&&p1.sel.length<=Math.max(1,gMin)&&PD.hand.length>=3){
   chosen=p1.sel;
  }else if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i){
   chosen=p1.sel; // free intercept block
@@ -9205,6 +9315,7 @@ function candidates(st,ctx){
   if(col&&COLOF[k]!==col)return false;
   if(st.has&&!cd(u).name.includes(st.has))return false;
   if(st.name&&cd(u).name!==st.name)return false;
+  if(st.clan&&!hasOnlyClan(u,st.clan))return false;
   if(st.glitter&&!cd(u).body.some(l=>/^\[Glitter\]/.test(l)))return false;
   if(st.od&&!inOD(u,st.od))return false;
   if(st.odAbility&&!hasODAbility(u))return false;
@@ -9348,7 +9459,7 @@ async function runStep(st,ctx,a){
    }
    if(ctx.where==="VC"&&!st.opp)for(const x of ctx.it){if(G.over)break;const w=whereIs(x);if(w)await fire("chosenByVg",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k})}
    return true}
-  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){ctx.retiredCol=COLOF[w.k];ctx.retiredSide=w.s;log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"})}}return true}
+  case"retireIt":{for(const x of ctx.it||[]){const w=whereIs(x);if(w){const savedOd=x.od?x.od.slice():[];ctx.retiredCol=COLOF[w.k];ctx.retiredSide=w.s;log(`${name}: รีไทร์ ${cd(x).name}`);moveCard(x,"drop");ctx.retired=true;ctx.retiredCount=(ctx.retiredCount||0)+1;if(w.s!==s){if(name.includes("Gandeeva"))showArchFX("gandeeva",{masques:name.includes("Masques")});P.oppRet=(P.oppRet||0)+1;for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("oppRetire",s,y,{where:k2==="VC"?"VC":"RC",k:k2,phase:G.phase})}}else{P.myRet=(P.myRet||0)+1}if(!G.over&&w.k!=="VC")await fire("retire_rc",w.s,x,{where:"Drop"});if(!G.over&&savedOd.length&&G.turn!==w.s)for(const ox of savedOd){if(G.over)break;if(G.p[w.s].drop.includes(ox))await fire("outerRetired",w.s,ox,{where:"Drop"})}}}return true}
   case"stand":{const tg=(st.who==="this"?[u]:(ctx.it||[]));for(const x of tg){const w=whereIs(x);x.rest=false;x.stoodByEff=true;if(w&&!G.over){await fire("standed",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k});for(const[k2,y]of units(w.s)){if(G.over)break;if(whereIs(y))await fire("otherStand",w.s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:w.k})}}}if(name.includes("Overlord"))showArchFX("overlord");else if(name.includes("Bastion"))showArchFX("bastion");log(`${name}: สแตนด์`);return true}
   case"rest":{const tg=(ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]);tg.forEach(x=>{x.rest=true});return true}
   case"standAll":{const L=units(s).filter(([k,u2])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.marker||P.mk[k])&&(st.grade==null||unitGrade(u2)===st.grade));ctx.it=L.map(x=>x[1]);L.forEach(([k,x])=>{x.rest=false;x.stoodByEff=true});log(`${name}: สแตนด์ยูนิต${st.row==="front"?"แถวหน้า":""}`);for(const[k,x]of L){if(G.over)break;if(whereIs(x))await fire("standed",s,x,{where:k==="VC"?"VC":"RC",k})}return true}
@@ -9417,7 +9528,7 @@ async function runStep(st,ctx,a){
    }
    render();return true}
   case"oppLoseCont":{for(const[k,x]of units(1-s))if(k!=="VC")x.noContTurn=true;log(`${name}: เรียร์การ์ดฝ่ายตรงข้ามทั้งหมดเสียความสามารถ [CONT] จนจบเทิร์น!`);render();return true}
-  case"cantBeChosenIt":{(ctx.it||[]).forEach(x=>{x.cantBeChosen=(G.turn||1)+2});if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} ไม่สามารถถูกเลือกโดยเอฟเฟกต์ฝ่ายตรงข้ามได้จนจบเทิร์นถัดไป`);return true}
+  case"cantBeChosenIt":{(ctx.it||[]).forEach(x=>{x.cantBeChosen=(G.n||1)+2});if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} ไม่สามารถถูกเลือกโดยเอฟเฟกต์ฝ่ายตรงข้ามได้จนจบเทิร์นถัดไป`);return true}
   case"cantMoveSelf":{u.cantMove=true;log(`${name}: ไม่สามารถย้ายช่องได้จนจบเทิร์น`);return true}
   case"noArmTurn":{P.noArmTurn=true;log(`${name}: เทิร์นนี้ไม่สามารถติด Arms เพิ่มได้`);return true}
   case"cantSoulByVgSelf":{u.cantSoulByVg=true;return true}
@@ -10164,7 +10275,7 @@ async function runStep(st,ctx,a){
  return true;
 }
 const OPT_RT=new Set(["stand","buff","drive","token","grant","grantKw","self","nohit","noIntercept","itTo","standAll","buffAll","backAttack","lockIt","unlockIt","retireIt"]);
-async function runAbility(a,i,ctx){G.abd=(G.abd||0)+1;try{return await runAbility0(a,i,ctx)}finally{if(G)G.abd=Math.max(0,(G.abd||1)-1)}}
+async function runAbility(a,i,ctx){const prevSrc=G.abdSrc;G.abd=(G.abd||0)+1;if(ctx&&ctx.where==="VC")G.abdSrc="VC";try{return await runAbility0(a,i,ctx)}finally{if(G){G.abd=Math.max(0,(G.abd||1)-1);G.abdSrc=prevSrc}}}
 async function runAbility0(a,i,ctx){
  const s=ctx.s,u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;let gated=false;ctx.abIdx=i;if(a.kind==="ACT"&&u&&i>=0){u.actCount=u.actCount||{};u.actCount[i]=(u.actCount[i]||0)+1}
  for(const cn of a.conds){
@@ -13884,7 +13995,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v86";
+const APP_VER="v87";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
