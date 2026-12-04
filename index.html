@@ -8378,13 +8378,15 @@ async function doAttack(a,ak,tk,useBoost=true){
  }
  if(att.od&&att.od.length){const kCnt=att.od.filter(ox=>cd(ox).name==="Blazing Heavenly Break Equip Dragon, Kalmodak").length;if(kCnt){const bonus=kCnt*2000*vgGrade(d);if(bonus){att.bpw+=bonus;log(`Kalmodak: ${cd(att).name} +${bonus} จนจบแบทเทิลนี้!`)}}}
  const fin=()=>{for(const t of[0,1])for(const[k,u]of units(t)){u.bpw=0;u.bcr=0;u.bsh=0;u.nohit=false}PD.guard.forEach(u=>{resetUnit(u);PD.drop.push(u)});PD.guard=[];G.battle=null;G.busy=false;render()};
+ pushFeed(a,"ATTACK",`${cd(att).name} (${atkPower().toLocaleString()}) → ${cd(tg).name}`,att.no);log(`${SIDE[a]}: ${cd(att).name} (${atkPower()}) โจมตี ${cd(tg).name} (${unitPower(tg)})${boost?` บูสต์ด้วย ${cd(boost).name}`:""}`);
+ render();
+ if(boost&&!G.over){await VOICE.speakAction("boost",cd(boost).name)}
  const vAtk=VOICE.speakAction("attack",cd(att).name);
  SFX.attack();if(ak==="VC"&&(cd(att).grade||0)>=3){try{showEyeCatch(att,a)}catch(_){}}
  if(BACK.includes(ak)&&PA.c.VC&&cd(PA.c.VC).name.includes("Magnolia"))showArchFX("magnolia",{side:a,masques:cd(PA.c.VC).name.includes("Masques")});
  else if(ak==="VC"&&/Chronojet|Chronodragon/i.test(cd(att).name))showArchFX("chronojet",{side:a});
  else if(ak==="VC"&&cd(att).name.includes("Kairi"))showArchFX("kairi",{side:a,cutin:true});
- pushFeed(a,"ATTACK",`${cd(att).name} (${atkPower().toLocaleString()}) → ${cd(tg).name}`,att.no);log(`${SIDE[a]}: ${cd(att).name} (${atkPower()}) โจมตี ${cd(tg).name} (${unitPower(tg)})${boost?` บูสต์ด้วย ${cd(boost).name}`:""}`);
- render();await Promise.all([pause(.65),vAtk]);
+ await Promise.all([pause(.65),vAtk]);
  await fire("attack",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});remind(a,att,"attack",ak==="VC"?"VC":"RC");
  if(ak==="VC")for(const x of PA.arms.slice()){if(G.over)break;await fire("armAttack",a,x,{where:"VC",tk,tg})}
  if(ak==="VC")for(const x of PA.attached.slice()){if(G.over)break;await fire("attack",a,x,{where:"VC",k:"VC",tk,tg})}
@@ -8393,7 +8395,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(tk==="VC"&&!G.over&&whereIs(tg))await fire("vgAttacked",d,tg,{where:"VC",k:"VC"});
  if(!G.over&&whereIs(tg))await fire("attacked",d,tg,{where:tk==="VC"?"VC":"RC",k:tk});
  if(boost&&!G.over&&whereIs(att))await fire("boosted",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});
- if(boost&&!G.over){await VOICE.speakAction("boost",cd(boost).name);await fire("boost",a,boost,{where:"RC",k:BACKOF[ak],tk,tg,boosted:att});remind(a,boost,"boost","RC")}
+ if(boost&&!G.over){await fire("boost",a,boost,{where:"RC",k:BACKOF[ak],tk,tg,boosted:att});remind(a,boost,"boost","RC")}
  if(G.over){fin();return}
  render();
  // guard step (10.5)
@@ -15687,7 +15689,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v93";
+const APP_VER="v94";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
