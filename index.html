@@ -6985,6 +6985,7 @@ async function doRide(s,u,from,disc,opts){
  for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("vgPlaced",s,x,{where:"RC",k,vgGrade:c.grade||0})}
  for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("vgPlaced",s,x,{where:"Drop",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0})}
  for(const x of P.order.slice()){if(G.over)break;if(P.order.includes(x))await fire("vgPlaced",s,x,{where:"Order",vgGrade:c.grade||0,vgName:c.name,rodeFromG:oc.grade||0})}
+ if(persona&&!G.over){for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("personaRide",s,x,{where:k==="VC"?"VC":"RC",k})}}
  remind(s,u,"placeVC","VC");
  render();
 }
@@ -7066,6 +7067,7 @@ async function doCall(s,u,circ,from){
  SFX.call();pushFeed(s,`CALL (${circ})`,cd(u).name,u.no);log(`${SIDE[s]}คอล ${cd(u).name} ที่ ${circ}`);render();try{VFX.summonCall(s,circ,cd(u).grade||0,cd(u).nation)}catch(e){}
  await fire("place_rc",s,u,{where:"RC",k:circ,from,phase:G.phase});
  for(const[k,x]of units(s)){if(G.over)break;if(x!==u&&whereIs(x))await fire("rgPlaced",s,x,{where:k==="VC"?"VC":"RC",k,src:u,fromZone:from})}
+ if(from!=="hand"&&!G.over){for(const[k,x]of units(1-s)){if(G.over)break;if(whereIs(x))await fire("oppRgPlacedNotHand",1-s,x,{where:k==="VC"?"VC":"RC",k,src:u,fromZone:from})}}
  for(const x of P.soul.slice()){if(G.over)break;if(P.soul.includes(x))await fire("rgPlaced",s,x,{where:"Soul",src:u})}
  if(from==="jail")for(const[k,x]of units(1-s)){if(G.over)break;if(whereIs(x))await fire("oppPrisonPlaced",1-s,x,{where:k==="VC"?"VC":"RC",k,src:u})}
  remind(s,u,"placeRC","RC");
@@ -7814,10 +7816,54 @@ function botGuard(d,a,tk,need){
 
 /* =====================  ABILITY RUNTIME  ===================== */
 const _ab=new Map();
+const CARD_SCRIPTS={
+ "D-BT13/032":[
+  {
+   kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["place_rc","discarded"],myTurn:true,rcFrom:"deck"},
+   conds:[{t:"vgHas",s:"Youth"}],
+   steps:[],
+   text:`[AUTO]:When this card is placed on (RC) from deck during your turn or discarded from hand during your turn, if you have a vanguard with "Youth" in its card name, search your deck or drop for up to one card with "RevolForm" in its card name, reveal it and put it into hand, and if you searched the deck, shuffle the deck. If you put a card into hand, choose a card from your hand, and put it into soul.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
+    const cand=[...P.deck,...P.drop].filter(x=>cd(x).name.includes("RevolForm")).sort((a,b)=>(cd(a).grade??9)-(cd(b).grade??9)||cd(a).name.localeCompare(cd(b).name));
+    let picked=[];
+    if(cand.length){
+     picked=bot?[cand[0]]:(await chooseCards(`${name}: ค้นหา "RevolForm" จากเด็คหรือดรอปขึ้นมือ (สูงสุด 1 ใบ)`,cand,1,"เลือกการ์ดที่มี "RevolForm" ในชื่อสูงสุด 1 ใบ",{min:0,max:1,varMode:true}))||[];
+    }
+    const fromDeck=picked.length&&P.deck.includes(picked[0]);
+    if(picked.length){
+     const x=picked[0];
+     moveCard(x,"hand");
+     log(`${name}: นำ ${cd(x).name} ขึ้นมือ`);
+    }
+    if(fromDeck||!picked.length){shuf(P.deck);log(`${name}: สับเด็ค`)}
+    render();
+    if(picked.length&&P.hand.length){
+     const hCard=bot?botDiscard(s,P.hand):await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ 1 ใบใส่เข้าโซล`,false,P.hand);
+     if(!G.over){
+      const chosen=(hCard&&hCard!=="back")?hCard:P.hand[0];
+      if(chosen){moveCard(chosen,"soul");log(`${name}: นำ ${cd(chosen).name} จากมือเข้าโซล`)}
+     }
+    }
+    render();
+    return true;
+   }
+  }
+ ]
+};
 function abilitiesOf(u){
  if(u.locked)return[];
  let base=_ab.get(u.no);
- if(!base){base=[];baseLines(u).forEach((l,i)=>{if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)base.push({a,i})}});_ab.set(u.no,base)}
+ if(!base){
+  if(CARD_SCRIPTS[u.no]){
+   const raw=typeof CARD_SCRIPTS[u.no]==="function"?CARD_SCRIPTS[u.no](u):CARD_SCRIPTS[u.no];
+   base=raw.map((a,i)=>({a:{evOK:true,auto:true,conds:[],steps:[],...a},i}));
+  }else{
+   base=[];baseLines(u).forEach((l,i)=>{if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)base.push({a,i})}});
+  }
+  _ab.set(u.no,base);
+ }
  if(!u.granted||!u.granted.length)return base;
  const extra=[];u.granted.forEach((l,i)=>{if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)extra.push({a,i:100+i})}});
  return[...base,...extra];
@@ -7979,6 +8025,9 @@ function canPay(items,ctx){
   if(c.t==="bindSoulTrig"&&P.soul.filter(x=>!!cd(x).trig).length<c.n)return false;
   if(c.t==="discardHas"&&P.hand.filter(x=>x!==u&&cd(x).name.includes(c.has)).length<c.n)return false;
   if(c.t==="bindRgDiff"&&!rgs.some(x=>cd(x).name.includes(c.has)&&cd(x).name!==cd(u).name))return false;
+  if(c.t==="restVarRG"&&!rgs.some(x=>x!==u&&!x.rest))return false;
+  if(c.t==="dropSelf"&&!u)return false;
+  if(c.t==="noopCost")continue;
  }
  if(handNeed>P.hand.filter(x=>x!==u).length)return false;
  return true;
@@ -8277,6 +8326,13 @@ async function payCost(items,ctx){
    const L=units(s).filter(([k,x])=>k!=="VC"&&cd(x).name.includes(c.has)&&cd(x).name!==cd(u).name);
    if(L.length){let x=bot?L[0][1]:await chooseUnit(s,`คอสต์: ไบนด์เรียร์การ์ด "${c.has}" ชื่ออื่น`,L);if(!x)x=L[0][1];ctx.boundCard=x;moveCard(x,"removed");log(`${SIDE[s]}ไบนด์ ${cd(x).name}`)}
   }
+  else if(c.t==="noopCost"){}
+  else if(c.t==="revealDiffGrades"){
+   const n=c.n||3,L=P.hand.filter(x=>x!==u);
+   const picked=[];const usedG=new Set();
+   for(const x of L){const g=cd(x).grade??-1;if(!usedG.has(g)){usedG.add(g);picked.push(x);if(picked.length>=n)break}}
+   if(picked.length>=n){ctx.revealed=true;log(`${SIDE[s]}เปิดเผยการ์ดต่างเกรด ${n} ใบจากมือ (${picked.map(x=>cd(x).name).join(", ")})`)}
+  }
   else if(c.t==="manual")await manualStep(cd(u).name,"จ่ายคอสต์เอง: "+c.text);
  }
  render();
@@ -8448,11 +8504,12 @@ async function runStep(st,ctx,a){
   case"self":if(whereIs(u)||P.guard.includes(u)){moveCard(u,st.to);log(`${name} → ${DEST[st.to]||st.to}`)}return true;
   case"selfCard":if(st.opt&&!(await yn(`ใส่ ${name} เข้าโซล?`)))return true;moveCard(u,st.to);return true;
   case"nohit":(ctx.it||[]).forEach(x=>x.nohit=true);if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} กันโดนไม่ได้จนจบแบทเทิลนี้`);return true;
-  case"itTo":{for(const x of ctx.it||[]){const wasHand=st.to==="drop"&&G.p[sideOfCard(x)].hand.includes(x),xs=sideOfCard(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(G.turn===s&&!G.over)for(const y of P.drop.slice()){if(G.over)break;if(P.drop.includes(y))await fire("anyBound",s,y,{where:"Drop"})}}}return true}
+  case"itTo":{for(const x of ctx.it||[]){const wasHand=st.to==="drop"&&G.p[sideOfCard(x)].hand.includes(x),xs=sideOfCard(x);const wPre=whereIs(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);if(wPre&&wPre.k!=="VC"&&!G.over){if(st.to==="drop"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("myRgRetired",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}else if(st.to==="hand"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("rgToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}}log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(G.turn===s&&!G.over)for(const y of P.drop.slice()){if(G.over)break;if(P.drop.includes(y))await fire("anyBound",s,y,{where:"Drop"})}}}return true}
   case"chooseHand":{ctx.it=[];for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>!ctx.it.includes(x)&&x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];ctx.it.push(x)}return true}
   case"discard":{for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดที่จะทิ้ง`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];moveCard(x,"drop");if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null})}return true}
   case"shuffle":shuf(P.deck);return true;
-  case"state":{P.states[st.s]=true;if(st.s==="Final Burst")P.states["Final Rush"]=true;if(ctx.holdState)P.stateHold=true;SFX.epic();showCutin(st.s.toUpperCase()+"!",`${SIDE[s]}เข้าสู่สถานะ ${st.s}`,"state");log(`${SIDE[s]}เข้าสู่สถานะ "${st.s}"${ctx.holdState?" จนจบเทิร์นถัดไปของอีกฝ่าย":" จนจบเทิร์น"}`);if(st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalBurst",s,x,{where:"RC",k})}return true}
+  case"state":{P.states[st.s]=true;if(st.s==="Final Burst")P.states["Final Rush"]=true;if(ctx.holdState)P.stateHold=true;SFX.epic();showCutin(st.s.toUpperCase()+"!",`${SIDE[s]}เข้าสู่สถานะ ${st.s}`,"state");log(`${SIDE[s]}เข้าสู่สถานะ "${st.s}"${ctx.holdState?" จนจบเทิร์นถัดไปของอีกฝ่าย":" จนจบเทิร์น"}`);if(st.s==="Final Rush"||st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalRush",s,x,{where:"RC",k})}
+   if(st.s==="Final Burst")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("finalBurst",s,x,{where:"RC",k})}return true}
   case"noop":return true;
   case"setMaxOrders":{P.maxOrders=Math.max(P.maxOrders||1,st.n||2);log(`${name}: เทิร์นนี้สามารถเล่นออเดอร์ได้สูงสุด ${P.maxOrders} ใบ`);return true}
   case"freeSetOrder":{P.freeSetOrder=true;log(`${name}: Set Order ใบถัดไปในเทิร์นนี้เล่นได้ฟรีไม่ต้องจ่ายคอสต์!`);return true}
@@ -8624,7 +8681,7 @@ async function runStep(st,ctx,a){
   case"buffItPerDiffOrder":{const diff=new Set([...P.drop,...P.removed].filter(x=>!isUnit(x)).map(x=>cd(x).name)).size;const add=Math.floor(diff/(st.div||2))*(st.n||5000);if(add>0&&ctx.it)for(const x of ctx.it){x.pw+=add;log(`${name}: ${cd(x).name} +${add}`)}render();return true}
   case"getCrest":{P.crest=st.s;log(`${SIDE[s]}ได้รับ Crest: ${st.s}! (แถวหน้า +5000 ต่อ G ยูนิตที่หงายใน G โซน)`);return true}
   case"copyRodeName":{if(P.rodeFromName&&ctx.u){ctx.u.aliasName=P.rodeFromName;log(`${name}: นับชื่อเหมือน "${P.rodeFromName}" จนจบเทิร์น`)}return true}
-  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);return true}
+  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);for(const[k2,x2]of units(s)){if(G.over)break;if(whereIs(x2))await fire("personaRide",s,x2,{where:k2==="VC"?"VC":"RC",k:k2})}return true}
   case"lookResearch":{
    const n=P.order.filter(x=>raceHas(x,"Research")).length;
    if(!n||!P.deck.length){if(!bot)log(`${name}: ไม่มี Research ในโซนออเดอร์`);return true}
@@ -9257,6 +9314,15 @@ async function runAbility0(a,i,ctx){
   let v=condSync(cn,ctx);
   if(v===null){if(bot)return false;v=await askYN(`${name}: เงื่อนไขนี้เป็นจริงไหม?`,`${cn.text}\n\n${a.text}`,"จริง","ไม่จริง");if(G.over)return false}
   if(!v)return false;
+ }
+ if(typeof a.customRun==="function"){
+  if(u)showSkillCorner(s,u);
+  let didC=false;
+  try{didC=await a.customRun(ctx)!==false}catch(err){console.error("customRun error:",name,err);log(`⚠️ สกิล ${name} ขัดข้อง (${err.message})`)}
+  if(didC&&a.once&&i>=0)u.used[i]=G.n;
+  if(G&&!G.over)sweep();
+  if(didC&&bot)await pause(.5);
+  render();return didC;
  }
  if(bot&&(!a.auto||a.steps.some(x=>x.assist)))return false;
  ctx.it=[];let did=false;
@@ -12916,7 +12982,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v79";
+const APP_VER="v80";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
@@ -13020,6 +13086,57 @@ window.auditCards=function(setFilter=""){
  console.log(`[Card Audit${setFilter?" "+setFilter:""}] Cards=${rep.total} | AUTO/ACT=${rep.autoActOK}/${rep.autoAct} (${rep.autoAct?(rep.autoActOK/rep.autoAct*100).toFixed(1):100}%) | Orders=${rep.ordersOK}/${rep.orders} (${rep.orders?(rep.ordersOK/rep.orders*100).toFixed(1):100}%) | Issues=${rep.issues.length}`);
  if(rep.issues.length)console.table(rep.issues.slice(0,50));
  return rep;
+};
+
+window.auditEngine=function(){
+ const rsSrc=runStep.toString(),csSrc=condSync.toString(),cpSrc=canPay.toString(),pcSrc=payCost.toString();
+ const stepH=new Set([...rsSrc.matchAll(/case\s*"([^"]+)"\s*:/g)].map(m=>m[1]));
+ const condH=new Set([...csSrc.matchAll(/case\s*"([^"]+)"\s*:/g)].map(m=>m[1]));
+ const cpH=new Set([...cpSrc.matchAll(/c\.t==="([^"]+)"/g)].map(m=>m[1]));
+ const pcH=new Set([...pcSrc.matchAll(/c\.t==="([^"]+)"/g)].map(m=>m[1]));
+ const missStep=new Set(),missCond=new Set(),missCanPay=new Set(),missPayCost=new Set();
+ const noops=[],scripts=Object.keys(CARD_SCRIPTS).length;
+ const walkSteps=(steps,c)=>{
+  if(!Array.isArray(steps))return;
+  for(const st of steps){
+   if(!st||typeof st!=="object")continue;
+   if(st.t&&!stepH.has(st.t))missStep.add(st.t);
+   if(st.t==="noop")noops.push(c.no+" "+c.name);
+   if(st.t==="if"&&st.cond&&st.cond.t&&st.cond.t!=="ask"&&!condH.has(st.cond.t))missCond.add(st.cond.t);
+   if(st.t==="cost"&&Array.isArray(st.items)){
+    for(const it of st.items){
+     if(it.t&&it.t!=="manual"){
+      if(!cpH.has(it.t))missCanPay.add(it.t);
+      if(!pcH.has(it.t))missPayCost.add(it.t);
+     }
+    }
+   }
+   walkSteps(st.steps,c);walkSteps(st.opts,c);walkSteps(st.then,c);walkSteps(st.else,c);
+   if(Array.isArray(st.tiers))st.tiers.forEach(tr=>walkSteps(tr.steps,c));
+  }
+ };
+ for(const c of CARDS){
+  if(CARD_SCRIPTS[c.no])continue;
+  const abs=[];
+  if(/Order/.test(c.type)){const oa=orderAbility(c);if(oa)abs.push(oa)}
+  for(const l0 of c.body){const l=stripKw(l0);if(/^\[(AUTO|ACT)\]/.test(l)){const a=parseAbility(l);if(a)abs.push(a)}}
+  for(const a of abs){
+   for(const cn of(a.conds||[]))if(cn.t&&cn.t!=="ask"&&!condH.has(cn.t))missCond.add(cn.t);
+   walkSteps(a.steps,c);
+  }
+ }
+ const res={
+  cards:CARDS.length,
+  scriptOverrides:scripts,
+  missingStepHandlers:[...missStep],
+  missingCondHandlers:[...missCond],
+  missingCanPay:[...missCanPay],
+  missingPayCost:[...missPayCost],
+  noopCardsCount:new Set(noops).size
+ };
+ console.log(`[Engine Audit] Cards=${res.cards} | Scripts=${res.scriptOverrides} | MissingHandlers: step=${res.missingStepHandlers.length}, cond=${res.missingCondHandlers.length}, canPay=${res.missingCanPay.length}, payCost=${res.missingPayCost.length} | NoopCards=${res.noopCardsCount}`);
+ if(res.missingStepHandlers.length||res.missingCondHandlers.length||res.missingCanPay.length||res.missingPayCost.length)console.warn("Missing handlers:",res);
+ return res;
 };
 </script>
 </body>
