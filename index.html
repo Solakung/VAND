@@ -3736,49 +3736,67 @@ input:focus,select:focus{
 #lobby.op-on{background:transparent!important}
 #lobby.op-on .lb-cray,#lobby.op-on .lb-stage{opacity:0;pointer-events:none}
 
-/* Full-Bleed Sharp Ace Art Stage (Zero Heavy Blur Lag) */
+/* Crisp 1:1 Native-Resolution Ace Card Stage + Soft Atmospheric Backdrop (Zero Pixelation) */
 .lb-stage{
  position:absolute;inset:0;z-index:1;overflow:hidden;
- background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--lb-c) 24%,#11192c) 0%,#070a12 76%);
+ background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--lb-c) 26%,#11192c) 0%,#070a12 76%);
  transition:opacity .4s ease;
 }
 .lb-hero-amb{
- display:none;position:absolute;inset:-16px;
- background-size:cover;background-position:center 20%;
- opacity:.2;filter:saturate(1.1) brightness(.5);pointer-events:none;
+ display:block;position:absolute;inset:-24px;
+ background-size:cover;background-position:center 22%;
+ opacity:.28;filter:blur(22px) saturate(1.25) brightness(.52);
+ transform:scale(1.06);pointer-events:none;
+ transition:background-image .35s ease;
 }
 .lb-hero-frame{
- position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- cursor:pointer;
+ position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:clamp(186px,50vw,252px);aspect-ratio:63/88;
+ border-radius:14px;overflow:hidden;z-index:2;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(155deg,#1e293b,#0b1120);
+ border:2px solid color-mix(in srgb,var(--lb-gold) 78%,#fff);
+ box-shadow:0 22px 54px rgba(0,0,0,.82),0 0 34px color-mix(in srgb,var(--lb-c) 42%,transparent);
+ cursor:zoom-in;
+ animation:lbCardFloat 4.6s ease-in-out infinite;
 }
+@keyframes lbCardFloat{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 6px))}}
 .lb-hero-img{
- width:100%;height:100%;object-fit:cover;object-position:center 14%;
+ width:100%;height:100%;object-fit:cover;object-position:center;
  display:block;user-select:none;-webkit-user-drag:none;
- transition:opacity .28s ease;
+ transition:opacity .25s ease;
 }
 .lb-hero-empty{
- display:flex;flex-direction:column;align-items:center;gap:10px;
- color:#cbd5e1;font-size:15px;font-weight:800;letter-spacing:.06em;text-align:center;padding:24px;
+ display:flex;flex-direction:column;align-items:center;gap:8px;
+ color:#cbd5e1;font-size:13.5px;font-weight:800;letter-spacing:.04em;text-align:center;padding:16px;
 }
 .lb-halo{
- position:absolute;left:50%;top:36%;width:min(320px,78vw);aspect-ratio:1;
- transform:translate(-50%,-50%);pointer-events:none;z-index:0;
- color:var(--lb-c);opacity:.26;
- animation:lbSpin 38s linear infinite;
+ position:absolute;left:50%;top:46%;width:clamp(280px,74vw,390px);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none;z-index:1;
+ color:var(--lb-c);opacity:.42;
+ animation:lbSpin 34s linear infinite;
 }
 .lb-scrim{
  position:absolute;inset:0;z-index:2;pointer-events:none;
  background:
-  linear-gradient(180deg,rgba(5,8,15,.82) 0%,rgba(5,8,15,.22) 19%,rgba(5,8,15,0) 36%,rgba(5,8,15,0) 56%,rgba(5,8,15,.72) 77%,rgba(5,8,15,.96) 94%);
+  linear-gradient(180deg,rgba(5,8,15,.72) 0%,rgba(5,8,15,.14) 22%,rgba(5,8,15,0) 42%,rgba(5,8,15,0) 60%,rgba(5,8,15,.68) 80%,rgba(5,8,15,.95) 95%);
 }
+#lbToast{
+ position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top,10px)) + 54px);
+ transform:translateX(-50%);z-index:95;
+ padding:7px 14px;border-radius:99px;max-width:min(340px,88vw);
+ background:rgba(12,18,32,.95);border:1px solid rgba(245,197,66,.75);
+ color:#fde68a;font-size:12.5px;font-weight:700;text-align:center;
+ box-shadow:0 8px 24px rgba(0,0,0,.65);pointer-events:none;
+}
+#lbToast[hidden]{display:none!important}
 @media(min-width:780px){
- .lb-hero-amb{display:block}
- .lb-hero-frame{
-  left:50%;right:auto;width:min(580px,54vw);transform:translateX(-50%);
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
- }
- .lb-hero-img{object-position:center 12%}
+ .lb-hero-frame{width:clamp(210px,22vw,268px);top:45%}
+ .lb-halo{width:clamp(320px,34vw,420px);top:45%}
+}
+@media(max-height:700px){
+ .lb-hero-frame{width:clamp(152px,40vw,204px);top:44%}
+ .lb-halo{width:clamp(220px,58vw,300px);top:44%}
 }
 
 /* Foreground HUD Grid */
@@ -4520,7 +4538,16 @@ function addCard(no,d){
   dk[z][no]=nv}
  save();renderDeck();updateCounts();
 }
-function flash(t){$("#msg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("#msg").textContent="",3200)}
+function flash(t){
+ $("#msg").textContent=t;
+ clearTimeout(flash.t);
+ let lt=$("#lbToast");
+ if($("#lobby")&&!$("#lobby").hidden){
+  if(!lt){lt=document.createElement("div");lt.id="lbToast";document.body.appendChild(lt)}
+  lt.textContent=t;lt.hidden=false;
+ }
+ flash.t=setTimeout(()=>{$("#msg").textContent="";const lt2=$("#lbToast");if(lt2)lt2.hidden=true},3200);
+}
 
 /* ---------- validation (rulebook 4.45, 8.1.x) ---------- */
 function validate(){
@@ -4731,7 +4758,7 @@ const YT_FADE=(()=>{
  return{send,listen,ramp,fadeOutAndRemove,fadeOutAll,mount,setMuted};
 })();
 
-let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn2",false),lbOpMuted=true,lbRandNo=null,lbMode=lsGet("vg.lbMode","bot");
+let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn3",true),lbOpMuted=lsGet("vg.lbOpMuted",false),lbRandNo=null,lbMode=lsGet("vg.lbMode","bot"),lbOpUnlocked=false;
 const LB_MODES=[
  {k:"bot",short:"VS บอต",name:"สู้บอต AI",sub:"Smart AI ภาค D"},
  {k:"boss",short:"ท้าบอส",name:"ท้าดวลบอสอนิเมะ",sub:"Normal / Hard Challenge"},
@@ -4741,6 +4768,20 @@ const LB_MODES=[
  {k:"hotseat",short:"เล่น 2P",name:"เล่น 2 คน (จอเดียว)",sub:"คุมเองทั้ง 2 ฝั่ง"}
 ];
 function lbModeInfo(){return LB_MODES.find(x=>x.k===lbMode)||LB_MODES[0]}
+function unlockLobbyOpAudio(){
+ if(lbOpUnlocked||!lbOpOn||lbOpMuted)return;
+ const slot=$("#lbYtSlot");if(!slot)return;
+ const ifr=[...slot.querySelectorAll("iframe")].find(x=>!x._dying);
+ if(!ifr)return;
+ lbOpUnlocked=true;
+ YT_FADE.listen(ifr);
+ YT_FADE.send(ifr,"playVideo");
+ YT_FADE.send(ifr,"unMute");
+ YT_FADE.send(ifr,"setVolume",[100]);
+ ifr._muted=false;ifr._vol=100;
+}
+document.addEventListener("pointerdown",unlockLobbyOpAudio,{passive:true});
+document.addEventListener("click",unlockLobbyOpAudio,{passive:true});
 function stopLobbyOP(fadeMs=550){
  const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),lb=$("#lobby"),mini=$("#lbOpMini");
  if(slot)YT_FADE.fadeOutAll(slot,fadeMs);
@@ -4768,10 +4809,12 @@ function loadLobbyOP(forceNext=false,reloadMute=false){
  if(nm)nm.textContent="🎵 "+op.title;
  wrap.classList.remove("off");
  if(liveIfr&&!forceNext&&reloadMute){
+  if(!lbOpMuted)YT_FADE.send(liveIfr,"playVideo");
   YT_FADE.setMuted(slot,lbOpMuted,450);
   return;
  }
  if(liveIfr&&!forceNext)return;
+ lbOpUnlocked=false;
  YT_FADE.mount(slot,op.id,{muted:lbOpMuted,title:op.title,fadeOutMs:650,fadeInMs:900,visual:true});
 }
 function pickRandomAce(){
@@ -4782,10 +4825,14 @@ function pickRandomAce(){
 function deckLeadCard(dk){
  if(!dk)return null;
  if(dk.ace&&BY[dk.ace])return BY[dk.ace];
- const rKeys=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
- if(rKeys.length)return rKeys[0];
- const mKeys=Object.keys(dk.main||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
- return mKeys[0]||null;
+ const rUnits=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(c=>c&&c.type==="Normal Unit").sort((a,b)=>(b.grade||0)-(a.grade||0));
+ const mUnits=Object.keys(dk.main||{}).map(k=>BY[k]).filter(c=>c&&c.type==="Normal Unit").sort((a,b)=>(b.grade||0)-(a.grade||0));
+ // If main deck has a higher-grade boss (e.g. Griphogila G10/G11 with Griphosid G0 in ride), show the boss unit!
+ if(mUnits.length&&(!rUnits.length||(mUnits[0].grade||0)>(rUnits[0].grade||0)))return mUnits[0];
+ if(rUnits.length)return rUnits[0];
+ if(mUnits.length)return mUnits[0];
+ const anyR=Object.keys(dk.ride||{}).map(k=>BY[k]).filter(Boolean).sort((a,b)=>(b.grade||0)-(a.grade||0));
+ return anyR[0]||null;
 }
 function renderLobby(){
  const lb=$("#lobby");if(!lb)return;
@@ -4929,6 +4976,32 @@ function openLobbyProfile(){
   }
  };
 }
+function openLobbyThemeSheet(){
+ const m=$("#dlModal");if(!m)return;
+ const swatch={classic:"#38bdf8",digital:"#22d3ee",dragon:"#f97316",dark:"#a855f7",keter:"#facc15",brandt:"#60a5fa",stoicheia:"#34d399",lyrical:"#f472b6"};
+ const paint=()=>{
+  m.hidden=false;
+  m.innerHTML=`<div class="mbox">
+   <h3>🎨 เลือกธีมสีสนาม (Field Theme)</h3>
+   <div class="lb-sheet-list">${MAT_THEMES.map(([k,lbl])=>`<button type="button" class="lb-deck-opt ${k===curTheme?"on":""}" data-th="${esc(k)}">
+    <span style="width:16px;height:16px;border-radius:50%;flex:0 0 auto;background:${swatch[k]||"#38bdf8"};box-shadow:0 0 10px ${swatch[k]||"#38bdf8"}"></span>
+    <span class="opt-tx"><b>${esc(lbl)}</b></span>
+    ${k===curTheme?'<span class="chip ok">ใช้อยู่</span>':""}
+   </button>`).join("")}</div>
+   <div class="mbtn"><button type="button" data-act="close" class="big">ปิด</button></div>
+  </div>`;
+ };
+ paint();
+ m.onclick=e=>{
+  if(e.target===m||e.target.closest("[data-act=close]")){m.hidden=true;m.innerHTML="";return}
+  const b=e.target.closest("[data-th]");
+  if(b){
+   const k=b.dataset.th,row=MAT_THEMES.find(x=>x[0]===k);
+   applyTheme(k);paint();
+   if(row)flash("🎨 เปลี่ยนธีมสนาม: "+row[1]);
+  }
+ };
+}
 function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();loadLobbyOP(false)}
 function closeLobby(stopAudio=false){const lb=$("#lobby");if(lb)lb.hidden=true;const wrap=$("#lbYtWrap");if(stopAudio)stopLobbyOP();else if(wrap)wrap.classList.add("audio-only")}
 function renderDeck(){
@@ -5047,12 +5120,12 @@ if($("#lbSwitchDeck"))$("#lbSwitchDeck").onclick=openLobbyDeckSheet;
 if($("#lbModeBtn"))$("#lbModeBtn").onclick=openLobbyModeSheet;
 if($("#lbProfBtn"))$("#lbProfBtn").onclick=openLobbyProfile;
 if($("#lbNavProf"))$("#lbNavProf").onclick=openLobbyProfile;
-if($("#lbThemeBtn"))$("#lbThemeBtn").onclick=()=>{const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);flash("🎨 ธีมสนาม: "+MAT_THEMES[idx][1])};
+if($("#lbThemeBtn"))$("#lbThemeBtn").onclick=openLobbyThemeSheet;
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;lbRandNo=null;save();renderDeck();updateCounts();renderLobby()};
 $("#lbRandAce").onclick=()=>{const r=pickRandomAce();if(r){lbRandNo=r.no;renderLobby()}};
-$("#lbYtNext").onclick=()=>{lbOpOn=true;lsSet("vg.lbOpOn2",true);loadLobbyOP(true)};
-$("#lbYtMute").onclick=()=>{lbOpMuted=!lbOpMuted;loadLobbyOP(false,true)};
-$("#lbYtTog").onclick=()=>{lbOpOn=!lbOpOn;lsSet("vg.lbOpOn2",lbOpOn);loadLobbyOP(false)};
+$("#lbYtNext").onclick=()=>{lbOpOn=true;lsSet("vg.lbOpOn3",true);loadLobbyOP(true)};
+$("#lbYtMute").onclick=()=>{lbOpMuted=!lbOpMuted;lsSet("vg.lbOpMuted",lbOpMuted);loadLobbyOP(false,true)};
+$("#lbYtTog").onclick=()=>{lbOpOn=!lbOpOn;lsSet("vg.lbOpOn3",lbOpOn);loadLobbyOP(false)};
 $("#deckName").oninput=e=>{D().name=e.target.value||"เด็ค";save();const o=$("#deckSel").selectedOptions[0];if(o)o.textContent=D().name};
 $("#newDeck").onclick=()=>{S.decks.push({name:"เด็คใหม่ "+(S.decks.length+1),main:{},ride:{},g:{},ace:null});S.cur=S.decks.length-1;save();renderDeck();updateCounts()};
 $("#dupDeck").onclick=()=>{const d=D();S.decks.push({name:d.name+" (สำเนา)",main:{...d.main},ride:{...d.ride},g:{...d.g},ace:d.ace});S.cur=S.decks.length-1;save();renderDeck();updateCounts();flash("คัดลอกเด็คแล้ว")};
@@ -17014,7 +17087,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v97";
+const APP_VER="v98";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
