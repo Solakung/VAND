@@ -4035,8 +4035,8 @@ input:focus,select:focus{
 .lb-mode-opt b{font-size:13.5px;color:#fff}
 .lb-mode-opt small{font-size:11px;color:#94a3b8}
 
-/* Fluid Proportional Scaling for Tablet / Laptop / Full-HD / 4K Monitors */
-@media(min-width:780px){
+/* Fluid Proportional Scaling for Tablet / Laptop / Full-HD / 4K Monitors (Tall Viewports) */
+@media(min-width:780px) and (min-height:560px){
  .lb-hud-top{
   width:min(1480px,100%);
   padding:clamp(14px,1.8vh,24px) clamp(18px,2.4vw,38px) 0;
@@ -4105,12 +4105,89 @@ input:focus,select:focus{
  .lb-bnav button{gap:5px;font-size:clamp(11.5px,.95vw,14px);padding:6px 4px}
  .lb-bnav button svg{width:clamp(22px,1.85vw,29px);height:clamp(22px,1.85vw,29px)}
 }
-@media(max-height:660px){
+
+/* Mobile Portrait Short Screen */
+@media(max-height:660px) and (max-width:519px){
  .lb-rail{gap:6px}
  .lb-rail-ic{width:40px;height:40px;border-radius:10px}
  .lb-rail-ic svg{width:19px;height:19px}
  .lb-mode-btn,.lb-battle-btn{min-height:50px}
  .lb-dock,.lb-dock-inner{gap:7px}
+}
+
+/* Dedicated Mobile Landscape Adaptive Layout (e.g. 640x300 .. 940x520) */
+@media(max-height:559px) and (min-width:520px){
+ .lb-hud-top{
+  padding:6px max(12px,env(safe-area-inset-right,12px)) 0 max(12px,env(safe-area-inset-left,12px));
+  align-items:center;gap:8px;
+ }
+ .lb-prof-wrap{
+  flex-direction:row;align-items:center;max-width:none;gap:8px;
+ }
+ .lb-prof{padding:4px 16px 4px 8px;gap:7px}
+ .lb-av{width:28px;height:28px;font-size:12.5px}
+ .lb-pname{font-size:12px}
+ .lb-psub{font-size:9.5px}
+ .lb-status-pill{padding:5px 14px 5px 9px;gap:3px;font-size:10.5px}
+ .lb-st-bar{height:3px}
+
+ .lb-top-acts{flex-direction:row-reverse;align-items:center;gap:6px}
+ .lb-top-btns{gap:5px}
+ .lb-sqbtn{height:30px;padding:0 9px;font-size:10.5px;gap:4px}
+ .lb-sqbtn svg{width:14px;height:14px}
+ .lb-op-mini{padding:3px 7px;font-size:10px;max-width:min(190px,26vw)}
+ .lb-op-mini button{padding:1px 5px;font-size:10.5px}
+
+ /* Center Ace Card sized cleanly to landscape height, shifted slightly left of right rail */
+ .lb-hero-frame{
+  height:min(49dvh,210px);width:auto!important;aspect-ratio:63/88;
+  left:44%;top:43%!important;border-radius:10px;
+ }
+ .lb-halo{width:min(62dvh,240px)!important;left:44%;top:43%!important}
+
+ /* Right Rail switches to sleek compact 2-column cluster so all 5 icons fit inside short height */
+ .lb-mid{
+  padding:0 max(12px,env(safe-area-inset-right,12px)) 0 max(12px,env(safe-area-inset-left,12px));
+ }
+ .lb-rail{
+  display:grid;grid-template-columns:repeat(2,50px);gap:5px 8px;
+  justify-items:center;align-content:center;
+ }
+ .lb-rail-ic{width:34px;height:34px;border-radius:9px}
+ .lb-rail-ic svg{width:17px;height:17px}
+ .lb-rail-lbl{font-size:9px}
+
+ /* Bottom Dock merges Ace Strip + Mode + BATTLE START onto ONE spacious horizontal row! */
+ .lb-dock{gap:5px;padding-top:0}
+ .lb-dock-inner{
+  width:100%;max-width:min(920px,100%);
+  padding:0 max(12px,env(safe-area-inset-right,12px)) 0 max(12px,env(safe-area-inset-left,12px));
+  display:grid;grid-template-columns:minmax(220px,1.05fr) minmax(240px,1.15fr);
+  align-items:stretch;gap:8px;
+ }
+ .lb-ace-strip{padding:5px 9px 5px 10px;gap:8px;border-radius:0 7px 7px 0}
+ .lb-ace-kicker{font-size:8.5px}
+ .lb-ace-deck{font-size:12.5px}
+ .lb-ace-sub{font-size:9.5px}
+ .lb-switch-btn{padding:5px 9px;font-size:11px}
+
+ .lb-cta-row{gap:6px}
+ .lb-mode-btn{flex:0 0 68px;min-height:42px;padding:3px;border-radius:8px}
+ .lb-mode-btn b{font-size:11px}
+ .lb-mode-btn small{font-size:9px}
+ .lb-battle-btn{min-height:42px;padding:4px 16px}
+ .lb-battle-btn b{font-size:17px}
+ .lb-battle-btn small{font-size:10px}
+
+ /* Compact Single-Line Bottom Navigation Bar (Icon + Label Inline) */
+ .lb-bnav{
+  padding:4px max(8px,env(safe-area-inset-right,8px)) max(5px,env(safe-area-inset-bottom,5px)) max(8px,env(safe-area-inset-left,8px));
+  width:100%;border-radius:0;border-left:0;border-right:0;
+ }
+ .lb-bnav button{flex-direction:row;gap:5px;padding:4px 3px;font-size:10.5px}
+ .lb-bnav button svg{width:15px;height:15px}
+
+ #bgLoad{top:54px;left:12px;bottom:auto;right:auto;width:200px;padding:5px 8px;font-size:10px}
 }
 
 /* =====================  v92: MOBILE TOPBAR ZERO-CUTOFF + HUD SPACING + COMPACT REMINDERS  ===================== */
@@ -17154,7 +17231,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v100";
+const APP_VER="v101";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
