@@ -4346,9 +4346,101 @@ input:focus,select:focus{
 .net-legal.ok{border-color:rgba(74,222,128,.45);color:#bbf7d0;background:rgba(6,78,59,.28)}
 .net-legal.bad{border-color:rgba(248,113,113,.55);color:#fecaca;background:rgba(127,29,29,.28)}
 .net-legal ul{margin:4px 0 0 16px;padding:0}
+
+/* --- v107: CINEMATIC TITLE GATE (TAP TO STAND UP — UNLOCKS AUDIO & ZERO YT PLAY BUTTON) --- */
+#titleGate{
+ position:fixed;inset:0;z-index:9990;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:clamp(14px,3vh,26px);padding:24px;text-align:center;
+ background:
+  radial-gradient(ellipse at 50% 42%,rgba(220,38,38,.22) 0%,rgba(30,41,82,.42) 38%,rgba(5,8,16,.98) 78%),
+  #050810;
+ cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+ overflow:hidden;
+ transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);
+}
+#titleGate.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#titleGate[hidden]{display:none!important}
+.tg-rings{
+ position:absolute;left:50%;top:48%;width:min(76vw,460px);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none;opacity:.42;
+}
+.tg-rings svg{width:100%;height:100%;display:block}
+.tg-r1{transform-origin:100px 100px;animation:tgSpin 36s linear infinite}
+.tg-r2{transform-origin:100px 100px;animation:tgSpinRev 24s linear infinite}
+@keyframes tgSpin{to{transform:rotate(360deg)}}
+@keyframes tgSpinRev{to{transform:rotate(-360deg)}}
+.tg-core{
+ position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.tg-eyebrow{
+ font-size:clamp(10px,2.4vw,12px);font-weight:800;letter-spacing:.28em;
+ color:#fde68a;text-transform:uppercase;opacity:.9;
+ text-shadow:0 0 14px rgba(245,197,66,.55);
+}
+.tg-logo{
+ font-size:clamp(34px,9vw,64px);font-weight:950;letter-spacing:.1em;line-height:1;
+ background:linear-gradient(180deg,#ffffff 0%,#fef08a 48%,#f59e0b 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 24px rgba(245,158,11,.42)) drop-shadow(0 4px 12px rgba(0,0,0,.85));
+}
+.tg-sub{
+ display:inline-flex;align-items:center;gap:8px;
+ padding:4px 14px;border-radius:99px;
+ background:rgba(220,38,38,.2);border:1px solid rgba(248,113,113,.45);
+ color:#fecaca;font-size:clamp(11px,2.6vw,13px);font-weight:800;letter-spacing:.18em;
+}
+.tg-prompt{
+ position:relative;z-index:2;margin-top:clamp(16px,4vh,34px);
+ display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.tg-tap{
+ font-size:clamp(15px,4vw,20px);font-weight:900;letter-spacing:.1em;
+ color:#fef9c3;
+ padding:10px 26px;border-radius:99px;
+ background:linear-gradient(180deg,rgba(245,197,66,.22),rgba(180,83,9,.28));
+ border:1.5px solid rgba(253,224,71,.72);
+ box-shadow:0 0 28px rgba(245,197,66,.28),inset 0 1px 0 rgba(255,255,255,.35);
+ animation:tgPulse 2s ease-in-out infinite;
+}
+.tg-tap-en{
+ font-size:11px;font-weight:700;letter-spacing:.26em;color:#94a3b8;text-transform:uppercase;
+}
+@keyframes tgPulse{
+ 0%,100%{transform:scale(1);box-shadow:0 0 22px rgba(245,197,66,.25)}
+ 50%{transform:scale(1.035);box-shadow:0 0 38px rgba(245,197,66,.52)}
+}
+.tg-foot{
+ position:absolute;bottom:max(14px,env(safe-area-inset-bottom,14px));left:0;right:0;
+ text-align:center;font-size:11px;color:#64748b;letter-spacing:.08em;z-index:2;
+}
 </style>
 </head>
 <body>
+<div id="titleGate" role="button" tabindex="0" aria-label="แตะหน้าจอเพื่อเข้าสู่เกม">
+ <div class="tg-rings" aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+   <g class="tg-r1">
+    <circle cx="100" cy="100" r="92" fill="none" stroke="#f5c542" stroke-width="1.3" stroke-dasharray="10 6"/>
+    <polygon points="100,12 176,144 24,144" fill="none" stroke="#f87171" stroke-width="1" opacity=".6"/>
+   </g>
+   <g class="tg-r2">
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 7" opacity=".7"/>
+    <polygon points="100,188 24,56 176,56" fill="none" stroke="#fde047" stroke-width="1" opacity=".55"/>
+   </g>
+  </svg>
+ </div>
+ <div class="tg-core">
+  <div class="tg-eyebrow">CARDFIGHT!! STANDARD D-SERIES</div>
+  <div class="tg-logo">VANGUARD</div>
+  <div class="tg-sub">D-LAB · OVERDRESS &amp; WILL+DRESS</div>
+ </div>
+ <div class="tg-prompt">
+  <div class="tg-tap">✦ แตะหน้าจอเพื่อเข้าสู่เกม ✦</div>
+  <div class="tg-tap-en">TAP ANYWHERE TO STAND UP</div>
+ </div>
+ <div class="tg-foot" id="tgFoot">VANGUARD D-LAB · กำลังเตรียมสนาม…</div>
+</div>
 <div class="lb-ytwrap off" id="lbYtWrap"><div id="lbYtSlot"></div></div>
 <div id="lobby" hidden>
  <div class="lb-cray"></div>
@@ -4983,23 +5075,56 @@ const YT_FADE=(()=>{
   if(!slot)return;
   [...slot.querySelectorAll("iframe")].forEach(ifr=>fadeOutAndRemove(ifr,ms));
  }
- function mount(slot,videoId,{muted=false,title="",fadeOutMs=680,fadeInMs=900,visual=false}={}){
+ /* Track YouTube playerState === 1 (PLAYING) so visual OP never reveals a paused YouTube play button! */
+ const _playWaiters=new Map();
+ window.addEventListener("message",e=>{
+  if(!e||typeof e.data!=="string"||!e.origin||!/youtube(-nocookie)?\.com$/i.test(e.origin.replace(/^https?:\/\//,"").split(":")[0]))return;
+  let d;try{d=JSON.parse(e.data)}catch(_){return}
+  if(!d)return;
+  const st=(d.event==="onStateChange")?d.info:(d.event==="infoDelivery"&&d.info&&typeof d.info.playerState==="number")?d.info.playerState:null;
+  if(st!==1)return;
+  const cb=_playWaiters.get(d.id);
+  if(cb){cb();return}
+  for(const[,fn]of _playWaiters){fn(e.source)}
+ });
+ function mount(slot,videoId,{muted=false,title="",fadeOutMs=680,fadeInMs=900,visual=false,waitForPlay=false,onPlaying=null}={}){
   if(!slot)return null;
   fadeOutAll(slot,fadeOutMs);
   const ifr=document.createElement("iframe");
-  ifr._ytId=Math.floor(Math.random()*1e6);
+  ifr._ytId=Math.floor(Math.random()*1e6)+1;
   ifr._muted=!!muted;
-  ifr._vol=muted?0:0;
+  ifr._wantSound=!muted;
+  ifr._playing=false;
+  ifr._revealed=false;
+  ifr._vol=0;
   ifr._bootTimers=[];
   if(visual)ifr.classList.add("yt-in");
-  const src=`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${videoId}&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&disablekb=1&enablejsapi=1${originParam()}`;
+  // Visual lobby OP ALWAYS starts muted in URL so mobile/desktop browsers never block autoplay & never show YT red Play button!
+  const urlMute=(muted||waitForPlay)?1:0;
+  const src=`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${urlMute}&controls=0&loop=1&playlist=${videoId}&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&disablekb=1&enablejsapi=1${originParam()}`;
   ifr.src=src;
   ifr.allow="autoplay; encrypted-media";
   ifr.referrerPolicy="strict-origin-when-cross-origin";
   if(title)ifr.title=title;
+  if(waitForPlay){
+   const onStart=(srcWin)=>{
+    if(srcWin&&ifr.contentWindow&&srcWin!==ifr.contentWindow)return;
+    if(ifr._dying||!ifr.isConnected||ifr._playing)return;
+    ifr._playing=true;
+    _playWaiters.delete(ifr._ytId);
+    if(onPlaying)onPlaying(ifr);
+   };
+   _playWaiters.set(ifr._ytId,onStart);
+  }
   ifr.onload=()=>{
    if(ifr._dying||!ifr.isConnected)return;
    listen(ifr);
+   if(waitForPlay){
+    // Ping listening + playVideo a couple times to guarantee infoDelivery arrives cleanly
+    ifr._bootTimers.push(setTimeout(()=>{if(!ifr._dying&&ifr.isConnected){listen(ifr);send(ifr,"playVideo")}},350));
+    ifr._bootTimers.push(setTimeout(()=>{if(!ifr._dying&&ifr.isConnected&&!ifr._playing){listen(ifr);send(ifr,"playVideo")}},1200));
+    return;
+   }
    if(visual)requestAnimationFrame(()=>ifr.classList.remove("yt-in"));
    if(!ifr._muted){
     send(ifr,"setVolume",[0]);
@@ -5011,8 +5136,7 @@ const YT_FADE=(()=>{
    }
   };
   slot.appendChild(ifr);
-  // Fallback reveal if onload takes long
-  if(visual)ifr._bootTimers.push(setTimeout(()=>{if(!ifr._dying)ifr.classList.remove("yt-in")},700));
+  if(visual&&!waitForPlay)ifr._bootTimers.push(setTimeout(()=>{if(!ifr._dying)ifr.classList.remove("yt-in")},700));
   return ifr;
  }
  function setMuted(slot,muted,ms=450){
@@ -5021,6 +5145,7 @@ const YT_FADE=(()=>{
   if(!ifr)return false;
   listen(ifr);
   ifr._muted=!!muted;
+  ifr._wantSound=!muted;
   if(muted){
    const cur=typeof ifr._vol==="number"?ifr._vol:100;
    ramp(ifr,cur,0,ms,()=>send(ifr,"mute"));
@@ -5034,7 +5159,7 @@ const YT_FADE=(()=>{
  return{send,listen,ramp,fadeOutAndRemove,fadeOutAll,mount,setMuted};
 })();
 
-let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn3",true),lbOpMuted=lsGet("vg.lbOpMuted",false),lbRandNo=null,lbMode=lsGet("vg.lbMode","bot"),lbOpUnlocked=false;
+let lbOpIdx=-1,lbOpOn=lsGet("vg.lbOpOn3",true),lbOpMuted=lsGet("vg.lbOpMuted",false),lbRandNo=null,lbMode=lsGet("vg.lbMode","bot"),lbOpUnlocked=false,titleEntered=false;
 const LB_MODES=[
  {k:"bot",short:"VS บอต",name:"สู้บอต AI",sub:"Smart AI ภาค D"},
  {k:"boss",short:"ท้าบอส",name:"ท้าดวลบอสอนิเมะ",sub:"Normal / Hard Challenge"},
@@ -5044,20 +5169,64 @@ const LB_MODES=[
  {k:"hotseat",short:"เล่น 2P",name:"เล่น 2 คน (จอเดียว)",sub:"คุมเองทั้ง 2 ฝั่ง"}
 ];
 function lbModeInfo(){return LB_MODES.find(x=>x.k===lbMode)||LB_MODES[0]}
+function revealLobbyOpIfReady(ifr){
+ if(!ifr||ifr._dying||!ifr.isConnected||!lbOpOn)return;
+ if(!titleEntered||!ifr._playing)return;
+ if($("#lobby")&&$("#lobby").hidden)return;
+ if(!ifr._revealed){
+  ifr._revealed=true;
+  // Brief 260ms settle so YouTube's internal fade-in title/spinner finishes before revealing
+  setTimeout(()=>{
+   if(ifr._dying||!ifr.isConnected||!lbOpOn||($("#lobby")&&$("#lobby").hidden))return;
+   ifr.classList.remove("yt-in");
+   $("#lobby").classList.add("op-on");
+  },260);
+ }
+ if(!lbOpMuted&&lbOpUnlocked&&!ifr._soundRamped){
+  ifr._soundRamped=true;
+  ifr._muted=false;
+  YT_FADE.listen(ifr);
+  YT_FADE.send(ifr,"unMute");
+  YT_FADE.send(ifr,"setVolume",[0]);
+  YT_FADE.ramp(ifr,0,100,750);
+ }
+}
 function unlockLobbyOpAudio(){
- if(lbOpUnlocked||!lbOpOn||lbOpMuted)return;
  const slot=$("#lbYtSlot");if(!slot)return;
  const ifr=[...slot.querySelectorAll("iframe")].find(x=>!x._dying);
- if(!ifr)return;
  lbOpUnlocked=true;
+ if(!ifr||!lbOpOn)return;
  YT_FADE.listen(ifr);
  YT_FADE.send(ifr,"playVideo");
- YT_FADE.send(ifr,"unMute");
- YT_FADE.send(ifr,"setVolume",[100]);
- ifr._muted=false;ifr._vol=100;
+ if(ifr._playing)revealLobbyOpIfReady(ifr);
 }
-document.addEventListener("pointerdown",unlockLobbyOpAudio,{passive:true});
-document.addEventListener("click",unlockLobbyOpAudio,{passive:true});
+function dismissTitleGate(silent=false){
+ if(titleEntered)return;
+ titleEntered=true;
+ const tg=$("#titleGate");
+ if(tg){
+  if(silent){tg.hidden=true}
+  else{
+   tg.classList.add("out");
+   setTimeout(()=>{if(tg)tg.hidden=true},580);
+  }
+ }
+ if(!silent){
+  try{if(typeof SFX!=="undefined"&&SFX.ride)SFX.ride()}catch(_){}
+  unlockLobbyOpAudio();
+  if(lbOpOn&&!$("#lobby").hidden)loadLobbyOP(false);
+ }
+}
+{const tg=$("#titleGate");
+ if(tg){
+  const go=e=>{if(e&&e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;dismissTitleGate(false)};
+  tg.addEventListener("pointerdown",go,{once:true});
+  tg.addEventListener("click",go,{once:true});
+  tg.addEventListener("keydown",go);
+ }
+}
+document.addEventListener("pointerdown",()=>{if(titleEntered&&!lbOpUnlocked)unlockLobbyOpAudio()},{passive:true});
+document.addEventListener("click",()=>{if(titleEntered&&!lbOpUnlocked)unlockLobbyOpAudio()},{passive:true});
 function stopLobbyOP(fadeMs=550){
  const slot=$("#lbYtSlot"),wrap=$("#lbYtWrap"),lb=$("#lobby"),mini=$("#lbOpMini");
  if(slot)YT_FADE.fadeOutAll(slot,fadeMs);
@@ -5073,7 +5242,6 @@ function loadLobbyOP(forceNext=false,reloadMute=false){
  if(!lbOpOn){stopLobbyOP(400);return}
  if($("#lobby").hidden){wrap.classList.add("audio-only");$("#lobby").classList.remove("op-on");return}
  wrap.classList.remove("audio-only");
- $("#lobby").classList.add("op-on");
  if(mini)mini.hidden=false;
  const liveIfr=[...slot.querySelectorAll("iframe")].find(x=>!x._dying);
  if(lbOpIdx<0||forceNext){
@@ -5087,11 +5255,24 @@ function loadLobbyOP(forceNext=false,reloadMute=false){
  if(liveIfr&&!forceNext&&reloadMute){
   if(!lbOpMuted)YT_FADE.send(liveIfr,"playVideo");
   YT_FADE.setMuted(slot,lbOpMuted,450);
+  revealLobbyOpIfReady(liveIfr);
   return;
  }
- if(liveIfr&&!forceNext)return;
- lbOpUnlocked=false;
- YT_FADE.mount(slot,op.id,{muted:lbOpMuted,title:op.title,fadeOutMs:650,fadeInMs:900,visual:true});
+ if(liveIfr&&!forceNext){
+  revealLobbyOpIfReady(liveIfr);
+  return;
+ }
+ // Keep Ace Card Stage visible while new OP buffers; crossfade in ONLY once YouTube is PLAYING!
+ $("#lobby").classList.remove("op-on");
+ YT_FADE.mount(slot,op.id,{
+  muted:true,
+  title:op.title,
+  fadeOutMs:650,
+  fadeInMs:850,
+  visual:true,
+  waitForPlay:true,
+  onPlaying:ifr=>revealLobbyOpIfReady(ifr)
+ });
 }
 function pickRandomAce(){
  const pool=CARDS.filter(c=>IMG[c.no]&&c.type==="Normal Unit"&&(c.rarity==="RRR"||c.rarity==="ORR"||c.rarity==="10thRRR"||(c.grade||0)>=3));
@@ -5278,8 +5459,8 @@ function openLobbyThemeSheet(){
   }
  };
 }
-function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();loadLobbyOP(false)}
-function closeLobby(stopAudio=false){const lb=$("#lobby");if(lb)lb.hidden=true;const wrap=$("#lbYtWrap");if(stopAudio)stopLobbyOP();else if(wrap)wrap.classList.add("audio-only")}
+function openLobby(){const lb=$("#lobby");if(lb)lb.hidden=false;renderLobby();const tf=$("#tgFoot");if(tf&&CARDS.length)tf.textContent=`VANGUARD D-LAB · ${typeof APP_VER!=="undefined"?APP_VER:""} · ฐานข้อมูลการ์ด ${CARDS.length.toLocaleString()} ใบพร้อมดวล`;loadLobbyOP(false)}
+function closeLobby(stopAudio=false){dismissTitleGate(true);const lb=$("#lobby");if(lb)lb.hidden=true;const wrap=$("#lbYtWrap");if(stopAudio)stopLobbyOP();else if(wrap)wrap.classList.add("audio-only")}
 function renderDeck(){
  const dk=D();
  document.querySelectorAll("#ztabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.z===zone));
@@ -15312,6 +15493,7 @@ function allDecks(){
  return o;
 }
 function openPlay(initMode){
+ dismissTitleGate(true);
  if(!CARDS.length){flash("ต้องโหลดข้อมูลการ์ดก่อน");return}
  const live=!!(G&&!G.over&&!G.quit);
  $("#play").hidden=false;$("#psetup").hidden=live;$("#pgame").hidden=!live;
@@ -18840,7 +19022,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v106";
+const APP_VER="v107";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
