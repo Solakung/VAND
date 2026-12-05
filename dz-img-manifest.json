@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "format": "VGIMG1",
+  "webp_width": 340,
+  "webp_quality": 76,
+  "total_cards": 2776,
+  "total_bytes": 115770888,
+  "packs": [
+    {
+      "file": "dz-imgs/img-dz-td.vgimg",
+      "box": "DZ-TD",
+      "count": 81,
+      "size": 2903354
+    },
+    {
+      "file": "dz-imgs/img-dz-bt01.vgimg",
+      "box": "DZ-BT01",
+      "count": 100,
+      "size": 3895164
+    },
+    {
+      "file": "dz-imgs/img-dz-bt02.vgimg",
+      "box": "DZ-BT02",
+      "count": 151,
+      "size": 5724457
+    },
+    {
+      "file": "dz-imgs/img-dz-ss.vgimg",
+      "box": "DZ-SS",
+      "count": 291,
+      "size": 12449622
+    },
+    {
+      "file": "dz-imgs/img-dz-bt03.vgimg",
+      "box": "DZ-BT03",
+      "count": 153,
+      "size": 6149026
+    },
+    {
+      "file": "dz-imgs/img-dz-lbt01.vgimg",
+      "box": "DZ-LBT01",
+      "count": 100,
+      "size": 3949875
+    },
+    {
+      "file": "dz-imgs/img-dz-bt04.vgimg",
+      "box": "DZ-BT04",
+      "count": 120,
+      "size": 5137292
+    },
+    {
+      "file": "dz-imgs/img-dz-bt05.vgimg",
+      "box": "DZ-BT05",
+      "count": 121,
+      "size": 5252542
+    },
+    {
+      "file": "dz-imgs/img-dz-bt06.vgimg",
+      "box": "DZ-BT06",
+      "count": 100,
+      "size": 4278222
+    },
+    {
+      "file": "dz-imgs/img-dz-bt07.vgimg",
+      "box": "DZ-BT07",
+      "count": 130,
+      "size": 5510178
+    },
+    {
+      "file": "dz-imgs/img-dz-bt08.vgimg",
+      "box": "DZ-BT08",
+      "count": 111,
+      "size": 4814420
+    },
+    {
+      "file": "dz-imgs/img-dz-bt09.vgimg",
+      "box": "DZ-BT09",
+      "count": 104,
+      "size": 4525216
+    },
+    {
+      "file": "dz-imgs/img-dz-bt10.vgimg",
+      "box": "DZ-BT10",
+      "count": 121,
+      "size": 5156440
+    },
+    {
+      "file": "dz-imgs/img-dz-bt11.vgimg",
+      "box": "DZ-BT11",
+      "count": 153,
+      "size": 6346719
+    },
+    {
+      "file": "dz-imgs/img-dz-lbt02.vgimg",
+      "box": "DZ-LBT02",
+      "count": 96,
+      "size": 4043014
+    },
+    {
+      "file": "dz-imgs/img-dz-bt12.vgimg",
+      "box": "DZ-BT12",
+      "count": 174,
+      "size": 6988946
+    },
+    {
+      "file": "dz-imgs/img-dz-bt13.vgimg",
+      "box": "DZ-BT13",
+      "count": 158,
+      "size": 6454898
+    },
+    {
+      "file": "dz-imgs/img-dz-bt14.vgimg",
+      "box": "DZ-BT14",
+      "count": 122,
+      "size": 5430372
+    },
+    {
+      "file": "dz-imgs/img-dz-bt15.vgimg",
+      "box": "DZ-BT15",
+      "count": 97,
+      "size": 4285874
+    },
+    {
+      "file": "dz-imgs/img-dz-bt16.vgimg",
+      "box": "DZ-BT16",
+      "count": 168,
+      "size": 6939549
+    },
+    {
+      "file": "dz-imgs/img-dz-bt17.vgimg",
+      "box": "DZ-BT17",
+      "count": 125,
+      "size": 5535708
+    }
+  ]
+}
