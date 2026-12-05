@@ -1778,38 +1778,57 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
 .cell.revol-tempest .ch{box-shadow:0 0 24px rgba(59,130,246,.92),0 0 48px rgba(56,189,248,.58)!important}
 .cell.revol-full .ch{box-shadow:0 0 28px rgba(250,204,21,.95),0 0 56px rgba(239,68,68,.48),0 0 56px rgba(56,189,248,.48)!important}
 
-/* =====================  v102: GRIPHOGILA WORLD-CALAMITY BOSS FIELD FX  ===================== */
+/* =====================  v102/v104: GRIPHOGILA WORLD-CALAMITY BOSS FIELD FX (BEHIND CARDS & UI)  ===================== */
+#pbar{position:relative;z-index:6}
+#pgame{position:relative;z-index:2}
+#pact,#phand-wrap{position:relative;z-index:4}
 #griphDim{
- position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;
+ position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;
  background:
-  radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 30%,rgba(14,3,8,.56) 76%,rgba(3,14,10,.84) 100%);
+  radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 42%,rgba(28,4,10,.45) 82%,rgba(4,22,16,.72) 100%);
  transition:opacity .55s ease;
 }
-#griphDim.s1{opacity:.42}
+#griphDim.s1{opacity:.45}
 #griphDim.s2{opacity:.68}
-#griphDim.s3{opacity:.86}
+#griphDim.s3{opacity:.85}
 #griphDim.s4{opacity:1}
 #griphLayer{
- position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden;
+ position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;
  opacity:0;transition:opacity .45s ease;
 }
 #griphLayer.on{opacity:1}
 #griphCanvas{width:100%;height:100%;display:block}
+#play[data-aura="calamity"] #pboard,
+#play[data-aura="calamity"] #parena{background:transparent!important}
 #play[data-aura="calamity"]::after{
- opacity:1;
+ opacity:1;z-index:0;
  background:
-  radial-gradient(ellipse at 50% 50%,transparent 44%,rgba(127,29,29,.22) 82%,rgba(6,78,59,.38) 100%),
-  radial-gradient(ellipse at 50% 100%,rgba(16,185,129,.18) 0%,transparent 52%),
-  radial-gradient(ellipse at 50% 0%,rgba(185,28,28,.22) 0%,transparent 52%);
- box-shadow:inset 0 0 85px rgba(153,27,27,.42),inset 0 0 140px rgba(6,78,59,.34);
+  radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(127,29,29,.22) 86%,rgba(6,78,59,.36) 100%),
+  radial-gradient(ellipse at 50% 100%,rgba(16,185,129,.18) 0%,transparent 48%),
+  radial-gradient(ellipse at 50% 0%,rgba(185,28,28,.22) 0%,transparent 48%);
+ box-shadow:inset 0 0 70px rgba(153,27,27,.38),inset 0 0 120px rgba(6,78,59,.28);
  animation:calamityPulse 3.6s ease-in-out infinite;
 }
 @keyframes calamityPulse{0%,100%{opacity:.78}50%{opacity:1}}
+.cell.griph-vc .rune{
+ --rc:#ef4444!important;opacity:1!important;width:138%!important;
+ filter:drop-shadow(0 0 10px #dc2626) drop-shadow(0 0 18px #10b981)!important;
+ animation:ddSpin 14s linear infinite!important;
+}
+.cell.griph-vartex .rune{
+ --rc:#f87171!important;opacity:1!important;width:146%!important;
+ filter:drop-shadow(0 0 12px #ef4444) drop-shadow(0 0 22px #fde047)!important;
+ animation:ddSpin 9s linear infinite!important;
+}
 .cell.griph-vc .ch{
- box-shadow:0 0 26px rgba(220,38,38,.9),0 0 52px rgba(16,185,129,.65),0 0 84px rgba(127,29,29,.55)!important;
+ box-shadow:0 0 18px rgba(220,38,38,.88),0 0 36px rgba(16,185,129,.62)!important;
 }
 .cell.griph-vartex .ch{
- box-shadow:0 0 32px rgba(239,68,68,.98),0 0 64px rgba(16,185,129,.78),0 0 96px rgba(250,204,21,.45)!important;
+ box-shadow:0 0 22px rgba(239,68,68,.95),0 0 44px rgba(16,185,129,.75),0 0 64px rgba(250,204,21,.42)!important;
+}
+#play[data-aura="calamity"] .ar-mat:not(.opp){
+ border-color:rgba(220,38,38,.55)!important;
+ box-shadow:0 0 26px rgba(153,27,27,.45),inset 0 0 28px rgba(16,185,129,.22)!important;
 }
 
 /* =====================  v41: SUBTLE HIGH-RARITY FOIL SHIMMER (PURE CSS)  ===================== */
@@ -14722,23 +14741,30 @@ const GRIPH_FX=(()=>{
 
  function buildRoots(){
   roots=[];
-  const reach=Math.min(w,h)*(0.15+stage*0.042);
-  // Seed perimeter creeping roots from all 4 corners & edges
-  const anchors=[
-   // Left edge creeping inward
-   {x:-12,y:h*0.18,ang:0.22,len:reach*1.15,thick:8+stage*1.6},
-   {x:-12,y:h*0.52,ang:0.04,len:reach*0.95,thick:7+stage*1.4},
-   {x:-12,y:h*0.84,ang:-0.26,len:reach*1.2,thick:8.5+stage*1.8},
-   // Right edge creeping inward
-   {x:w+12,y:h*0.18,ang:Math.PI-0.22,len:reach*1.15,thick:8+stage*1.6},
-   {x:w+12,y:h*0.52,ang:Math.PI-0.04,len:reach*0.95,thick:7+stage*1.4},
-   {x:w+12,y:h*0.84,ang:Math.PI+0.26,len:reach*1.2,thick:8.5+stage*1.8},
-   // Top corners
-   {x:w*0.22,y:-12,ang:Math.PI*0.42,len:reach*0.85,thick:6.5+stage*1.3},
-   {x:w*0.78,y:-12,ang:Math.PI*0.58,len:reach*0.85,thick:6.5+stage*1.3},
-   // Bottom corners
-   {x:w*0.22,y:h+12,ang:-Math.PI*0.42,len:reach*0.88,thick:7+stage*1.3},
-   {x:w*0.78,y:h+12,ang:-Math.PI*0.58,len:reach*0.88,thick:7+stage*1.3}
+  const isPort=h>w*1.15;
+  const reach=isPort?Math.min(w,h)*(0.22+stage*0.045):Math.min(w,h)*(0.14+stage*0.036);
+  // Seed perimeter creeping roots from open background margins behind the playmat
+  const anchors=isPort?[
+   // Portrait mobile: creep from left & right in the open dark zone between playmat and action bar + outer edges
+   {x:-10,y:h*0.68,ang:0.06,len:reach*1.25,thick:7.5+stage*1.4},
+   {x:-10,y:h*0.74,ang:-0.12,len:reach*1.1,thick:6.5+stage*1.2},
+   {x:w+10,y:h*0.68,ang:Math.PI-0.06,len:reach*1.25,thick:7.5+stage*1.4},
+   {x:w+10,y:h*0.74,ang:Math.PI+0.12,len:reach*1.1,thick:6.5+stage*1.2},
+   // Upper corners peeking from behind top of playmat
+   {x:-10,y:h*0.14,ang:0.32,len:reach*0.72,thick:6+stage*1.1},
+   {x:w+10,y:h*0.14,ang:Math.PI-0.32,len:reach*0.72,thick:6+stage*1.1}
+  ]:[
+   // Desktop / landscape: wrap the spacious left & right margins around the centered playmat
+   {x:-12,y:h*0.18,ang:0.22,len:reach*1.12,thick:8+stage*1.5},
+   {x:-12,y:h*0.50,ang:0.04,len:reach*0.92,thick:7+stage*1.3},
+   {x:-12,y:h*0.84,ang:-0.26,len:reach*1.15,thick:8.5+stage*1.6},
+   {x:w+12,y:h*0.18,ang:Math.PI-0.22,len:reach*1.12,thick:8+stage*1.5},
+   {x:w+12,y:h*0.50,ang:Math.PI-0.04,len:reach*0.92,thick:7+stage*1.3},
+   {x:w+12,y:h*0.84,ang:Math.PI+0.26,len:reach*1.15,thick:8.5+stage*1.6},
+   {x:w*0.20,y:-12,ang:Math.PI*0.42,len:reach*0.78,thick:6.5+stage*1.2},
+   {x:w*0.80,y:-12,ang:Math.PI*0.58,len:reach*0.78,thick:6.5+stage*1.2},
+   {x:w*0.20,y:h+12,ang:-Math.PI*0.42,len:reach*0.80,thick:7+stage*1.2},
+   {x:w*0.80,y:h+12,ang:-Math.PI*0.58,len:reach*0.80,thick:7+stage*1.2}
   ];
   anchors.forEach((a,idx)=>{
    const segs=6;
@@ -18692,7 +18718,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v103";
+const APP_VER="v104";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
