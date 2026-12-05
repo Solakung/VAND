@@ -2698,6 +2698,10 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
 .boss-card .bc-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .boss-card .bc-info b{font-size:13.5px;color:#fde047}
 .boss-card .bc-info small{font-size:11.5px;color:#cbd5e1;font-style:italic}
+.boss-card.unif{border-color:rgba(192,132,252,.55);background:linear-gradient(135deg,rgba(88,28,135,.32),rgba(15,23,42,.88))}
+.boss-card.unif .bc-info b{color:#e9d5ff}
+.boss-card.calam{border-color:rgba(244,63,94,.7);background:linear-gradient(135deg,rgba(127,29,29,.42),rgba(15,10,24,.94));box-shadow:0 0 18px rgba(225,29,72,.22)}
+.boss-card.calam .bc-info b{color:#fda4af}
 
 /* Decklist Export Preview Modal */
 #dlModal{
@@ -7336,7 +7340,8 @@ function mkPlayer(deck){
  const P={deck:shuf(expand(deck.main)),ride:expand(deck.ride),gz:expand(deck.g),hand:[],drop:[],soul:[],damage:[],order:[],removed:[],exile:[],guard:[],attached:[],scouted:[],ordersPlayed:0,persona:false,personaCount:0,personaRode:false,states:{},mk:{},battles:0,jail:[],arms:[],operated:false,extraArms:false,heart:[],alch:false,regalisUsed:false,vg3:false,oppRet:0,myRet:0,scTurn:0,ccTurn:0,boostCountTurn:0,botDeckTurn:false,rodeThisTurn:false,rodeFromName:null,rodeFromNames:[],rodeFromG3:false,rodeG3ThisTurn:false,rodeByEffTurn:false,vgHitTurn:false,vgAttackedTurn:false,vgHitByOppTurn:false,blasterRetCost:0,rgDrive:false,fightVgPow:0,fightVgCrit:0,crest:null,nullTrigIcons:false,shieldMinusTrigIcons:false,noBlitzTurn:false,atkBackRow:false,moveSameRow:false,actCBRed:0,attachedThisTurn:false,cantRide:false,fromSoulCountTurn:0,rcToSoulCountTurn:0,vermilionMulti:false,bindOnHit:false,noRgFrontPow:0,orderDropTurn:false,forgeActTurn:false,
   c:{FL:null,VC:null,FR:null,BL:null,BC:null,BR:null}};
  P.ride.forEach(u=>u.fromRide=true);P.ride.sort((a,b)=>(cd(a).grade||0)-(cd(b).grade||0));P.gz.forEach(u=>u.down=true);
- let i=P.ride.findIndex(u=>cd(u).grade===0),v;
+ let i=P.ride.findIndex(u=>cd(u).grade===0&&!cd(u).trig&&isUnit(u)),v;
+ if(i<0)i=P.ride.findIndex(u=>cd(u).grade===0);
  if(i>=0)v=P.ride.splice(i,1)[0];
  else{i=P.deck.findIndex(u=>cd(u).grade===0&&!cd(u).trig&&isUnit(u));if(i<0)i=P.deck.findIndex(u=>cd(u).grade===0&&isUnit(u));if(i<0)throw new Error("เด็คนี้ไม่มีการ์ดเกรด 0 สำหรับเป็นแวนการ์ดเริ่มต้น");v=P.deck.splice(i,1)[0]}
  v.fromRide=true;v.down=true;P.c.VC=v;return P;
@@ -8137,9 +8142,11 @@ function validateOnlineDeck(dk){
  const mainObj=dk.main||{},rideObj=dk.ride||{},gObj=dk.g||{};
  const sumObj=o=>Object.values(o).reduce((a,b)=>a+(+b||0),0);
  const mainCnt=sumObj(mainObj),rideCnt=sumObj(rideObj),gCnt=sumObj(gObj),tot=mainCnt+rideCnt;
- if(rideCnt>4)errs.push(`ไรด์เด็คมี ${rideCnt} ใบ (สูงสุด 4 ใบ)`);
- if(rideCnt===4&&mainCnt!==46)errs.push(`เด็คหลักมี ${mainCnt} ใบ (ต้องครบ 46 ใบเมื่อมีไรด์เด็ค 4 ใบ)`);
- else if(rideCnt!==4&&tot!==50)errs.push(`รวมเด็คหลัก+ไรด์เด็ค ${tot} ใบ (ต้องครบ 50 ใบ)`);
+ const isGriph=Object.keys(rideObj).some(k=>(BY[k]||{}).name==="Griphosid");
+ const rideMax=isGriph?5:4;
+ if(rideCnt>rideMax)errs.push(`ไรด์เด็คมี ${rideCnt} ใบ (สูงสุด ${rideMax} ใบ)`);
+ if(rideCnt===rideMax&&mainCnt!==(50-rideMax))errs.push(`เด็คหลักมี ${mainCnt} ใบ (ต้องครบ ${50-rideMax} ใบเมื่อมีไรด์เด็ค ${rideMax} ใบ)`);
+ else if(rideCnt!==rideMax&&tot!==50)errs.push(`รวมเด็คหลัก+ไรด์เด็ค ${tot} ใบ (ต้องครบ 50 ใบ)`);
  if(gCnt>16)errs.push(`G เด็คมี ${gCnt} ใบ (สูงสุด 16 ใบ)`);
  let trigCnt=0,overCnt=0,healCnt=0,sentCnt=0,regCnt=0;
  const nameCounts={},nations=new Set();
@@ -8149,7 +8156,7 @@ function validateOnlineDeck(dk){
    const c=BY[no];
    if(!c){errs.push(`ไม่พบข้อมูลการ์ด ${no}`);continue}
    nameCounts[c.name]=(nameCounts[c.name]||0)+q;
-   if(c.nation&&c.nation!=="Cray Elemental"&&!/Nationless/i.test(c.nation))nations.add(c.nation);
+   if(c.nation&&c.nation!=="-"&&c.nation!=="Cray Elemental"&&c.nation!=="Elemental"&&c.nation!=="Hydragrum"&&!/Nationless/i.test(c.nation))nations.add(c.nation);
    if(!isGZone){
     if(c.trig){trigCnt+=q;if(c.trig==="Over")overCnt+=q;if(c.trig==="Heal")healCnt+=q}
     if(c.sentinel)sentCnt+=q;
@@ -9826,11 +9833,12 @@ function botMulligan(s){
  const P=G.p[s],h=P.hand,keep={},ids=[];
  const rideG3=P.ride.find(x=>(cd(x).grade||0)>=3);
  const rideG3Nm=rideG3?cd(rideG3).name:"";
- let keptSent=false,keptPersona=false,keptOrder=false;
+ let keptSent=false,keptPersona=false,keptOrder=false,keptKey=false;
  [...h].sort((a,b)=>(cd(a).grade??9)-(cd(b).grade??9)).forEach(u=>{
   const c=cd(u),g=c.grade==null?9:c.grade;
   if(c.sentinel&&!keptSent){keptSent=true;return}
-  if(c.type==="Set Order"&&!keptOrder){keptOrder=true;return}
+  if((c.type==="Set Order"||c.name==="Masque of Hydragrum"||c.name==="Best Harvest"||c.name==="Corrosive Smoke Signals")&&!keptOrder){keptOrder=true;return}
+  if((c.name.includes("Masques")||/Griphogila Vartex/i.test(c.name))&&!keptKey){keptKey=true;return}
   if(rideG3Nm&&c.name===rideG3Nm&&c.persona&&!keptPersona){keptPersona=true;return}
   if(c.trig){ids.push(u.id);return}
   keep[g]=(keep[g]||0)+1;
@@ -9851,6 +9859,8 @@ function botDiscard(s,list){
    let sc=0;
    if(c.sentinel)sc+=18;
    if(personaNm&&c.name===personaNm)sc+=15;
+   if((c.name.includes("Masques")&&(!vc||!vc.name.includes("Masques")))||/Griphogila Vartex/i.test(c.name))sc+=14;
+   if(c.name==="Best Harvest")sc+=10;
    if(c.type==="Set Order")sc+=7;
    if(c.type==="Blitz Order")sc+=6;
    if(c.trig==="Heal")sc+=8;
@@ -9866,6 +9876,8 @@ function botDiscard(s,list){
 async function botRide(s){
  const P=G.p[s],vg=P.c.VC,vc=cd(vg),g=vc.grade||0;
  await pause(.75);
+ // 0. Keep Griphosid on (VC) while Calamity orders remain in Ride Deck so its Main Phase ritual triggers!
+ if(vc.name==="Griphosid"&&P.ride.some(x=>raceHas(x,"Calamity")))return;
  // 1. Persona Ride / Cross-Persona Ride from hand!
  let u=P.hand.find(x=>crossPersona(vc,cd(x))&&canRide(s,x));
  if(u){await doRide(s,u,"hand");await pause(.55);return}
@@ -15421,11 +15433,87 @@ function buildSetup(initMode){
    quote:"ถ้าไม่จริงจังก็ถอยไปซะ! ฉันจะทะลายฟ้าด้วย RevolDress!",
    hardQuote:"พายุ เปลวเพลิง และสายฟ้า — รวมเป็นหนึ่งเดียว! RevolForm: Full Blast!",
    hardRide:[null,null,null,/Youthberk.*Skyfall Arms/i],
-   hardCore:[[/Youthberk.*Skyfall Arms/i,3],[/RevolForm: Full Blast/i,4],[/RevolForm: Tempest/i,3],[/RevolForm: Gust/i,3],[/RevolForm: Zest/i,2],[/Fergosa/i,4],[/Schnitzel/i,4],[/Sequana/i,3],[/Wayward Therapy Angel/i,2]]}
- ].filter(b=>CARDS.some(c=>c.set===b.set));
+   hardCore:[[/Youthberk.*Skyfall Arms/i,3],[/RevolForm: Full Blast/i,4],[/RevolForm: Tempest/i,3],[/RevolForm: Gust/i,3],[/RevolForm: Zest/i,2],[/Fergosa/i,4],[/Schnitzel/i,4],[/Sequana/i,3],[/Wayward Therapy Angel/i,2]]},
+  /* --- UNIFORMERS & WORLD CALAMITY META BOSSES (D-BT10~13) --- */
+  {id:"gui",faction:"calamity",name:"กุย (Gui — World Calamity)",nation:"Dragon Empire",ace:"Griphogila (Dragontree Calamity)",hardAce:"Griphogila Vartex (World Calamity Meta)",bgm:"RQadBPr6GJY",theme:"dark",
+   aceRe:/^Dragontree of Ecliptic Decimation, Griphogila$/i,hardAceRe:/^Supreme Dragontree of Annihilation, Griphogila Vartex$/i,
+   quote:"คำนวณความน่าจะเป็นเสร็จสิ้น... จงยอมจำนนต่อเมล็ดพันธุ์แห่งภัยพิบัติ Dragontree เถิด",
+   hardQuote:"สุริยคราสสีเลือดจะกลืนกินทุกสรรพสิ่ง! Griphogila Vartex — อวสานแห่งยุคสมัยเริ่มต้นขึ้นแล้ว!",
+   customRide:[/^Griphosid$/i,/^Beginning of The End$/i,/^Ill-omened Transmogrification$/i,/^Coming of Demise$/i],
+   trigs:[8,3,4,true],elementaria:true,
+   normCore:[[/^Dragontree of Ecliptic Decimation, Griphogila$/i,4],[/Dragontree Wretch, Draco Batical/i,4],[/Dragontree Wretch, Ragoon Qimrud/i,4],[/^Corrosive Smoke Signals$/i,4],[/^Raise Command Dragon$/i,4],[/^Currenzapper Dragon$/i,4],[/Stealth Fiend, Shenryi/i,2]],
+   hardCore:[[/^Supreme Dragontree of Annihilation, Griphogila Vartex$/i,4],[/^Dragontree of Ecliptic Decimation, Griphogila$/i,4],[/^Corrosive Smoke Signals$/i,4],[/Dragontree Wretch, Draco Batical/i,4],[/Dragontree Wretch, Ragoon Qimrud/i,4],[/^Raise Command Dragon$/i,3],[/Stealth Fiend, Shenryi/i,3]]},
+  {id:"jinki",faction:"uniformers",name:"จินกิ มุคาเอะ (Uniformers)",nation:"Dragon Empire",ace:"Gandeeva (Scarlet Flame)",hardAce:"Gandeeva (D-BT12 Tier-0 Meta)",bgm:"KmolxaZhG48",theme:"dragon",
+   aceRe:/Scarlet Flame Marshal Dragon, Gandeeva/i,hardAceRe:/Scarlet Flame Marshal Dragon, Gandeeva/i,
+   quote:"ยินดีต้อนรับสู่ Uniformers... มาพิสูจน์กันว่าความแข็งแกร่งที่แท้จริงของคุณอยู่ระดับไหน",
+   hardQuote:"ทุกยูนิตของนายจะถูกเผาผลาญลงโซนไบนด์! นี่แหละคือความสมบูรณ์แบบของ Gandeeva!",
+   normRide:[/Buckish/i,/Aguired/i,/Ruguent/i,/Gandeeva/i],
+   hardRide:[/Buckish/i,/Aguired/i,/Ruguent/i,/Gandeeva/i],
+   elementaria:true,
+   normCore:[[/Scarlet Flame Marshal Dragon, Gandeeva/i,3],[/^Best Harvest$/i,4],[/Scarlet Flame Bow General, Stirgna/i,4],[/Scarlet Flame Bow General, Dipaanel/i,4],[/Scarlet Flame Bow Soldier, Boucen/i,4],[/Scarlet Flame Artillery Soldier, Arsharp/i,4],[/Scarlet Flame Bow of Demolition/i,3]],
+   hardCore:[[/Scarlet Flame Marshal Dragon, Gandeeva/i,3],[/^Best Harvest$/i,4],[/Scarlet Flame Bow General, Stirgna/i,4],[/Scarlet Flame Bow General, Dipaanel/i,4],[/Dragritter, Alfaqaar/i,4],[/Scarlet Flame Bow Soldier, Boucen/i,3],[/Scarlet Flame War General, Bravaldin/i,2],[/Stealth Fiend, Shenryi/i,2]]},
+  {id:"sophie",faction:"uniformers",name:"โซฟี เบลล์ (Uniformers)",nation:"Dark States",ace:"Astroea=Unica (11-Crit)",hardAce:"Astroea=Bico Masques (11-Crit Meta)",bgm:"RQadBPr6GJY",theme:"dark",
+   aceRe:/Almajestar, Astroea=Unica/i,hardAceRe:/Astroea=Bico Masques/i,
+   quote:"Ufufu~ ดูเหมือนฉันจะเจอคู่ต่อสู้ที่หอมหวานเข้าแล้วสิ... ลองชิมดวงดาวแห่ง Astroea หน่อยไหม?",
+   hardQuote:"หน้ากากแห่ง Hydragrum จงปลดปล่อยพลังต้องห้าม! Astroea=Bico Masques กับคริติคอล 11 ใบจะขยี้เธอให้แหลก!",
+   normRide:[/Pypis=Mulchie/i,/Schwart=Sparda/i,/Turan=Dyna/i,/Astroea=Unica/i],
+   hardRide:[/Pypis=Mulchie/i,/Schwart=Sparda/i,/Turan=Dyna/i,/Astroea=Unica/i],
+   trigs:[11,0,4,false],elementaria:true,
+   normCore:[[/Almajestar, Astroea=Unica/i,3],[/^Clean-sweep Dragon$/i,4],[/^Kitz Peak Griffin$/i,4],[/^Brainwash Swirler$/i,4],[/^Falcate Performer$/i,4],[/^Selfish Engraver$/i,4],[/Steam Battler, Gungnram/i,3]],
+   hardCore:[[/Astroea=Bico Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Demon Sheridder/i,4],[/Dragontree Wretch, Skull Chemdah/i,3],[/^Clean-sweep Dragon$/i,4],[/Leimina/i,3],[/^Twin Marvel Dragon$/i,3],[/Almajestar, Astroea=Unica/i,2]]},
+  {id:"masanori",faction:"uniformers",name:"มาซาโนริ อิเสะกิ (Uniformers)",nation:"Stoicheia",ace:"Grave=Zorga (Alchemagic)",hardAce:"Zorga Masques (Tier-1 Alchemagic Meta)",bgm:"VCO143uRj-4",theme:"stoicheia",
+   aceRe:/Dead Sea Spiritualist, Grave/i,hardAceRe:/Zorga Masques/i,
+   quote:"ฮ่าฮ่าฮ่า! ไม่ต้องซีเรียสไปหรอกน่า มาสนุกกับเวทแปรธาตุ Alchemagic กันเถอะ!",
+   hardQuote:"ความสนุกของจริงมันเริ่มต่อจากนี้ต่างหาก! Zorga Masques — ผสานออเดอร์จากดรอปแล้วบดขยี้ให้สิ้นซาก!",
+   normRide:[/^Dream Nibbling$/i,/^Rancor Chain$/i,/^Black Tears Husk Dragon$/i,/Dead Sea Spiritualist, Grave/i],
+   hardRide:[/^Dream Nibbling$/i,/^Rancor Chain$/i,/^Black Tears Husk Dragon$/i,/Dead Sea Spiritualist, Grave/i],
+   elementaria:true,
+   normCore:[[/Dead Sea Spiritualist, Grave/i,3],[/Inheritance Maiden, Hendrina/i,4],[/Roaring Pistil, Langeena/i,4],[/^Black Tears Husk Dragon$/i,3],[/^Tearful Malice$/i,4],[/^Spiritual Body Condensation$/i,3],[/^Grief, Despair, and Rejection$/i,3],[/^Clouded Miasma$/i,2]],
+   hardCore:[[/Teasing Spiritualist, Zorga Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Depth Iweleth/i,4],[/Dragontree Wretch, Bist Aiyatvas/i,2],[/^Shadowcloak$/i,4],[/Inheritance Maiden, Hendrina/i,3],[/Command of Death's Restraint/i,2],[/^Tearful Malice$/i,2],[/^Spiritual Body Condensation$/i,1],[/^Grief, Despair, and Rejection$/i,1]]},
+  {id:"zakusa",faction:"uniformers",name:"ซาคุสะ อิชิคาเมะ (Uniformers)",nation:"Brandt Gate",ace:"Orfist Regis (Abyssal Dark Night)",hardAce:"Orfist Masques (Shadow Army Meta)",bgm:"spe2fiA2UuU",theme:"brandt",
+   aceRe:/Cardinal Dominus, Orfist Regis/i,hardAceRe:/Cardinal Mors, Orfist Masques/i,
+   quote:"รัตติกาลอันมืดมิดจะโอบคลุมสนามนี้... กองทัพเงา Shadow Army จงตื่นขึ้น!",
+   hardQuote:"เมื่อโลกจมดิ่งสู่ Abyssal Dark Night ภายใต้หน้ากาก Masques... จงรับคมดาบจาก Orfist Masques!",
+   normRide:[/Cardinal Fang, Phovi/i,/Cardinal Noid, Routis/i,/Cardinal Noid, Cubisia/i,/Orfist Regis/i],
+   hardRide:[/Cardinal Fang, Phovi/i,/Cardinal Noid, Routis/i,/Cardinal Noid, Cubisia/i,/Orfist Regis/i],
+   elementaria:true,
+   normCore:[[/Cardinal Dominus, Orfist Regis/i,3],[/Cardinal Noid, Grunder/i,4],[/Cardinal Dragon, Nuvorea/i,4],[/Detonation Monster, Bobalmine/i,4],[/Cardinal Principle, Lorfield/i,3],[/^Hollowing Moonlit Night$/i,3],[/^Eclipsed Moonlight$/i,3],[/^Overcoming an Eternity$/i,2]],
+   hardCore:[[/Cardinal Mors, Orfist Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Lloyd Akzeriyuth/i,4],[/Dragontree Wretch, Psyber Kaitul/i,2],[/Cardinal Noid, Grunder/i,4],[/Cardinal Dragon, Nuvorea/i,3],[/Cardinal Principle, Opart/i,2],[/^Hollowing Moonlit Night$/i,2],[/^Eclipsed Moonlight$/i,1],[/^Overcoming an Eternity$/i,1]]},
+  {id:"halona",faction:"uniformers",name:"ฮาโลน่า วอล์กเกอร์ (Uniformers)",nation:"Stoicheia",ace:"Lianorn (Full Bloom)",hardAce:"Lianorn Masques (Full Boost Meta)",bgm:"U_pZfxZRZi0",theme:"stoicheia",
+   aceRe:/Grand March of Full Bloom, Lianorn/i,hardAceRe:/Lianorn Masques/i,
+   quote:"ดนตรีที่ไร้ความพ่ายแพ้... นั่นคือความงดงามที่ Uniformers มอบให้ฉัน",
+   hardQuote:"ขบวนแห่แห่งความพินาศจงบรรเลง! Lianorn Masques — บูสต์ทั้งสนามพร้อมกันเพื่อปิดฉากในครั้งเดียว!",
+   normRide:[/Announcing Wind of Spring, Corphie/i,/Budding of Pleasant Sounds, Gracia/i,/Brilliant Tune, Rektina/i,/Grand March of Full Bloom, Lianorn/i],
+   hardRide:[/Announcing Wind of Spring, Corphie/i,/Budding of Pleasant Sounds, Gracia/i,/Brilliant Tune, Rektina/i,/Grand March of Full Bloom, Lianorn/i],
+   elementaria:true,
+   normCore:[[/Grand March of Full Bloom, Lianorn/i,3],[/^Resonance Dragon$/i,4],[/^Rosarium Fairy$/i,4],[/Inlet Pulse Dragon/i,4],[/Rhythm of Joy, Elentis/i,4],[/^Forced Grow Dragon$/i,4],[/Marching Debut, Purete/i,3]],
+   hardCore:[[/Servitude of Funeral Procession, Lianorn Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Depth Iweleth/i,4],[/Dragontree Wretch, Bist Aiyatvas/i,3],[/^Rosarium Fairy$/i,4],[/^Resonance Dragon$/i,4],[/Inlet Pulse Dragon/i,2],[/Rhythm of Joy, Elentis/i,2]]},
+  {id:"megumi_u",faction:"uniformers",name:"เมกุมิ โอคุระ [Uniformers]",nation:"Stoicheia",ace:"Magnolia Elder (Sylvan Assault)",hardAce:"Magnolia Masques (6-Attack Meta)",bgm:"5VBErIeKovc",theme:"stoicheia",
+   aceRe:/Magnolia Elder/i,hardAceRe:/Magnolia Masques/i,
+   quote:"เพื่อที่จะแข็งแกร่งกว่าใครๆ... ฉันเลือกเส้นทางของ Uniformers แล้วล่ะ!",
+   hardQuote:"ราชาสัตว์ป่าแห่งภัยพิบัติจงคำราม! Magnolia Masques จะจู่โจมต่อเนื่อง 6 รอบจนนายป้องกันไม่ทัน!",
+   normRide:[/Sylvan Horned Beast, Lotte/i,/Sylvan Horned Beast, Charis/i,/Sylvan Horned Beast, Lattice/i,/Sylvan Horned Beast King, Magnolia$/i],
+   hardRide:[/Sylvan Horned Beast, Lotte/i,/Sylvan Horned Beast, Charis/i,/Sylvan Horned Beast, Lattice/i,/Sylvan Horned Beast King, Magnolia$/i],
+   elementaria:true,
+   normCore:[[/Magnolia Elder/i,4],[/Sylvan Horned Beast, Giunosla/i,4],[/Sylvan Horned Beast, Gabregg/i,4],[/Sylvan Horned Beast, Seroll/i,4],[/Sylvan Horned Beast, Goildoat/i,4],[/Sylvan Horned Beast, Enpix/i,4],[/Sylvan Horned Beast, Alvan/i,2]],
+   hardCore:[[/Magnolia Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Depth Iweleth/i,4],[/Sylvan Horned Beast, Goildoat/i,4],[/Sylvan Horned Beast, Giunosla/i,4],[/Sylvan Horned Beast, Seroll/i,4],[/Sylvan Horned Beast, Gabregg/i,3]]},
+  {id:"sam",faction:"uniformers",name:"แซม (Uniformers)",nation:"Dark States",ace:"Ominagruzio (Evil Eye)",hardAce:"Ominagruzio Masques (Trigger Lock Meta)",bgm:"TrnD4l0OrxM",theme:"dark",
+   aceRe:/^Evil Eye Dragon, Ominagruzio$/i,hardAceRe:/Ominagruzio Masques/i,
+   quote:"ดวงตาปีศาจจ้องมองนายอยู่... โชคชะตาของทริกเกอร์จะถูกปิดผนึกเดี๋ยวนี้แหละ!",
+   hardQuote:"จงสิ้นหวังต่อหน้าจักรพรรดิมังกรเนตรมาร! Ominagruzio Masques — ผนึกพลังทริกเกอร์ทั้งหมดของนายซะ!",
+   normRide:[/Ominakitty/i,/Ominacrowg/i,/Ominaowls/i,/^Evil Eye Dragon, Ominagruzio$/i],
+   hardRide:[/Ominakitty/i,/Ominacrowg/i,/Ominaowls/i,/^Evil Eye Dragon, Ominagruzio$/i],
+   elementaria:true,
+   normCore:[[/^Evil Eye Dragon, Ominagruzio$/i,3],[/Evil Eye of Prohibition, Quen Lu/i,4],[/^Misery Wing Dragon$/i,4],[/^Ruin Collector$/i,4],[/^Brainwash Swirler$/i,4],[/^Falcate Performer$/i,4],[/Famed Blazing Demonic Lady, Oriens/i,3]],
+   hardCore:[[/Ominagruzio Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Evil Eye of Prohibition, Quen Lu/i,4],[/Red Eye of Governing Ruler, Lindalkia/i,4],[/Dragontree Wretch, Demon Sheridder/i,4],[/Dragontree Wretch, Skull Chemdah/i,2],[/^Misery Wing Dragon$/i,3],[/Famed Blazing Demonic Lady, Oriens/i,2]]}
+ ].filter(b=>b.set?CARDS.some(c=>c.set===b.set):CARDS.some(c=>(b.hardAceRe||b.aceRe).test(c.name)));
  let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
  const sb=$("#stBoss");
+ const bossAceCard=(b,isH)=>{
+  const re=isH?(b.hardAceRe||(b.hardCore&&b.hardCore[0]&&b.hardCore[0][0])):(b.aceRe||(b.normCore&&b.normCore[0]&&b.normCore[0][0]));
+  return (re&&CARDS.find(c=>re.test(c.name)))||(b.set&&(CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set)))||null;
+ };
  paintVS=()=>{
   const vm=$("#vsMe"),vo=$("#vsOp");if(!vm||!vo)return;
   const m=$("#stMode").value;
@@ -15438,11 +15526,11 @@ function buildSetup(initMode){
   if(m==="boss"&&BOSS_LIST.length){
    const b=BOSS_LIST[+(sb&&sb.value)||0]||BOSS_LIST[0];
    const isH=bossDiff==="hard";
-   const hardRe=b.hardCore&&b.hardCore[0]?b.hardCore[0][0]:null;
-   const aceC=(isH&&hardRe&&CARDS.find(c=>hardRe.test(c.name)))||CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
-   vo.style.setProperty("--vc",b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e");
+   const aceC=bossAceCard(b,isH);
+   const roleTag=b.faction==="calamity"?(isH?"☠️ WORLD CALAMITY · HARD":"☠️ WORLD CALAMITY"):b.faction==="uniformers"?(isH?"☣️ UNIFORMERS · META HARD":"☣️ UNIFORMERS BOSS"):(isH?"🔥 BOSS HARD":"👑 ANIME BOSS");
+   vo.style.setProperty("--vc",b.faction==="calamity"?"#f43f5e":b.faction==="uniformers"?"#c084fc":(b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e"));
    vo.innerHTML=`<div class="vs-art">${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:`<span>BOSS</span>`}</div>
-    <div class="vs-meta"><span class="vs-role">${isH?"🔥 BOSS HARD":"👑 ANIME BOSS"}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
+    <div class="vs-meta"><span class="vs-role">${roleTag}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
   }else if(m==="online_host"||m==="online_guest"){
    vo.style.setProperty("--vc","#38bdf8");
    vo.innerHTML=`<div class="vs-art"><span>🌐</span></div>
@@ -15460,11 +15548,15 @@ function buildSetup(initMode){
  const paintBossList=()=>{
   if(!sb)return;
   const cur=sb.value||"0";
-  sb.innerHTML=BOSS_LIST.map((b,i)=>{
+  const mkOpt=(b,i)=>{
    const wKey=bossDiff==="hard"?b.id+"_hard":b.id;
    const aceTxt=bossDiff==="hard"?b.hardAce:b.ace;
-   return `<option value="${i}">${esc(b.name)} (${esc(aceTxt)})${bw[wKey]?` · 🏆 ชนะแล้ว ×${bw[wKey]}`:""}</option>`;
-  }).join("");
+   const pfx=b.faction==="calamity"?"☠️ ":b.faction==="uniformers"?"☣️ ":"";
+   return `<option value="${i}">${pfx}${esc(b.name)} (${esc(aceTxt)})${bw[wKey]?` · 🏆 ชนะแล้ว ×${bw[wKey]}`:""}</option>`;
+  };
+  const animeOpts=[],unifOpts=[];
+  BOSS_LIST.forEach((b,i)=>{if(b.faction)unifOpts.push(mkOpt(b,i));else animeOpts.push(mkOpt(b,i))});
+  sb.innerHTML=`<optgroup label="👑 Anime Bosses (overDress / will+Dress)">${animeOpts.join("")}</optgroup><optgroup label="☣️ Uniformers & World Calamity (Meta Bosses)">${unifOpts.join("")}</optgroup>`;
   sb.value=cur;
   paintBoss();
  };
@@ -15474,9 +15566,12 @@ function buildSetup(initMode){
   const bc=$("#bossCard");
   const isH=bossDiff==="hard";
   const wKey=isH?b.id+"_hard":b.id;
-  const hardRe=b.hardCore&&b.hardCore[0]?b.hardCore[0][0]:null;
-  const aceC=(isH&&hardRe&&CARDS.find(c=>hardRe.test(c.name)))||CARDS.find(c=>c.set===b.set&&(c.grade||0)===3)||CARDS.find(c=>c.set===b.set);
-  if(bc)bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${isH?"🔥 [HARD]":"👑"} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
+  const aceC=bossAceCard(b,isH);
+  const badge=b.faction==="calamity"?(isH?"☠️ [WORLD CALAMITY · HARD]":"☠️ [WORLD CALAMITY]"):b.faction==="uniformers"?(isH?"☣️ [UNIFORMERS · META HARD]":"☣️ [UNIFORMERS]"):(isH?"🔥 [HARD]":"👑");
+  if(bc){
+   bc.className="boss-card"+(b.faction==="calamity"?" calam":b.faction==="uniformers"?" unif":"");
+   bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${badge} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
+  }
   paintVS();
  };
  if(sb){sb.onchange=paintBoss;paintBossList()}
@@ -15487,50 +15582,69 @@ function buildSetup(initMode){
    paintBossList();
   };
  });
- function makeBossHardDeck(b){
-  const base=makePreset(b.set);
-  const d={name:`${b.name} [HARD]`,main:{},ride:{},g:{},ace:null};
+ function makeBossDeck(b,isHard){
+  if(!isHard&&b.set)return makePreset(b.set);
+  const base=b.set?makePreset(b.set):null;
+  const [cT,fdT,hT,overInRide]=b.trigs||[8,3,4,false];
+  const rideTarget=b.customRide?(b.customRide.length+(overInRide?1:0)):4;
+  const mainMax=50-rideTarget;
+  const d={name:isHard?`${b.name} [HARD]`:b.name,main:{},ride:{},g:{},ace:null};
   const usedNames={};
+  const nationOk=c=>c.nation===b.nation||!c.nation||c.nation==="-"||c.nation==="Cray Elemental"||c.nation==="Elemental"||c.nation==="Hydragrum";
   const add=(z,c,q)=>{
-   if(!c||q<=0)return;
+   if(!c||q<=0)return 0;
    const lim=(c.regalis||c.trig==="Over")?1:nameLimit(c);
    const have=usedNames[c.name]||0;
    const can=Math.min(q,lim-have);
-   if(can<=0)return;
-   if(z==="main"){const curM=Object.values(d.main).reduce((a,v)=>a+v,0);if(curM>=46)return;const take=Math.min(can,46-curM);if(take<=0)return;d.main[c.no]=(d.main[c.no]||0)+take;usedNames[c.name]=have+take;return}
-   d[z][c.no]=(d[z][c.no]||0)+can;usedNames[c.name]=have+can;
+   if(can<=0)return 0;
+   if(z==="main"){const curM=Object.values(d.main).reduce((a,v)=>a+v,0);if(curM>=mainMax)return 0;const take=Math.min(can,mainMax-curM);if(take<=0)return 0;d.main[c.no]=(d.main[c.no]||0)+take;usedNames[c.name]=have+take;return take}
+   d[z][c.no]=(d[z][c.no]||0)+can;usedNames[c.name]=have+can;return can;
   };
-  // 1. Ride Deck (G0, G1, G2, G3)
-  const baseRides=Object.keys(base.ride||{}).map(no=>BY[no]).filter(Boolean).sort((a,b2)=>(a.grade||0)-(b2.grade||0));
-  for(let g=0;g<=3;g++){
-   const re=b.hardRide&&b.hardRide[g];
-   const pick=(re&&CARDS.find(c=>re.test(c.name)&&c.grade===g&&!c.isG))||baseRides.find(c=>c.grade===g);
-   if(pick)add("ride",pick,1);
-  }
-  // 2. Triggers (16 total: 1 Over, 4 Heal, 8 Critical, 3 Front/Draw from nation)
   const natCards=CARDS.filter(c=>c.nation===b.nation&&!c.isG);
   const ov=natCards.find(c=>c.trig==="Over")||CARDS.find(c=>c.trig==="Over");
-  if(ov)add("main",ov,1);
-  const heals=natCards.filter(c=>c.trig==="Heal");
-  let hNeed=4;for(const c of heals){if(hNeed<=0)break;const t=Math.min(4,hNeed);add("main",c,t);hNeed-=t}
-  const crits=natCards.filter(c=>c.trig==="Critical");
-  let cNeed=8;for(const c of crits){if(cNeed<=0)break;const t=Math.min(4,cNeed);add("main",c,t);cNeed-=t}
-  const fds=natCards.filter(c=>c.trig==="Front"||c.trig==="Draw");
-  let fdNeed=3;for(const c of fds){if(fdNeed<=0)break;const t=Math.min(3,fdNeed);add("main",c,t);fdNeed-=t}
-  // 3. Sentinels (4 total)
-  const sents=natCards.filter(c=>c.sentinel&&!c.regalis);
-  let sNeed=4;for(const c of sents){if(sNeed<=0)break;const t=Math.min(4,sNeed);add("main",c,t);sNeed-=t}
-  // 4. Hard Core Meta Cards
-  for(const[re,q]of(b.hardCore||[])){
-   const matches=CARDS.filter(c=>re.test(c.name)&&!c.isG&&!c.trig&&(c.nation===b.nation||!c.nation));
-   let need=q;
-   for(const c of matches){if(need<=0)break;const before=usedNames[c.name]||0;add("main",c,need);need-=((usedNames[c.name]||0)-before)}
+  // 1. Ride Deck (supports both standard G0-G3 and Griphosid 5-card Calamity + OT Ride Deck)
+  if(b.customRide){
+   for(const re of b.customRide){
+    const pick=CARDS.find(c=>re.test(c.name)&&!c.isG&&nationOk(c));
+    if(pick)add("ride",pick,1);
+   }
+   if(overInRide&&ov)add("ride",ov,1);
+  }else{
+   const baseRides=base?Object.keys(base.ride||{}).map(no=>BY[no]).filter(Boolean).sort((a,b2)=>(a.grade||0)-(b2.grade||0)):[];
+   const rideSpec=isHard?b.hardRide:(b.normRide||b.hardRide);
+   for(let g=0;g<=3;g++){
+    const re=rideSpec&&rideSpec[g];
+    const pick=(re&&CARDS.find(c=>re.test(c.name)&&c.grade===g&&!c.isG&&nationOk(c)))||baseRides.find(c=>c.grade===g);
+    if(pick)add("ride",pick,1);
+   }
   }
-  // 5. Fill remaining slots to 46 with strong RRR/RR units from the same nation
+  // 2. Triggers (16 total across Main+Ride; Hard prefers effect triggers)
+  const trigSort=(a,b2)=>isHard?(((b2.body&&b2.body.length?1:0)-(a.body&&a.body.length?1:0))||((b2.rarity==="RR"?2:b2.rarity==="R"?1:0)-(a.rarity==="RR"?2:a.rarity==="R"?1:0))):0;
+  if(!overInRide&&ov)add("main",ov,1);
+  const addTrigs=(list,need)=>{for(const c of list){if(need<=0)break;need-=add("main",c,Math.min(4,need))}};
+  addTrigs(natCards.filter(c=>c.trig==="Heal").sort(trigSort),hT);
+  addTrigs(natCards.filter(c=>c.trig==="Critical").sort(trigSort),cT);
+  addTrigs(natCards.filter(c=>c.trig==="Front"||c.trig==="Draw").sort(trigSort),fdT);
+  // 3. Sentinels (4 total: Elementaria Sanctitude + 3 nation PGs in Hard meta when enabled)
+  let sNeed=4;
+  if(isHard&&b.elementaria){
+   const elem=CARDS.find(c=>/^Elementaria Sanctitude$/i.test(c.name)&&!c.isG);
+   if(elem)sNeed-=add("main",elem,1);
+  }
+  const sents=natCards.filter(c=>c.sentinel&&!c.regalis);
+  for(const c of sents){if(sNeed<=0)break;sNeed-=add("main",c,Math.min(4,sNeed))}
+  // 4. Archetype Core Meta Cards
+  const coreSpec=isHard?(b.hardCore||[]):(b.normCore||b.hardCore||[]);
+  for(const[re,q]of coreSpec){
+   const matches=CARDS.filter(c=>re.test(c.name)&&!c.isG&&!c.trig&&nationOk(c));
+   let need=q;
+   for(const c of matches){if(need<=0)break;need-=add("main",c,need)}
+  }
+  // 5. Fill any remaining slots up to mainMax with strong RRR/RR units from the same nation
   const fillers=natCards.filter(c=>!c.trig&&!c.sentinel&&!c.regalis&&c.type==="Normal Unit"&&(c.grade===1||c.grade===2))
    .sort((a,b2)=>((b2.rarity==="RRR"?3:b2.rarity==="RR"?2:1)-(a.rarity==="RRR"?3:a.rarity==="RR"?2:1)));
   for(const c of fillers){
-   if(Object.values(d.main).reduce((a,v)=>a+v,0)>=46)break;
+   if(Object.values(d.main).reduce((a,v)=>a+v,0)>=mainMax)break;
    add("main",c,3);
   }
   return d;
@@ -15707,7 +15821,7 @@ function buildSetup(initMode){
    const b=BOSS_LIST[+($("#stBoss").value||0)]||BOSS_LIST[0];
    if(!b){$("#stErr").textContent="ไม่พบข้อมูลเด็คบอส";return}
    const isH=bossDiff==="hard";
-   const pd=isH?makeBossHardDeck(b):makePreset(b.set);
+   const pd=makeBossDeck(b,isH);
    if(!pd){$("#stErr").textContent="โหลดเด็คบอสไม่สำเร็จ";return}
    opDeck=pd;bossObj={...b,hard:isH,winKey:isH?b.id+"_hard":b.id,quote:isH?b.hardQuote:b.quote,name:isH?`${b.name} [HARD]`:b.name};
    if(b.theme)applyTheme(b.theme);
@@ -15827,11 +15941,11 @@ function matHTML(s){
 function flatHTML(s){return matHTML(s)}
 const PH={stand:"STAND",draw:"DRAW",ride:"RIDE",main:"MAIN",battle:"BATTLE",end:"END",mulligan:"MULLIGAN",setup:"SETUP"};
 async function ensureImgs(){
- if(!G)return;G.imgTried=G.imgTried||new Map();let got=false;
- const all=[];for(const s of[0,1]){const P=G.p[s];for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","gz","arms"])for(const u of P[z])all.push(u.no);for(const[k,u]of units(s))all.push(u.no)}
- for(const no of new Set(all)){if(IMG[no]||String(no).startsWith("TK/"))continue;const lt=G.imgTried.get(no)||0;if(Date.now()-lt<4000)continue;G.imgTried.set(no,Date.now());
+ const g0=G;if(!g0)return;const tried=g0.imgTried=g0.imgTried||new Map();let got=false;
+ const all=[];for(const s of[0,1]){const P=g0.p[s];for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","gz","arms"])for(const u of P[z])all.push(u.no);for(const[k,u]of units(s))all.push(u.no)}
+ for(const no of new Set(all)){if(G!==g0||g0.quit)return;if(IMG[no]||String(no).startsWith("TK/"))continue;const lt=tried.get(no)||0;if(Date.now()-lt<4000)continue;tried.set(no,Date.now());
   try{const b=imgBlobs[no]||await idbGet("img:"+no);if(b instanceof Blob){imgBlobs[no]=b;IMG[no]=URL.createObjectURL(b);got=true}}catch(e){}}
- if(got&&G&&!G.quit)render();
+ if(got&&G===g0&&!g0.quit)render();
 }
 function peekShow(id){
  const box=$("#arCardInfo");if(!box)return;
@@ -18718,7 +18832,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v104";
+const APP_VER="v105";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
