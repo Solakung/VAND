@@ -4255,6 +4255,74 @@ input:focus,select:focus{
 @media(max-width:380px){
  #pbar .pb-lbl-xs{display:none}
 }
+/* =====================  v103: SMART AUTO-GUARD, QUICK CHAT EMOTES & ONLINE DECK LEGALITY  ===================== */
+.gd-auto-bar{
+ display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px;
+ padding:6px 8px;border-radius:10px;
+ background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.22);
+}
+.gd-auto-bar .gd-albl{font-size:11px;font-weight:700;color:#94a3b8;margin-right:2px}
+.gd-auto-bar button{
+ padding:4px 9px;font-size:11.5px;font-weight:700;border-radius:8px;
+ background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;
+ transition:transform .12s,border-color .15s,background .15s;
+}
+.gd-auto-bar button:hover{border-color:#38bdf8;background:rgba(14,116,144,.32);transform:translateY(-1px)}
+.gd-auto-bar button.gd-a-pg{border-color:rgba(74,222,128,.45);color:#86efac}
+.gd-auto-bar button.gd-a-clr{border-color:rgba(248,113,113,.35);color:#fca5a5}
+.gd-warn-bar{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.gd-warn-bar .gd-pill.warn-red{
+ background:rgba(127,29,29,.65);border:1px solid rgba(248,113,113,.55);color:#fecaca;
+}
+
+.pbar-chat-wrap{position:relative;display:inline-flex;align-items:center}
+#pchatMenu{
+ position:absolute;top:calc(100% + 6px);right:0;z-index:90;
+ width:268px;max-width:86vw;padding:8px;border-radius:12px;
+ background:rgba(9,15,28,.96);border:1px solid rgba(56,189,248,.35);
+ box-shadow:0 14px 36px rgba(0,0,0,.7);
+ display:grid;grid-template-columns:1fr 1fr;gap:6px;
+ backdrop-filter:blur(10px);
+}
+#pchatMenu[hidden]{display:none!important}
+#pchatMenu button{
+ text-align:left;padding:7px 9px;font-size:12px;font-weight:700;border-radius:8px;
+ background:rgba(30,41,59,.88);border:1px solid rgba(148,163,184,.22);color:#f1f5f9;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#pchatMenu button:hover{border-color:#38bdf8;background:rgba(14,116,144,.42)}
+
+.emote-bubble{
+ position:fixed;z-index:86;pointer-events:none;
+ padding:8px 14px;border-radius:14px;font-weight:800;font-size:14px;
+ color:#f8fafc;letter-spacing:.01em;
+ background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(30,41,59,.94));
+ border:1.5px solid rgba(56,189,248,.75);
+ box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 20px rgba(56,189,248,.35);
+ animation:emotePop 2.4s cubic-bezier(.16,1,.3,1) forwards;
+}
+.emote-bubble.opp{
+ top:58px;right:18px;border-color:rgba(244,63,94,.78);
+ box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 20px rgba(244,63,94,.35);
+}
+.emote-bubble.me{bottom:84px;left:18px}
+.emote-bubble small{display:block;font-size:10px;font-weight:700;opacity:.75;margin-bottom:2px;color:#93c5fd}
+.emote-bubble.opp small{color:#fda4af}
+@keyframes emotePop{
+ 0%{opacity:0;transform:translateY(12px) scale(.86)}
+ 10%{opacity:1;transform:translateY(0) scale(1.03)}
+ 18%{transform:translateY(0) scale(1)}
+ 82%{opacity:1;transform:translateY(0) scale(1)}
+ 100%{opacity:0;transform:translateY(-10px) scale(.94)}
+}
+
+.net-legal{
+ margin:8px 0 4px;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;
+ border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.65);
+}
+.net-legal.ok{border-color:rgba(74,222,128,.45);color:#bbf7d0;background:rgba(6,78,59,.28)}
+.net-legal.bad{border-color:rgba(248,113,113,.55);color:#fecaca;background:rgba(127,29,29,.28)}
+.net-legal ul{margin:4px 0 0 16px;padding:0}
 </style>
 </head>
 <body>
@@ -4468,6 +4536,10 @@ input:focus,select:focus{
    <button id="pspeed" title="เร่งความเร็วเทิร์นบอต 2 เท่า (หรือกดค้างที่สนามตอนเทิร์นบอต)">⚡ 1x</button>
   </span>
   <button id="pundo" title="ย้อนกลับไปต้นเฟสเมนของเทิร์นนี้" hidden>↩<span class="pb-lbl-xs"> ย้อน</span></button>
+  <div class="pbar-chat-wrap">
+   <button id="pchatBtn" title="ส่งข้อความด่วน / สติกเกอร์แวนการ์ด">💬</button>
+   <div id="pchatMenu" hidden></div>
+  </div>
   <button id="plogBtn" title="ดูบันทึกการดวล">📋</button>
   <div class="pbar-menu-wrap">
    <button id="pgearBtn" title="ตั้งค่าสนาม สกิน ธีม และเมนูเกม">⚙️</button>
@@ -4475,6 +4547,7 @@ input:focus,select:focus{
     <button id="pskin" title="อัปโหลดรูป Playmat / หลังการ์ดเอง">🖼️ สกินสนาม / หลังการ์ด</button>
     <button id="ptheme" title="เปลี่ยนธีมสีสนาม">🎨 เปลี่ยนธีมสีสนาม</button>
     <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">🔄 สับเด็คเริ่มใหม่</button>
+    <button id="pconcede" title="ยอมแพ้ในแมตช์นี้">🏳️ ยอมแพ้ (Concede)</button>
     <button id="pquit" title="เลิกเกมนี้กลับหน้าตั้งค่า">🚪 เลิกเกม</button>
    </div>
   </div>
@@ -7997,7 +8070,99 @@ function hostHandleGuestMsg(msg){
   }
   return;
  }
+ if(msg.t==="concede"){
+  if(!G.over){
+   if(NET.remoteModal){try{NET.remoteModal.close(null)}catch(_){}}
+   end(0,`${SIDE[1]}ขอยอมแพ้ (Concede)`);
+  }
+  return;
+ }
 }
+
+const QUICK_EMOTES=[
+ {id:"standup",txt:"🔥 Stand Up, Vanguard!"},
+ {id:"noguard",txt:"🛡 No Guard!"},
+ {id:"pg",txt:"⚡ Perfect Guard!"},
+ {id:"final",txt:"👑 Final Turn!"},
+ {id:"nice",txt:"😮 สุดยอดเลย!"},
+ {id:"think",txt:"⏳ ขอคิดแป๊บนะ"},
+ {id:"notover",txt:"😤 ยังไม่จบง่ายๆ!"},
+ {id:"gg",txt:"🙏 GG ขอบคุณที่ดวลกัน!"}
+];
+let _lastEmoteTs=0;
+function showEmoteBubble(side,txt,senderName=""){
+ if(!G||G.quit)return;
+ const meS=isOnline()?mySide():0;
+ const isOpp=side!==meS;
+ document.querySelectorAll(".emote-bubble."+(isOpp?"opp":"me")).forEach(x=>x.remove());
+ const d=document.createElement("div");
+ d.className="emote-bubble "+(isOpp?"opp":"me");
+ d.innerHTML=`<small>${esc(senderName||SIDE[side])}</small>${esc(txt)}`;
+ document.body.appendChild(d);
+ try{SFX.turn()}catch(_){}
+ setTimeout(()=>{try{d.remove()}catch(_){}},2450);
+}
+function netSendEmote(emoteId){
+ const em=QUICK_EMOTES.find(x=>x.id===emoteId);if(!em||!G||G.over)return;
+ const now=Date.now();if(now-_lastEmoteTs<700)return;
+ _lastEmoteTs=now;
+ const s=isOnline()?mySide():0;
+ showEmoteBubble(s,em.txt,SIDE[s]);
+ if(isOnline()&&NET.roomRef){
+  NET.roomRef.child("chat").push({side:s,id:em.id,txt:em.txt,name:SIDE[s],ts:now}).catch(()=>{});
+ }
+}
+function validateOnlineDeck(dk){
+ const errs=[];
+ if(!dk)return{ok:false,errs:["ไม่พบข้อมูลเด็ค"],total:0,mainCnt:0,rideCnt:0};
+ const mainObj=dk.main||{},rideObj=dk.ride||{},gObj=dk.g||{};
+ const sumObj=o=>Object.values(o).reduce((a,b)=>a+(+b||0),0);
+ const mainCnt=sumObj(mainObj),rideCnt=sumObj(rideObj),gCnt=sumObj(gObj),tot=mainCnt+rideCnt;
+ if(rideCnt>4)errs.push(`ไรด์เด็คมี ${rideCnt} ใบ (สูงสุด 4 ใบ)`);
+ if(rideCnt===4&&mainCnt!==46)errs.push(`เด็คหลักมี ${mainCnt} ใบ (ต้องครบ 46 ใบเมื่อมีไรด์เด็ค 4 ใบ)`);
+ else if(rideCnt!==4&&tot!==50)errs.push(`รวมเด็คหลัก+ไรด์เด็ค ${tot} ใบ (ต้องครบ 50 ใบ)`);
+ if(gCnt>16)errs.push(`G เด็คมี ${gCnt} ใบ (สูงสุด 16 ใบ)`);
+ let trigCnt=0,overCnt=0,healCnt=0,sentCnt=0,regCnt=0;
+ const nameCounts={},nations=new Set();
+ const scan=(o,isGZone)=>{
+  for(const[no,q0]of Object.entries(o)){
+   const q=+q0||0;if(q<=0)continue;
+   const c=BY[no];
+   if(!c){errs.push(`ไม่พบข้อมูลการ์ด ${no}`);continue}
+   nameCounts[c.name]=(nameCounts[c.name]||0)+q;
+   if(c.nation&&c.nation!=="Cray Elemental"&&!/Nationless/i.test(c.nation))nations.add(c.nation);
+   if(!isGZone){
+    if(c.trig){trigCnt+=q;if(c.trig==="Over")overCnt+=q;if(c.trig==="Heal")healCnt+=q}
+    if(c.sentinel)sentCnt+=q;
+    if(c.regalis)regCnt+=q;
+   }
+  }
+ };
+ scan(mainObj,false);scan(rideObj,false);scan(gObj,true);
+ if(trigCnt>16)errs.push(`ทริกเกอร์รวม ${trigCnt} ใบ (สูงสุด 16 ใบ)`);
+ if(overCnt>1)errs.push(`Over Trigger มี ${overCnt} ใบ (ใส่ได้สูงสุด 1 ใบ)`);
+ if(healCnt>4)errs.push(`Heal Trigger มี ${healCnt} ใบ (ใส่ได้สูงสุด 4 ใบ)`);
+ if(sentCnt>4)errs.push(`Sentinel (PG) มี ${sentCnt} ใบ (ใส่ได้สูงสุด 4 ใบ)`);
+ if(regCnt>1)errs.push(`Regalis Piece มี ${regCnt} ใบ (ใส่ได้สูงสุด 1 ใบ)`);
+ if(nations.size>1)errs.push(`ปนหลายเนชัน (${[...nations].join(" + ")})`);
+ for(const[nm,cnt]of Object.entries(nameCounts)){
+  const sample=CARDS.find(x=>x.name===nm);
+  const lim=sample?((sample.regalis||sample.trig==="Over")?1:nameLimit(sample)):4;
+  if(cnt>lim)errs.push(`${nm} เกินจำนวน (${cnt}/${lim} ใบ)`);
+ }
+ return{ok:errs.length===0,errs,total:tot,mainCnt,rideCnt,gCnt,trigCnt,nation:[...nations][0]||"-"};
+}
+function netSaveSession(code,role,nick){
+ try{sessionStorage.setItem("vg.netRoom",JSON.stringify({code,role,nick,ts:Date.now()}))}catch(_){}
+}
+function netLoadSession(){
+ try{
+  const s=JSON.parse(sessionStorage.getItem("vg.netRoom")||"null");
+  if(s&&s.code&&Date.now()-(s.ts||0)<1000*60*45)return s;
+ }catch(_){}
+ return null;
+}
+function netClearSession(){try{sessionStorage.removeItem("vg.netRoom")}catch(_){}}
 
 /* =====================  v27: D-SERIES NATION BGM & CLIMAX INSERT SONGS  ===================== */
 const BGM_NATION={
@@ -9457,17 +9622,50 @@ function chooseCards(title,list,n,text,opts={}){ // pick exact n (or min..max) c
    }
   });
 }
+function blitzShieldEst(u,d){
+ if(!u)return{sh:0,pg:false};
+ const c=cd(u),PD=G.p[d];
+ if(c.name==="Elementaria Sanctitude")return{sh:0,pg:true};
+ if(u.no==="D-BT11/056")return{sh:(PD.c.VC&&cd(PD.c.VC).name.includes("Griphogila"))?20000:10000,pg:false};
+ if(u.no==="D-BT13/048")return{sh:G.p[1-d].rodeByEffTurn?30000:15000,pg:false};
+ const txt=(c.body||[]).join(" ");
+ if(/cannot be hit until end of that battle/i.test(txt))return{sh:0,pg:true};
+ const m=txt.match(/gets?\s*\[Power\]\s*\+\s*(\d+)/i);
+ return{sh:m?+m[1]:0,pg:false};
+}
+function solveGuardCombo(pool,target,gMin=0,opts={}){
+ const minSh=Math.max(target,opts.minShield||0);
+ const minGr=opts.minGrade||0;
+ const items=pool.slice(0,14);
+ const n=items.length;
+ let best=null;
+ const cur=[];
+ function dfs(idx,sh,gr,hCnt,cost){
+  if(best&&cost>=best.cost)return;
+  if(sh>=minSh&&gr>=minGr&&(hCnt===0||hCnt>=gMin)){
+   best={sel:cur.slice(),tot:sh,cost,hCnt};
+   return;
+  }
+  if(idx>=n)return;
+  // Upper-bound prune
+  let remSh=0,remGr=0;
+  for(let j=idx;j<n;j++){remSh+=items[j].sh;remGr+=items[j].gr}
+  if(sh+remSh<minSh||gr+remGr<minGr)return;
+  const it=items[idx];
+  cur.push(it);
+  dfs(idx+1,sh+it.sh,gr+it.gr,hCnt+(it.kind==="h"?1:0),cost+it.v+(it.sh/50000));
+  cur.pop();
+  dfs(idx+1,sh,gr,hCnt,cost);
+ }
+ dfs(0,0,0,0,0);
+ return best?{ok:true,sel:best.sel,tot:best.tot}:{ok:false,sel:[],tot:0};
+}
 function humanGuard(d,a,tk){
- NET.askSide=d;const PD=G.p[d],B=G.battle;
+ NET.askSide=d;const PD=G.p[d],B=G.battle,online=isOnline();
  const inter=interceptors(d,tk);
  const hand=(B.noHandGuard?[]:PD.hand.filter(u=>isUnit(u)&&(!B.noG1Guard||(cd(u).grade||0)<1)));
  const blitz=PD.noBlitzTurn?[]:PD.hand.filter(u=>cd(u).type==="Blitz Order"&&canPlayOrder(d,u));
- const blitzBonus=u=>{
-  if(!u)return 0;
-  if(u.no==="D-BT11/056")return(PD.c.VC&&cd(PD.c.VC).name.includes("Griphogila"))?20000:10000;
-  if(u.no==="D-BT13/048")return G.p[1-d].rodeByEffTurn?30000:15000;
-  return 0;
- };
+ const blitzBonus=u=>blitzShieldEst(u,d).sh;
  const baseCanGuard=PD.order.some(x=>raceHas(x,"Base")&&!x.rest)&&PD.soul.length>=1&&PD.scouted.length>0;
  const scoutG=baseCanGuard?PD.scouted:[];
  const atk=atkPower(),def=unitPower(B.tg),acrit=unitCrit(B.att);
@@ -9475,6 +9673,12 @@ function humanGuard(d,a,tk){
  const drive=B.ak==="VC"?unitDrive(B.att):0;
  const attImg=IMG[B.att.no]?`<img src="${IMG[B.att.no]}" alt="">`:"";
  const tgImg=IMG[B.tg.no]?`<img src="${IMG[B.tg.no]}" alt="">`:"";
+ const warns=[];
+ if(B.guardMin>=2)warns.push(`⚠️ ต้องลงจากมืออย่างน้อย ${B.guardMin} ใบพร้อมกัน`);
+ if(B.noHandGuard)warns.push(`🚫 ห้ามคอลการ์ดจากมือลง (GC)`);
+ if(B.noG1Guard)warns.push(`🚫 ห้ามใช้เกรด 1+ จากมือป้องกัน`);
+ if(B.autoHitGradeLT)warns.push(`⚠️ เกรดรวมการ์เดียน < ${B.autoHitGradeLT} โดนทันที`);
+ if(B.autoHitShieldLT)warns.push(`⚠️ ชีลด์รวม < ${B.autoHitShieldLT.toLocaleString()} โดนทันที`);
  const html=`<div class="gd-vs">
    <div class="gd-side">${attImg}<div><small class="note">โจมตี · ★${acrit}</small><div class="gd-num" style="color:#fca5a5">${atk.toLocaleString()}</div><small class="note">${esc(cd(B.att).name.slice(0,22))}</small></div></div>
    <span class="cl-vs">VS</span>
@@ -9482,21 +9686,69 @@ function humanGuard(d,a,tk){
   </div>
   <div class="gd-zone">
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b id="gsum" style="font-size:12.5px"></b><span class="note">${drive?`อีกฝ่ายไดรฟ์เช็ค ${drive} ใบ`:"เรียร์การ์ดไม่ไดรฟ์เช็ค"}</span></div>
+   ${warns.length?`<div class="gd-warn-bar">${warns.map(w=>`<span class="gd-pill warn-red">${w}</span>`).join("")}</div>`:""}
    <div class="gd-pills" id="gcalc"></div>
+   <div class="gd-auto-bar">
+    <span class="gd-albl">จัดอัตโนมัติ:</span>
+    <button data-m="auto1" title="เลือกการ์ดที่คุ้มสุดให้กันได้ (1-to-Pass)">⚡ ${drive?"1-to-Pass":"กันพอดี"}</button>
+    ${drive>=2?`<button data-m="auto2" title="เลือกการ์ดให้กันได้ 1 ทริกเกอร์ (2-to-Pass)">🛡 2-to-Pass</button>`:""}
+    <button data-m="autono" class="gd-a-pg" title="เลือก PG หรือจัดชีลด์กันขาด">🔒 ${drive?"กันขาด / PG":"PG"}</button>
+    <button data-m="autoclr" class="gd-a-clr" title="ล้างการ์ดที่เลือกไว้">✕ ล้าง</button>
+   </div>
    <div class="mrow">${inter.map(u=>`<button class="mc" data-m="tg" data-kind="i" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Intercept · +${guardShield(u,d)/1000}k</small></button>`).join("")}
    ${hand.map(u=>mcard(u).replace('data-m="tg"','data-m="tg" data-kind="h"')).join("")}
-   ${blitz.map(u=>{const bb=blitzBonus(u);return `<button class="mc" data-m="tg" data-kind="b" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Blitz Order${bb?` · +${bb/1000}k`:""}</small></button>`}).join("")}
+   ${blitz.map(u=>{const bi=blitzShieldEst(u,d);return `<button class="mc" data-m="tg" data-kind="b" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Blitz Order${bi.pg?" · PG":bi.sh?` · +${bi.sh/1000}k`:""}</small></button>`}).join("")}
    ${scoutG.map(u=>`<button class="mc" data-m="tg" data-kind="sc" data-id="${u.id}">${IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:""}<b>${esc(cd(u).name)}</b><small>Base Scout · +${guardShield(u,d)/1000}k</small></button>`).join("")}</div>
-   <div class="mbtn" style="justify-content:flex-start"><span class="note">ชีลด์เพิ่มเอง:</span><button data-m="x-">−5k</button><b id="gx">0</b><button data-m="x+">+5k</button></div>
+   ${online?"":`<div class="mbtn" style="justify-content:flex-start"><span class="note">ชีลด์เพิ่มเอง:</span><button data-m="x-">−5k</button><b id="gx">0</b><button data-m="x+">+5k</button></div>`}
   </div>
   <div class="gd-acts"><button data-m="pass">ไม่กัน</button><button data-m="ok" class="btn-coral" id="gok">ยืนยันไม่กัน</button></div>
   <button class="gd-peekbtn" data-m="peekboard">กลับไปดูสนาม</button>`;
  let extra=0;
  const all=[...PD.hand,...inter,...scoutG];
+ const vgNm=PD.c.VC?cd(PD.c.VC).name:"";
+ const autoPool=()=>[
+  ...inter.map(u=>({u,kind:"i",sh:guardShield(u,d),gr:unitGrade(u)||0,v:1})),
+  ...scoutG.map(u=>({u,kind:"sc",sh:guardShield(u,d),gr:unitGrade(u)||0,v:1.5})),
+  ...hand.filter(u=>!cd(u).sentinel).map(u=>{const c=cd(u);return{u,kind:"h",sh:guardShield(u,d),gr:unitGrade(u)||0,v:(c.persona&&c.name===vgNm)?9:c.trig==="Heal"?6:c.trig?3:4}})
+ ].filter(p=>p.sh>0).sort((x,y)=>(x.v-y.v)||(y.sh-x.sh));
+ const applyAuto=(m,mode)=>{
+  m.querySelectorAll("[data-m=tg].on").forEach(x=>x.classList.remove("on"));
+  const mark=(id,kind)=>{const el=m.querySelector(`[data-m="tg"][data-kind="${kind}"][data-id="${id}"]`);if(el)el.classList.add("on")};
+  if(mode==="clr"){sum(m);return}
+  const pgBlitz=blitz.find(u=>blitzShieldEst(u,d).pg);
+  const pgHand=hand.find(u=>cd(u).sentinel);
+  const gMin=B.guardMin||0;
+  const pickPG=()=>{
+   if(pgBlitz){mark(pgBlitz.id,"b");return true}
+   if(pgHand&&(!gMin||hand.length>=gMin)){
+    mark(pgHand.id,"h");
+    if(gMin>1){
+     const extras=hand.filter(u=>u!==pgHand&&!cd(u).sentinel).sort((a,b)=>guardShield(a,d)-guardShield(b,d));
+     for(let j=0;j<gMin-1&&extras[j];j++)mark(extras[j].id,"h");
+    }
+    return true;
+   }
+   return false;
+  };
+  const target=mode==="1"?Math.max(1,atk-def+1-extra):mode==="2"?Math.max(1,atk-def+10001-extra):Math.max(1,atk-def+drive*10000+1-extra);
+  if(mode==="no"&&drive>0&&(target>=25000||acrit>=2)&&pickPG()){sum(m);return}
+  const solved=solveGuardCombo(autoPool(),target,gMin,{minShield:B.autoHitShieldLT||0,minGrade:B.autoHitGradeLT||0});
+  if(solved.ok){solved.sel.forEach(p=>mark(p.u.id,p.kind))}
+  else if(mode==="no"){pickPG()}
+  else if(blitz.length){
+   const b0=blitz.slice().sort((x,y)=>blitzBonus(y)-blitzBonus(x))[0];
+   if(b0&&blitzBonus(b0)>0){
+    mark(b0.id,"b");
+    const rem=Math.max(0,target-blitzBonus(b0));
+    if(rem>0){const s2=solveGuardCombo(autoPool(),rem,gMin,{minShield:Math.max(0,(B.autoHitShieldLT||0)-blitzBonus(b0)),minGrade:B.autoHitGradeLT||0});if(s2.ok)s2.sel.forEach(p=>mark(p.u.id,p.kind))}
+   }
+  }
+  sum(m);
+ };
  const sum=m=>{
   let t=extra,pg=false,cnt=0;
-  m.querySelectorAll("[data-m=tg].on").forEach(b=>{cnt++;const u=all.find(x=>x.id===+b.dataset.id);if(u){if(b.dataset.kind==="b"){t+=blitzBonus(u);if(cd(u).name==="Elementaria Sanctitude")pg=true}else{t+=guardShield(u,d);if(cd(u).sentinel)pg=true}}});
-  const totDef=def+t,lack=Math.max(0,atk-totDef+5000-(atk-totDef)%5000);
+  m.querySelectorAll("[data-m=tg].on").forEach(b=>{cnt++;const u=all.find(x=>x.id===+b.dataset.id);if(u){if(b.dataset.kind==="b"){const bi=blitzShieldEst(u,d);t+=bi.sh;if(bi.pg)pg=true}else{t+=guardShield(u,d);if(cd(u).sentinel)pg=true}}});
+  const totDef=def+t;
   const elDef=m.querySelector("#gdef");if(elDef)elDef.textContent=pg?"PG!":totDef.toLocaleString();
   const elSum=m.querySelector("#gsum");
   if(elSum)elSum.innerHTML=pg?'<span style="color:#58d68d">✓ Perfect Guard (กันได้แน่นอน)</span>':totDef>atk?`<span style="color:#58d68d">✓ กันได้ (พลังรวม ${totDef.toLocaleString()} · เกิน ${(totDef-atk).toLocaleString()})</span>`:`<span style="color:#fca5a5">ยังขาด Shield ${(Math.ceil((atk-totDef+1)/5000)*5000).toLocaleString()}</span>`;
@@ -9532,115 +9784,223 @@ function humanGuard(d,a,tk){
  const p=ask0(html,(b,m)=>{
   const k=b.dataset.m;
   if(k==="peekboard"){m.hidden=true;const rb=$("#gdResume");if(rb){rb.hidden=false;rb.onclick=()=>{rb.hidden=true;m.hidden=false}}return}
+  if(k==="auto1"){applyAuto(m,"1");return}
+  if(k==="auto2"){applyAuto(m,"2");return}
+  if(k==="autono"){applyAuto(m,"no");return}
+  if(k==="autoclr"){applyAuto(m,"clr");return}
   if(k==="tg"){if(b.dataset.kind==="b"&&!b.classList.contains("on"))m.querySelectorAll('[data-m="tg"][data-kind="b"].on').forEach(x=>x.classList.remove("on"));b.classList.toggle("on");sum(m);return}
-  if(k==="x+"){extra+=5000;sum(m);return}if(k==="x-"){extra=Math.max(0,extra-5000);sum(m);return}
+  if(k==="x+"&&!online){extra+=5000;sum(m);return}if(k==="x-"&&!online){extra=Math.max(0,extra-5000);sum(m);return}
   if(k==="pass"){const rb=$("#gdResume");if(rb)rb.hidden=true;return{hand:[],inter:[],extra:0,blitz:null}}
   if(k==="ok"){const on=[...m.querySelectorAll("[data-m=tg].on")];
    const ids=kind=>on.filter(x=>x.dataset.kind===kind).map(x=>+x.dataset.id);
    const hsel=PD.hand.filter(u=>ids("h").includes(u.id));
    if(B.guardMin&&hsel.length>0&&hsel.length<B.guardMin){m.querySelector("#gsum").textContent=`ต้องคอลจากมืออย่างน้อย ${B.guardMin} ใบพร้อมกัน!`;return}
    const rb=$("#gdResume");if(rb)rb.hidden=true;
-   return{hand:hsel,inter:inter.filter(u=>ids("i").includes(u.id)),scout:scoutG.filter(u=>ids("sc").includes(u.id)),extra,blitz:PD.hand.find(u=>ids("b").includes(u.id))||null}}
+   return{hand:hsel,inter:inter.filter(u=>ids("i").includes(u.id)),scout:scoutG.filter(u=>ids("sc").includes(u.id)),extra:online?0:extra,blitz:PD.hand.find(u=>ids("b").includes(u.id))||null}}
  }).then(r=>{const rb=$("#gdResume");if(rb)rb.hidden=true;return r||{hand:[],inter:[],extra:0,blitz:null}});
  if(NET.shadow){sum(NET.shadow);netSetModal(true,NET.shadow.innerHTML)}else sum($("#pmodal"));
  return p;
 }
 
-/* ----- bot (core rules + abilities the parser fully understands) ----- */
+/* ----- Smart Bot AI 2.0 (v103: curve mulligan, discard synergy, Dragontree/Order/Drop ACTs, archetype battle order, exact optimal guard) ----- */
 function botMulligan(s){
- const h=G.p[s].hand,keep={},ids=[];
+ const P=G.p[s],h=P.hand,keep={},ids=[];
+ const rideG3=P.ride.find(x=>(cd(x).grade||0)>=3);
+ const rideG3Nm=rideG3?cd(rideG3).name:"";
+ let keptSent=false,keptPersona=false,keptOrder=false;
  [...h].sort((a,b)=>(cd(a).grade??9)-(cd(b).grade??9)).forEach(u=>{
-  const c=cd(u),g=c.grade==null?9:c.grade;keep[g]=(keep[g]||0)+1;
-  if(!isUnit(u)||(g===3&&keep[g]>1)||(g<=2&&g>=1&&keep[g]>2))ids.push(u.id);
+  const c=cd(u),g=c.grade==null?9:c.grade;
+  if(c.sentinel&&!keptSent){keptSent=true;return}
+  if(c.type==="Set Order"&&!keptOrder){keptOrder=true;return}
+  if(rideG3Nm&&c.name===rideG3Nm&&c.persona&&!keptPersona){keptPersona=true;return}
+  if(c.trig){ids.push(u.id);return}
+  keep[g]=(keep[g]||0)+1;
+  if(!isUnit(u)||(g>=3&&keep[g]>1)||(g<=2&&g>=1&&keep[g]>2))ids.push(u.id);
  });
  return ids;
 }
 function botDiscard(s,list){
- const h=list||G.p[s].hand;
- return[...h].sort((a,b)=>{const v=u=>{const c=cd(u);return(!isUnit(u)?-5:0)+(c.sentinel?8:0)+(c.trig?2:0)+(c.shield||0)/5000};return v(a)-v(b)})[0];
+ const P=G.p[s],h=list||P.hand;
+ const vg=P.c.VC,vc=vg?cd(vg):null,g=vc?(vc.grade||0):0;
+ const rideG3=P.ride.find(x=>(cd(x).grade||0)>=3);
+ const personaNm=(g>=3&&vc&&vc.persona)?vc.name:(rideG3?cd(rideG3).name:"");
+ return[...h].sort((a,b)=>{
+  const val=u=>{
+   const c=cd(u),txt=(c.body||[]).join(" ");
+   // Prefer discarding ride-deck discard-fodder cards first!
+   if(/when this card is discarded from hand during your ride phase/i.test(txt))return -20;
+   let sc=0;
+   if(c.sentinel)sc+=18;
+   if(personaNm&&c.name===personaNm)sc+=15;
+   if(c.type==="Set Order")sc+=7;
+   if(c.type==="Blitz Order")sc+=6;
+   if(c.trig==="Heal")sc+=8;
+   else if(c.trig==="Over")sc+=16;
+   else if(c.trig)sc+=4;
+   if(isUnit(u)&&(c.grade||0)>g+1)sc-=4;
+   sc+=(c.shield||0)/4000;
+   return sc;
+  };
+  return val(a)-val(b);
+ })[0];
 }
 async function botRide(s){
  const P=G.p[s],vg=P.c.VC,vc=cd(vg),g=vc.grade||0;
- await pause(.9);
- let u=P.hand.find(x=>vc.persona&&cd(x).persona&&cd(x).name===vc.name&&cd(x).grade===g&&canRide(s,x));
- if(u){await doRide(s,u,"hand");await pause(.6);return}
- const h=P.hand.filter(x=>isUnit(x)&&cd(x).grade===g+1&&canRide(s,x)).sort((a,b)=>(cd(a).trig?1:0)-(cd(b).trig?1:0));
+ await pause(.75);
+ // 1. Persona Ride / Cross-Persona Ride from hand!
+ let u=P.hand.find(x=>crossPersona(vc,cd(x))&&canRide(s,x));
+ if(u){await doRide(s,u,"hand");await pause(.55);return}
+ // 2. Masques upgrade from hand if VG is non-Masques G3
+ if(g===3&&!vc.name.includes("Masques")){
+  const mq=P.hand.find(x=>isUnit(x)&&cd(x).name.includes("Masques")&&canRide(s,x));
+  if(mq){await doRide(s,mq,"hand");await pause(.55);return}
+ }
+ // 3. Ride Deck progression (prefer ride deck over hand to preserve hand advantage)
  u=P.ride.find(x=>cd(x).grade===g+1&&canRide(s,x));
- if(u&&P.hand.length>=1){await doRide(s,u,"ride",botDiscard(s));await pause(.6);return}
- if(h.length){await doRide(s,h[0],"hand");await pause(.6)}
+ if(u&&P.hand.length>=1){await doRide(s,u,"ride",botDiscard(s));await pause(.55);return}
+ const h=P.hand.filter(x=>isUnit(x)&&cd(x).grade===g+1&&canRide(s,x)).sort((a,b)=>(cd(a).trig?1:0)-(cd(b).trig?1:0));
+ if(h.length){await doRide(s,h[0],"hand");await pause(.55)}
 }
 async function botMain(s){
- const P=G.p[s];await pause(1.3);
+ const P=G.p[s];await pause(1.0);
  const g=vgGrade(s);
  const vgName=P.c.VC?cd(P.c.VC).name:"";
+ const keepMinHand=P.damage.length>=4?3:2;
+
+ // Helper: run playable orders (supports maxOrders > 1!)
+ const playOrders=async()=>{
+  let guardLoop=0;
+  while(guardLoop++<3&&!G.over){
+   let played=false;
+   for(const u of P.hand.slice()){
+    if(G.over)return;
+    const c=cd(u);if(isUnit(u)||c.type==="Blitz Order"||!canPlayOrder(s,u))continue;
+    const oa=orderAbility(c);
+    if(c.type==="Set Order"||(oa&&oa.auto&&!oa.steps.some(x=>x.assist))){
+     let B=null;
+     if(c.type==="Normal Order"){
+      const opts=alchOptions(s,u);
+      B=opts.find(o=>{const ob=orderAbility(cd(o));if(!ob||!ob.auto||ob.steps.some(x=>x.assist))return false;const m=mergeOrders(oa,ob);const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u,where:"Order"})})||null;
+     }
+     await playOrder(s,u,B);await pause(.45);played=true;break;
+    }
+   }
+   if(!played)break;
+  }
+ };
+
+ // 1. Play Set / Normal Orders early (builds World / Prison / Research / Markers / Products before calling!)
+ await playOrders();
+ if(G.over)return;
+
+ // 2. Release Prison units if jailed
+ if(P.jail.some(isUnit)&&hasPrison(1-s)){
+  if(P.damage.some(x=>!x.down)&&P.jail.filter(isUnit).length>=2)await releasePrisoners(s,"cb");
+  else if(P.soul.length)await releasePrisoners(s,"sb");
+ }
+ // 3. Masque of Hydragrum from Drop if holding matching G3 Masques
+ {const hydra=P.drop.find(x=>cd(x).name==="Masque of Hydragrum");
+  const vg=P.c.VC;
+  if(hydra&&vg&&(cd(vg).grade||0)===3&&!cd(vg).name.includes("Masques")&&P.hand.some(x=>(cd(x).grade||0)===3&&cd(x).name.includes("Masques"))){
+   const ab=abilitiesOf(hydra).find(x=>x.a.kind==="ACT");if(ab){await runAbility(ab.a,ab.i,{s,u:hydra,where:"Drop",k:null,ev:"act"});await pause(.45)}
+  }}
+ // 4. Crest ACT (e.g. Chronojet / Messiah) & Soul/Drop special Orders
+ if(P.crest&&CRESTS[P.crest]&&CRESTS[P.crest].canAct(s)){await CRESTS[P.crest].runAct(s);await pause(.4)}
+ for(const[fz,nm]of[["soul","Hurry and Join, Loyal Servants"],["drop","Eternal Thunderbolt"]]){
+  const ord=P[fz].find(x=>cd(x).name===nm&&canPlayOrder(s,x));
+  if(ord){await playOrder(s,ord,null,fz);await pause(.45)}
+ }
+
+ // 5. Call attackers & boosters smartly (Dragontree marker priority + preserve Persona Ride & PG!)
  let keepPersona=g>=3&&P.c.VC&&cd(P.c.VC).persona;
  for(let n=0;n<6&&!G.over;n++){
-  if(P.hand.length<=3)break;
+  if(P.hand.length<=keepMinHand)break;
   let personaSkipped=false;
   const cs=P.hand.filter(u=>{
    const c=cd(u);
    if(!isUnit(u)||c.trig||c.sentinel||c.grade==null||c.grade<1||c.grade>g)return false;
    if(needsMarkerCall(u)&&!["FL","FR","BL","BR","BC"].some(k=>!P.c[k]&&mkCount(P,k)>0))return false;
-   if(keepPersona&&!personaSkipped&&c.name===vgName&&P.hand.filter(x=>cd(x).name===vgName).length===1){personaSkipped=true;return false}
+   if(keepPersona&&!personaSkipped&&crossPersona(cd(P.c.VC),c)&&P.hand.filter(x=>crossPersona(cd(P.c.VC),cd(x))).length===1){personaSkipped=true;return false}
    return true;
-  }).sort((a,b)=>(cd(b).grade-cd(a).grade)||((cd(b).power||0)-(cd(a).power||0)));
+  }).sort((a,b)=>(needsMarkerCall(b)?1:0)-(needsMarkerCall(a)?1:0)||(cd(b).grade-cd(a).grade)||((cd(b).power||0)-(cd(a).power||0)));
   if(!cs.length)break;
   const u=cs[0],c=cd(u);
-  // Prefer placing boosters behind occupied front-row circles first
-  const boostOrder=["BC",...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BL","BR","FL","FR"];
-  const atkOrder=["FL","FR","BL","BR","BC"];
+  const byMk=arr=>[...arr].sort((a,b)=>mkCount(P,b)-mkCount(P,a));
+  const boostOrder=byMk(["BC",...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BL","BR","FL","FR"]);
+  const atkOrder=byMk(["FL","FR","BL","BR","BC"]);
   const slot=(c.boost?boostOrder:atkOrder).find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
   if(!slot)break;
-  await doCall(s,u,slot,"hand");await pause(.55);
+  await doCall(s,u,slot,"hand");await pause(.48);
  }
- if(P.jail.some(isUnit)&&hasPrison(1-s)){if(P.damage.some(x=>!x.down)&&P.jail.filter(isUnit).length>=2)await releasePrisoners(s,"cb");else if(P.soul.length)await releasePrisoners(s,"sb")}
- for(const u of P.hand.slice()){if(G.over)return;const dt=dressTargets(s,u);if(dt.length){const t=dt[0].targets;await doOverDress(s,u,t,whereIs(t[0]).k);await pause(.6)}}
- // 1. Play Normal / Set Orders that parser fully understands
- for(const u of P.hand.slice()){
-  if(G.over)return;
-  const c=cd(u);if(isUnit(u)||c.type==="Blitz Order"||!canPlayOrder(s,u))continue;
-  const oa=orderAbility(c);
-  if(c.type==="Set Order"||(oa&&oa.auto&&!oa.steps.some(x=>x.assist))){
-   let B=null;
-   if(c.type==="Normal Order"){
-    const opts=alchOptions(s,u);
-    B=opts.find(o=>{const ob=orderAbility(cd(o));if(!ob||!ob.auto||ob.steps.some(x=>x.assist))return false;const m=mergeOrders(oa,ob);const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u,where:"Order"})})||null;
-   }
-   await playOrder(s,u,B);await pause(.5);break
+
+ // 6. Auto-pair columns: swap Front/Back if a Booster is in Front Row and a non-booster Attacker is behind it!
+ for(const col of ["L","R"]){
+  const fk="F"+col,bk="B"+col,fu=P.c[fk],bu=P.c[bk];
+  if(fu&&bu&&!fu.locked&&!bu.locked&&cd(fu).boost&&!cd(bu).boost&&(unitPower(bu)>unitPower(fu))){
+   [P.c[fk],P.c[bk]]=[bu,fu];log(`${SIDE[s]}สลับแถวหน้า-หลัง ${fk} ↔ ${bk}`);render();await pause(.25);
   }
  }
- // 2. Use Masque of Hydragrum from Drop if holding matching G3 Masques
- {const hydra=P.drop.find(x=>cd(x).name==="Masque of Hydragrum");
-  const vg=P.c.VC;
-  if(hydra&&vg&&(cd(vg).grade||0)===3&&!cd(vg).name.includes("Masques")&&P.hand.some(x=>(cd(x).grade||0)===3&&cd(x).name.includes("Masques"))){
-   const ab=abilitiesOf(hydra).find(x=>x.a.kind==="ACT");if(ab){await runAbility(ab.a,ab.i,{s,u:hydra,where:"Drop",k:null,ev:"act"});await pause(.5)}
-  }}
- // 3. Activated abilities on Field, Order Zone, and Bind Zone
- for(const[k,u]of units(s)){if(G.over)return;for(const{a,i}of abilitiesOf(u)){if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;if(a.zones&&!a.zones.includes(k==="VC"?"VC":"RC"))continue;if(u.used[i]===G.n)continue;if(!whereIs(u))break;await runAbility(a,i,{s,u,where:k==="VC"?"VC":"RC",k,ev:"act"});await pause(.4)}}
- for(const[arr,wh]of[[P.order,"Order"],[P.removed,"Bind"]]){
-  for(const u of arr.slice()){if(G.over)return;for(const{a,i}of abilitiesOf(u)){if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;if(!a.zones||!a.zones.includes(wh))continue;if(u.used[i]===G.n)continue;if(!arr.includes(u))break;await runAbility(a,i,{s,u,where:wh,k:null,ev:"act"});await pause(.4)}}
+
+ // 7. overDress / XoverDress from Hand
+ for(const u of P.hand.slice()){if(G.over)return;const dt=dressTargets(s,u);if(dt.length){const t=dt[0].targets;await doOverDress(s,u,t,whereIs(t[0]).k);await pause(.5)}}
+
+ // 8. Activated [ACT] abilities: Field (VC first, then RCs), Order, Bind, Drop, Soul, Hand!
+ const fieldSorted=units(s).sort((a,b)=>(a[0]==="VC"?-1:b[0]==="VC"?1:0));
+ for(const[k,u]of fieldSorted){
+  if(G.over)return;
+  for(const{a,i}of abilitiesOf(u)){
+   if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;
+   if(a.zones&&!a.zones.includes(k==="VC"?"VC":"RC"))continue;
+   if(u.used[i]===G.n)continue;
+   if(!whereIs(u))break;
+   await runAbility(a,i,{s,u,where:k==="VC"?"VC":"RC",k,ev:"act"});await pause(.35);
+  }
  }
+ for(const[arr,wh]of[[P.order,"Order"],[P.removed,"Bind"],[P.drop,"Drop"],[P.soul,"Soul"],[P.hand,"Hand"]]){
+  for(const u of arr.slice()){
+   if(G.over)return;
+   if(cd(u).name==="Masque of Hydragrum")continue;
+   for(const{a,i}of abilitiesOf(u)){
+    if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;
+    if(!a.zones||!a.zones.includes(wh))continue;
+    if(u.used[i]===G.n)continue;
+    if(cd(u).name==="Forge"&&P.forgeActTurn)continue;
+    if(!arr.includes(u))break;
+    await runAbility(a,i,{s,u,where:wh,k:null,ev:"act"});await pause(.35);
+   }
+  }
+ }
+ // Play any newly drawn/searched Order if still allowed
+ await playOrders();
 }
 async function botBattle(s){
- const d=1-s,PD=G.p[d];await pause(1.25);
- for(let step=0;step<14&&!G.over;step++){
+ const P=G.p[s],d=1-s,PD=G.p[d];await pause(1.05);
+ for(let step=0;step<16&&!G.over;step++){
   const ready=CIRC.filter(k=>{
-   const u=G.p[s].c[k];
+   const u=P.c[k];
    return u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(u));
   });
   if(!ready.length)break;
   const vgPow=PD.c.VC?unitPower(PD.c.VC):0;
-  const powOf=k=>{const u=G.p[s].c[k],b=boosterOf(s,k);return unitPower(u)+(b?unitPower(b):0)};
+  const powOf=k=>{const u=P.c[k],b=boosterOf(s,k);return unitPower(u)+(b?unitPower(b):0)};
   const rgs=ready.filter(k=>k!=="VC").sort((p,q)=>powOf(p)-powOf(q));
   const hasVC=ready.includes("VC");
+  const vc=P.c.VC?cd(P.c.VC):null;
+  const vcNm=vc?vc.name:"";
+  // Detect archetypes where attacking with RGs BEFORE VG maximizes re-stand value (Griphogila OT, Bruce Final Rush, Bastion, etc.)
+  const vgStandsRGs=(/Griphogila/i.test(vcNm)&&P.ride.some(x=>cd(x).trig==="Over")&&!P.ride.some(x=>raceHas(x,"Calamity")&&x.faceUp))
+   ||(/Bruce/i.test(vcNm)&&(P.states["Final Rush"]||P.states["Final Burst"]))
+   ||(/Bastion/i.test(vcNm)&&rgs.some(k=>unitGrade(P.c[k])===3));
   let k=null;
-  // Smart Vanguard attack order:
-  // - If 2+ RGs & VG ready: poke with weaker RG first, then VG (so triggers pump the strongest standing RG!), then strongest RG last
-  // - If 1 RG & VG ready: swing VG first so triggers pump the standing RG!
-  // - Exception: if opponent is at lethal range and VG has 2+ crit, swing VG first
   if(hasVC){
-   const vcCrit=unitCrit(G.p[s].c.VC);
-   if(rgs.length>=2&&!(PD.damage.length+vcCrit>=maxDmg(d)&&vcCrit>=2)){
+   const vcCrit=unitCrit(P.c.VC);
+   const lethalVG=PD.damage.length+vcCrit>=maxDmg(d)&&vcCrit>=2;
+   if(vgStandsRGs&&rgs.length&&!lethalVG){
+    // Swing restandable RGs first before VG stands them back up!
+    const cand=rgs.find(x=>powOf(x)>=vgPow)||rgs[0];
+    k=powOf(cand)>=vgPow||["FL","FR"].some(x=>PD.c[x]&&!PD.c[x].locked&&powOf(cand)>=unitPower(PD.c[x]))?cand:"VC";
+   }else if(rgs.length>=2&&!lethalVG){
+    // Poke with weaker RG first, then VG (so triggers pump the strongest standing RG!), then strongest RG last
     const weak=rgs[0],wp=powOf(weak);
     const canHitAny=wp>=vgPow||["FL","FR"].some(x=>PD.c[x]&&!PD.c[x].locked&&wp>=unitPower(PD.c[x]));
     k=canHitAny?weak:"VC";
@@ -9649,98 +10009,115 @@ async function botBattle(s){
    k=rgs.find(x=>{const p=powOf(x);return p>=vgPow||["FL","FR"].some(y=>PD.c[y]&&!PD.c[y].locked&&p>=unitPower(PD.c[y]))})||null;
   }
   if(!k)break;
-  const u=G.p[s].c[k],b=boosterOf(s,k),rawP=unitPower(u),ap=rawP+(b?unitPower(b):0);
+  const u=P.c[k],b=boosterOf(s,k),rawP=unitPower(u),ap=rawP+(b?unitPower(b):0);
   let tk="VC",useB=!!b;
+  const keyOppRG=x=>{const nm=cd(PD.c[x]).name;return(PD.c[x].od&&PD.c[x].od.length?3:0)+(/Trickstar|Maple/i.test(nm)?2:0)+(unitPower(PD.c[x])/10000)};
   if(ap<vgPow){
-   const oppRgs=["FL","FR"].filter(x=>PD.c[x]&&!PD.c[x].locked&&unitPower(PD.c[x])<=ap).sort((x,y)=>unitPower(PD.c[y])-unitPower(PD.c[x]));
+   const oppRgs=["FL","FR"].filter(x=>PD.c[x]&&!PD.c[x].locked&&unitPower(PD.c[x])<=ap).sort((x,y)=>keyOppRG(y)-keyOppRG(x));
    if(oppRgs.length){
     tk=oppRgs[0];
     if(b&&rawP>=unitPower(PD.c[tk])+5000)useB=false;
    }else if(k!=="VC"){
-    // Skip useless RG swing that cannot hit anything
     break;
    }
+  }else if(tk==="VC"&&b&&k!=="VC"){
+   // Conserve boost if raw power is in the exact same 5k shield tier as boosted power? No — only skip boost if boosting doesn't add any extra shield stage against non-VG
+   const rawStage=Math.ceil((rawP-vgPow+1)/5000),bStage=Math.ceil((ap-vgPow+1)/5000);
+   if(rawP>=vgPow&&bStage<=rawStage)useB=false;
   }
-  await doAttack(s,k,tk,useB);await pause(.45);
+  await doAttack(s,k,tk,useB);await pause(.42);
  }
 }
 function botGuard(d,a,tk,need){
- const PD=G.p[d],res={hand:[],inter:[],extra:0,blitz:null};
+ const PD=G.p[d],B=G.battle,res={hand:[],inter:[],scout:[],extra:0,blitz:null};
  if(G.cfg.dummy&&d===1)return res;
- if(tk!=="VC"||need<0)return res;
- const noHG=!!(G.battle&&G.battle.noHandGuard);
- const gMin=(G.battle&&G.battle.guardMin)||0;
- const dmg=PD.damage.length,md=maxDmg(d),crit=unitCrit(G.battle.att);
- const isVG=G.battle.ak==="VC",drive=isVG?unitDrive(G.battle.att):0;
- const lethal=dmg+crit>=md;
- const danger=lethal||(dmg+crit>=md-1&&isVG)||(crit>=2&&dmg>=md-2);
+ if(need<0)return res;
+ const noHG=!!(B&&B.noHandGuard);
+ const gMin=(B&&B.guardMin)||0;
+ const minGr=(B&&B.autoHitGradeLT)||0;
+ const minSh=(B&&B.autoHitShieldLT)||0;
+ const dmg=PD.damage.length,md=maxDmg(d),crit=unitCrit(B.att);
+ const isVG=B.ak==="VC",drive=isVG?unitDrive(B.att):0;
  const inter=interceptors(d,tk);
- const cards=noHG?[]:PD.hand.filter(u=>isUnit(u)&&(!(G.battle&&G.battle.noG1Guard)||unitGrade(u)<1));
- const sent=(!noHG&&PD.hand.length>=Math.max(2,gMin)&&cards.length>=Math.max(1,gMin))?cards.find(u=>cd(u).sentinel):null;
+ const baseCanGuard=PD.order.some(x=>raceHas(x,"Base")&&!x.rest)&&PD.soul.length>=1&&PD.scouted.length>0;
+ const scoutG=baseCanGuard?PD.scouted:[];
+ const cards=noHG?[]:PD.hand.filter(u=>isUnit(u)&&(!(B&&B.noG1Guard)||unitGrade(u)<1));
  const vgName=PD.c.VC?cd(PD.c.VC).name:"";
- const cardVal=(u,isInter)=>{
-  if(isInter)return 1; // prefer intercepting before burning hand
+ const cardVal=(u,kind)=>{
+  if(kind==="i")return 1;
+  if(kind==="sc")return 1.4;
   const c=cd(u);
-  if(c.persona&&c.name===vgName)return 9; // protect Persona Ride copy
+  if(c.persona&&c.name===vgName)return 10;
+  if(c.trig==="Over")return 11;
   if(c.trig==="Heal")return 6;
   if(c.trig)return 3;
-  return 4;
- };
- const enforceMinHand=sel=>{
-  const h=sel.filter(p=>!p.i);
-  if(!gMin||h.length===0||h.length>=gMin)return sel;
-  const used=new Set(h.map(p=>p.u));
-  const extraCards=cards.filter(u=>!used.has(u)&&!cd(u).sentinel).sort((x,y)=>cardVal(x,false)-cardVal(y,false));
-  if(h.length+extraCards.length<gMin)return null;
-  const out=[...sel];
-  for(let j=0;j<gMin-h.length;j++)out.push({u:extraCards[j],i:false,sh:guardShield(extraCards[j],d),v:cardVal(extraCards[j],false)});
-  return out;
- };
- const sentPack=()=>{
-  if(!sent)return null;
-  if(!gMin||gMin<=1)return [sent];
-  const extras=cards.filter(u=>u!==sent&&!cd(u).sentinel).sort((x,y)=>cardVal(x,false)-cardVal(y,false));
-  if(1+extras.length<gMin)return null;
-  return [sent,...extras.slice(0,gMin-1)];
+  return 4.5;
  };
  const pool=[
-  ...inter.map(u=>({u,i:true,sh:guardShield(u,d),v:cardVal(u,true)})),
-  ...cards.filter(u=>!cd(u).sentinel).map(u=>({u,i:false,sh:guardShield(u,d),v:cardVal(u,false)}))
+  ...inter.map(u=>({u,kind:"i",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"i")})),
+  ...scoutG.map(u=>({u,kind:"sc",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"sc")})),
+  ...cards.filter(u=>!cd(u).sentinel).map(u=>({u,kind:"h",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"h")}))
  ].filter(p=>p.sh>0).sort((x,y)=>(x.v-y.v)||(y.sh-x.sh));
- const pickFor=target=>{
-  let tot=0,sel=[];
-  for(const p of pool){if(tot>=target)break;sel.push(p);tot+=p.sh}
-  sel.sort((x,y)=>x.sh-y.sh);
-  for(let i=0;i<sel.length;){if(tot-sel[i].sh>=target){tot-=sel[i].sh;sel.splice(i,1)}else i++}
-  if(tot<target)return{ok:false,sel:[],tot:0};
-  const fixed=enforceMinHand(sel);
-  return fixed?{ok:true,sel:fixed,tot:fixed.reduce((s0,p)=>s0+p.sh,0)}:{ok:false,sel:[],tot:0};
+ const pickFor=target=>solveGuardCombo(pool,target,gMin,{minShield:minSh,minGrade:minGr});
+
+ // Smart RG Protection: save high-value RG (Trickstar / overDress stack / Maple) if 1 cheap card saves it & safe on dmg
+ if(tk!=="VC"){
+  const tg=PD.c[tk],tgn=tg?cd(tg).name:"";
+  const valRG=tg&&((tg.od&&tg.od.length)||/Trickstar|Maple/i.test(tgn));
+  if(valRG&&dmg<=3&&PD.hand.length>=4){
+   const pRG=pickFor(need+1);
+   if(pRG.ok&&pRG.sel.length===1&&pRG.sel[0].v<=4.5){
+    for(const p of pRG.sel){if(p.kind==="i")res.inter.push(p.u);else if(p.kind==="sc")res.scout.push(p.u);else res.hand.push(p.u)}
+   }
+  }
+  return res;
+ }
+
+ const lethal=dmg+crit>=md;
+ const danger=lethal||(dmg+crit>=md-1&&isVG)||(crit>=2&&dmg>=md-2);
+ const sent=(!noHG&&PD.hand.length>=Math.max(2,gMin)&&cards.length>=Math.max(1,gMin))?cards.find(u=>cd(u).sentinel):null;
+ const sentPack=()=>{
+  if(!sent)return null;
+  if(!gMin||gMin<=1)return[sent];
+  const extras=cards.filter(u=>u!==sent&&!cd(u).sentinel).sort((x,y)=>cardVal(x,"h")-cardVal(y,"h"));
+  if(1+extras.length<gMin)return null;
+  return[sent,...extras.slice(0,gMin-1)];
  };
- // Smart Guard & CB awareness: take early safe damage for CB, save Sentinel for lethal/Crit 2+/huge power
  const openCB=PD.damage.filter(x=>!x.down).length;
  const needCB=openCB===0&&dmg<=2&&!lethal&&crit<=1;
- const blitzCands=PD.noBlitzTurn?[]:PD.hand.filter(u=>(u.no==="D-BT11/056"||u.no==="D-BT13/048")&&canPlayOrder(d,u));
- const blitzCard=blitzCands[0]||null;
- const blitzVal=blitzCard?(blitzCard.no==="D-BT11/056"?(PD.c.VC&&cd(PD.c.VC).name.includes("Griphogila")?20000:10000):(G.p[1-d].rodeByEffTurn?30000:15000)):0;
+ // Evaluate ALL legal Blitz Orders (including Elementaria Sanctitude PG!)
+ const blitzList=(PD.noBlitzTurn?[]:PD.hand.filter(u=>cd(u).type==="Blitz Order"&&canPlayOrder(d,u)))
+  .map(u=>({u,...blitzShieldEst(u,d)}))
+  .filter(x=>x.pg||x.sh>0)
+  .sort((a,b)=>(b.pg?1:0)-(a.pg?1:0)||(b.sh-a.sh));
+ const pgBlitz=blitzList.find(x=>x.pg)||null;
+ const shBlitz=blitzList.find(x=>!x.pg&&x.sh>0)||null;
+
+ const pNo=isVG&&drive>=1?pickFor(need+drive*10000+1):{ok:false,sel:[]};
  const p2=isVG&&drive>=2?pickFor(need+10001):{ok:false,sel:[]};
  const p1=pickFor(need+1);
  let chosen=null;
  const sp=sentPack();
- if(blitzCard&&blitzVal>0&&(!needCB||lethal||danger)){
-  const rem2=need+10001-blitzVal,rem1=need+1-blitzVal;
-  if(isVG&&drive>=2&&rem2<=0){res.blitz=blitzCard;return res}
-  if(rem1<=0){res.blitz=blitzCard;return res}
+
+ // 1. Use PG Blitz Order (Elementaria Sanctitude) on lethal / high-pressure VG swings!
+ if(pgBlitz&&(lethal||(danger&&(need>=20000||crit>=2)))){res.blitz=pgBlitz.u;return res}
+ // 2. Use Shield Blitz Order efficiently (alone or paired with 1 card)
+ if(shBlitz&&(!needCB||lethal||danger)){
+  const rem2=need+10001-shBlitz.sh,rem1=need+1-shBlitz.sh;
+  if(isVG&&drive>=2&&rem2<=0){res.blitz=shBlitz.u;return res}
+  if(rem1<=0){res.blitz=shBlitz.u;return res}
   if(lethal||danger){
    const bp2=isVG&&drive>=2?pickFor(rem2):{ok:false,sel:[]};
    const bp1=pickFor(rem1);
-   if(bp2.ok&&bp2.sel.length<=1){res.blitz=blitzCard;chosen=bp2.sel}
-   else if(bp1.ok&&bp1.sel.length<=1){res.blitz=blitzCard;chosen=bp1.sel}
+   if(bp2.ok&&bp2.sel.length<=1){res.blitz=shBlitz.u;chosen=bp2.sel}
+   else if(bp1.ok&&bp1.sel.length<=1){res.blitz=shBlitz.u;chosen=bp1.sel}
   }
  }
  if(!chosen){
   if(lethal){
    if(sp&&(need>=20000||crit>=2||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=sp;return res}
-   if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
+   if(pNo.ok&&pNo.sel.length<=Math.max(2,gMin))chosen=pNo.sel;
+   else if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
    else if(p1.ok)chosen=p1.sel;
    else if(sp){res.hand=sp;return res}
   }else if(danger){
@@ -9748,15 +10125,14 @@ function botGuard(d,a,tk,need){
    if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
    else if(p1.ok&&p1.sel.length<=Math.max(2,gMin))chosen=p1.sel;
   }else if(needCB){
-   // Intentionally take 1 early damage to unlock Counter-Blast (unless free intercept at 2 dmg)
-   if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i)chosen=p1.sel;
+   if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].kind==="i")chosen=p1.sel;
   }else if(dmg>=3&&p1.ok&&p1.sel.length<=Math.max(1,gMin)&&PD.hand.length>=3){
    chosen=p1.sel;
-  }else if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].i){
-   chosen=p1.sel; // free intercept block
+  }else if(dmg>=2&&p1.ok&&p1.sel.length===1&&(p1.sel[0].kind==="i"||p1.sel[0].kind==="sc")){
+   chosen=p1.sel;
   }
  }
- if(chosen)for(const p of chosen){if(p.i)res.inter.push(p.u);else res.hand.push(p.u)}
+ if(chosen)for(const p of chosen){if(p.kind==="i")res.inter.push(p.u);else if(p.kind==="sc")res.scout.push(p.u);else res.hand.push(p.u)}
  return res;
 }
 
@@ -14952,7 +15328,8 @@ function buildSetup(initMode){
    <label>ชื่อผู้เล่นของคุณ<input id="netName" value="${esc(lsGet("vg.nick","Fighter"))}"></label>
    <label id="netJoinWrap" hidden>รหัสห้องจากเพื่อน (4 หลัก)<input id="netCodeIn" placeholder="เช่น 4821" maxlength="10"></label>
    <div id="netCodeShow" class="net-code-box" hidden><b id="netCodeTxt">----</b><button id="netCopy" type="button">📋 คัดลอกรหัส</button></div>
-   <div id="netStatus" class="net-status">เชื่อมต่อผ่าน Firebase Realtime Database — สกิลรันอัตโนมัติ (ปิดเครื่องมือสกิลในห้องออนไลน์)</div>
+   <div id="netLegal" class="net-legal"></div>
+   <div id="netStatus" class="net-status">เชื่อมต่อผ่าน Firebase Realtime Database — สกิลรันอัตโนมัติ (ปิดเครื่องมือสกิล + ตรวจกฎเด็คออนไลน์)</div>
   </div>
   <label id="stFirstWrap">ใครเล่นก่อน<select id="stFirst"><option value="rand" selected>สุ่ม (โยนเหรียญ)</option><option value="0">คุณ</option><option value="1">อีกฝั่ง</option></select></label>
   <label>ธีมสนาม (Dear Days Style)<select id="stTheme">${MAT_THEMES.map(([k,l])=>`<option value="${k}" ${k===curTheme?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -15132,6 +15509,19 @@ function buildSetup(initMode){
   }
   return d;
  }
+ const paintNetLegal=()=>{
+  const nl=$("#netLegal");if(!nl)return;
+  const my=ds.find(d=>d.k===$("#stMy").value);
+  const v=validateOnlineDeck(my&&my.deck);
+  if(v.ok){
+   nl.className="net-legal ok";
+   nl.innerHTML=`✅ <b>เด็คผ่านกฎออนไลน์</b> · ${v.total} ใบ (หลัก ${v.mainCnt} + ไรด์ ${v.rideCnt}${v.gCnt?` + G ${v.gCnt}`:""}) · ทริกเกอร์ ${v.trigCnt}/16 · เนชัน: <b>${esc(v.nation)}</b>`;
+  }else{
+   nl.className="net-legal bad";
+   nl.innerHTML=`⚠️ <b>เด็คยังไม่ผ่านกฎออนไลน์</b><ul>${v.errs.slice(0,4).map(e=>`<li>${esc(e)}</li>`).join("")}${v.errs.length>4?`<li>และอีก ${v.errs.length-4} รายการ…</li>`:""}</ul>`;
+  }
+  return v;
+ };
  const syncModeUI=()=>{
   const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG,isB=m==="boss";
   document.querySelectorAll("#stModeGrid .mode-btn").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
@@ -15139,11 +15529,21 @@ function buildSetup(initMode){
   $("#stFirstWrap").hidden=isG;$("#stSpdWrap").hidden=isG;$("#netCodeShow").hidden=true;
   $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"⚔️ STAND UP! เริ่มดวล";
   $("#stErr").textContent="";
+  if(on){
+   paintNetLegal();
+   const prev=netLoadSession();
+   if(isG&&prev&&prev.code&&!$("#netCodeIn").value){
+    $("#netCodeIn").value=prev.code;
+    $("#netStatus").textContent=`🔄 พบรหัสห้องล่าสุด (${prev.code}) — กด "เข้าร่วมห้อง" เพื่อเชื่อมต่อกลับเข้าเกมเดิมได้ทันที`;
+   }
+  }
   paintVS();
  };
  if(initMode&&$("#stMode"))$("#stMode").value=initMode;
  $("#stModeGrid").onclick=e=>{const b=e.target.closest(".mode-btn");if(!b)return;$("#stMode").value=b.dataset.mode;syncModeUI()};
- $("#stMode").onchange=syncModeUI;syncBgmInput();syncModeUI();
+ $("#stMode").onchange=syncModeUI;
+ $("#stMy").addEventListener("change",paintNetLegal);
+ syncBgmInput();syncModeUI();
  $("#stBack").onclick=()=>{netClose();$("#play").hidden=true;openLobby()};
  $("#stGo").onclick=async()=>{
   const my=ds.find(d=>d.k===$("#stMy").value),op=ds.find(d=>d.k===$("#stOp").value);
@@ -15153,6 +15553,8 @@ function buildSetup(initMode){
   if(cntOf(my.deck)<10){$("#stErr").textContent="เด็คของคุณต้องมีการ์ดอย่างน้อย 10 ใบ";return}
   applyTheme($("#stTheme").value);
   if(mode==="online_host"||mode==="online_guest"){
+   const legal=paintNetLegal();
+   if(!legal.ok){$("#stErr").textContent="เด็คยังไม่ผ่านกฎออนไลน์: "+legal.errs[0];return}
    const nick=($("#netName").value||"").trim()||(mode==="online_host"?"Host":"Guest");
    lsSet("vg.nick",nick);
    netClose();
@@ -15160,19 +15562,42 @@ function buildSetup(initMode){
    $("#netStatus").textContent="กำลังเชื่อมต่อ Firebase...";
    try{
     const db=await ensureFirebase();
+    const bindChat=(roomRef,joinTs,myS)=>{
+     netListen(roomRef.child("chat"),"child_added",snap=>{
+      const ch=snap.val();if(!ch||(ch.ts&&ch.ts<joinTs-1000))return;
+      if(ch.side===myS)return; // already shown locally on sender
+      showEmoteBubble(ch.side,ch.txt,ch.name||SIDE[ch.side]);
+     });
+    };
     if(mode==="online_host"){
      const code=String(1000+Math.floor(Math.random()*9000));
      const roomRef=db.ref("vgdlab_rooms/"+code);
+     const hostTs=Date.now();
      NET.roomRef=roomRef;NET.role="host";NET.code=code;NET.mySide=0;NET.joined=false;
-     await roomRef.set({meta:{hostName:nick,status:"waiting",createdAt:Date.now()}});
-     try{roomRef.onDisconnect().remove()}catch(_){}
+     await roomRef.set({meta:{hostName:nick,status:"waiting",createdAt:hostTs},hostAlive:hostTs});
+     netSaveSession(code,"host",nick);
+     // Resilient presence: mark hostAlive offline on transient blip instead of wiping the whole room immediately
+     netListen(db.ref(".info/connected"),"value",snap=>{
+      if(snap.val()===true&&NET.roomRef===roomRef){
+       const ha=roomRef.child("hostAlive");
+       try{ha.onDisconnect().remove();ha.set(Date.now())}catch(_){}
+       if(NET.joined){netSetBadge("🟢 ROOM "+code,true);if(G&&!G.over)netSyncState()}
+      }else if(snap.val()===false&&NET.joined){
+       netSetBadge("🟡 กำลังเชื่อมกลับ…",false);
+      }
+     });
+     bindChat(roomRef,hostTs,0);
      $("#netCodeTxt").textContent=code;$("#netCodeShow").hidden=false;
      $("#netStatus").textContent="🟢 ห้องพร้อมแล้ว! ส่งรหัส "+code+" ให้เพื่อนเพื่อเข้าดวล";
      $("#netCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("#netCopy").textContent="✓ คัดลอกแล้ว"}catch(e){}};
      netListen(roomRef.child("guestAlive"),"value",snap=>{
-      if(NET.joined&&!snap.val()){
-       netSetBadge("🔴 เพื่อนหลุดการเชื่อมต่อ",false);
-       if(G&&!G.over){log("⚠️ อีกฝ่ายหลุดการเชื่อมต่อจากห้องออนไลน์");if(NET.remoteModal){try{NET.remoteModal.close(null)}catch(_){}}render()}
+      if(!NET.joined)return;
+      if(!snap.val()){
+       netSetBadge("🟡 เพื่อนหลุด · รอเชื่อมต่อกลับ…",false);
+       if(G&&!G.over){log("⚠️ อีกฝ่ายหลุดชั่วคราว กำลังรอเชื่อมต่อกลับ…");render()}
+      }else{
+       netSetBadge("🟢 ROOM "+code,true);
+       if(G&&!G.over){netSyncState();if(NET.remoteModal&&NET.shadow)netSetModal(true,NET.shadow.innerHTML)}
       }
      });
      netListen(roomRef.child("join"),"value",snap=>{
@@ -15193,18 +15618,41 @@ function buildSetup(initMode){
      const roomRef=db.ref("vgdlab_rooms/"+code);
      const metaSnap=await roomRef.child("meta").once("value");
      if(!metaSnap.exists()){$("#stErr").textContent="ไม่พบห้อง "+code+" (ตรวจสอบรหัสอีกครั้ง)";$("#stGo").disabled=false;return}
+     const metaVal=metaSnap.val()||{};
+     const joinTs=Date.now();
      NET.roomRef=roomRef;NET.role="guest";NET.code=code;NET.mySide=1;
-     try{const ga=roomRef.child("guestAlive");ga.set(Date.now());ga.onDisconnect().remove()}catch(_){}
+     netSaveSession(code,"guest",nick);
+     netListen(db.ref(".info/connected"),"value",snap=>{
+      if(snap.val()===true&&NET.roomRef===roomRef){
+       const ga=roomRef.child("guestAlive");
+       try{ga.onDisconnect().remove();ga.set(Date.now())}catch(_){}
+       netSetBadge("🟢 ROOM "+code,true);
+      }else if(snap.val()===false){
+       netSetBadge("🟡 กำลังเชื่อมกลับ…",false);
+      }
+     });
+     netListen(roomRef.child("hostAlive"),"value",snap=>{
+      if(NET.role!=="guest")return;
+      if(!snap.val()){
+       netSetBadge("🟡 โฮสต์หลุดชั่วคราว…",false);
+       if(G&&!G.over){G.netWait="🟡 โฮสต์หลุดชั่วคราว กำลังรอเชื่อมต่อกลับ…";render()}
+      }else{
+       netSetBadge("🟢 ROOM "+code,true);
+       if(G&&G.netWait){G.netWait="";render()}
+      }
+     });
      netListen(roomRef.child("meta"),"value",snap=>{
       if(!snap.val()&&NET.role==="guest"){
        netSetBadge("🔴 โฮสต์ปิดห้องแล้ว",false);
+       netClearSession();
        const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}
-       if(G&&!G.over){G.netWait="🔴 โฮสต์หลุดการเชื่อมต่อหรือปิดห้องแล้ว";log("⚠️ โฮสต์หลุดการเชื่อมต่อหรือปิดห้องแล้ว");render()}
+       if(G&&!G.over){G.netWait="🔴 โฮสต์ปิดห้องแล้ว";log("⚠️ โฮสต์ปิดห้องแล้ว");render()}
       }
      });
-     $("#netStatus").textContent="🟢 พบห้อง "+code+"! กำลังส่งเด็คและเริ่มเกม...";
+     bindChat(roomRef,joinTs,1);
+     const isRejoin=metaVal.status==="playing";
+     $("#netStatus").textContent=isRejoin?`🔄 กำลังกลับเข้าห้อง ${code} (ดึงสถานะสนามล่าสุด)...`:`🟢 พบห้อง ${code}! กำลังส่งเด็คและเริ่มเกม...`;
      netSetBadge("🟢 ROOM "+code,true);
-     const joinTs=Date.now();
      netListen(roomRef.child("state"),"value",snap=>{
       const raw=snap.val();if(!raw)return;
       try{guestApplyState(typeof raw==="string"?JSON.parse(raw):raw)}catch(e){console.error(e)}
@@ -15222,7 +15670,7 @@ function buildSetup(initMode){
       else if(fx.kind==="over_cutin"){const cu=U(fx.no);showOverCutin(cu,true)}
       else if(fx.kind==="arch")showArchFX(fx.type,fx.opts||{},true);
      });
-     await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
+     if(!isRejoin)await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
     }
    }catch(e){$("#stErr").textContent="เชื่อมต่อ Firebase ไม่สำเร็จ: "+e.message;$("#stGo").disabled=false}
    return;
@@ -15865,14 +16313,33 @@ function bindPlay(){
   document.body.classList.remove("fx-quiet");
  }
  const gb=$("#pgearBtn"),gm=$("#pgearMenu");
+ const cb=$("#pchatBtn"),cm=$("#pchatMenu");
+ const closeChat=()=>{if(cm)cm.hidden=true;if(cb)cb.classList.remove("on")};
+ if(cb&&cm){
+  cm.innerHTML=QUICK_EMOTES.map(x=>`<button type="button" data-em="${x.id}">${esc(x.txt)}</button>`).join("");
+  cb.onclick=e=>{e.stopPropagation();closeGear();const open=cm.hidden;cm.hidden=!open;cb.classList.toggle("on",open)};
+  cm.onclick=e=>{const b=e.target.closest("[data-em]");if(!b)return;netSendEmote(b.dataset.em);closeChat()};
+  document.addEventListener("click",e=>{if(!cm.hidden&&!e.target.closest(".pbar-chat-wrap"))closeChat()});
+ }
  if(gb&&gm){
-  gb.onclick=e=>{e.stopPropagation();const open=gm.hidden;gm.hidden=!open;gb.classList.toggle("on",open)};
+  gb.onclick=e=>{e.stopPropagation();closeChat();const open=gm.hidden;gm.hidden=!open;gb.classList.toggle("on",open);const pr=$("#prestart");if(pr)pr.hidden=isOnline()};
   document.addEventListener("click",e=>{if(!gm.hidden&&!e.target.closest(".pbar-menu-wrap"))closeGear()});
  }
+ let cc=0;
+ const pcon=$("#pconcede");
+ if(pcon)pcon.onclick=()=>{
+  if(!G||G.over){closeGear();return}
+  if(!cc){cc=1;pcon.textContent="⚠️ กดอีกครั้งเพื่อยอมแพ้";setTimeout(()=>{cc=0;pcon.textContent="🏳️ ยอมแพ้ (Concede)"},2600);return}
+  cc=0;pcon.textContent="🏳️ ยอมแพ้ (Concede)";closeGear();
+  if(isGuest()){netPushG2H({t:"concede"});return}
+  const meS=isOnline()?mySide():0;
+  if(NET.remoteModal){try{NET.remoteModal.close(null)}catch(_){}}
+  end(1-meS,`${SIDE[meS]}ขอยอมแพ้ (Concede)`);
+ };
  $("#pquit").onclick=()=>{
   if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="⚠️ กดอีกครั้งเพื่อเลิกเกมนี้";setTimeout(()=>{q=0;$("#pquit").textContent="🚪 เลิกเกม"},2500);return}
    q=0;$("#pquit").textContent="🚪 เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
-  cleanPlayOverlays();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
+  cleanPlayOverlays();netClearSession();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
  $("#pclose").onclick=()=>{cleanPlayOverlays();BGM.stop();$("#play").hidden=true};
  $("#pbgm").onclick=()=>BGM.toggle();BGM.ui();
  $("#pvoice").onclick=()=>VOICE.open();
@@ -18225,7 +18692,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v102";
+const APP_VER="v103";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
