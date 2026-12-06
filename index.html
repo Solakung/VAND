@@ -4605,6 +4605,7 @@ input:focus,select:focus{
 }
 .ar-hud-badges .stglow.moon{background:linear-gradient(90deg,#3b82f6,#a5b4fc,#38bdf8);color:#061224;text-shadow:none}
 .ar-hud-badges .stglow.divr{background:linear-gradient(90deg,#f59e0b,#fde047,#38bdf8);color:#0f172a;text-shadow:none}
+.tile img,.ch .cimg,#zin img.pic,.lb-hero-card img,.vs-art img,.ar-cinfo-hd img,.li-thumb{image-rendering:-webkit-optimize-contrast}
 </style>
 </head>
 <body>
@@ -5076,7 +5077,7 @@ function _deckNos(dk){
  if(!dk)return[];
  return[...Object.keys(dk.main||{}),...Object.keys(dk.ride||{}),...Object.keys(dk.g||{}),...(dk.ace?[dk.ace]:[])];
 }
-const SZ=360,Q=0.8;
+const SZ=360,Q=0.92;
 function noFromFile(n){const m=n.replace(/\.[^.]+$/,"").match(/^(D[Z]?-[A-Z]+\d*)[_\/](\d+)EN$/i);return m?m[1].toUpperCase()+"/"+m[2]:null}
 async function shrink(file){
  const bmp=await createImageBitmap(file);const w=Math.min(SZ,bmp.width),h=Math.round(bmp.height*w/bmp.width);
@@ -6255,9 +6256,10 @@ async function syncHostedCards(){
 }
 async function loadHostedImgParts(forceAll=false){
  if(!location.protocol.startsWith("http"))return;
- const TOTAL=9;
+ const TOTAL=10;
+ const D_IMG_VER={8:2,9:2,10:2};
  const missing=[];
- for(let i=1;i<=TOTAL;i++){if(forceAll||!(await idbGet("imgPart:"+i)))missing.push(i)}
+ for(let i=1;i<=TOTAL;i++){const want=D_IMG_VER[i]||1;if(forceAll||(await idbGet("imgPart:"+i))!==want)missing.push(i)}
  if(!missing.length&&CARDS.some(c=>!hasImg(c.no))){
   try{
    const res=await fetch(`./img-${TOTAL}.vgimg?v=`+Date.now(),{cache:"no-store"});
@@ -6268,7 +6270,7 @@ async function loadHostedImgParts(forceAll=false){
      const buf=await res.arrayBuffer();
      if(!prevSz||buf.byteLength!==prevSz){
       await importBuf(buf,true);
-      await idbSet("imgPart:"+TOTAL,1);
+      await idbSet("imgPart:"+TOTAL,D_IMG_VER[TOTAL]||1);
       await idbSet("imgPartSize:"+TOTAL,buf.byteLength);
       if(zno&&!$("#zoom").hidden)paintZoom();if(gridView==="img")paintGrid();renderLobby();
      }
@@ -6289,7 +6291,7 @@ async function loadHostedImgParts(forceAll=false){
    const doneBefore=TOTAL-missing.length+idx;
    const updateUI=(subPct)=>{
     const overall=Math.round(((doneBefore+subPct)/TOTAL)*100);
-    if(txt)txt.textContent=`กำลังโหลดรูปการ์ด (พาร์ต ${p}/${TOTAL})`;
+    if(txt)txt.textContent=`กำลังโหลดรูปการ์ด HD (พาร์ต ${p}/${TOTAL})`;
     if(pct)pct.textContent=overall+"%";
     if(fill)fill.style.width=overall+"%";
    };
@@ -6311,7 +6313,7 @@ async function loadHostedImgParts(forceAll=false){
     buf=await res.arrayBuffer();
    }
    await importBuf(buf,true);
-   await idbSet("imgPart:"+p,1);await idbSet("imgPartSize:"+p,buf.byteLength);
+   await idbSet("imgPart:"+p,D_IMG_VER[p]||1);await idbSet("imgPartSize:"+p,buf.byteLength);
    loadedAny=true;
    updateUI(1);
    if(zno&&!$("#zoom").hidden)paintZoom();if(gridView==="img")paintGrid();renderLobby();
@@ -24554,7 +24556,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v120";
+const APP_VER="v121";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }

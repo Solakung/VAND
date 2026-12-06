@@ -1,138 +1,164 @@
 {
-  "version": 2,
+  "version": 3,
   "format": "VGIMG1",
-  "webp_width": 340,
-  "webp_quality": 76,
+  "webp_width": 350,
+  "webp_quality": 92,
   "total_cards": 2776,
-  "total_bytes": 115729602,
+  "total_bytes": 214133998,
   "packs": [
     {
       "file": "dz-imgs/img-dz-td.vgimg",
       "box": "DZ-TD",
       "count": 81,
-      "size": 2903354
+      "size": 5501566,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt01.vgimg",
       "box": "DZ-BT01",
       "count": 100,
-      "size": 3895164
+      "size": 7248108,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt02.vgimg",
       "box": "DZ-BT02",
       "count": 151,
-      "size": 5780831,
-      "ver": 2
+      "size": 10023884,
+      "ver": 3
     },
     {
-      "file": "dz-imgs/img-dz-ss.vgimg",
+      "file": "dz-imgs/img-dz-ss-p1.vgimg",
       "box": "DZ-SS",
-      "count": 291,
-      "size": 12449622
+      "count": 238,
+      "size": 18807896,
+      "ver": 3
+    },
+    {
+      "file": "dz-imgs/img-dz-ss-p2.vgimg",
+      "box": "DZ-SS",
+      "count": 53,
+      "size": 4259611,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt03.vgimg",
       "box": "DZ-BT03",
       "count": 153,
-      "size": 6149026
+      "size": 12090577,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-lbt01.vgimg",
       "box": "DZ-LBT01",
       "count": 100,
-      "size": 3949875
+      "size": 7450801,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt04.vgimg",
       "box": "DZ-BT04",
       "count": 120,
-      "size": 5137292
+      "size": 9574433,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt05.vgimg",
       "box": "DZ-BT05",
       "count": 121,
-      "size": 5252542
+      "size": 9721473,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt06.vgimg",
       "box": "DZ-BT06",
       "count": 100,
-      "size": 4278222
+      "size": 7976594,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt07.vgimg",
       "box": "DZ-BT07",
       "count": 130,
-      "size": 5510178
+      "size": 10210500,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt08.vgimg",
       "box": "DZ-BT08",
       "count": 111,
-      "size": 4814420
+      "size": 8928199,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt09.vgimg",
       "box": "DZ-BT09",
       "count": 104,
-      "size": 4525216
+      "size": 8372266,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt10.vgimg",
       "box": "DZ-BT10",
       "count": 121,
-      "size": 5156440
+      "size": 9555324,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt11.vgimg",
       "box": "DZ-BT11",
       "count": 153,
-      "size": 6249059,
-      "ver": 2
+      "size": 10678441,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-lbt02.vgimg",
       "box": "DZ-LBT02",
       "count": 96,
-      "size": 4043014
+      "size": 7495300,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt12.vgimg",
       "box": "DZ-BT12",
       "count": 174,
-      "size": 6988946
+      "size": 12908467,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt13.vgimg",
       "box": "DZ-BT13",
       "count": 158,
-      "size": 6454898
+      "size": 12241469,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt14.vgimg",
       "box": "DZ-BT14",
       "count": 122,
-      "size": 5430372
+      "size": 9983291,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt15.vgimg",
       "box": "DZ-BT15",
       "count": 97,
-      "size": 4285874
+      "size": 7927818,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt16.vgimg",
       "box": "DZ-BT16",
       "count": 168,
-      "size": 6939549
+      "size": 12958715,
+      "ver": 3
     },
     {
       "file": "dz-imgs/img-dz-bt17.vgimg",
       "box": "DZ-BT17",
       "count": 125,
-      "size": 5535708
+      "size": 10219265,
+      "ver": 3
     }
   ]
 }
