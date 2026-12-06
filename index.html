@@ -4563,38 +4563,54 @@ input:focus,select:focus{
 #deckAnalytics .da-b.sh{border-color:rgba(74,222,128,.35);color:#86efac}
 .kbd-hint{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;vertical-align:middle}
 @media(max-width:720px){.kbd-hint{display:none}}
-/* v120: Spinning VC Nation Magic Circle, Reactive Nation-Colored Buff/Effect Glow & HUD Polish */
+/* v123: Soft Diffused Under-Card Flashlight Glow (Nation-Colored) & Spinning VC Magic Ring */
 @keyframes vcMagicSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes effFrameBreath{
- 0%,100%{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 12px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 58%,transparent),inset 0 0 8px color-mix(in srgb,var(--eff-nc,#38bdf8) 28%,transparent)}
- 50%{box-shadow:0 0 0 2.5px var(--eff-nc,#38bdf8),0 0 20px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 82%,transparent),inset 0 0 13px color-mix(in srgb,var(--eff-nc,#38bdf8) 42%,transparent)}
+@keyframes effUnderBreath{
+ 0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.96)}
+ 50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
 }
-@keyframes effSurgeFlare{
- 0%{box-shadow:0 0 0 2px #fff,0 0 26px 8px var(--eff-nc,#38bdf8),inset 0 0 18px color-mix(in srgb,var(--eff-nc,#38bdf8) 70%,white);filter:brightness(1.18)}
- 45%{box-shadow:0 0 0 3px var(--eff-nc,#38bdf8),0 0 24px 6px color-mix(in srgb,var(--eff-nc,#38bdf8) 85%,transparent),inset 0 0 12px color-mix(in srgb,var(--eff-nc,#38bdf8) 45%,transparent);filter:brightness(1.07)}
- 100%{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 12px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,transparent);filter:brightness(1)}
+@keyframes effUnderSurge{
+ 0%{opacity:1;transform:translate(-50%,-50%) scale(1.28);filter:blur(15px) brightness(1.42)}
+ 55%{opacity:1;transform:translate(-50%,-50%) scale(1.13);filter:blur(14px) brightness(1.18)}
+ 100%{opacity:.9;transform:translate(-50%,-50%) scale(1);filter:blur(13px) brightness(1)}
 }
 @keyframes energyMaxPulse{
  0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.65),0 0 10px rgba(56,189,248,.45)}
  50%{box-shadow:0 0 0 2px #7dd3fc,0 0 18px rgba(56,189,248,.85)}
 }
-.cell[data-circ="VC"].vc-ring::before{
- content:"";position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1/1;border-radius:50%;
- pointer-events:none;z-index:0;opacity:.46;
+.cell .vc-magic{
+ position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1/1;border-radius:50%;
+ pointer-events:none;z-index:0;opacity:.38;
  border:1.5px dashed var(--vc-nc,#38bdf8);
- box-shadow:0 0 18px color-mix(in srgb,var(--vc-nc,#38bdf8) 42%,transparent),inset 0 0 16px color-mix(in srgb,var(--vc-nc,#38bdf8) 28%,transparent);
- background:radial-gradient(circle,transparent 56%,color-mix(in srgb,var(--vc-nc,#38bdf8) 14%,transparent) 74%,transparent 76%);
- animation:vcMagicSpin 26s linear infinite;will-change:transform;
+ box-shadow:0 0 18px color-mix(in srgb,var(--vc-nc,#38bdf8) 38%,transparent),inset 0 0 14px color-mix(in srgb,var(--vc-nc,#38bdf8) 22%,transparent);
+ background:radial-gradient(circle,transparent 58%,color-mix(in srgb,var(--vc-nc,#38bdf8) 14%,transparent) 76%,transparent 80%);
+ animation:vcMagicSpin 28s linear infinite;will-change:transform;
 }
-.cell[data-circ="VC"].vc-ring .ch{position:relative;z-index:2}
-/* Reactive Nation-Colored Frame Glow: ONLY active when a unit is affected/buffed by an Order, Skill, Trigger, or Aura */
+/* Soft diffused flashlight glow shining up from underneath the buffed card (NO hard border box) */
+.cell .eff-under{
+ position:absolute;left:50%;top:50%;width:205%;height:172%;border-radius:50%;
+ pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse 50% 50% at 50% 50%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,#ffffff) 0%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 96%,transparent) 34%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent) 52%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 28%,transparent) 72%,
+  transparent 92%);
+ filter:blur(13px);
+ animation:effUnderBreath 2.4s ease-in-out infinite;
+ will-change:transform,opacity;
+}
+.cell.eff-surge .eff-under{
+ animation:effUnderSurge 1.05s cubic-bezier(.22,.61,.36,1) 1,effUnderBreath 2.4s ease-in-out 1.05s infinite;
+}
+.cell.vc-ring .ch,.cell.eff-buff .ch{position:relative;z-index:2}
 .cell.eff-buff .ch{
- border-color:var(--eff-nc,#38bdf8)!important;
- animation:effFrameBreath 2.2s ease-in-out infinite;
+ box-shadow:0 4px 14px rgba(0,0,0,.82),0 0 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,transparent),0 0 36px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 30%,transparent);
 }
-.cell.eff-surge .ch{
- border-color:#fff!important;
- animation:effSurgeFlare 1.1s cubic-bezier(.22,.61,.36,1) 1,effFrameBreath 2.2s ease-in-out 1.1s infinite;
+.ar-mat .cell .ch.bst,.dd-mat .cell .ch.bst{
+ outline:none!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.78),0 0 24px 3px rgba(251,191,36,.72);
+ z-index:5;
 }
 .ar-statpill.up{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 .cell.eff-surge .ar-statpill.up{transform:translateX(-50%) scale(1.12)}
@@ -18738,7 +18754,16 @@ function checkPowerPopups(){
      const col=_natColorHex(u.effNation||cd(u).nation);
      _effGlowMap.set(key,{col,until:performance.now()+1150});
      const ce=document.querySelector(`#pboard .cell[data-s="${s}"][data-circ="${k}"]`);
-     if(ce){ce.style.setProperty("--eff-nc",col);ce.classList.add("eff-buff","eff-surge")}
+     if(ce){
+      ce.style.setProperty("--eff-nc",col);
+      if(!ce.querySelector(".eff-under")){
+       const ug=document.createElement("span");
+       ug.className="eff-under";ug.setAttribute("aria-hidden","true");
+       const chEl=ce.querySelector(".ch");
+       if(chEl)ce.insertBefore(ug,chEl);else ce.appendChild(ug);
+      }
+      ce.classList.add("eff-buff","eff-surge");
+     }
     }
    }
    _prevStatMap[key]={id:u.id,pw,cr};
@@ -21391,7 +21416,9 @@ function cell(s,k){
  }
  if(styleParts.length)cellStyle=` style="${styleParts.join(";")}"`;
  const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
- return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls} ${effCls}" data-circ="${k}" data-s="${s}"${cellStyle}>${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
+ const vcMagicHtml=(isV&&u&&!u.locked&&!u.down)?`<span class="vc-magic" aria-hidden="true"></span>`:"";
+ const effUnderHtml=effCls?`<span class="eff-under" aria-hidden="true"></span>`:"";
+ return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls} ${effCls}" data-circ="${k}" data-s="${s}"${cellStyle}>${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${vcMagicHtml}${effUnderHtml}${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
 function matHTML(s){
@@ -24718,7 +24745,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v122";
+const APP_VER="v123";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
