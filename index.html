@@ -5233,7 +5233,7 @@ async function importBuf(buf,silent=false){
  }
  if(batch.length)await idbSetMany(batch);
  if(mag===m2)$("#loader").hidden=true;
- imgInfo();if(gridView==="img")paintGrid();renderLobby();if(!silent)flash(`นำเข้า${mag===m2?` ${h.cards.length} การ์ด และ`:""}รูป ${n} ใบ`);
+ imgInfo();if(gridView==="img")paintGrid();renderLobby();if(typeof window._refreshSetupImgs==="function")window._refreshSetupImgs();if(!silent)flash(`นำเข้า${mag===m2?` ${h.cards.length} การ์ด และ`:""}รูป ${n} ใบ`);
  try{if(G&&!G.quit)render()}catch(e){}
 }
 $("#imgBtn").onclick=()=>{$("#imgMenu").hidden=!$("#imgMenu").hidden};
@@ -5842,6 +5842,8 @@ function openLobbyDeckSheet(){
    <button type="button" data-act="close" class="big">ปิด</button>
   </div>
  </div>`;
+ const sheetMiss=S.decks.map(d=>{const l=deckLeadCard(d);return l&&!IMG[l.no]&&hasImg(l.no)?l.no:null}).filter(Boolean);
+ if(sheetMiss.length)ensureImgs(sheetMiss,false).then(n=>{if(n&&!m.hidden&&m.querySelector(".lb-sheet-list"))openLobbyDeckSheet()});
  m.onclick=e=>{
   if(e.target===m){m.hidden=true;m.innerHTML="";return}
   const pb=e.target.closest("[data-pick]");
@@ -21085,6 +21087,7 @@ function buildSetup(initMode){
    const opNat=(opAce&&opAce.nation)||"";
    const roleLbl=m==="dummy"?"🎯 DUMMY TARGET":m==="hotseat"?"👥 PLAYER 2":"🤖 SMART AI";
    vo.style.setProperty("--vc",opNat?`var(${NAT[opNat]||"--n-other"})`:"#f43f5e");
+   if(opAce&&!IMG[opAce.no]&&hasImg(opAce.no))ensureImg(opAce.no,false).then(u=>{if(u)paintVS()});
    vo.innerHTML=`<div class="vs-art">${opAce&&IMG[opAce.no]?`<img src="${IMG[opAce.no]}" alt="">`:`<span>${esc(opAce?opAce.name.slice(0,18):"OPP")}</span>`}</div>
     <div class="vs-meta"><span class="vs-role">${roleLbl}</span><b>${esc(opObj.name)}</b><small>${esc(opAce?opAce.name:"ยังไม่มีแวนการ์ด")}</small></div>`;
   }
@@ -21131,13 +21134,29 @@ function buildSetup(initMode){
   const aceC=bossAceCard(b,isH);
   const badge=b.faction==="calamity"?(isH?"☠️ [WORLD CALAMITY · HARD]":"☠️ [WORLD CALAMITY]"):b.faction==="divinez"?(isH?"✦ [DIVINEZ · HARD]":"✦ [DIVINEZ]"):b.faction==="uniformers"?(isH?"☣️ [UNIFORMERS · META HARD]":"☣️ [UNIFORMERS]"):(isH?"🔥 [HARD]":"👑");
   const clearBadges=`${bw[b.id]?" ✓Normal":""}${bw[b.id+"_hard"]?" 👑Hard":""}`;
+  if(aceC&&!IMG[aceC.no]&&hasImg(aceC.no))ensureImg(aceC.no,false).then(u=>{if(u&&!$("#psetup").hidden)paintBoss()});
   if(bc){
    bc.className="boss-card"+(b.faction==="calamity"?" calam":b.faction==="divinez"?" divinez":b.faction==="uniformers"?" unif":"");
    bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${badge} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}${clearBadges?` <span style="color:#fde047;font-size:11px">${clearBadges}</span>`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
   }
   paintVS();
  };
+ window._refreshSetupImgs=()=>{if(!$("#psetup").hidden){paintBoss();paintVS()}};
  if(sb){sb.onchange=paintBoss;paintBossList()}
+ // Prefetch all Boss (Normal & Hard) and Deck/Preset ace images in one batch so switching is instant
+ {
+  const aceNos=[];
+  for(const b of BOSS_LIST){
+   const cn=bossAceCard(b,false),ch=bossAceCard(b,true);
+   if(cn&&!IMG[cn.no]&&hasImg(cn.no))aceNos.push(cn.no);
+   if(ch&&!IMG[ch.no]&&hasImg(ch.no))aceNos.push(ch.no);
+  }
+  for(const d of ds){
+   const ac=deckAce(d&&d.deck);
+   if(ac&&!IMG[ac.no]&&hasImg(ac.no))aceNos.push(ac.no);
+  }
+  if(aceNos.length)ensureImgs(aceNos,false).then(n=>{if(n&&!$("#psetup").hidden){paintBoss();paintVS()}});
+ }
  document.querySelectorAll("#bossDiff button").forEach(btn=>{
   btn.onclick=()=>{
    bossDiff=btn.dataset.diff;
@@ -24751,6 +24770,7 @@ async function exportDeckImage(){
  ctx.textAlign="right";ctx.fillStyle="#38bdf8";ctx.font="bold 18px system-ui,sans-serif";
  ctx.fillText("VANGUARD D-LAB",W-PAD,46);ctx.textAlign="left";
  // Load images helper
+ await ensureImgs(secs.flatMap(s=>s.items.map(it=>it.no)),false);
  const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
  let y=118;
  for(const sec of secs){
@@ -24803,7 +24823,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v125";
+const APP_VER="v126";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
