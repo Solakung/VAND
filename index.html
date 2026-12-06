@@ -496,6 +496,10 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
 }
 #cutin .ci-t{font-size:clamp(22px,5.2vw,38px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 18px var(--ci-ln,#fbbf24)}
 #cutin .ci-s{font-size:clamp(12px,2.4vw,15px);font-weight:600;color:#fef3c7;margin-top:2px;letter-spacing:.04em;text-shadow:0 1px 4px #000}
+#cutin.ci-top{align-items:flex-start;padding-top:max(54px,7.5vh)}
+#cutin.ci-top .ci-bar{width:min(92vw,540px);padding:8px 18px;border-radius:14px;transform:none;border:1.5px solid var(--ci-ln,#38bdf8);backdrop-filter:blur(4px);opacity:.94}
+#cutin.ci-top .ci-t{font-size:clamp(15px,3.6vw,22px);letter-spacing:.1em}
+#cutin.ci-top .ci-s{font-size:clamp(11px,2.2vw,13px)}
 /* =====================  v33: 2.5D ACE SUMMON CUT-IN (G3 VANGUARD & G4 STRIDE)  ===================== */
 #cutin.summon-mode{
  pointer-events:auto;cursor:pointer;
@@ -10103,7 +10107,12 @@ const BGM_DECKS=[
  {re:/Magnolia/i,id:"K_03EO1KgAY",title:"Make a Splash! (Magnolia)"},
  {re:/Lianorn/i,id:"U_pZfxZRZi0",title:"Vidhelvasti (Lianorn)"},
  {re:/Zorga/i,id:"6GaFpmqaKl0",title:"Into the Cemetery (Zorga)"},
- {re:/Kairi|Astesice|Clarissa|Alestiel|Loronerol|Feltyrosa|Wilista|Luticia|Michu|Krysrain|Petralka/i,id:"Eo1RQQCYdvc",title:"Brand New!! (Lyrical Monasterio)"}
+ {re:/Kairi|Astesice|Clarissa|Alestiel|Loronerol|Feltyrosa|Wilista|Luticia|Michu|Krysrain|Petralka|Lisciafael/i,id:"Eo1RQQCYdvc",title:"Brand New!! (Lyrical Monasterio)"},
+ // v113: Divinez (DZ) Main Character Ace BGM
+ {re:/Rezael|Varga|Vyrgilla/i,id:"U9GBBSI_ssE",title:"Trump Card · Divinez Theme (V.W.P)"},
+ {re:/Blangdmire|Liael/i,id:"UzHqDnQvSxQ",title:"Fate · Divinez S2 Theme (Strawberry Prince)"},
+ {re:/Levidras|Aelquilibra|Impauldio|Alden/i,id:"CmsVxrpHL50",title:"Meramera · Divinez DELUXE (Kis-My-Ft2)"},
+ {re:/Artisaria|Mirazh|Zerith|Almajestar/i,id:"J7vOviByEnw",title:"The Phantom World · Divinez (V.W.P)"}
 ];
 function ytIdFrom(str){
  if(!str)return null;
@@ -10401,7 +10410,13 @@ const VOICE={
    [/Elementaria\s*Sanctitude/i,"エレメンタリア"],[/Penetrate\s*Aquas/i,"アクアス"],
    [/Trickstar/i,"トリクスタ"],[/Trickmoon/i,"トリクムーン"],
    // Main Vanguards & Popular Support Units
-   [/Thegrea/i,"テグリア"],[/\bMaple\b/i,"メイプル"],[/Rezael/i,"レザエル"],
+   [/Thegrea/i,"テグリア"],[/\bMaple\b/i,"メイプル"],[/Rezael\s*Vita/i,"レザエル・ヴィータ"],[/Rezael/i,"レザエル"],
+   [/Varga.*Rakshasa/i,"ヴァルガ・ドラグレス羅刹"],[/Varga/i,"ヴァルガ・ドラグレス"],
+   [/Blangdmire/i,"ブラグドマイヤー"],[/Levidras\s*Empireo/i,"レヴィドラス・エンピレオ"],[/Levidras/i,"レヴィドラス"],
+   [/Liael=Odium|Liael.*Odium/i,"リィエル＝オディウム"],[/Liael=Amorta|Liael.*Amorta/i,"リィエル＝アモルタ"],[/Liael/i,"リィエル"],
+   [/Aelquilibra/i,"アルグリーヴラ"],[/Impauldio/i,"インバルディオ"],[/Lisciafael/i,"リシアフェール"],
+   [/Zorga\s*Nadir/i,"ゾルガ・ネイダール"],[/Vyrgilla/i,"ヴァージルア"],[/Bavsargra.*Aksayya/i,"バヴサーガラ・アークシャイア"],
+   [/Artisaria/i,"アルティサリア"],[/Nightrose/i,"ナイトローゼ"],[/\bHarri\b/i,"ハリー"],[/Estacion/i,"エスタシオン"],
    [/Youthberk/i,"ユースベルク"],[/Drajeweled/i,"ドラジュエルド"],[/Bavsargra/i,"バヴサーガラ"],
    [/Overlord/i,"オーバーロード"],[/\bBruce\b/i,"ブルース"],[/Chronojet/i,"クロノジェット"],
    [/Nirvana/i,"ニルヴァーナ"],[/Vairina/i,"ヴァイリーナ"],[/Gandeeva/i,"ガンデーヴァ"],
@@ -11580,7 +11595,8 @@ async function damageCheck(s,idx=1,tot=1){
  if(!u.removed){u.down=false;P.damage.push(u);try{VFX.damageHit(s)}catch(e){}}
  if(wasLethal){
   if(c.trig==="Heal"&&P.damage.length<maxDmg(s)){
-   showCutin("✨ 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ปาฏิหาริย์จุติ! รอดตายฉิวเฉียด!`,"heal");
+   showCutin("✨ 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ปาฏิหาริย์จุติ! รอดตายฉิวเฉียด!`,"divine");
+   showArchFX("rezael",{side:s,divine:true,vita:false,cutin:false});
    try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa("奇跡…|降臨っ！！",{miracle:true})}catch(_){}
   }else if(P.damage.length>=maxDmg(s)){
    showScreenCrack("FINAL DAMAGE!!",false);
@@ -17415,7 +17431,7 @@ async function runAbility0(a,i,ctx){
   if(!v)return false;
  }
  if(typeof a.customRun==="function"){
-  if(isDiv){G.p[s].divineUsed=true;SFX.epic();showCutin("✦ DIVINE SKILL! ✦",name,"stride");log(`✦ ${SIDE[s]}เปิดใช้งาน DIVINE SKILL ของ ${name}! (1 ครั้งต่อเกม)`)}
+  if(isDiv){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
   if(u){showSkillCorner(s,u);if(ctx.where==="VC"&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"skill",ev:ctx.ev});if(a.kind==="ACT"&&ctx.ev!=="order")await VOICE.speakAction("skill",name)}
   let didC=false;
   try{didC=await a.customRun(ctx)!==false}catch(err){console.error("customRun error:",name,err);log(`⚠️ สกิล ${name} ขัดข้อง (${err.message})`)}
@@ -17436,7 +17452,7 @@ async function runAbility0(a,i,ctx){
   if(ok===false){if(st.t==="if")gated=true;break}
   if(!skPopped&&u&&st.t!=="if"&&st.t!=="noop"){
    skPopped=true;
-   if(isDiv){G.p[s].divineUsed=true;SFX.epic();showCutin("✦ DIVINE SKILL! ✦",name,"stride");log(`✦ ${SIDE[s]}เปิดใช้งาน DIVINE SKILL ของ ${name}! (1 ครั้งต่อเกม)`)}
+   if(isDiv){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
    showSkillCorner(s,u);if(ctx.where==="VC"&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"skill",ev:ctx.ev});if(a.kind==="ACT"&&ctx.ev!=="order")await VOICE.speakAction("skill",name);
   }
   did=true;render();
@@ -17446,7 +17462,7 @@ async function runAbility0(a,i,ctx){
   const costStopped=a.steps.some(x=>x.t==="cost")&&!did;
   if(!costStopped){log(`ℹ️ ${name}: ${a.manualRest.replace(/§COST\d§,?\s*/g,"[คอสต์เพิ่ม] ").slice(0,120)}`);did=true}
  }
- if(did&&isDiv&&!G.p[s].divineUsed){G.p[s].divineUsed=true;SFX.epic();showCutin("✦ DIVINE SKILL! ✦",name,"stride");log(`✦ ${SIDE[s]}เปิดใช้งาน DIVINE SKILL ของ ${name}! (1 ครั้งต่อเกม)`)}
+ if(did&&isDiv&&!G.p[s].divineUsed){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
  if(did&&a.once&&i>=0)u.used[i]=G.n;
  if(G&&!G.over)sweep();
  if(did&&bot)await pause(.5);
@@ -17578,10 +17594,43 @@ function showCutin(title,sub="",style="persona",fromNet=false,voiceKey=null){
 function showCutin0(title,sub="",style="persona",voiceKey=null){
  const el=$("#cutin");if(!el||!G||G.quit)return;
  if(voiceKey&&typeof VOICE!=="undefined")VOICE.playWait(voiceKey);
- const[a,b,ln,gl]=CI_STYLE[style]||CI_STYLE.persona;
+ const topMode=style==="divine"||style==="dztop";
+ const stKey=style==="divine"?"stride":(style==="dztop"?"persona":style);
+ const[a,b,ln,gl]=CI_STYLE[stKey]||CI_STYLE.persona;
+ el.classList.toggle("ci-top",topMode);
  el.hidden=false;
  el.innerHTML=`<div class="ci-bar" style="--ci-a:${a};--ci-b:${b};--ci-ln:${ln};--ci-gl:${gl}"><div class="ci-t">${esc(title)}</div>${sub?`<div class="ci-s">${esc(sub)}</div>`:""}</div>`;
- clearTimeout(ciTimer);ciTimer=setTimeout(()=>{el.hidden=true;el.innerHTML=""},Math.round(920*speedMult()*1.35));
+ clearTimeout(ciTimer);ciTimer=setTimeout(()=>{el.hidden=true;el.innerHTML="";el.classList.remove("ci-top")},Math.round(920*speedMult()*(topMode?1.65:1.35)));
+}
+const DIVINE_CHANTS=[
+ [/Rezael.*Vita/i,"✦ DIVINE SKILL · ปาฏิหาริย์แห่งชีวิต! ✦","ディヴァインスキル発動！|奇跡の運命王、レザエル・ヴィータ！|奇跡…|降臨っ！！","rezael"],
+ [/Rezael/i,"✦ DIVINE SKILL · ปาฏิหาริย์จุติ! ✦","ディヴァインスキル発動！|奇跡の運命者、レザエル！|奇跡…|降臨っ！！","rezael"],
+ [/Varga.*Rakshasa/i,"✦ DIVINE SKILL · คมดาบอสุราไร้เทียมทาน! ✦","ディヴァインスキル発動！|無双の羅刹、ヴァルガ・ドラグレス！|全てを断ち切れっ！！","varga"],
+ [/Varga/i,"✦ DIVINE SKILL · อัสนีดาบเพลิงไร้เทียมทาน! ✦","ディヴァインスキル発動！|無双の運命者、ヴァルガ・ドラグレス！|無双連撃っ！！","varga"],
+ [/Blangdmire/i,"✦ DIVINE SKILL · สู่ความว่างเปล่าแห่งศูนย์! ✦","ディヴァインスキル発動…|零の運命者、ブラグドマイヤー…|全てを零へ還せ！","blangdmire"],
+ [/Krysrain/i,"✦ DIVINE SKILL · เวทีคริสตัลเปลี่ยนแปร! ✦","ディヴァインスキル発動！|万化の運命者、クリスレイン！|シャイニングステージっ！！","krysrain"],
+ [/Levidras.*Empireo/i,"✦ DIVINE SKILL · เนตรอนันต์เอ็มไพร์โอ! ✦","ディヴァインスキル発動！|無限の宿命王、レヴィドラス・エンピレオ！|インフィニティ・アイズっ！！","levidras"],
+ [/Levidras/i,"✦ DIVINE SKILL · เนตรอนันต์ Infinity Eyes! ✦","ディヴァインスキル発動！|無限の宿命者、レヴィドラス！|インフィニティ・アイズっ！！","levidras"],
+ [/Liael.*Odium/i,"✦ DIVINE SKILL · ย้อนกาลเวลา Extra Turn! ✦","ディヴァインスキル発動！|時の宿命者、リィエル＝オディウム！|エクストラターンっ！！","liael"],
+ [/Liael.*Amorta|Liael/i,"✦ DIVINE SKILL · ปาฏิหาริย์เหนือกาลเวลา! ✦","ディヴァインスキル発動！|時の運命者、リィエル＝アモルタ！|時を超えて立ち上がれっ！！","liael"],
+ [/Aelquilibra/i,"✦ DIVINE SKILL · ตราชั่งแห่งการพิพากษา! ✦","ディヴァインスキル発動！|秤の宿命者、アルグリーヴラ！|均衡の審判っ！！","aelquilibra"],
+ [/Impauldio/i,"✦ DIVINE SKILL · AutoMOD เหนือขีดจำกัด! ✦","ディヴァインスキル発動！|凌駕の宿命者、インバルディオ！|クアドラプルドライブっ！！","impauldio"],
+ [/Lisciafael/i,"✦ DIVINE SKILL · มงกุฎแห่งความเหนือชั้น! ✦","ディヴァインスキル発動！|至高の宿命者、リシアフェール！|至高の輝きをっ！！","lisciafael"],
+ [/Zorga/i,"✦ DIVINE SKILL · ศาสตร์ต้องห้ามแห่งความตาย! ✦","ディヴァインスキル発動！|禁忌の運命者、ゾルガ・ネイダール！|禁忌の蘇生っ！！","zorgadz"],
+ [/Welstra/i,"✦ DIVINE SKILL · Blitz Arms ปฏิบัติการสูงสุด! ✦","ディヴァインスキル発動！|標の運命者、ヴェルストラ！|ブリッツアームズ展開っ！！","welstra"],
+ [/Alden/i,"✦ DIVINE SKILL · โล่พิทักษ์แห่งปฐพี! ✦","ディヴァインスキル発動！|守護の宿命者、オールデン！|鉄壁の守護っ！！","bastion"]
+];
+function fireDivinePresentation(s,u){
+ const name=u?cd(u).name:"Vanguard";
+ const hit=DIVINE_CHANTS.find(([re])=>re.test(name));
+ const title=hit?hit[1]:"✦ DIVINE SKILL! ✦";
+ const jp=hit?hit[2]:"ディヴァインスキル…|発動っ！！";
+ const fxType=hit?hit[3]:"rezael";
+ SFX.epic();
+ showCutin(title,name,"divine");
+ try{showArchFX(fxType,{side:s,divine:true,vita:/Vita/i.test(name),rakshasa:/Rakshasa/i.test(name),empireo:/Empireo/i.test(name),odium:/Odium/i.test(name),cutin:false})}catch(_){}
+ try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa(jp,{miracle:/Rezael/i.test(name)})}catch(_){}
+ log(`✦ ${SIDE[s]}เปิดใช้งาน DIVINE SKILL ของ ${name}! (1 ครั้งต่อเกม)`);
 }
 
 const KEY_CHANTS=[
@@ -17598,7 +17647,22 @@ const KEY_CHANTS=[
  [/Ominagruzio/i,"เนตรมารเอ๋ย จงสาปแช่งและผนึกชะตากรรมของมัน!","dark"],
  [/Greedon/i,"ความปรารถนาอันไร้ที่สิ้นสุด จงกลืนกินทุกสิ่ง!","dark"],
  [/Chronojet/i,"ก้าวข้ามห้วงเวลา ทะยานสู่อนาคตแห่งชัยชนะ!","stride"],
+ [/Rezael.*Vita/i,"ปีกแห่งชีวิตและปาฏิหาริย์เอ๋ย จงส่องแสงสว่างไสว — ราชาแห่งปาฏิหาริย์จุติ!!","keter"],
  [/Rezael/i,"ปีกแห่งปาฏิหาริย์เอ๋ย จงทะยานสู่ฟากฟ้า — ปาฏิหาริย์จุติ!!","keter"],
+ [/Varga.*Rakshasa/i,"คมดาบอสุราสีชาด จงผ่าสมรภูมิให้ไร้ผู้ต้านทาน!!","dragon"],
+ [/Varga/i,"คมดาบไร้เทียมทานเอ๋ย จงฟาดฟันทุกอุปสรรคให้สิ้น!!","dragon"],
+ [/Blangdmire/i,"ความว่างเปล่าอันไร้ที่สิ้นสุด จงกลืนกินทุกสรรพสิ่งกลับสู่ศูนย์…","dark"],
+ [/Krysrain/i,"ประกายคริสตัลหลากสีสันเอ๋ย จงส่องสว่างบนเวทีนี้!!","lyrical"],
+ [/Levidras.*Empireo/i,"เนตรอนันต์แห่งราชาเอ๋ย จงมองทะลุทุกความเป็นไปได้!!","stoicheia"],
+ [/Levidras/i,"ดวงตาแห่งอนันตกาลเอ๋ย จงเปิดม่าน Infinity Eyes!!","stoicheia"],
+ [/Liael.*Odium/i,"เข็มนาฬิกาที่บิดเบี้ยวเอ๋ย จงหมุนย้อนกาลเวลาสู่ชะตาใหม่!!","dark"],
+ [/Liael.*Amorta|Liael/i,"สายธารแห่งกาลเวลาเอ๋ย จงเชื่อมโยงความหวังและปาฏิหาริย์!!","keter"],
+ [/Aelquilibra/i,"ตราชั่งแห่งชะตากรรม จงเอียงสู่ชัยชนะอันสมบูรณ์แบบ!!","dragon"],
+ [/Impauldio/i,"ทะลุทุกขีดจำกัด เปิดระบบ AutoMOD เต็มกำลัง!!","brandt"],
+ [/Lisciafael/i,"ความงดงามอันเหนือชั้น จงสะกดทุกสายตาในสมรภูมิ!!","lyrical"],
+ [/Zorga.*Nadir/i,"เปิดประตูต้องห้ามแห่งความตาย ปลุกชีพกองทัพวิญญาณ!!","stoicheia"],
+ [/Vyrgilla/i,"ดวงดาวแห่งโชคชะตาเอ๋ย จงเขียนเรื่องราวบทใหม่ขึ้นมา!!","dragon"],
+ [/Artisaria/i,"บทเพลงแห่งเสียงดนตรี จงก้องกังวานในสมรภูมิ!!","lyrical"],
  [/Bastion/i,"ดาบแห่งเกียรติยศ จงนำพากองทัพสู่ชัยชนะ!","keter"],
  [/Thegrea/i,"แสงสว่างและความมืด จงหลอมรวมเป็นหนึ่งเดียว!","keter"],
  [/Alden/i,"คมดาบที่เชื่อมฟ้าและดิน จงฟาดฟันอุปสรรค!","keter"],
@@ -17635,7 +17699,22 @@ function showSummonCutin(u,tag="RIDE!",fromNet=false,voiceKey=null){
 
 /* =====================  v54: ANIME OVERDRIVE ENGINE  ===================== */
 const JP_CHANTS=[
+ [/Rezael.*Vita/i,"生命の光を宿せ、奇跡の運命王！|レザエル・ヴィータ、ライドっ！！"],
  [/Rezael/i,"天を貫く奇跡の翼よ…|奇跡…|降臨っ！！"],
+ [/Varga.*Rakshasa/i,"紅蓮の羅刹よ、無双を極めろ！|ヴァルガ・ドラグレス羅刹、ライドっ！！"],
+ [/Varga/i,"無双の刃よ、全てを断ち切れ！|ヴァルガ・ドラグレス、ライドっ！！"],
+ [/Blangdmire/i,"全てを零へと還す虚無よ…|ブラグドマイヤー、ライド。"],
+ [/Krysrain/i,"変幻自在の輝きを君に！|クリスレイン、オンステージっ！！"],
+ [/Levidras.*Empireo/i,"無限の王よ、万象を統べよ！|レヴィドラス・エンピレオ、ライドっ！！"],
+ [/Levidras/i,"無限の眼差しよ、万象を見通せ！|レヴィドラス、ライドっ！！"],
+ [/Liael.*Odium/i,"歪められた刻を巻き戻せ…|リィエル＝オディウム、ライドっ！！"],
+ [/Liael.*Amorta|Liael/i,"刻を超え、希望を繋げ！|リィエル＝アモルタ、ライドっ！！"],
+ [/Aelquilibra/i,"運命の天秤よ、勝利へ傾け！|アルグリーヴラ、ライドっ！！"],
+ [/Impauldio/i,"限界を凌駕せよ、オートモッド展開！|インバルディオ、ライドっ！！"],
+ [/Lisciafael/i,"至高の輝きよ、全てを魅了せよ！|リシアフェール、ライドっ！！"],
+ [/Zorga.*Nadir/i,"禁忌の門を開け！|ゾルガ・ネイダール、ライドっ！！"],
+ [/Vyrgilla/i,"運命の星を書き換えろ！|ヴァージルア、ライドっ！！"],
+ [/Artisaria/i,"響き渡れ、蒼の旋律！|アルティサリア、ライドっ！！"],
  [/Drajeweled Masques/i,"仮面の力よ、全てを喰らい尽くせ…|ライドっ！！"],
  [/Drajeweled/i,"四つの宝玉よ、輝きを放て…|ライドっ！！"],
  [/Youthberk.*Full Blast/i,"嵐と炎と雷よ、今ひとつに！|レヴォルフォーム…|フルブラストっ！！"],
@@ -17750,7 +17829,7 @@ function showEyeCatch(u,side){
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const W=window.innerWidth,H=window.innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
   const dir=isOpp?-1:1;
   const bandTop=H*0.26,bandH=H*0.48;
   const lines=Array.from({length:28},()=>({
@@ -18095,6 +18174,50 @@ function showArchFX(type,opts={},fromNet=false){
   if(typeof VFX!=="undefined"&&VFX.granfiaRoseBloom)VFX.granfiaRoseBloom(sd);
   SFX.epic();
   if(opts.cutin)showCutin("NOBLESSEROSE BLOOM!",opts.sub||"กุหลาบราชาแห่งพฤกษาเบ่งบาน!","heal");
+ }else if(type==="rezael"){
+  if(typeof VFX!=="undefined"&&VFX.rezaelMiracle)VFX.rezaelMiracle(sd,!!opts.divine,!!opts.vita);
+  SFX.epic();
+  if(opts.cutin)showCutin(opts.vita?"✨ REZAEL VITA MIRACLE!":"✨ MIRACLE OF REZAEL!",opts.sub||"ปีกแสงแห่งปาฏิหาริย์ฟื้นคืนชีพพันธมิตร!","dztop");
+ }else if(type==="varga"){
+  if(typeof VFX!=="undefined"&&VFX.vargaSlash)VFX.vargaSlash(sd,!!opts.divine,!!opts.rakshasa);
+  SFX.hit();
+  if(opts.cutin)showCutin(opts.rakshasa?"🔥 VARGA RAKSHASA!":"🔥 UNPARALLELED VARGA!",opts.sub||"คลื่นดาบเพลิงไร้เทียมทานกวาดล้างแถวหน้า!","dztop");
+ }else if(type==="blangdmire"){
+  if(typeof VFX!=="undefined"&&VFX.blangdmireZero)VFX.blangdmireZero(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("🌑 ZERO VOID · BLANGDMIRE!",opts.sub||"ความว่างเปล่าแห่งศูนย์กลืนกินโซลและสนาม!","dztop");
+ }else if(type==="krysrain"){
+  if(typeof VFX!=="undefined"&&VFX.krysrainStage)VFX.krysrainStage(sd,!!opts.divine);
+  SFX.trigger();
+  if(opts.cutin)showCutin("💎 PRISM STAGE · KRYSRAIN!",opts.sub||"เวทีคริสตัลหลากสีสันเปล่งประกาย!","dztop");
+ }else if(type==="levidras"){
+  if(typeof VFX!=="undefined"&&VFX.levidrasEyes)VFX.levidrasEyes(sd,!!opts.divine,!!opts.empireo);
+  SFX.epic();
+  if(opts.cutin)showCutin(opts.empireo?"👁️ LEVIDRAS EMPIREO!":"👁️ INFINITY EYES!",opts.sub||"เนตรอนันต์ควบคุมพลังทั้งสมรภูมิ!","dztop");
+ }else if(type==="liael"){
+  if(typeof VFX!=="undefined"&&VFX.liaelTime)VFX.liaelTime(sd,!!opts.odium,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin(opts.odium?"⏳ LIAEL=ODIUM · TIME WARP!":"⏳ LIAEL=AMORTA · CHRONO MIRACLE!",opts.sub||"วงล้อกาลเวลาหมุนย้อนชะตากรรม!","dztop");
+ }else if(type==="aelquilibra"){
+  if(typeof VFX!=="undefined"&&VFX.aelquilibraScales)VFX.aelquilibraScales(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("⚖️ SCALES OF AELQUILIBRA!",opts.sub||"ตราชั่งเพลิงทองโอเวอร์ชาร์จเต็มกำลัง!","dztop");
+ }else if(type==="impauldio"){
+  if(typeof VFX!=="undefined"&&VFX.impauldioMod)VFX.impauldioMod(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("🤖 AUTOMOD · IMPAULDIO!",opts.sub||"ระบบ AutoMOD เร่งพลังงานเหนือขีดจำกัด!","dztop");
+ }else if(type==="lisciafael"){
+  if(typeof VFX!=="undefined"&&VFX.lisciafaelCrown)VFX.lisciafaelCrown(sd,!!opts.divine);
+  SFX.trigger();
+  if(opts.cutin)showCutin("👑 SUPREMACY · LISCIAFAEL!",opts.sub||"มงกุฎแห่งความเหนือชั้นเจิดจรัสทั่วสนาม!","dztop");
+ }else if(type==="zorgadz"){
+  if(typeof VFX!=="undefined"&&VFX.zorgaTaboo)VFX.zorgaTaboo(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("☠️ TABOO · ZORGA NADIR!",opts.sub||"ศาสตร์ต้องห้ามปลุกชีพกองทัพจากสุสาน!","dztop");
+ }else if(type==="vyrgilla"){
+  if(typeof VFX!=="undefined"&&VFX.vyrgillaStar)VFX.vyrgillaStar(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("⭐ REWRITE THE STAR · VYRGILLA!",opts.sub||"ดาวฤกษ์สีชาดเขียนชะตากรรมบทใหม่!","dztop");
  }
  root.appendChild(wrap);
  setTimeout(()=>wrap.remove(),dur);
@@ -18122,6 +18245,18 @@ function triggerGroupBFX(s,u,info={}){
  else if(/Phantom Blaster/i.test(nm)){type="blaster";opts.majesty=false;opts.cutin=info.phase==="skill"}
  else if(/Arkhite/i.test(nm)){type="arkhite";opts.cutin=info.phase==="skill"}
  else if(/Granfia/i.test(nm)){type="granfia";opts.cutin=info.phase==="skill"}
+ // v113: Divinez Main Vanguard Auto-VFX (non-blocking VC halo)
+ else if(/Rezael/i.test(nm)){type="rezael";opts.vita=/Vita/i.test(nm);opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Varga/i.test(nm)){type="varga";opts.rakshasa=/Rakshasa/i.test(nm);opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Blangdmire/i.test(nm)){type="blangdmire";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Krysrain/i.test(nm)){type="krysrain";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Levidras/i.test(nm)){type="levidras";opts.empireo=/Empireo/i.test(nm);opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Liael/i.test(nm)){type="liael";opts.odium=/Odium/i.test(nm);opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Aelquilibra/i.test(nm)){type="aelquilibra";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Impauldio/i.test(nm)){type="impauldio";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Lisciafael/i.test(nm)){type="lisciafael";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Zorga.*Nadir/i.test(nm)){type="zorgadz";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Vyrgilla/i.test(nm)){type="vyrgilla";opts.cutin=info.phase==="skill"&&!info.divine}
  if(!type)return;
  _grpBFxAt=now;
  showArchFX(type,opts);
@@ -18185,7 +18320,7 @@ const FLAME_FX=(()=>{
   const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   return true;
  }
@@ -18384,7 +18519,7 @@ const DRAJ_FX=(()=>{
   const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   return true;
  }
@@ -18638,7 +18773,7 @@ const REVOL_FX=(()=>{
   const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   return true;
  }
@@ -18998,7 +19133,7 @@ const GRIPH_FX=(()=>{
   if(nw!==w||nh!==h||nd!==dpr){
    w=nw;h=nh;dpr=nd;
    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
    buildRoots();
   }
   return true;
@@ -20922,7 +21057,7 @@ const VFX=(()=>{
   if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){
    cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);
   }
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0);
   initMotes();
   if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop)}
   return true;
@@ -22702,6 +22837,161 @@ const VFX=(()=>{
      }
      if(!fx.burstDone&&p>=0.34){fx.burstDone=true;addRing(fx.x,fx.y,"#e11d48",190,4.5,0.52,true);addRing(fx.x,fx.y,"#10b981",145,3.5,0.46,false);spawnBurst(fx.x,fx.y,"heal",32,1.25);camShake("md")}
      ctx.restore();
+    // === v113: DIVINEZ (DZ) VANGUARD-CLEAR HALO VFX (Hollow VC center + additive glow, zero UI occlusion) ===
+    }else if(fx.kind==="rezael"){
+     const a=(p<0.14?p/0.14:(p>0.72?Math.max(0,(1-p)/0.28):1))*(fx.divine?0.74:0.6);
+     const spread=Math.min(1,p/0.42),rIn=58,span=Math.min(205,w*0.28)*spread;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     for(const dir of [-1,1]){
+      for(let f=0;f<5;f++){
+       const ang=(-0.52+f*0.23)*dir;
+       const len=span*(1-f*0.11);
+       ctx.save();ctx.translate(fx.x+dir*rIn,fx.y-10+f*9);ctx.rotate(ang);
+       ctx.strokeStyle=f%2?(fx.vita?"#38bdf8":"#fef08a"):"#fbbf24";
+       ctx.lineWidth=3.6-f*0.4;ctx.shadowColor="#fde047";ctx.shadowBlur=14;
+       ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(dir*len*0.55,-26-f*4,dir*len,-8+f*10);ctx.stroke();
+       ctx.restore();
+      }
+     }
+     ctx.strokeStyle=fx.vita?"#7dd3fc":"#fde047";ctx.lineWidth=2.6;ctx.shadowColor="#fde047";ctx.shadowBlur=16;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rIn+18+p*55,0,Math.PI*2);ctx.stroke();
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#fde047",170,3.2,0.52,false);spawnBurst(fx.x,fx.y,"crit",fx.divine?26:16,0.95)}
+     ctx.restore();
+    }else if(fx.kind==="varga"){
+     const a=(p<0.12?p/0.12:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.76:0.62);
+     const sw=Math.min(1,p/0.38),rx=Math.min(230,w*0.33)*sw;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     for(const dir of [-1,1]){
+      ctx.strokeStyle=fx.rakshasa?(dir>0?"#f43f5e":"#fb923c"):(dir>0?"#ef4444":"#fbbf24");
+      ctx.lineWidth=fx.divine?5.5:4;ctx.shadowColor="#ef4444";ctx.shadowBlur=18;
+      ctx.beginPath();ctx.arc(fx.x,fx.y,rx*0.62+54,dir>0?-0.85:Math.PI-0.85,dir>0?0.65:Math.PI+0.65);ctx.stroke();
+     }
+     if(!fx.burstDone&&p>=0.24){fx.burstDone=true;addRing(fx.x,fx.y,fx.rakshasa?"#f43f5e":"#f97316",185,3.5,0.48,false);spawnBurst(fx.x,fx.y,"front",fx.divine?28:16,1.05);if(fx.divine)camShake("sm")}
+     ctx.restore();
+    }else if(fx.kind==="blangdmire"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     const r0=60,rOut=r0+Math.min(130,w*0.2)*(1-p*0.25);
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#a855f7";ctx.lineWidth=3.2;ctx.shadowColor="#c084fc";ctx.shadowBlur=18;
+     ctx.setLineDash([12,7]);ctx.lineDashOffset=-p*90;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rOut,0,Math.PI*2);ctx.stroke();
+     ctx.strokeStyle=fx.divine?"#38bdf8":"#e879f9";ctx.lineWidth=2;ctx.setLineDash([5,8]);ctx.lineDashOffset=p*110;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,r0+14,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#a855f7",175,3.2,0.52,false);spawnBurst(fx.x,fx.y,"bind",fx.divine?26:16,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="krysrain"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.66:0.54);
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     for(const dir of [-1,1]){
+      const sx=fx.x+dir*Math.min(220,w*0.32),sy=Math.max(40,fx.y-170);
+      const grad=ctx.createLinearGradient(sx,sy,fx.x+dir*70,fx.y+40);
+      grad.addColorStop(0,dir<0?"rgba(244,114,182,0.45)":"rgba(56,189,248,0.45)");
+      grad.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=grad;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(fx.x+dir*48,fx.y+55);ctx.lineTo(fx.x+dir*140,fx.y+30);ctx.closePath();ctx.fill();
+     }
+     for(let j=0;j<6;j++){
+      const an=p*2.6+(j/6)*Math.PI*2,rr=72+Math.sin(p*6+j)*14;
+      const dx=fx.x+Math.cos(an)*rr,dy=fx.y+Math.sin(an)*rr*0.62;
+      ctx.strokeStyle=j%2?"#f472b6":"#7dd3fc";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(dx,dy-7);ctx.lineTo(dx+5,dy);ctx.lineTo(dx,dy+7);ctx.lineTo(dx-5,dy);ctx.closePath();ctx.stroke();
+     }
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#f472b6",165,2.8,0.48,false);spawnBurst(fx.x,fx.y,"over",18,0.85)}
+     ctx.restore();
+    }else if(fx.kind==="levidras"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     const rx=Math.min(155,w*0.24),ry=56;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle=fx.empireo?"#fde047":"#34d399";ctx.lineWidth=3.2;ctx.shadowColor="#10b981";ctx.shadowBlur=16;
+     ctx.beginPath();
+     for(let k=0;k<=48;k++){
+      const t=(k/48)*Math.PI*2*Math.min(1,p*1.6);
+      const px=fx.x+rx*Math.cos(t)/(1+Math.sin(t)*Math.sin(t)*0.55);
+      const py=fx.y+ry*Math.sin(t)*Math.cos(t)/(1+Math.sin(t)*Math.sin(t)*0.55);
+      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+     }
+     ctx.stroke();
+     for(const dir of [-1,1]){
+      const ex=fx.x+dir*(rx*0.86),ey=fx.y;
+      ctx.strokeStyle="#6ee7b7";ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.ellipse(ex,ey,20,10,0,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(ex,ey,4.5,0,Math.PI*2);ctx.fill();
+     }
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#34d399",170,3,0.48,false);spawnBurst(fx.x,fx.y,"heal",fx.divine?24:14,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="liael"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.76:0.62);
+     const rC=Math.min(126,w*0.2);
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     const col=fx.odium?"#e879f9":"#7dd3fc",col2=fx.odium?"#fbbf24":"#ffffff";
+     ctx.strokeStyle=col;ctx.lineWidth=2.8;ctx.shadowColor=col;ctx.shadowBlur=16;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rC,0,Math.PI*2);ctx.stroke();
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rC-14,0,Math.PI*2);ctx.stroke();
+     for(let t=0;t<12;t++){
+      const an=(t/12)*Math.PI*2-p*1.2;
+      ctx.beginPath();ctx.moveTo(fx.x+Math.cos(an)*(rC-13),fx.y+Math.sin(an)*(rC-13));
+      ctx.lineTo(fx.x+Math.cos(an)*rC,fx.y+Math.sin(an)*rC);ctx.stroke();
+     }
+     const hAng=-p*Math.PI*3.4-Math.PI/2;
+     ctx.strokeStyle=col2;ctx.lineWidth=3.2;
+     ctx.beginPath();ctx.moveTo(fx.x+Math.cos(hAng)*58,fx.y+Math.sin(hAng)*58);
+     ctx.lineTo(fx.x+Math.cos(hAng)*(rC-6),fx.y+Math.sin(hAng)*(rC-6));ctx.stroke();
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,col,180,3.2,0.52,false);spawnBurst(fx.x,fx.y,fx.odium?"stride":"draw",fx.divine?26:16,0.95)}
+     ctx.restore();
+    }else if(fx.kind==="aelquilibra"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     const span=Math.min(130,w*0.21),tilt=Math.sin(p*Math.PI*2)*0.16;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.save();ctx.translate(fx.x,fx.y-64);ctx.rotate(tilt);
+     ctx.strokeStyle="#fbbf24";ctx.lineWidth=3;ctx.shadowColor="#f97316";ctx.shadowBlur=16;
+     ctx.beginPath();ctx.moveTo(-span,0);ctx.lineTo(span,0);ctx.stroke();
+     for(const dir of [-1,1]){
+      ctx.beginPath();ctx.arc(dir*span,18,16,0,Math.PI);ctx.stroke();
+     }
+     ctx.restore();
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#f97316",165,3,0.48,false);spawnBurst(fx.x,fx.y,"front",fx.divine?24:14,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="impauldio"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     const bx=68+p*16,by=78+p*14,len=20;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle=fx.divine?"#fde047":"#38bdf8";ctx.lineWidth=3;ctx.shadowColor="#38bdf8";ctx.shadowBlur=14;
+     for(const sx of [-1,1])for(const sy of [-1,1]){
+      ctx.beginPath();
+      ctx.moveTo(fx.x+sx*(bx-len),fx.y+sy*by);ctx.lineTo(fx.x+sx*bx,fx.y+sy*by);ctx.lineTo(fx.x+sx*bx,fx.y+sy*(by-len));
+      ctx.stroke();
+     }
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#38bdf8",170,3,0.48,false);spawnBurst(fx.x,fx.y,"guard",fx.divine?24:14,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="lisciafael"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     const cy0=fx.y-76-p*10;
+     ctx.strokeStyle="#f472b6";ctx.lineWidth=3;ctx.shadowColor="#fde047";ctx.shadowBlur=16;
+     ctx.beginPath();ctx.moveTo(fx.x-42,cy0+12);ctx.lineTo(fx.x-28,cy0-14);ctx.lineTo(fx.x-10,cy0+4);ctx.lineTo(fx.x,cy0-22);ctx.lineTo(fx.x+10,cy0+4);ctx.lineTo(fx.x+28,cy0-14);ctx.lineTo(fx.x+42,cy0+12);ctx.stroke();
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#f472b6",165,3,0.48,false);spawnBurst(fx.x,fx.y,"over",fx.divine?24:14,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="zorgadz"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#2dd4bf";ctx.lineWidth=2.6;ctx.shadowColor="#a855f7";ctx.shadowBlur=16;
+     ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(p*2.1);
+     ctx.beginPath();ctx.arc(0,0,82,0,Math.PI*2);ctx.stroke();
+     for(let k=0;k<6;k++){const an=(k/6)*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(an)*82,Math.sin(an)*82,6,0,Math.PI*2);ctx.stroke()}
+     ctx.restore();
+     if(!fx.burstDone&&p>=0.28){fx.burstDone=true;addRing(fx.x,fx.y,"#2dd4bf",170,3,0.48,false);spawnBurst(fx.x,fx.y,"bind",fx.divine?24:14,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="vyrgilla"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.74:0.6);
+     const rS=92;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#fb923c";ctx.lineWidth=2.8;ctx.shadowColor="#fde047";ctx.shadowBlur=16;
+     ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(p*1.6);
+     ctx.beginPath();
+     for(let k=0;k<=5;k++){const an=((k*2)%5)*(Math.PI*2/5)-Math.PI/2;if(k===0)ctx.moveTo(Math.cos(an)*rS,Math.sin(an)*rS);else ctx.lineTo(Math.cos(an)*rS,Math.sin(an)*rS)}
+     ctx.stroke();ctx.restore();
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#fb923c",170,3,0.48,false);spawnBurst(fx.x,fx.y,"crit",20,0.9)}
+     ctx.restore();
     }
    }
    ctx.restore();
@@ -23031,7 +23321,20 @@ const VFX=(()=>{
   const cx=window.innerWidth*0.5,cy=window.innerHeight*0.48;
   customFX.push({kind:"granfia",x:cx,y:cy,life:0,maxLife:1.12,burstDone:false});
  }
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom};
+ // v113: Divinez Vanguard-Clear Halo VFX launchers (anchored cleanly on VC)
+ function _vcPt(s){const pt=cellCenter(s,"VC");return{x:pt.x,y:Math.max(120,Math.min(window.innerHeight-120,pt.y))}}
+ function rezaelMiracle(s,divine=false,vita=false){ensure();const pt=_vcPt(s);customFX.push({kind:"rezael",x:pt.x,y:pt.y,divine:!!divine,vita:!!vita,life:0,maxLife:divine?1.35:1.05,burstDone:false})}
+ function vargaSlash(s,divine=false,rakshasa=false){ensure();const pt=_vcPt(s);customFX.push({kind:"varga",x:pt.x,y:pt.y,divine:!!divine,rakshasa:!!rakshasa,life:0,maxLife:divine?1.3:1.02,burstDone:false})}
+ function blangdmireZero(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"blangdmire",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.32:1.05,burstDone:false})}
+ function krysrainStage(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"krysrain",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.3:1.05,burstDone:false})}
+ function levidrasEyes(s,divine=false,empireo=false){ensure();const pt=_vcPt(s);customFX.push({kind:"levidras",x:pt.x,y:pt.y,divine:!!divine,empireo:!!empireo,life:0,maxLife:divine?1.32:1.05,burstDone:false})}
+ function liaelTime(s,odium=false,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"liael",x:pt.x,y:pt.y,odium:!!odium,divine:!!divine,life:0,maxLife:divine?1.36:1.08,burstDone:false})}
+ function aelquilibraScales(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"aelquilibra",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
+ function impauldioMod(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"impauldio",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
+ function lisciafaelCrown(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"lisciafael",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
+ function zorgaTaboo(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"zorgadz",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
+ function vyrgillaStar(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"vyrgilla",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -23145,7 +23448,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v112";
+const APP_VER="v113";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
