@@ -4736,6 +4736,7 @@ input:focus,select:focus{
    <select id="fGr"><option value="">ทุกเกรด</option></select>
    <select id="fTy"><option value="">ทุกชนิด</option></select>
    <select id="fRar"><option value="">ทุกระดับ</option></select>
+   <select id="fKw" title="กรองตามคีย์เวิร์ด/สกิล"><option value="">ทุกสกิล</option><option value="divine">✦ Divine Skill</option><option value="eb">⚡ Energy-Blast</option><option value="mythisch">🌙 Mythisch</option><option value="fantome">🩸 Fantôme</option><option value="sentinel">🛡️ Sentinel</option><option value="persona">✨ Persona Ride</option></select>
    <button id="viewTog" title="สลับมุมมองรูปภาพ / ข้อความ">🖼️ รูปภาพ</button>
   </div>
   <div class="nat-pills" id="natPills" aria-label="กรองด่วนตามเนชัน"></div>
@@ -4896,8 +4897,93 @@ async function idbGet(k){try{const db=await idb();return await new Promise(r=>{c
 async function idbSet(k,v){try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=r;t.onabort=r})}catch(e){}}
 async function idbSetMany(pairs){if(!pairs||!pairs.length)return;try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const[k,v]of pairs)st.put(v,k);t.oncomplete=r;t.onerror=r;t.onabort=r})}catch(e){}}
 
-/* ---------- card images (resized, local only) ---------- */
+/* ---------- card images (v118: On-Demand Lazy Loader + LRU RAM Cache + Pin List) ---------- */
 const IMG={};let imgBlobs={};
+const imgKeys=new Set();
+const IMG_LRU=new Map();
+const IMG_PINS=new Set();
+const IMG_MAX=320;
+const _imgInflight=new Map();
+const hasImg=no=>!!(no&&(IMG[no]||imgKeys.has(no)));
+function _cacheImgUrl(no,blob,pin=false){
+ if(!no||!(blob instanceof Blob))return null;
+ imgKeys.add(no);
+ if(pin)IMG_PINS.add(no);
+ if(IMG_LRU.has(no)){const old=IMG_LRU.get(no);IMG_LRU.delete(no);if(old)try{URL.revokeObjectURL(old)}catch(_){}}
+ const u=URL.createObjectURL(blob);
+ IMG[no]=u;IMG_LRU.set(no,u);
+ _evictImgLRU();
+ return u;
+}
+function _touchImgLRU(no){
+ if(IMG_LRU.has(no)){const u=IMG_LRU.get(no);IMG_LRU.delete(no);IMG_LRU.set(no,u)}
+}
+function _evictImgLRU(){
+ if(IMG_LRU.size<=IMG_MAX)return;
+ const live=new Set();
+ try{for(const im of document.images)if(im.src&&im.src.startsWith("blob:"))live.add(im.src)}catch(_){}
+ for(const [k,u] of IMG_LRU){
+  if(IMG_LRU.size<=IMG_MAX)break;
+  if(IMG_PINS.has(k)||live.has(u))continue;
+  IMG_LRU.delete(k);delete IMG[k];delete imgBlobs[k];
+  try{URL.revokeObjectURL(u)}catch(_){}
+ }
+}
+function setImgPins(nos){
+ IMG_PINS.clear();
+ for(const no of (nos||[]))if(no)IMG_PINS.add(no);
+ _evictImgLRU();
+}
+async function ensureImgs(nos,pin=false){
+ if(!nos){
+  const g0=G;if(!g0||g0.quit)return 0;
+  const all=[];for(const s of[0,1]){const P=g0.p[s];for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","gz","arms"])for(const u of P[z])if(!String(u.no).startsWith("TK/"))all.push(u.no);for(const[,u]of units(s))if(!String(u.no).startsWith("TK/"))all.push(u.no)}
+  const ld=await ensureImgs(all,true);
+  if(ld&&G===g0&&!g0.quit)render();
+  return ld;
+ }
+ const uniq=[...new Set((nos||[]).filter(Boolean))];
+ const need=[];
+ for(const no of uniq){
+  if(pin)IMG_PINS.add(no);
+  if(IMG[no]){_touchImgLRU(no);continue}
+  if(imgKeys.size&&!imgKeys.has(no))continue;
+  if(!_imgInflight.has(no))need.push(no);
+ }
+ if(need.length){
+  let loaded=0;
+  try{
+   const db=await idb();
+   await new Promise(res=>{
+    const tx=db.transaction("kv","readonly");
+    const st=tx.objectStore("kv");
+    let rem=need.length;
+    for(const no of need){
+     let resolveOne;
+     _imgInflight.set(no,new Promise(r=>{resolveOne=r}));
+     const q=st.get("img:"+no);
+     q.onsuccess=()=>{
+      const b=q.result;
+      if(b instanceof Blob){_cacheImgUrl(no,b,pin);loaded++}
+      _imgInflight.delete(no);resolveOne();
+      if(--rem<=0)res();
+     };
+     q.onerror=()=>{_imgInflight.delete(no);resolveOne();if(--rem<=0)res()};
+    }
+   });
+  }catch(_){for(const no of need)_imgInflight.delete(no)}
+  if(loaded)imgInfo();
+  return loaded;
+ }
+ const waits=uniq.map(no=>_imgInflight.get(no)).filter(Boolean);
+ if(waits.length)await Promise.all(waits);
+ return 0;
+}
+async function ensureImg(no,pin=false){if(!no)return null;if(IMG[no]){if(pin)IMG_PINS.add(no);_touchImgLRU(no);return IMG[no]}await ensureImgs([no],pin);return IMG[no]||null}
+function _deckNos(dk){
+ if(!dk)return[];
+ return[...Object.keys(dk.main||{}),...Object.keys(dk.ride||{}),...Object.keys(dk.g||{}),...(dk.ace?[dk.ace]:[])];
+}
 const SZ=360,Q=0.8;
 function noFromFile(n){const m=n.replace(/\.[^.]+$/,"").match(/^(D[Z]?-[A-Z]+\d*)[_\/](\d+)EN$/i);return m?m[1].toUpperCase()+"/"+m[2]:null}
 async function shrink(file){
@@ -4905,12 +4991,26 @@ async function shrink(file){
  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,w,h);
  return await new Promise(r=>cv.toBlob(r,"image/webp",Q));
 }
-async function putImg(no,blob){imgBlobs[no]=blob;if(IMG[no])URL.revokeObjectURL(IMG[no]);IMG[no]=URL.createObjectURL(blob);await idbSet("img:"+no,blob)}
-function imgInfo(){const n=Object.keys(imgBlobs).length;const kb=Object.values(imgBlobs).reduce((a,b)=>a+b.size,0)/1024;$("#imInfo").textContent=n?`${n} รูป · ${(kb/1024).toFixed(1)} MB`:"ยังไม่มีรูป"}
+async function putImg(no,blob){await idbSet("img:"+no,blob);_cacheImgUrl(no,blob,false)}
+function imgInfo(){const el=$("#imInfo");if(!el)return;const n=imgKeys.size||Object.keys(IMG).length;el.textContent=n?`${n.toLocaleString()} รูปในเครื่อง · RAM ${IMG_LRU.size} ใบ`:"ยังไม่มีรูป"}
 async function loadImgs(){
- try{const db=await idb();await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").openCursor();q.onsuccess=()=>{const c=q.result;if(!c){res();return}
-  if(String(c.key).startsWith("img:")&&c.value instanceof Blob){const no=c.key.slice(4);imgBlobs[no]=c.value;IMG[no]=URL.createObjectURL(c.value)}c.continue()};q.onerror=()=>res()})}catch(e){}
- imgInfo()}
+ try{
+  const db=await idb();
+  const keys=await new Promise(res=>{
+   const q=db.transaction("kv","readonly").objectStore("kv").getAllKeys();
+   q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);
+  });
+  for(const k of keys){if(typeof k==="string"&&k.startsWith("img:"))imgKeys.add(k.slice(4))}
+ }catch(e){}
+ imgInfo();
+ try{
+  const dk=typeof D==="function"?D():null;
+  const warm=_deckNos(dk);
+  const cov=typeof deckLeadCard==="function"?deckLeadCard(dk):null;
+  if(cov)warm.push(cov.no);
+  if(warm.length){await ensureImgs(warm,true);if(typeof renderLobby==="function")renderLobby();if(typeof renderDeck==="function")renderDeck()}
+ }catch(_){}
+}
 async function importImages(files){
  let ok=0,skip=0;const list=[...files];
  for(let i=0;i<list.length;i++){const f=list[i];const no=noFromFile(f.name);
@@ -4921,16 +5021,28 @@ async function importImages(files){
  imgInfo();flash(`นำเข้ารูป ${ok} ใบ`+(skip?` (ข้าม ${skip} ไฟล์ที่ชื่อไม่ตรงการ์ด เช่นรูปพาราเรล)`:""));
 }
 async function buildPack(withCards){
- const keys=Object.keys(imgBlobs);
- if(!withCards&&!keys.length){flash("ยังไม่มีรูปให้ส่งออก");return}
  if(withCards&&!RAW.length){flash("ยังไม่มีข้อมูลการ์ด");return}
+ if(!withCards&&!imgKeys.size){flash("ยังไม่มีรูปให้ส่งออก");return}
+ flash("กำลังรวบรวมรูปจากความจำเครื่องเพื่อส่งออก…");
+ const entries=[];
+ try{
+  const db=await idb();
+  await new Promise(res=>{
+   const q=db.transaction("kv","readonly").objectStore("kv").openCursor();
+   q.onsuccess=()=>{const c=q.result;if(!c){res();return}
+    if(String(c.key).startsWith("img:")&&c.value instanceof Blob)entries.push([c.key.slice(4),c.value]);
+    c.continue();
+   };q.onerror=()=>res();
+  });
+ }catch(_){}
+ if(!withCards&&!entries.length){flash("ยังไม่มีรูปให้ส่งออก");return}
  const magic=withCards?"VGPACK1\n":"VGIMG1\n";
- const hdr=withCards?{cards:RAW,imgs:keys.map(k=>({no:k,size:imgBlobs[k].size}))}:keys.map(k=>({no:k,size:imgBlobs[k].size}));
+ const hdr=withCards?{cards:RAW,imgs:entries.map(([k,b])=>({no:k,size:b.size}))}:entries.map(([k,b])=>({no:k,size:b.size}));
  const head=new TextEncoder().encode(JSON.stringify(hdr));
  const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
- const blob=new Blob([new TextEncoder().encode(magic),len,head,...keys.map(k=>imgBlobs[k])],{type:"application/octet-stream"});
+ const blob=new Blob([new TextEncoder().encode(magic),len,head,...entries.map(([,b])=>b)],{type:"application/octet-stream"});
  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=withCards?"vanguard-d.vgpack":"cards.vgimg";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
- flash(`ส่งออก ${withCards?RAW.length+" การ์ด + ":""}${keys.length} รูป (${(blob.size/1048576).toFixed(1)} MB) เป็นไฟล์เดียว`);
+ flash(`ส่งออก ${withCards?RAW.length+" การ์ด + ":""}${entries.length} รูป (${(blob.size/1048576).toFixed(1)} MB) เป็นไฟล์เดียว`);
 }
 const exportPack=()=>buildPack(false);
 async function importPack(file){return importBuf(await file.arrayBuffer())}
@@ -4943,10 +5055,11 @@ async function importBuf(buf,silent=false){
  let p=mag.length;const hl=new DataView(buf,p,4).getUint32(0);p+=4;
  const h=JSON.parse(dec.decode(buf.slice(p,p+hl)));p+=hl;
  let list=h;if(mag===m2){await idbSet("cards",h.cards);setCards(h.cards);list=h.imgs}
- let n=0,batch=[];const total=list.length,box=$("#loader .box");
+ let n=0,batch=[];const total=list.length;
  for(const it of list){
   const blob=new Blob([buf.slice(p,p+it.size)],{type:"image/webp"});p+=it.size;n++;
-  imgBlobs[it.no]=blob;if(IMG[it.no])URL.revokeObjectURL(IMG[it.no]);IMG[it.no]=URL.createObjectURL(blob);
+  imgKeys.add(it.no);
+  if(IMG_PINS.has(it.no)||IMG[it.no])_cacheImgUrl(it.no,blob,IMG_PINS.has(it.no));
   batch.push(["img:"+it.no,blob]);
   if(batch.length>=40){await idbSetMany(batch);batch=[];if(mag===m2&&!$("#loader").hidden)setLoaderUI("ขั้นตอน 2/2 · ติดตั้งลงเครื่อง","กำลังบันทึกรูปการ์ดลงเบราว์เซอร์…",`${n.toLocaleString()} / ${total.toLocaleString()} ใบ`,total?Math.round(n/total*100):100,"ทำแค่ครั้งแรกเท่านั้น ครั้งต่อไปจะเปิดเข้าเกมทันที");await new Promise(r=>setTimeout(r))}
  }
@@ -4962,7 +5075,7 @@ $("#fPack").onchange=async e=>{if(e.target.files[0])await importPack(e.target.fi
 $("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);$("#imSync").onclick=async()=>{$("#imgMenu").hidden=true;await loadHostedImgParts(true);if(isDZ())await loadHostedDZImgParts(true)};
 let clrArm=0;$("#imClear").onclick=async()=>{if(!clrArm){clrArm=1;$("#imClear").textContent="กดอีกครั้งเพื่อลบรูปทั้งหมด";setTimeout(()=>{clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด"},2500);return}
  clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");const req=st.getAllKeys();req.onsuccess=()=>{for(const k of (req.result||[])){if(typeof k==="string"&&(k.startsWith("img:")||k.startsWith("imgPart:")||k.startsWith("imgPartSize:")||k.startsWith("dzImgPart:")))st.delete(k)}};t.oncomplete=r;t.onerror=r})}catch(e){}
- Object.values(IMG).forEach(u=>URL.revokeObjectURL(u));for(const k in IMG)delete IMG[k];imgBlobs={};imgInfo()};
+ Object.values(IMG).forEach(u=>{try{URL.revokeObjectURL(u)}catch(_){}});for(const k in IMG)delete IMG[k];imgBlobs={};imgKeys.clear();IMG_LRU.clear();IMG_PINS.clear();imgInfo()};
 
 /* ---------- normalize ---------- */
 const nul=v=>(v==null||v===""||v==="-"||v==="ー")?null:v;
@@ -5129,10 +5242,21 @@ const cssid=s=>s.replace(/[^\w]/g,"_");
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 let shown=[],gridLimit=60;
 function filtered(){
- const q=$("#q").value.trim().toLowerCase(),s=$("#fSet").value,n=$("#fNat").value,g=$("#fGr").value,t=$("#fTy").value,r=$("#fRar").value;
- return CARDS.filter(c=>(!s||c.set===s)&&(!n||c.nation===n)&&(g===""||String(c.grade)===g)&&(!t||c.type===t||(t==="Trigger"&&c.trig))&&(!r||c.rarity===r)&&
-  (!q||c.name.toLowerCase().includes(q)||c.no.toLowerCase().includes(q)||c.text.includes(q)||(c.race||"").toLowerCase().includes(q)));
+ const q=$("#q").value.trim().toLowerCase(),s=$("#fSet").value,n=$("#fNat").value,g=$("#fGr").value,t=$("#fTy").value,r=$("#fRar").value,kw=$("#fKw")?$("#fKw").value:"";
+ return CARDS.filter(c=>{
+  if((s&&c.set!==s)||(n&&c.nation!==n)||(g!==""&&String(c.grade)!==g)||(t&&c.type!==t&&!(t==="Trigger"&&c.trig))||(r&&c.rarity!==r))return false;
+  if(kw){
+   if(kw==="divine"&&!/\[divine skill\]/i.test(c.text))return false;
+   if(kw==="eb"&&!/energy-blast/i.test(c.text))return false;
+   if(kw==="mythisch"&&!/mythisch/i.test(c.name+" "+c.text))return false;
+   if(kw==="fantome"&&!/fantôme|fantome|crimson moon/i.test(c.name+" "+c.text))return false;
+   if(kw==="sentinel"&&!c.sentinel)return false;
+   if(kw==="persona"&&!c.persona)return false;
+  }
+  return !q||c.name.toLowerCase().includes(q)||c.no.toLowerCase().includes(q)||c.text.includes(q)||(c.race||"").toLowerCase().includes(q);
+ });
 }
+let _gridGen=0;
 function paintGrid(){
  const g=$("#grid");
  g.classList.toggle("imgmode",gridView==="img");
@@ -5143,6 +5267,11 @@ function paintGrid(){
  const lm=$("#loadMoreBtn");
  if(lm)lm.onclick=()=>{gridLimit+=60;paintGrid()};
  updateCounts();
+ if(gridView==="img"&&slice.length){
+  const gen=++_gridGen;
+  const miss=slice.map(c=>c.no).filter(no=>!IMG[no]&&hasImg(no));
+  if(miss.length)ensureImgs(miss,false).then(ld=>{if(ld&&gen===_gridGen&&gridView==="img")paintGrid()});
+ }
 }
 function renderGrid(){
  shown=filtered();
@@ -5438,7 +5567,7 @@ function loadLobbyOP(forceNext=false,reloadMute=false,onReady=null){
  return op;
 }
 function pickRandomAce(){
- const pool=CARDS.filter(c=>IMG[c.no]&&c.type==="Normal Unit"&&(c.rarity==="RRR"||c.rarity==="ORR"||c.rarity==="10thRRR"||(c.grade||0)>=3));
+ const pool=CARDS.filter(c=>hasImg(c.no)&&c.type==="Normal Unit"&&(c.rarity==="RRR"||c.rarity==="ORR"||c.rarity==="10thRRR"||(c.grade||0)>=3));
  const arr=pool.length?pool:CARDS.filter(c=>c.type==="Normal Unit"&&(c.grade||0)>=3);
  return arr.length?arr[Math.random()*arr.length|0]:(CARDS[0]||null);
 }
@@ -5461,7 +5590,7 @@ function renderLobby(){
  if(sel)sel.innerHTML=S.decks.map((d,i)=>`<option value="${i}" ${i===S.cur?"selected":""}>${esc(d.name)}</option>`).join("");
  const pickCover=()=>{
   if(lbRandNo&&BY[lbRandNo]){
-   if(IMG[lbRandNo]||!CARDS.some(c=>IMG[c.no]))return BY[lbRandNo];
+   if(hasImg(lbRandNo)||!imgKeys.size)return BY[lbRandNo];
   }
   const lead=deckLeadCard(dk);
   if(lead)return lead;
@@ -5480,6 +5609,7 @@ function renderLobby(){
   }else if(cov){
    cel.innerHTML=`<div class="lb-hero-empty"><span>${esc(cov.name)}</span><small style="opacity:.7">กำลังโหลดภาพการ์ด…</small></div>`;
    cel.dataset.zoom=cov.no;
+   if(hasImg(cov.no))ensureImg(cov.no,true).then(u=>{if(u)renderLobby()});
   }else{
    cel.innerHTML=`<div class="lb-hero-empty"><span>VANGUARD D-LAB</span></div>`;
    delete cel.dataset.zoom;
@@ -5644,6 +5774,8 @@ function renderDeck(){
  $("#histlbl").innerHTML=["G0","G1","G2","G3","G4+"].map(x=>`<span>${x}</span>`).join("");
  $("#aceBtn").textContent=dk.ace?"Ace: "+((BY[dk.ace]||{}).name||dk.ace).slice(0,18):"Ace: ไม่ได้ตั้ง";
  $("#bcount").textContent=`(${total("main")})`;
+ const dMiss=items.map(([,,no])=>no).filter(no=>!IMG[no]&&hasImg(no));
+ if(dMiss.length)ensureImgs(dMiss,true).then(ld=>{if(ld)renderDeck()});
 }
 function renderBuilder(){renderGrid();renderDeck()}
 function syncNatPills(){
@@ -5670,10 +5802,79 @@ function buildFilters(){
 
 /* ---------- preset (starter / trial) decks ---------- */
 const PNAME={"D-SD01":"SD01 Yu-yu Kondo (Dragon Empire)","D-SD02":"SD02 Danji Momoyama (Dark States)","D-SD03":"SD03 Tohya Ebata (Keter Sanctuary)","D-SD04":"SD04 Megumi Okura (Stoicheia)","D-SD05":"SD05 Tomari Seto (Brandt Gate)","D-SD06":"SD06 Mirei Minae (Dragon Empire)","D-LTD01":"LTD01 Lyrical Monasterio","D-TD01":"TD01 Urara Haneyama (Stoicheia)","D-TD02":"TD02 Michiru Hazama (Dark States)","D-TD03":"TD03 Raika Koshiba (Keter Sanctuary)","D-SS03":"SS03 (Dark States)","D-SS04":"SS04 (Brandt Gate)"};
+const DZ_PRESETS=[
+ {id:"DZ:akina",name:"✦ DZ อาคินะ · Fated One of Miracles, Rezael",nation:"Keter Sanctuary",bgm:"NxgHEOeCdqc",
+  ride:[/Noble|Rugos|Catellus/i,/Cerrgaon|Sia|Fort/i,/Cadwalla|Gurgant|Rifistor/i,/^Fated One of Miracles, Rezael$/i],
+  core:[[/^Fated One of Miracles, Rezael$/i,3],[/^Fated King of Miracles, Rezael Vita$/i,2],[/Blest Dragon, Gabwelius/i,4],[/Cerrgaon/i,4],[/Rifistor/i,4],[/Cadwalla/i,4],[/Knight of Great Favor, Orcades/i,3],[/Sia/i,3]]},
+ {id:"DZ:nao",name:"✦ DZ นาโอะ · Fated One of Unparalleled, Varga Dragres",nation:"Dragon Empire",bgm:"42O2ehTbGOE",
+  ride:[/Sunrise Egg|Conroe|Vyrgilla/i,/Rokusei|Midhat/i,/Boulder Axe|Shuura/i,/^Fated One of Unparalleled, Varga Dragres$/i],
+  core:[[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Varga Dragres "Rakshasa"/i,2],[/Rokusei/i,4],[/Boulder Axe Dragon/i,4],[/Storm Slasher Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Dragritter, Midhat/i,4],[/Dragresonance/i,2]]},
+ {id:"DZ:suo",name:"✦ DZ ซุโอ · Fated One of Zero, Blangdmire",nation:"Dark States",bgm:"n3YACQ-L8Co",
+  ride:[/Gear Quetzal|Bad.*Steve|Happiness/i,/Evoke Alchemist|Hollow Raptor|Arwyum/i,/Zamuug|Veidrock/i,/^Fated One of Zero, Blangdmire$/i],
+  core:[[/^Fated One of Zero, Blangdmire$/i,3],[/Blangdmire Nexus/i,2],[/Veidrock Dragon/i,4],[/Steam Raider, Zamuug/i,4],[/Evoke Alchemist/i,4],[/Hollow Raptor/i,4],[/Master of the Veiled Wings, Vesper/i,4],[/Steam Artist, Arwyum/i,2]]},
+ {id:"DZ:kuon",name:"✦ DZ คุอง · Destined One of Infinity, Levidras",nation:"Stoicheia",bgm:"CdaHwCwbBSQ",
+  ride:[/Stagnipper/i,/Foxil|Rancor/i,/Mantiscythe|Woltis/i,/^Destined One of Infinity, Levidras$/i],
+  core:[[/^Destined One of Infinity, Levidras$/i,3],[/Levidras Empireo/i,2],[/Full Knowledge Foxil/i,4],[/Knight of Formosity, Charmnet/i,4],[/Counsel Woltis/i,4],[/Mantiscythe Dragon/i,4],[/Searching for Infinity Knowledge/i,3]]},
+ {id:"DZ:erika",name:"✦ DZ เอริกะ · Fated One of Time, Liael=Amorta",nation:"Keter Sanctuary",bgm:"lTVeIFRxJGw",
+  ride:[/Catellus|Admis|Rugos/i,/Menaduk|Cerrgaon/i,/Elapse Wizard|Cadwalla/i,/^Fated One of Time, Liael=Amorta$/i],
+  core:[[/^Fated One of Time, Liael=Amorta$/i,3],[/Liael=Draconis/i,2],[/Blest Dragon, Gabwelius/i,4],[/Elapse Wizard/i,4],[/Knight of True Meaning, Menaduk/i,4],[/Cerrgaon/i,4],[/Cadwalla/i,3]]},
+ {id:"DZ:hikari",name:"✦ DZ ฮิคาริ · Destined One of Time, Liael=Odium",nation:"Dark States",bgm:"lTVeIFRxJGw",
+  ride:[/Gear Quetzal|Pypis/i,/Avarice Wrester|Schwart/i,/Zamuug|Turan/i,/^Destined One of Time, Liael=Odium$/i],
+  core:[[/^Destined One of Time, Liael=Odium$/i,4],[/Anachronous Dragon/i,4],[/Avarice Wrester/i,4],[/Brainwash Swirler/i,4],[/Falcate Performer/i,4],[/Veidrock Dragon/i,4],[/Steam Raider, Zamuug/i,3]]},
+ {id:"DZ:mikoto",name:"✦ DZ มิโคโตะ · Fated One of Ever-changing, Krysrain",nation:"Lyrical Monasterio",bgm:"Eo1RQQCYdvc",
+  ride:[/Milyz|First_Step/i,/Yuika|Marylise/i,/Francette|Strega/i,/^Fated One of Ever-changing, Krysrain$/i],
+  core:[[/^Fated One of Ever-changing, Krysrain$/i,3],[/Krysrain Cadenza/i,2],[/Loving Pink, Francette/i,4],[/Cooling Heart, Yuika/i,4],[/One Night Witch, Strega/i,4],[/Mythisch of Ever-changing, Urtineas/i,4],[/Dreamilavand, Marylise/i,3]]},
+ {id:"DZ:kagetsu",name:"✦ DZ คาเง็ตสึ · Keeper of the Moon Gate, Veissrugr",nation:"Brandt Gate",bgm:"bvsrPwdv46U",
+  ride:[/Falstather/i,/Follower of the Moon, Fresnel|Heroic Deeds Dracokid/i,/Vassal of the Moon, Ramsden|Ravnorowg/i,/Keeper of the Moon Gate, Veissrugr/i],
+  core:[[/Keeper of the Moon Gate, Veissrugr/i,3],[/The First Mythisch.*Roztnir/i,4],[/The Second Mythisch.*Garzorums/i,4],[/The Third Mythisch.*Helgvarr/i,4],[/Crowring Mythisch, Ravnorowg/i,4],[/Moon Gate/i,3],[/Eilift Gullmani/i,3],[/Ormur Sem Verdario/i,3]]},
+ {id:"DZ:suzune",name:"✦ DZ ซุซุเนะ · PolyPhonicOverDrive, Artisaria",nation:"Lyrical Monasterio",bgm:"WE6DbF8UPL4",
+  ride:[/HeapUpOctaver, Proutta/i,/DynamicExciter, Eastiera|Spiccato Step, Leone/i,/WitchingVibrato, Lifel/i,/PolyPhonicOverDrive, Artisaria/i],
+  core:[[/PolyPhonicOverDrive, Artisaria/i,3],[/DevilishFlanger, Lufur/i,4],[/AngelicEcho, Luminoel/i,4],[/Shout in Shadow/i,4],[/MegaЯoManiA/i,4],[/Trailing Notes, Reverbera/i,4],[/SpreadingChorus, Eerlis/i,3],[/StylishLooper, Kressel/i,3]]},
+ {id:"DZ:ruka",name:"✦ DZ รุกะ · One Who Guides Towards Paradise, Nannaclir",nation:"Stoicheia",bgm:"4ZSIcmJ0zc4",
+  ride:[/Stagnipper|Estacion/i,/Florus|Foxil/i,/Weaselain|Noctoran/i,/One Who Guides Towards Paradise, Nannaclir/i],
+  core:[[/One Who Guides Towards Paradise, Nannaclir/i,3],[/One Who Arrived at Paradise, Leaves Feather Dragon/i,4],[/One Who Arrived at Paradise, Weaselain/i,4],[/One Who Arrived at Paradise, Noctoran/i,4],[/One Who Arrived at Paradise, Phildeia/i,4],[/Abloom in Paradise, Cead Mile Failte/i,3],[/Bellnoir/i,4],[/Florus/i,3]]}
+];
+function makeDZPreset(spec){
+ const p=typeof spec==="string"?DZ_PRESETS.find(x=>x.id===spec):spec;
+ if(!p)return null;
+ const natCards=CARDS.filter(c=>c.nation===p.nation&&!c.isG);
+ if(!natCards.length)return null;
+ const d={name:p.name,main:{},ride:{},g:{},ace:null,bgm:p.bgm||"",exact:true};
+ const used={};
+ const mainMax=50;
+ const add=(z,c,q)=>{
+  if(!c||q<=0)return 0;
+  const lim=(c.regalis||c.trig==="Over")?1:nameLimit(c);
+  const have=used[c.name]||0,can=Math.min(q,lim-have);if(can<=0)return 0;
+  if(z==="main"){const curM=Object.values(d.main).reduce((a,v)=>a+v,0);if(curM>=mainMax)return 0;const take=Math.min(can,mainMax-curM);if(take<=0)return 0;d.main[c.no]=(d.main[c.no]||0)+take;used[c.name]=have+take;return take}
+  d[z][c.no]=(d[z][c.no]||0)+can;used[c.name]=have+can;return can;
+ };
+ for(let g=0;g<=3;g++){
+  const re=p.ride&&p.ride[g];
+  const pick=(re&&natCards.find(c=>re.test(c.name)&&c.grade===g&&!c.trig))||natCards.find(c=>c.grade===g&&!c.trig&&c.type==="Normal Unit");
+  if(pick){add("ride",pick,1);if(g===3)d.ace=pick.no}
+ }
+ const ov=natCards.find(c=>c.trig==="Over")||CARDS.find(c=>c.trig==="Over");
+ if(ov)add("main",ov,1);
+ const addTr=(list,need)=>{for(const c of list){if(need<=0)break;need-=add("main",c,Math.min(4,need))}};
+ addTr(natCards.filter(c=>c.trig==="Heal"),4);
+ addTr(natCards.filter(c=>c.trig==="Critical"),8);
+ addTr(natCards.filter(c=>c.trig==="Front"||c.trig==="Draw"),3);
+ let sNeed=4;for(const c of natCards.filter(c=>c.sentinel&&!c.regalis)){if(sNeed<=0)break;sNeed-=add("main",c,Math.min(4,sNeed))}
+ for(const[re,q]of (p.core||[])){
+  let need=q;for(const c of natCards.filter(x=>re.test(x.name)&&!x.trig)){if(need<=0)break;need-=add("main",c,need)}
+ }
+ const fillers=natCards.filter(c=>!c.trig&&!c.sentinel&&!c.regalis&&c.type==="Normal Unit"&&(c.grade===1||c.grade===2))
+  .sort((a,b)=>((b.rarity==="RRR"?3:b.rarity==="RR"?2:1)-(a.rarity==="RRR"?3:a.rarity==="RR"?2:1)));
+ for(const c of fillers){if(Object.values(d.main).reduce((a,v)=>a+v,0)>=mainMax)break;add("main",c,3)}
+ return d;
+}
 function buildPresets(){
  const cnt={};CARDS.forEach(c=>cnt[c.set]=(cnt[c.set]||0)+1);
  const sets=Object.keys(cnt).filter(k=>/^D-(SD|LTD|TD|SS)\d+$/.test(k)&&cnt[k]<=20).sort();
- $("#presetSel").innerHTML='<option value="">เด็คสำเร็จรูป…</option>'+sets.map(k=>`<option value="${k}">${esc(PNAME[k]||k)}</option>`).join("");
+ const dzOpts=isDZ()?DZ_PRESETS.filter(p=>CARDS.some(c=>p.ride[3].test(c.name))).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join(""):"";
+ const dOpts=sets.map(k=>`<option value="${k}">${esc(PNAME[k]||k)}</option>`).join("");
+ $("#presetSel").innerHTML='<option value="">เด็คสำเร็จรูป…</option>'+(dzOpts?`<optgroup label="✦ เด็คสำเร็จรูปภาค DZ (50+4 ใบ)">${dzOpts}</optgroup>`:"")+`<optgroup label="📦 เด็คสำเร็จรูปภาค D">${dOpts}</optgroup>`;
 }
 /* real product lists (copies per card number), from published deck lists; ride deck = one each of 001-004 */
 const PQTY={
@@ -5688,6 +5889,7 @@ const PQTY={
  "D-SS04":[4,1,1,1,3,4,4,4,4,4,4,1,4,4,3,4,4,4]
 };
 function makePreset(set){
+ if(String(set).startsWith("DZ:"))return makeDZPreset(set);
  const cs=CARDS.filter(c=>c.set===set);if(!cs.length)return null;
  const d={name:PNAME[set]||set,main:{},ride:{},g:{},ace:null,exact:!!PQTY[set]};
  const first4=cs.slice(0,4).map(c=>c.grade).join()==="3,2,1,0";
@@ -5721,7 +5923,7 @@ document.addEventListener("click",e=>{
  const z=e.target.closest("[data-zoom]");if(z){openZoom(z.dataset.zoom);return}
  const b=e.target.closest("button[data-d]");if(b){const no=b.dataset.no||b.closest(".tile").dataset.no;addCard(no,+b.dataset.d)}
 });
-let qTimer=0;$("#q").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(renderGrid,180)});["fSet","fNat","fGr","fTy","fRar"].forEach(id=>$("#"+id).addEventListener("change",()=>{if(id==="fNat")syncNatPills();renderGrid()}));
+let qTimer=0;$("#q").addEventListener("input",()=>{clearTimeout(qTimer);qTimer=setTimeout(renderGrid,180)});["fSet","fNat","fGr","fTy","fRar","fKw"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener("change",()=>{if(id==="fNat")syncNatPills();renderGrid()})});
 $("#ztabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){zone=b.dataset.z;renderDeck();updateCounts()}});
 $("#deckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
 $("#lbDeckSel").onchange=e=>{S.cur=+e.target.value;save();renderDeck();updateCounts();renderLobby()};
@@ -5767,7 +5969,7 @@ function dec(s){s=s.trim();if(!s.startsWith("VG1:"))throw 0;const t=decodeURICom
  t[1].split("|").forEach(part=>{const z={m:"main",r:"ride",g:"g"}[part[0]];part.slice(2).split(",").filter(Boolean).forEach(x=>{const[no,k]=x.split("*");const c=find(no);if(c)d[z][c.no]=(d[z][c.no]||0)+ +k;else miss++})});
  return[d,miss]}
 $("#exp").onclick=async()=>{const c=enc();$("#code").value=c;try{await navigator.clipboard.writeText(c);flash("คัดลอกรหัสเด็คแล้ว")}catch(e){$("#code").select();flash("เลือกข้อความไว้แล้ว กดคัดลอกเอง")}};
-$("#imp").onclick=()=>{try{const[d,m]=dec($("#code").value);S.decks.push(d);S.cur=S.decks.length-1;save();renderDeck();updateCounts();flash("นำเข้าแล้ว"+(m?` (ไม่พบการ์ด ${m} ใบ)`:""))}catch(e){flash("รหัสเด็คไม่ถูกต้อง")}};
+$("#imp").onclick=()=>{try{const raw=$("#code").value;const[d,m]=dec(raw);const hasDZCode=/DZ-/i.test(decodeURIComponent(escape(atob(raw.trim().slice(4)))));if(m&&hasDZCode&&!isDZ()){flash(`รหัสเด็คนี้มีการ์ดภาค DZ (${m} ใบ) — กรุณาสลับเป็นโหมด DZ Standard ก่อนนำเข้า!`);return}S.decks.push(d);S.cur=S.decks.length-1;save();renderDeck();updateCounts();flash("นำเข้าเด็คแล้ว"+(m?` (ไม่พบการ์ด ${m} ใบ)`:" ✓"))}catch(e){flash("รหัสเด็คไม่ถูกต้อง")}};
 
 /* ---------- zoom with tilt + holo ---------- */
 let zno=null;
@@ -5787,7 +5989,7 @@ function faceHTML(c){
  <div class="no"><span>${c.no}${abBadge}</span><span>${c.rarity}</span></div>`}
 let showPic=true;
 function paintZoom(){const c=BY[zno];$("#zin").innerHTML=faceHTML(c);if(showPic&&IMG[zno]){$("#zin").style.padding="0";$("#zin").innerHTML=`<img class="pic" src="${IMG[zno]}" alt="${esc(c.name)}">`}else $("#zin").style.padding=""}
-function openZoom(no){const c=BY[no];if(!c)return;zno=no;paintZoom();$("#zoom").hidden=false;tilt(0,0,false)}
+function openZoom(no){const c=BY[no];if(!c)return;zno=no;paintZoom();$("#zoom").hidden=false;tilt(0,0,false);if(!IMG[no]&&hasImg(no))ensureImg(no,false).then(u=>{if(u&&zno===no&&!$("#zoom").hidden)paintZoom()})}
 function closeZoom(){$("#zoom").hidden=true;stopGyro()}
 function clearFlame(){fxRelease();renderFlamePillars("");if(typeof DRAJ_FX!=="undefined")DRAJ_FX.stop();if(typeof REVOL_FX!=="undefined")REVOL_FX.stop();if(typeof GRIPH_FX!=="undefined")GRIPH_FX.stop();const pl=$("#play");if(pl)delete pl.dataset.aura}
 function tilt(nx,ny,on){const el=$("#zcard");el.style.transform=`rotateY(${nx*18}deg) rotateX(${-ny*18}deg)`;
@@ -5831,7 +6033,7 @@ async function loadEmbedded(){
  const el=document.getElementById("embeddedPack");if(!el)return false;
  const b64=el.textContent.trim();if(!b64)return false;
  const sig="emb:"+b64.length;
- if(await idbGet("embedSig")===sig&&Object.keys(imgBlobs).length)return false;
+ if(await idbGet("embedSig")===sig&&imgKeys.size)return false;
  $("#loader .box").innerHTML="<h2>กำลังติดตั้งข้อมูลการ์ดและรูป…</h2><p>ครั้งแรกใช้เวลาครู่หนึ่ง ครั้งต่อไปจะเปิดทันที</p>";
  try{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   await importBuf(u.buffer);await idbSet("embedSig",sig);return true}catch(e){$("#loader .box").innerHTML="<h2>ติดตั้งข้อมูลไม่สำเร็จ</h2><p>"+esc(e.message)+"</p>";return false}
@@ -5921,7 +6123,7 @@ async function loadHostedImgParts(forceAll=false){
  const TOTAL=9;
  const missing=[];
  for(let i=1;i<=TOTAL;i++){if(forceAll||!(await idbGet("imgPart:"+i)))missing.push(i)}
- if(!missing.length&&CARDS.some(c=>!IMG[c.no])){
+ if(!missing.length&&CARDS.some(c=>!hasImg(c.no))){
   try{
    const res=await fetch(`./img-${TOTAL}.vgimg?v=`+Date.now(),{cache:"no-store"});
    if(res.ok){
@@ -10805,6 +11007,8 @@ async function startGame(cfg){const tok={};startGame.cur=tok;try{return await st
 async function startGame0(cfg){
  uid=0;NET.askSide=0;
  SIDE[0]=cfg.online?(cfg.online.name0||"Host"):(cfg.bots[1]?"คุณ":"ผู้เล่น 1");SIDE[1]=cfg.online?(cfg.online.name1||"Guest"):(cfg.boss?`👑 ${cfg.boss.name}`:(cfg.bots[1]?(cfg.dummy?"เป้านิ่ง":"บอต"):"ผู้เล่น 2"));
+ const duelNos=[..._deckNos(cfg.d0),..._deckNos(cfg.d1),"DZ-TD01/005","DZ-SD01/005"];
+ setImgPins(duelNos);await ensureImgs(duelNos,true);
  const me=G={cfg,isDZ:isDZ(),p:[mkPlayer(cfg.d0),mkPlayer(cfg.d1)],turn:0,n:0,phase:"setup",log:[],feed:[],rem:[],stats:{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0]},over:null,busy:false,sel:null,mode:null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false};
  showGame();render();
  let first=cfg.first;
@@ -11965,7 +12169,15 @@ async function botMain(s){
  // 4. Crest ACT (e.g. Chronojet / Messiah) & Energy Generator EB7 Draw & Soul/Drop special Orders
  if(P.crest&&CRESTS[P.crest]&&CRESTS[P.crest].canAct(s)){await CRESTS[P.crest].runAct(s);await pause(.4)}
  if(G.isDZ&&P.hasEnergyGen&&P.energy>=7&&P.energyDrawUsed!==G.n&&P.hand.length<=6&&P.deck.length>=4){
-  if(energyBlast(s,7)){P.energyDrawUsed=G.n;draw(s,1);log(`⚡ ${SIDE[s]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render();await pause(.4)}
+  let reserveEB=0;
+  for(const[,ux]of [...units(s),...P.hand.map(x=>["Hand",x])]){
+   const txt=(cd(ux).body||[]).join(" ");
+   const em=txt.match(/Energy-Blast\s*(\d+)/i);
+   if(em)reserveEB=Math.max(reserveEB,Math.min(5,+em[1]||0));
+  }
+  if(P.energy>=10||P.energy-reserveEB>=7){
+   if(energyBlast(s,7)){P.energyDrawUsed=G.n;draw(s,1);log(`⚡ ${SIDE[s]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render();await pause(.4)}
+  }
  }
  for(const[fz,nm]of[["soul","Hurry and Join, Loyal Servants"],["drop","Eternal Thunderbolt"]]){
   const ord=P[fz].find(x=>cd(x).name===nm&&canPlayOrder(s,x));
@@ -17772,7 +17984,10 @@ const KEY_CHANTS=[
  [/Lisciafael/i,"ความงดงามอันเหนือชั้น จงสะกดทุกสายตาในสมรภูมิ!!","lyrical"],
  [/Zorga.*Nadir/i,"เปิดประตูต้องห้ามแห่งความตาย ปลุกชีพกองทัพวิญญาณ!!","stoicheia"],
  [/Vyrgilla/i,"ดวงดาวแห่งโชคชะตาเอ๋ย จงเขียนเรื่องราวบทใหม่ขึ้นมา!!","dragon"],
- [/Artisaria/i,"บทเพลงแห่งเสียงดนตรี จงก้องกังวานในสมรภูมิ!!","lyrical"],
+ [/Veissrugr/i,"ประตูแห่งดวงจันทร์เอ๋ย จงเปิดออกและเรียกเหล่า Mythisch ลงสู่สมรภูมิ!!","brandt"],
+ [/Artisaria/i,"เสียงดนตรีแห่งเงาจงก้องกังวาน — ล็อกชะตาของศัตรูเอาไว้ซะ!!","lyrical"],
+ [/Nannaclir/i,"สวนสวรรค์ Stray Garden จงเบ่งบานนำทางสู่ชัยชนะ!!","stoicheia"],
+ [/Fantôme|Fantome/i,"ภายใต้แสงจันทราสีชาด — Fantôme Skill ปลดปล่อยพลังมายา!!","dark"],
  [/Bastion/i,"ดาบแห่งเกียรติยศ จงนำพากองทัพสู่ชัยชนะ!","keter"],
  [/Thegrea/i,"แสงสว่างและความมืด จงหลอมรวมเป็นหนึ่งเดียว!","keter"],
  [/Alden/i,"คมดาบที่เชื่อมฟ้าและดิน จงฟาดฟันอุปสรรค!","keter"],
@@ -18337,6 +18552,22 @@ function showArchFX(type,opts={},fromNet=false){
   if(typeof VFX!=="undefined"&&VFX.aldenShield)VFX.aldenShield(sd,!!opts.divine);
   SFX.epic();
   if(opts.cutin)showCutin("🛡️ AEGIS OF PROTECTION · ALDEN!",opts.sub||"โล่แสงพิทักษ์แห่งปฐพีคุ้มกันพันธมิตรไร้พ่าย!","dztop");
+ }else if(type==="veissrugr"){
+  if(typeof VFX!=="undefined"&&VFX.veissrugrMoon)VFX.veissrugrMoon(sd);
+  SFX.epic();
+  if(opts.cutin)showCutin("🌙 MOON GATE · VEISSRUGR!",opts.sub||"ประตูแห่งดวงจันทร์เปิดออก อัญเชิญ Mythisch!","dztop");
+ }else if(type==="artisaria"){
+  if(typeof VFX!=="undefined"&&VFX.artisariaSound)VFX.artisariaSound(sd);
+  SFX.trigger();
+  if(opts.cutin)showCutin("🎸 POLYPHONIC · ARTISARIA!",opts.sub||"คลื่นเสียงดนตรีแห่งเงาสะกดทั้งสนาม!","dztop");
+ }else if(type==="nannaclir"){
+  if(typeof VFX!=="undefined"&&VFX.nannaclirGarden)VFX.nannaclirGarden(sd);
+  SFX.trigger();
+  if(opts.cutin)showCutin("🌿 STRAY GARDEN · NANNACLIR!",opts.sub||"สวนสวรรค์เบ่งบานปลุกพลังพันธมิตร!","dztop");
+ }else if(type==="fantome"){
+  if(typeof VFX!=="undefined"&&VFX.fantomeMoon)VFX.fantomeMoon(sd);
+  SFX.epic();
+  if(opts.cutin)showCutin("🩸 CRIMSON MOON · FANTÔME!",opts.sub||"จันทราสีชาดปลดปล่อยพลังมายา Fantôme Skill!","dztop");
  }
  root.appendChild(wrap);
  setTimeout(()=>wrap.remove(),dur);
@@ -18376,6 +18607,10 @@ function triggerGroupBFX(s,u,info={}){
  else if(/Lisciafael/i.test(nm)){type="lisciafael";opts.cutin=info.phase==="skill"&&!info.divine}
  else if(/Zorga.*Nadir/i.test(nm)){type="zorgadz";opts.cutin=info.phase==="skill"&&!info.divine}
  else if(/Vyrgilla/i.test(nm)){type="vyrgilla";opts.cutin=info.phase==="skill"&&!info.divine}
+ else if(/Veissrugr/i.test(nm)){type="veissrugr";opts.cutin=info.phase==="skill"}
+ else if(/Artisaria/i.test(nm)){type="artisaria";opts.cutin=info.phase==="skill"}
+ else if(/Nannaclir/i.test(nm)){type="nannaclir";opts.cutin=info.phase==="skill"}
+ else if(/Fantôme|Fantome/i.test(nm)){type="fantome";opts.cutin=info.phase==="skill"}
  if(!type)return;
  _grpBFxAt=now;
  showArchFX(type,opts);
@@ -19860,6 +20095,7 @@ function viewEnergyGen(s){
 /* =====================  PLAY MODE UI  ===================== */
 function allDecks(){
  const o=S.decks.map((d,i)=>({k:"d"+i,name:d.name,deck:d}));
+ if(isDZ()){DZ_PRESETS.forEach(p=>{if(CARDS.some(c=>p.ride[3].test(c.name))){const dk=makeDZPreset(p);if(dk)o.push({k:"p"+p.id,name:"[DZ สำเร็จรูป] "+p.name.replace(/^✦ DZ /,""),deck:dk})}})}
  const cnt={};CARDS.forEach(c=>cnt[c.set]=(cnt[c.set]||0)+1);
  Object.keys(cnt).filter(k=>/^D-(SD|LTD|TD|SS)\d+$/.test(k)&&cnt[k]<=20).sort().forEach(k=>o.push({k:"p"+k,name:"[สำเร็จรูป] "+(PNAME[k]||k),deck:makePreset(k)}));
  return o;
@@ -19902,7 +20138,7 @@ function buildSetup(initMode){
   <button type="button" class="mode-btn" data-mode="hotseat"><span class="m-ic">👥</span><span class="m-tx"><b>เล่น 2 คน</b><small>คุมเองทั้ง 2 ฝั่ง</small></span></button>
  </div>
  <div class="setup-grid">
-  <label>เด็คของคุณ<select id="stMy">${opt(myDef)}</select></label>
+  <label>เด็คของคุณ<div style="display:flex;gap:6px;align-items:center"><select id="stMy" style="flex:1">${opt(myDef)}</select><button type="button" id="stCloneMy" title="โคลนเด็คสำเร็จรูปนี้เข้าคลังเด็คของฉัน" hidden style="padding:6px 9px;font-size:12px;white-space:nowrap">📋 โคลน</button></div></label>
   <label id="stOpWrap">เด็คอีกฝั่ง<select id="stOp">${opt(opDef)}</select></label>
   <div id="bossWrap" class="span2" hidden style="display:flex;flex-direction:column;gap:8px">
    <div class="setup-grid">
@@ -19946,7 +20182,10 @@ function buildSetup(initMode){
   else{el.disabled=true;el.value=""}
   paintVS();
  };
- $("#stMy").onchange=syncBgmInput;
+ const syncCloneBtn=()=>{const b=$("#stCloneMy");if(b)b.hidden=!($("#stMy").value||"").startsWith("p")};
+ syncCloneBtn();
+ if($("#stCloneMy"))$("#stCloneMy").onclick=()=>{const k=$("#stMy").value||"";const hit=ds.find(x=>x.k===k);if(!hit)return;const cp={name:hit.deck.name,main:{...hit.deck.main},ride:{...hit.deck.ride},g:{...hit.deck.g},ace:hit.deck.ace||null,bgm:hit.deck.bgm||""};S.decks.push(cp);S.cur=S.decks.length-1;save();renderDeck();flash(`โคลน "${cp.name}" เข้าคลังเด็คแล้ว!`);buildSetup($("#stMode").value)};
+ $("#stMy").onchange=()=>{syncCloneBtn();syncBgmInput()};
  $("#stOp").onchange=()=>paintVS();
  $("#stBgm").oninput=e=>{
   const k=$("#stMy").value||"";
@@ -20176,7 +20415,34 @@ function buildSetup(initMode){
     hardRide:[/Vyrgilla|Sunrise Egg/i,/Rokusei|Blazembar/i,/Shuura|Boulder Axe/i,/Varga Dragres "Heavenwake"/i],
     trigs:[8,3,4,false],elementaria:true,
     normCore:[[/Varga Dragres "Rakshasa"/i,4],[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Storm Slasher Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Boulder Axe Dragon/i,4]],
-    hardCore:[[/Varga Dragres "Heavenwake"/i,4],[/Varga Dragres "Rakshasa"/i,3],[/Dragritter of Ashen Flower, Shuura/i,4],[/Boulder Axe Dragon, "Fugen"/i,4],[/Blazembar Dragon, "Touen"/i,4],[/Rokusei/i,4],[/Storm Slasher Dragon/i,3]]}
+    hardCore:[[/Varga Dragres "Heavenwake"/i,4],[/Varga Dragres "Rakshasa"/i,3],[/Dragritter of Ashen Flower, Shuura/i,4],[/Boulder Axe Dragon, "Fugen"/i,4],[/Blazembar Dragon, "Touen"/i,4],[/Rokusei/i,4],[/Storm Slasher Dragon/i,3]]},
+  {id:"kagetsu",faction:"divinez",name:"คาเง็ตสึ ยาคุโมะ (DELUXE)",nation:"Brandt Gate",ace:"Keeper of the Moon Gate, Veissrugr",hardAce:"Veissrugr (Full Mythisch Moon Meta)",bgm:"bvsrPwdv46U",theme:"brandt",
+    aceRe:/Keeper of the Moon Gate, Veissrugr/i,hardAceRe:/Keeper of the Moon Gate, Veissrugr/i,
+    quote:"จงก้าวผ่านบททดสอบแห่งดวงจันทร์เสีย... ประตูแห่งจันทรา Moon Gate จงเปิดออก!",
+    hardQuote:"เหล่า Mythisch ทั้งสามจงจุติพร้อมกันใต้แสงจันทร์! Lunatic Keeper — Veissrugr!",
+    normRide:[/Falstather/i,/Follower of the Moon, Fresnel|Heroic Deeds Dracokid/i,/Vassal of the Moon, Ramsden|Ravnorowg/i,/Keeper of the Moon Gate, Veissrugr/i],
+    hardRide:[/Falstather/i,/Follower of the Moon, Fresnel|Heroic Deeds Dracokid/i,/Vassal of the Moon, Ramsden|Ravnorowg/i,/Keeper of the Moon Gate, Veissrugr/i],
+    elementaria:true,
+    normCore:[[/Keeper of the Moon Gate, Veissrugr/i,3],[/The First Mythisch.*Roztnir/i,4],[/The Second Mythisch.*Garzorums/i,4],[/Crowring Mythisch, Ravnorowg/i,4],[/Moon Gate/i,3],[/Eilift Gullmani/i,3]],
+    hardCore:[[/Keeper of the Moon Gate, Veissrugr/i,4],[/The First Mythisch.*Roztnir/i,4],[/The Second Mythisch.*Garzorums/i,4],[/The Third Mythisch.*Helgvarr/i,4],[/Angrbold/i,3],[/Moon Gate/i,4],[/Ormur Sem Verdario/i,3]]},
+  {id:"suzune",faction:"divinez",name:"ซุซุเนะ โรคุโออิน (DELUXE)",nation:"Lyrical Monasterio",ace:"PolyPhonicOverDrive, Artisaria",hardAce:"Artisaria (Shadow Sound Lock Meta)",bgm:"WE6DbF8UPL4",theme:"lyrical",
+    aceRe:/PolyPhonicOverDrive, Artisaria/i,hardAceRe:/PolyPhonicOverDrive, Artisaria/i,
+    quote:"ด้วยวิถีแห่งตระกูลโรคุโออิน... จงรับคลื่นเสียงสะกดวิญญาณของ Artisaria ไปค่ะ",
+    hardQuote:"เสียงดนตรีแห่งเงาจะปิดตายสนามของเธอทั้งหมด! PolyPhonicOverDrive, Artisaria!",
+    normRide:[/HeapUpOctaver, Proutta/i,/DynamicExciter, Eastiera|Spiccato Step, Leone/i,/WitchingVibrato, Lifel/i,/PolyPhonicOverDrive, Artisaria/i],
+    hardRide:[/HeapUpOctaver, Proutta/i,/DynamicExciter, Eastiera|Spiccato Step, Leone/i,/WitchingVibrato, Lifel/i,/PolyPhonicOverDrive, Artisaria/i],
+    elementaria:true,
+    normCore:[[/PolyPhonicOverDrive, Artisaria/i,3],[/DevilishFlanger, Lufur/i,4],[/Shout in Shadow/i,4],[/MegaЯoManiA/i,4],[/Trailing Notes, Reverbera/i,4],[/SpreadingChorus, Eerlis/i,3]],
+    hardCore:[[/PolyPhonicOverDrive, Artisaria/i,4],[/DevilishFlanger, Lufur/i,4],[/AngelicEcho, Luminoel/i,4],[/Shout in Shadow/i,4],[/MegaЯoManiA/i,4],[/StylishLooper, Kressel/i,4],[/EuphoricReverb, Sophia/i,3]]},
+  {id:"ruka",faction:"divinez",name:"รุกะ มิยาโกะ (DELUXE)",nation:"Stoicheia",ace:"One Who Guides Towards Paradise, Nannaclir",hardAce:"Nannaclir (Stray Garden Skybound Meta)",bgm:"4ZSIcmJ0zc4",theme:"stoicheia",
+    aceRe:/One Who Guides Towards Paradise, Nannaclir/i,hardAceRe:/One Who Guides Towards Paradise, Nannaclir/i,
+    quote:"แวนการ์ดสำหรับเธอมีความหมายว่าอะไรล่ะ? มาดูสวนสวรรค์ของฉันกันดีกว่า!",
+    hardQuote:"เปิดม่าน Stray Garden เต็มกำลัง! Nannaclir — ทะยานสู่ฟากฟ้า Skybound!!",
+    normRide:[/Stagnipper|Estacion/i,/Florus|Foxil/i,/Weaselain|Noctoran/i,/One Who Guides Towards Paradise, Nannaclir/i],
+    hardRide:[/Stagnipper|Estacion/i,/Florus|Foxil/i,/Weaselain|Noctoran/i,/One Who Guides Towards Paradise, Nannaclir/i],
+    elementaria:true,
+    normCore:[[/One Who Guides Towards Paradise, Nannaclir/i,3],[/Leaves Feather Dragon/i,4],[/Weaselain/i,4],[/Noctoran/i,4],[/Cead Mile Failte/i,3],[/Bellnoir/i,4]],
+    hardCore:[[/One Who Guides Towards Paradise, Nannaclir/i,4],[/Leaves Feather Dragon/i,4],[/Weaselain/i,4],[/Phildeia/i,4],[/Noctoran/i,4],[/Cead Mile Failte/i,4],[/Bellnoir/i,4]]}
  ].filter(b=>b.set?CARDS.some(c=>c.set===b.set):CARDS.some(c=>(b.hardAceRe||b.aceRe).test(c.name)));
  let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
@@ -20192,6 +20458,7 @@ function buildSetup(initMode){
   const myAce=deckAce(myObj&&myObj.deck);
   const myNat=(myAce&&myAce.nation)||"";
   vm.style.setProperty("--vc",myNat?`var(${NAT[myNat]||"--n-other"})`:"#38bdf8");
+  if(myAce&&!IMG[myAce.no]&&hasImg(myAce.no))ensureImg(myAce.no,false).then(u=>{if(u)paintVS()});
   vm.innerHTML=`<div class="vs-art">${myAce&&IMG[myAce.no]?`<img src="${IMG[myAce.no]}" alt="">`:`<span>${esc(myAce?myAce.name.slice(0,18):"DECK")}</span>`}</div>
    <div class="vs-meta"><span class="vs-role">YOU · ${cntOf(myObj.deck)+Object.keys(myObj.deck.ride||{}).length} ใบ</span><b>${esc(myObj.name)}</b><small>${esc(myAce?myAce.name:"ยังไม่มีแวนการ์ด")}</small></div>`;
   if(m==="boss"&&BOSS_LIST.length){
@@ -20202,6 +20469,7 @@ function buildSetup(initMode){
    vo.style.setProperty("--vc",b.faction==="calamity"?"#f43f5e":b.faction==="divinez"?"#38bdf8":b.faction==="uniformers"?"#c084fc":(b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e"));
    vo.innerHTML=`<div class="vs-art">${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:`<span>BOSS</span>`}</div>
     <div class="vs-meta"><span class="vs-role">${roleTag}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
+   if(aceC&&!IMG[aceC.no]&&hasImg(aceC.no))ensureImg(aceC.no,false).then(u=>{if(u)paintBoss()});
   }else if(m==="online_host"||m==="online_guest"){
    vo.style.setProperty("--vc","#38bdf8");
    vo.innerHTML=`<div class="vs-art"><span>🌐</span></div>
@@ -20613,13 +20881,7 @@ function matHTML(s){
 }
 function flatHTML(s){return matHTML(s)}
 const PH={stand:"STAND",draw:"DRAW",ride:"RIDE",main:"MAIN",battle:"BATTLE",end:"END",mulligan:"MULLIGAN",setup:"SETUP"};
-async function ensureImgs(){
- const g0=G;if(!g0)return;const tried=g0.imgTried=g0.imgTried||new Map();let got=false;
- const all=[];for(const s of[0,1]){const P=g0.p[s];for(const z of["hand","deck","drop","soul","damage","ride","order","removed","exile","gz","arms"])for(const u of P[z])all.push(u.no);for(const[k,u]of units(s))all.push(u.no)}
- for(const no of new Set(all)){if(G!==g0||g0.quit)return;if(IMG[no]||String(no).startsWith("TK/"))continue;const lt=tried.get(no)||0;if(Date.now()-lt<4000)continue;tried.set(no,Date.now());
-  try{const b=imgBlobs[no]||await idbGet("img:"+no);if(b instanceof Blob){imgBlobs[no]=b;IMG[no]=URL.createObjectURL(b);got=true}}catch(e){}}
- if(got&&G===g0&&!g0.quit)render();
-}
+// v118: ensureImgs() unified with Lazy LRU Image Loader above
 function peekShow(id){
  const box=$("#arCardInfo");if(!box)return;
  const f=id?(G?findCard(id):null):null;
@@ -23260,6 +23522,48 @@ const VFX=(()=>{
      }
      if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#fde047",175,3.2,0.50,false);spawnBurst(fx.x,fx.y,"guard",fx.divine?26:16,0.95)}
      ctx.restore();
+    }else if(fx.kind==="veissrugr"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*0.68;
+     const rM=78+p*14;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#c7d2fe";ctx.lineWidth=3;ctx.shadowColor="#818cf8";ctx.shadowBlur=18;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rM,-0.9+p*1.4,2.4+p*1.4);ctx.stroke();
+     ctx.strokeStyle="#38bdf8";ctx.lineWidth=2;ctx.setLineDash([8,6]);
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rM+16,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#818cf8",175,3,0.5,false);spawnBurst(fx.x,fx.y,"bind",22,0.95)}
+     ctx.restore();
+    }else if(fx.kind==="artisaria"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*0.66;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     for(let k=0;k<16;k++){
+      const an=(k/16)*Math.PI*2+p*1.2,r0=66,bar=14+Math.abs(Math.sin(p*10+k*1.3))*26;
+      ctx.strokeStyle=k%2?"#f472b6":"#38bdf8";ctx.lineWidth=3.2;ctx.shadowColor="#e879f9";ctx.shadowBlur=12;
+      ctx.beginPath();ctx.moveTo(fx.x+Math.cos(an)*r0,fx.y+Math.sin(an)*r0);ctx.lineTo(fx.x+Math.cos(an)*(r0+bar),fx.y+Math.sin(an)*(r0+bar));ctx.stroke();
+     }
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#f472b6",165,3,0.48,false);spawnBurst(fx.x,fx.y,"over",20,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="nannaclir"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*0.64;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#34d399";ctx.lineWidth=2.6;ctx.shadowColor="#fde047";ctx.shadowBlur=16;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,70+p*22,0,Math.PI*2);ctx.stroke();
+     for(let k=0;k<8;k++){
+      const an=(k/8)*Math.PI*2+p*1.8,rr=74+Math.sin(p*6+k)*12;
+      ctx.fillStyle=k%2?"#6ee7b7":"#fef08a";
+      ctx.beginPath();ctx.arc(fx.x+Math.cos(an)*rr,fx.y+Math.sin(an)*rr,4.2,0,Math.PI*2);ctx.fill();
+     }
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#34d399",170,3,0.48,false);spawnBurst(fx.x,fx.y,"heal",22,0.9)}
+     ctx.restore();
+    }else if(fx.kind==="fantome"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*0.72;
+     const rF=74+p*16;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#e11d48";ctx.lineWidth=3.6;ctx.shadowColor="#f43f5e";ctx.shadowBlur=20;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rF,0,Math.PI*2);ctx.stroke();
+     ctx.strokeStyle="#a855f7";ctx.lineWidth=2.2;ctx.setLineDash([10,8]);ctx.lineDashOffset=-p*85;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rF+15,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#e11d48",180,3.2,0.52,false);spawnBurst(fx.x,fx.y,"bind",24,0.95)}
+     ctx.restore();
     }
    }
    ctx.restore();
@@ -23622,7 +23926,11 @@ const VFX=(()=>{
  function zorgaTaboo(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"zorgadz",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function vyrgillaStar(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"vyrgilla",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function aldenShield(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"alden",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.30:1.04,burstDone:false})}
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield};
+ function veissrugrMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"veissrugr",x:pt.x,y:pt.y,life:0,maxLife:1.18,burstDone:false})}
+ function artisariaSound(s){ensure();const pt=_vcPt(s);customFX.push({kind:"artisaria",x:pt.x,y:pt.y,life:0,maxLife:1.14,burstDone:false})}
+ function nannaclirGarden(s){ensure();const pt=_vcPt(s);customFX.push({kind:"nannaclir",x:pt.x,y:pt.y,life:0,maxLife:1.14,burstDone:false})}
+ function fantomeMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"fantome",x:pt.x,y:pt.y,life:0,maxLife:1.22,burstDone:false})}
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield,veissrugrMoon,artisariaSound,nannaclirGarden,fantomeMoon};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -23658,6 +23966,7 @@ async function exportDeckImage(){
  const rList=listOf("ride"),mList=listOf("main"),gList=listOf("g");
  if(!rList.length&&!mList.length&&!gList.length){flash("ยังไม่มีการ์ดในเด็คให้ส่งออก");return}
  flash("กำลังสร้างภาพลิสต์เด็ค…");
+ await ensureImgs(_deckNos(dk),false);
  const W=1200,PAD=28,COLS=8,GAP=12;
  const CW=Math.floor((W-PAD*2-GAP*(COLS-1))/COLS),CH=Math.round(CW*88/63);
  const secs=[];
@@ -23736,7 +24045,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v117";
+const APP_VER="v118";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
