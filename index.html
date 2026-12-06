@@ -9793,6 +9793,7 @@ function unitPower(u){
   if(mkN&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&w.k!=="VC")p+=10000;
   if(w.k==="VC"&&G.turn===w.s&&P.fightVgPow)p+=P.fightVgPow;
   if(w.k==="VC"&&P.lisciafaelEmblem&&c.name.includes("Lisciafael"))p+=5000;
+  if(w.k==="VC"&&G.turn===w.s&&c.name==="Fated King of Miracles, Rezael Vita")p+=P.soul.filter(x=>cd(x).name==="Fated One of Miracles, Rezael").length*5000;
   if(w.k==="VC"&&G.turn===w.s&&P.angelLadderUntil&&P.angelLadderUntil>=G.n)p+=5000;
   if(w.k!=="VC"&&P.allRgPowTurn)p+=P.allRgPowTurn;
   if(w.k==="VC"&&G.turn===w.s&&c.name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x")))p+=10000;
@@ -11589,14 +11590,33 @@ async function damageCheck(s,idx=1,tot=1){
  const u=P.deck.shift(),c=cd(u);
  await revealCheck(s,u,"damage",idx,tot);if(G.over)return;
  log(`${SIDE[s]}ดาเมจเช็ค (${idx}/${tot}): ${c.name}`);
+ const wasLethal=P.damage.length+1>=maxDmg(s);
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await applyTrigger(s,u,false,null,true);if(G.over)return;
- const wasLethal=P.damage.length+1>=maxDmg(s);
+ // v114: Rezael Divine Skill Miracle Heal — when damage check reveals non-Heal trigger while damage zone has 5+ cards (trigger-zone timing, before placing u into damage)
+ let didDivineMiracle=false;
+ if(P.miracleHeal&&c.trig&&c.trig!=="Heal"&&P.damage.length>=5){
+  P.miracleHeal=false;didDivineMiracle=true;
+  const bot=G.cfg.bots[s];
+  let pick=null;
+  if(bot)pick=P.damage.find(x=>x.down)||P.damage[P.damage.length-1];
+  else{
+   const res=await chooseCards("🪶 ปาฏิหาริย์แห่งเรซาเอล (Divine Skill): เลือกการ์ดในดาเมจโซน 1 ใบเพื่อฮีล!",P.damage,1);
+   pick=(res&&res[0])||P.damage[P.damage.length-1];
+  }
+  if(pick&&P.damage.includes(pick)){
+   moveCard(pick,"drop");
+   showCutin("🪶 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ขนนกสีขาวแห่งปาฏิหาริย์ร่วงหล่น! ฮีล ${cd(pick).name} (Divine Skill)`,"divine");
+   try{showArchFX("rezael_feathers",{side:s,miracle:true})}catch(_){}
+   try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa("奇跡…|降臨っ！！|ミラクルヒールっ！！",{miracle:true})}catch(_){}
+   log(`🪶 ✦ MIRACLE HEAL (Rezael Divine Skill): เปิดได้ ${c.trig} Trigger ขณะดาเมจ ≥5 → ฮีล ${cd(pick).name} ลงดรอป!`);
+  }
+ }
  if(!u.removed){u.down=false;P.damage.push(u);try{VFX.damageHit(s)}catch(e){}}
- if(wasLethal){
+ if(wasLethal&&!didDivineMiracle){
   if(c.trig==="Heal"&&P.damage.length<maxDmg(s)){
-   showCutin("✨ 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ปาฏิหาริย์จุติ! รอดตายฉิวเฉียด!`,"divine");
-   showArchFX("rezael",{side:s,divine:true,vita:false,cutin:false});
+   showCutin("🪶 奇跡降臨！ MIRACLE HEAL!!",`${SIDE[s]} ขนนกแห่งปาฏิหาริย์ร่วงหล่น! รอดตายฉิวเฉียด!`,"divine");
+   try{showArchFX("rezael_feathers",{side:s,miracle:true})}catch(_){}
    try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa("奇跡…|降臨っ！！",{miracle:true})}catch(_){}
   }else if(P.damage.length>=maxDmg(s)){
    showScreenCrack("FINAL DAMAGE!!",false);
@@ -14660,6 +14680,21 @@ const CARD_SCRIPTS={
    }
    render();return true;
   }
+ },{
+  extra:true,
+  kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,divine:true,
+  ev:null,conds:[{t:"soulHasName",s:"Fated One of Miracles, Rezael"}],steps:[{t:"cost",items:[{t:"sb",n:1}]}],
+  text:`[Divine Skill] (จาก Rezael ในโซล) - [ACT](VC):[COST][Soul-Blast 1], คืน Critical Trigger ทั้งหมดจากดรอปเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!P.soul.some(x=>cd(x).name==="Fated One of Miracles, Rezael")||!canPay([{t:"sb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ 奇跡降臨!","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:1}],ctx);
+   const cs=P.drop.filter(x=>cd(x).trig==="Critical");
+   cs.forEach(x=>moveCard(x,"deckBottom"));if(cs.length)shuf(P.deck);
+   u.dr+=1;P.miracleHeal=true;
+   log(`🪶 ✦ DIVINE SKILL ${name}: คืน Critical ${cs.length} ใบกลับเด็ค, drive +1 และเปิดใช้งานปาฏิหาริย์ฮีล!`);render();return true;
+  }
  }],
  // DZ-BT02/004: Fated One of Zero, Blangdmire
  "DZ-BT02/004":[{
@@ -15033,10 +15068,11 @@ function abilitiesOf(u){
     base=[];
     baseLines(u).forEach((l,i)=>{
      if(!/^\[(AUTO|ACT)\]/.test(l))return;
-     const hit=raw.find(a=>a.match&&a.match.test(l));
+     const hit=raw.find(a=>!a.extra&&a.match&&a.match.test(l));
      if(hit)base.push({a:{evOK:true,auto:true,conds:[],steps:[],...hit},i});
      else{const a=parseAbility(l);if(a)base.push({a,i})}
     });
+    raw.filter(a=>a.extra).forEach((a,j)=>base.push({a:{evOK:true,auto:true,conds:[],steps:[],...a},i:50+j}));
    }else{
     base=raw.map((a,i)=>({a:{evOK:true,auto:true,conds:[],steps:[],...a},i}));
    }
@@ -18176,8 +18212,13 @@ function showArchFX(type,opts={},fromNet=false){
   if(opts.cutin)showCutin("NOBLESSEROSE BLOOM!",opts.sub||"กุหลาบราชาแห่งพฤกษาเบ่งบาน!","heal");
  }else if(type==="rezael"){
   if(typeof VFX!=="undefined"&&VFX.rezaelMiracle)VFX.rezaelMiracle(sd,!!opts.divine,!!opts.vita);
+  if(typeof VFX!=="undefined"&&VFX.rezaelFeathers)VFX.rezaelFeathers(sd,!!opts.divine);
   SFX.epic();
-  if(opts.cutin)showCutin(opts.vita?"✨ REZAEL VITA MIRACLE!":"✨ MIRACLE OF REZAEL!",opts.sub||"ปีกแสงแห่งปาฏิหาริย์ฟื้นคืนชีพพันธมิตร!","dztop");
+  if(opts.cutin)showCutin(opts.vita?"🪶 REZAEL VITA MIRACLE!":"🪶 MIRACLE OF REZAEL!",opts.sub||"ขนนกสีขาวแห่งปาฏิหาริย์โปรยปรายฟื้นคืนชีพพันธมิตร!","dztop");
+ }else if(type==="rezael_feathers"){
+  if(typeof VFX!=="undefined"&&VFX.rezaelFeathers)VFX.rezaelFeathers(sd,true);
+  if(typeof VFX!=="undefined"&&VFX.rezaelMiracle)VFX.rezaelMiracle(sd,true,false);
+  SFX.epic();
  }else if(type==="varga"){
   if(typeof VFX!=="undefined"&&VFX.vargaSlash)VFX.vargaSlash(sd,!!opts.divine,!!opts.rakshasa);
   SFX.hit();
@@ -22837,6 +22878,31 @@ const VFX=(()=>{
      }
      if(!fx.burstDone&&p>=0.34){fx.burstDone=true;addRing(fx.x,fx.y,"#e11d48",190,4.5,0.52,true);addRing(fx.x,fx.y,"#10b981",145,3.5,0.46,false);spawnBurst(fx.x,fx.y,"heal",32,1.25);camShake("md")}
      ctx.restore();
+    // === v114: REZAEL MIRACLE PURE WHITE FALLING FEATHERS (Graceful slow-motion white featherfall, zero VC/UI occlusion) ===
+    }else if(fx.kind==="rezael_feathers"){
+     const fade=p<0.10?p/0.10:(p>0.78?Math.max(0,(1-p)/0.22):1);
+     ctx.save();
+     for(const ft of (fx.feathers||[])){
+      const tp=Math.max(0,fx.life-ft.delay);
+      if(tp<=0)continue;
+      const y=ft.y0+tp*ft.vy;
+      if(y>h+40)continue;
+      const x=ft.x0+Math.sin(tp*ft.swayF+ft.ph)*ft.swayA;
+      const rot=ft.r0+Math.cos(tp*ft.swayF+ft.ph)*0.55+tp*ft.vr;
+      const fa=fade*(tp<0.25?tp/0.25:1)*ft.alpha;
+      ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=fa;
+      ctx.shadowColor="rgba(255,255,255,0.85)";ctx.shadowBlur=10;
+      ctx.fillStyle="rgba(255,255,255,0.92)";
+      ctx.beginPath();
+      ctx.moveTo(-ft.len*0.55,0);
+      ctx.quadraticCurveTo(-ft.len*0.1,-ft.wid,ft.len*0.55,0);
+      ctx.quadraticCurveTo(-ft.len*0.1,ft.wid,-ft.len*0.55,0);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(254,249,195,0.85)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(-ft.len*0.62,0);ctx.lineTo(ft.len*0.48,0);ctx.stroke();
+      ctx.restore();
+     }
+     ctx.restore();
     // === v113: DIVINEZ (DZ) VANGUARD-CLEAR HALO VFX (Hollow VC center + additive glow, zero UI occlusion) ===
     }else if(fx.kind==="rezael"){
      const a=(p<0.14?p/0.14:(p>0.72?Math.max(0,(1-p)/0.28):1))*(fx.divine?0.74:0.6);
@@ -23323,6 +23389,25 @@ const VFX=(()=>{
  }
  // v113: Divinez Vanguard-Clear Halo VFX launchers (anchored cleanly on VC)
  function _vcPt(s){const pt=cellCenter(s,"VC");return{x:pt.x,y:Math.max(120,Math.min(window.innerHeight-120,pt.y))}}
+ function rezaelFeathers(s,miracle=true){
+  ensure();
+  const w=window.innerWidth,cnt=miracle?(w<760?22:34):(w<760?12:18);
+  const feathers=[];
+  for(let i=0;i<cnt;i++){
+   const edge=i<cnt*0.7;
+   const x0=edge?(i%2===0?(Math.random()*w*0.28):(w*0.72+Math.random()*w*0.28)):(w*0.15+Math.random()*w*0.7);
+   feathers.push({
+    x0,y0:-18-Math.random()*90,
+    vy:(miracle?130:110)+Math.random()*95,
+    swayA:18+Math.random()*28,swayF:2.2+Math.random()*2.0,ph:Math.random()*Math.PI*2,
+    r0:Math.random()*Math.PI*2,vr:(Math.random()-0.5)*0.9,
+    len:14+Math.random()*13,wid:4.5+Math.random()*3.8,
+    delay:Math.random()*(miracle?0.65:0.35),
+    alpha:0.65+Math.random()*0.28
+   });
+  }
+  customFX.push({kind:"rezael_feathers",x:w*0.5,y:0,feathers,life:0,maxLife:miracle?2.9:2.0,burstDone:true});
+ }
  function rezaelMiracle(s,divine=false,vita=false){ensure();const pt=_vcPt(s);customFX.push({kind:"rezael",x:pt.x,y:pt.y,divine:!!divine,vita:!!vita,life:0,maxLife:divine?1.35:1.05,burstDone:false})}
  function vargaSlash(s,divine=false,rakshasa=false){ensure();const pt=_vcPt(s);customFX.push({kind:"varga",x:pt.x,y:pt.y,divine:!!divine,rakshasa:!!rakshasa,life:0,maxLife:divine?1.3:1.02,burstDone:false})}
  function blangdmireZero(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"blangdmire",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.32:1.05,burstDone:false})}
@@ -23334,7 +23419,7 @@ const VFX=(()=>{
  function lisciafaelCrown(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"lisciafael",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function zorgaTaboo(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"zorgadz",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function vyrgillaStar(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"vyrgilla",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar};
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -23448,7 +23533,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v113";
+const APP_VER="v114";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
