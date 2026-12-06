@@ -4563,80 +4563,112 @@ input:focus,select:focus{
 #deckAnalytics .da-b.sh{border-color:rgba(74,222,128,.35);color:#86efac}
 .kbd-hint{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;vertical-align:middle}
 @media(max-width:720px){.kbd-hint{display:none}}
-/* v124: Rectangular Card-Contour Diffused Backlight (Beams Upward Along Card Frame, Nation-Colored) */
-@keyframes effRectBreath{
- 0%,100%{opacity:.82;transform:translate(-50%,-52%) scale(1.02,1.04)}
- 50%{opacity:1;transform:translate(-50%,-55%) scale(1.08,1.12)}
+/* v125: Vanguard Anime Rising Aura Curtains & Crisp Luminous Hairline Frame (Nation-Colored, Art Unobstructed) */
+@keyframes effAuraPulse{
+ 0%,100%{opacity:.86;transform:translate(-50%,-50%) scale(1,1)}
+ 50%{opacity:1;transform:translate(-50%,-51.5%) scale(1.03,1.05)}
 }
-@keyframes effRectBreathRest{
- 0%,100%{opacity:.82;transform:translate(-50%,-50%) rotate(90deg) scale(.88,.90)}
- 50%{opacity:1;transform:translate(-50%,-50%) rotate(90deg) scale(.94,.96)}
+@keyframes effAuraPulseRest{
+ 0%,100%{opacity:.84;transform:translate(-50%,-50%) rotate(90deg) scale(.86,.86)}
+ 50%{opacity:1;transform:translate(-50%,-50%) rotate(90deg) scale(.9,.91)}
 }
-@keyframes effRectBreathRestOpp{
- 0%,100%{opacity:.82;transform:translate(-50%,-50%) rotate(-90deg) scale(.88,.90)}
- 50%{opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.94,.96)}
+@keyframes effAuraPulseRestOpp{
+ 0%,100%{opacity:.84;transform:translate(-50%,-50%) rotate(-90deg) scale(.86,.86)}
+ 50%{opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.9,.91)}
 }
-@keyframes effRectSurge{
- 0%{opacity:1;transform:translate(-50%,-58%) scale(1.18,1.24);filter:blur(11px) brightness(1.48)}
- 55%{opacity:1;transform:translate(-50%,-55%) scale(1.1,1.15);filter:blur(10px) brightness(1.18)}
- 100%{opacity:.9;transform:translate(-50%,-53%) scale(1.04,1.06);filter:blur(9px) brightness(1)}
+@keyframes effRaysFloat{
+ 0%{transform:translateY(4%) scaleY(.94);opacity:.72}
+ 50%{transform:translateY(-6%) scaleY(1.08);opacity:1}
+ 100%{transform:translateY(4%) scaleY(.94);opacity:.72}
+}
+@keyframes effAuraSurge{
+ 0%{opacity:1;transform:translate(-50%,-53%) scale(1.12,1.18);filter:brightness(1.55)}
+ 55%{opacity:1;transform:translate(-50%,-51.5%) scale(1.05,1.08);filter:brightness(1.22)}
+ 100%{opacity:.92;transform:translate(-50%,-50%) scale(1,1);filter:brightness(1)}
 }
 @keyframes energyMaxPulse{
  0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.65),0 0 10px rgba(56,189,248,.45)}
  50%{box-shadow:0 0 0 2px #7dd3fc,0 0 18px rgba(56,189,248,.85)}
 }
 .cell .vc-magic{display:none}
-/* Soft diffused rectangular backlight rising along the card's exact frame (NO circle, NO hard border) */
+/* Base container behind card: tight rectangular aura + upward-streaming anime light rays */
 .cell .eff-under{
- position:absolute;left:50%;top:50%;width:104%;height:104%;border-radius:9px;
- pointer-events:none;z-index:1;
- background:linear-gradient(180deg,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,#ffffff) 0%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 95%,transparent) 42%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 65%,transparent) 100%);
+ position:absolute;left:50%;top:50%;width:102%;height:102%;border-radius:6px;
+ pointer-events:none;z-index:1;overflow:visible;
+ background:transparent;
  box-shadow:
-  0 -5px 14px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 88%,transparent),
-  0 0 16px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent),
-  0 -12px 26px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 44%,transparent);
- filter:blur(9px);
- animation:effRectBreath 2.2s ease-in-out infinite;
+  0 0 12px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 85%,transparent),
+  0 -5px 22px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 65%,transparent),
+  0 0 28px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 38%,transparent);
+ animation:effAuraPulse 2.1s ease-in-out infinite;
  will-change:transform,opacity;
 }
-.ar-mat.opp .cell .eff-under{
- background:linear-gradient(0deg,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,#ffffff) 0%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 95%,transparent) 42%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 65%,transparent) 100%);
- box-shadow:
-  0 5px 14px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 88%,transparent),
-  0 0 16px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent),
-  0 12px 26px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 44%,transparent);
+/* Shimmering vertical anime light-ray curtains rising up from the card's frame */
+.cell .eff-under::before{
+ content:"";position:absolute;left:-10%;right:-10%;top:-46%;bottom:-4%;
+ border-radius:6px;pointer-events:none;
+ background:
+  repeating-linear-gradient(90deg,
+   transparent 0%,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 52%,#ffffff) 3%,
+   transparent 8%,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 92%,transparent) 14%,
+   transparent 20%,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 45%,#ffffff) 27%,
+   transparent 34%),
+  linear-gradient(to top,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 78%,transparent) 0%,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 60%,#ffffff) 44%,
+   color-mix(in srgb,var(--eff-nc,#38bdf8) 26%,transparent) 78%,
+   transparent 100%);
+ -webkit-mask-image:linear-gradient(to top,transparent 0%,rgba(0,0,0,.92) 16%,rgba(0,0,0,.96) 56%,transparent 100%);
+ mask-image:linear-gradient(to top,transparent 0%,rgba(0,0,0,.92) 16%,rgba(0,0,0,.96) 56%,transparent 100%);
+ filter:blur(1.8px);
+ animation:effRaysFloat 1.9s ease-in-out infinite;
+}
+/* Soft side-flare curtains hugging the left & right edges cleanly */
+.cell .eff-under::after{
+ content:"";position:absolute;left:-14%;right:-14%;top:-26%;bottom:-6%;
+ border-radius:7px;pointer-events:none;
+ background:linear-gradient(90deg,
+  transparent 0%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff) 11%,
+  transparent 23%,
+  transparent 77%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff) 89%,
+  transparent 100%);
+ -webkit-mask-image:linear-gradient(to top,transparent 0%,rgba(0,0,0,.95) 22%,rgba(0,0,0,.85) 68%,transparent 100%);
+ mask-image:linear-gradient(to top,transparent 0%,rgba(0,0,0,.95) 22%,rgba(0,0,0,.85) 68%,transparent 100%);
+ filter:blur(2.6px);
 }
 .cell.is-rest .eff-under{
- animation:effRectBreathRest 2.2s ease-in-out infinite;
+ animation:effAuraPulseRest 2.1s ease-in-out infinite;
 }
 .ar-mat.opp .cell.is-rest .eff-under{
- animation:effRectBreathRestOpp 2.2s ease-in-out infinite;
+ animation:effAuraPulseRestOpp 2.1s ease-in-out infinite;
 }
 .cell.eff-surge:not(.is-rest) .eff-under{
- animation:effRectSurge 1.05s cubic-bezier(.22,.61,.36,1) 1,effRectBreath 2.2s ease-in-out 1.05s infinite;
+ animation:effAuraSurge 1.05s cubic-bezier(.22,.61,.36,1) 1,effAuraPulse 2.1s ease-in-out 1.05s infinite;
 }
+/* Card itself stays 100% clear in the center with only a razor-thin anime luminous hairline on the outer rim */
 .cell.vc-ring .ch,.cell.eff-buff .ch{position:relative;z-index:2}
 .cell.eff-buff .ch{
+ border-color:color-mix(in srgb,var(--eff-nc,#38bdf8) 45%,#ffffff)!important;
  box-shadow:
-  0 3px 10px rgba(0,0,0,.72),
-  0 0 9px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff),
-  0 -4px 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 54%,transparent);
-}
-.ar-mat.opp .cell.eff-buff .ch{
- box-shadow:
-  0 3px 10px rgba(0,0,0,.72),
-  0 0 9px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff),
-  0 4px 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 54%,transparent);
+  inset 0 0 0 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 28%,#ffffff),
+  inset 0 0 7px color-mix(in srgb,var(--eff-nc,#38bdf8) 38%,transparent),
+  0 0 6px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 88%,#ffffff),
+  0 -5px 16px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 58%,transparent),
+  0 3px 10px rgba(0,0,0,.74);
 }
 .ar-mat .cell .ch.bst,.dd-mat .cell .ch.bst{
  outline:none!important;
- box-shadow:0 3px 10px rgba(0,0,0,.72),0 0 12px 1px rgba(254,240,138,.78),0 -4px 20px 3px rgba(251,191,36,.62);
+ box-shadow:
+  inset 0 0 0 1px rgba(254,249,195,.85),
+  inset 0 0 6px rgba(251,191,36,.35),
+  0 0 8px 1px rgba(254,240,138,.88),
+  0 -5px 16px 2px rgba(251,191,36,.62),
+  0 3px 10px rgba(0,0,0,.74);
  z-index:5;
 }
 .ar-statpill.up{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
@@ -24771,7 +24803,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v124";
+const APP_VER="v125";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
