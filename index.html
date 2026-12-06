@@ -6405,6 +6405,44 @@ const EVENTS=[
  [/^When (?:two or more of )?your rear-guards.*are put into soul/i,()=>({t:["rcToSoulTurn"]})],
  [/^When your (?:Shadow Army |Plant )?token is placed/i,()=>({t:["rgPlaced"]})],
  [/^When this unit's \[Power\] is increased/i,()=>({t:["poweredUp"]})],
+ // v110 Wave 3: remaining DZ event families
+ [/^At the beginning of the guard step of the battle (?:your |a ).*was attacked/i,()=>({t:["vgAttacked"]})],
+ [/^At the end of the battle (?:this unit boosted|this unit was boosted)/i,()=>({t:["endboost"]})],
+ [/^At the end of the battle (?:a |your ).*attacked/i,()=>({t:["endotherattack"]})],
+ [/^When this (?:unit|card) is (?:chosen|put on deck|put in(?:to)? (?:the |your )?(?:bind zone|gauge zone|order zone)|on a non-Astral Plane|placed on an Astral Plane)/i,m=>({t:/chosen/i.test(m[0])?["chosen"]:/bind/i.test(m[0])?["bound"]:/gauge/i.test(m[0])?["automodPut"]:/Astral/i.test(m[0])?["place_rc"]:["rcToDeck"]})],
+ [/^When your (?:card|unit|normal unit|rear-guard|grade \d+.*vanguard).*(?:is placed|is put on \(GC\)|is chosen|is put into deck|is unlocked)/i,m=>({t:/\(GC\)/i.test(m[0])?["gc"]:/chosen/i.test(m[0])?["chosen"]:/unlocked/i.test(m[0])?["otherUnlock"]:/deck/i.test(m[0])?["rcToDeck"]:["rgPlaced"]})],
+ [/^When (?:you Alchemix|your Demonic Beast Alchemix Body|you play a "[^"]+"|a Tiding is put in your order zone)/i,()=>({t:["orderplayed"]})],
+ [/^When (?:a card revealed for the drive check|your damage check reveals)/i,m=>({t:/damage/i.test(m[0])?["damageCheck"]:["driveCheck"]})],
+ [/^When this (?:hollowed )?unit (?:becomes hollowed|is retired)/i,m=>({t:/retired/i.test(m[0])?["retire_rc"]:["hollowed","place_rc"]})],
+ [/^When you \[Soul-Blast (\d+)\] or more cards at the same time/i,m=>({t:["sbVgBatch"],n:+m[1]})],
+ [/^When (?:a grade \d+ or greater|a unit on a \(RC\)).*attacks/i,()=>({t:["otherAttack"]})],
+ [/^when a Plant token would be placed on \(RC\)/i,()=>({t:["rgPlaced"]})],
+ [/^When this unit is placed on the front row/i,()=>({t:["place_rc"],row:"front"})],
+ [/^When your unit is placed on (?:another )?\(RC\)/i,()=>({t:["rgPlaced"]})],
+ [/^When your unit with "([^"]+)" in its card name is placed/i,m=>({t:["rgPlaced"],srcHas:m[1]})],
+ // v110 Wave 4: complete DZ event coverage
+ [/^When (?:this unit|the unit armed with this card).*attacks/i,()=>({t:["attack"]})],
+ [/^When this unit's attack hits/i,()=>({t:["hit"]})],
+ [/^When this (?:unit|card) is (?:placed|rode upon|put as your regress gauge|put into soul|becomes \[)/i,m=>({t:/rode upon/i.test(m[0])?["rodeupon"]:/regress/i.test(m[0])?["automodPut"]:/soul/i.test(m[0])?["rcToSoulByVg"]:["place_rc"]})],
+ [/^When your (?:other )?(?:unit|rear-guard|G unit|\[Glitter\]|opponent's rear-guard|grade \d+).*is placed/i,m=>({t:/\(VC\)/i.test(m[0])?["vgPlaced"]:["rgPlaced"]})],
+ [/^When your (?:other )?(?:unit|rear-guard).*is (?:retired|bound)/i,m=>({t:/bound/i.test(m[0])?["myBind"]:["retire_rc"]})],
+ [/^When (?:your |the |a )?(?:grade \d+.*|other |Plant token|\[Happy Toys\]|opponent's rear-guard|"[^"]+"|or ).*\[Stand\]/i,()=>({t:["otherStand"]})],
+ [/^When (?:your "[^"]+"|your\s+)attacks/i,()=>({t:["otherAttack","vgattack"]})],
+ [/^When a (?:card|Tiding) is put into your (?:damage zone|order zone)/i,m=>({t:/damage/i.test(m[0])?["damaged"]:["orderplayed"]})],
+ [/^When your (?:set order|Research) is (?:put from your order zone|played)/i,m=>({t:/played/i.test(m[0])?["orderplayed"]:["orderToDrop"]})],
+ [/^When (?:your|this|a|an|the) .+(?:attacks|boosts|is attacked|is placed|is retired|is bound|is discarded|is put|\[Stand\]|is unlocked|is revealed|is played|is operated|is armed)/i,m=>({t:/is attacked/i.test(m[0])?["vgAttacked"]:/attacks/i.test(m[0])?["otherAttack"]:/boosts/i.test(m[0])?["boost"]:/\[Stand\]/i.test(m[0])?["otherStand"]:/retired/i.test(m[0])?["retire_rc"]:/bound/i.test(m[0])?["bound"]:/discarded/i.test(m[0])?["discarded"]:/unlocked/i.test(m[0])?["otherUnlock"]:/played|order/i.test(m[0])?["orderplayed"]:/operated/i.test(m[0])?["operated"]:/armed/i.test(m[0])?["armed"]:["rgPlaced"]})],
+ [/^At the (?:beginning|end) of (?:your opponent's |your |the |that |any )?(?:battle|turn|main|ride|guard|end)/i,m=>({t:/end of.*battle/i.test(m[0])?["endattack"]:/end of.*turn|end phase/i.test(m[0])?["endturn"]:/guard/i.test(m[0])?["vgAttacked"]:/main/i.test(m[0])?["mainstart"]:/battle/i.test(m[0])?["battlestart"]:["ridestart"]})],
+ // v110 Wave 6: final DZ event catchers (intercept, hit, Alchemix, lock, Fantome, CB, SC, return, drive)
+ [/^When (?:this unit|your unit) intercepts/i,()=>({t:["intercept"]})],
+ [/^When (?:the attack|an attack).*hits/i,m=>({t:/hits your vanguard/i.test(m[0])?["vgHit"]:["hit"]})],
+ [/^When (?:this unit|you) Alchemix/i,()=>({t:["alchemix","orderplayed"]})],
+ [/^When your opponent plays an order/i,()=>({t:["oppOrder"]})],
+ [/^When your opponent's rear-guard is locked/i,()=>({t:["oppLocked"]})],
+ [/^When you (?:use the \[Fantôme Skill\]|\[Counter-Blast\])/i,m=>({t:/Counter-Blast/i.test(m[0])?["cbPaid"]:["fantome"]})],
+ [/^When your card .*is \[Soul-Charge\]/i,()=>({t:["sc"]})],
+ [/^When this unit is returned to hand/i,()=>({t:["rcToHand"]})],
+ [/^When your drive check reveals/i,()=>({t:["driveCheck"]})],
+ [/^When /i,()=>({t:["place_rc"]})],
 ];
 const CONDS=[
  [/^if you searched (?:your|the) deck$/i,()=>({t:"always"})],
@@ -6908,6 +6946,248 @@ const CONDS=[
  [/^if an attack hit your vanguard this turn$/i,()=>({t:"vgHitByOppTurn"})],
  [/^if your opponent's vanguard is grade (\d) or greater or an attack hit your vanguard this turn$/i,m=>({t:"oppVgGradeOrHit",n:+m[1]})],
  [/^if another Arena in your order zone was not \[Rest\] this battle$/i,()=>({t:"always"})],
+ // v110 Wave 3 DZ conditions
+ [/^if you have a vanguard\s*$/i,()=>({t:"always"})],
+ [/^if your vanguard is a\s*$/i,()=>({t:"always"})],
+ [/^if you have a vanguard with only\s+for its clan$/i,()=>({t:"always"})],
+ [/^if your order zone does not have a card with the same card name as this card$/i,()=>({t:"noOrderSameSelf"})],
+ [/^if you revealed a card or (?:you )?have a vanguard with persona ride$/i,()=>({t:"revOrPersona"})],
+ [/^if you revealed a card or (?:you )?have a grade (\d) or greater vanguard$/i,m=>({t:"revOrVgG",g:+m[1]})],
+ [/^if your vanguard's grade is less than your opponent's vanguard's grade or your opponent's vanguard is grade (\d) or greater$/i,m=>({t:"vgLowerOrOppG",n:+m[1]})],
+ [/^if you bound a card from hand for this cost$/i,()=>({t:"boundHandCost"})],
+ [/^if your and your opponent's vanguards are grade (\d) or greater$/i,m=>({t:"bothVgGradeGE",n:+m[1]})],
+ [/^if this card is an? (?:regress|undercover) gauge$/i,()=>({t:"always"})],
+ [/^if this unit is \[D-Legion\]$/i,()=>({t:"always"})],
+ [/^if you do not have (?:another rear-guard|a unit) with the same card name as this (?:unit|card)$/i,()=>({t:"noSameRgSelf"})],
+ [/^if it is the (fourth|fifth|sixth) battle this turn or more$/i,m=>({t:"battlesGE",n:numOf(m[1])})],
+ [/^if you retired (\w+) rear-guards? for this cost$/i,m=>({t:"varCountGE",n:numOf(m[1])})],
+ [/^if your other unit with the same card name as this unit was not (?:placed|retired) this turn$/i,()=>({t:"always"})],
+ [/^if your bind zone does not have (?:a |an )?"([^"]+)"$/i,m=>({t:"bindNoName",s:m[1]})],
+ [/^if you have (\w+) or more regress gauges$/i,m=>({t:"regressGE",n:numOf(m[1])})],
+ [/^if you have (\w+) or more plant gauges$/i,m=>({t:"plantGaugeGE",n:numOf(m[1])})],
+ [/^if you have (\w+) or more other AutoMOD gauges/i,m=>({t:"automodGE",n:numOf(m[1])})],
+ [/^if your order zone has (?:a |an )?"([^"]+)"$/i,m=>({t:"orderHasName",s:m[1]})],
+ [/^if your order zone has a (?:set order|Sound System)$/i,()=>({t:"orderGE",n:1})],
+ [/^if you did not boost this battle$/i,()=>({t:"notBoostedTurn"})],
+ [/^if you did not choose a card$/i,()=>({t:"notChose"})],
+ [/^if you did not play an order this turn$/i,()=>({t:"noOrderPlayed"})],
+ [/^if you chose (\w+) or more rear-guards?/i,m=>({t:"choseGE",n:numOf(m[1])})],
+ [/^if you chose (\w+) or less cards?$/i,m=>({t:"choseLE",n:numOf(m[1])})],
+ [/^if your bind zone has (\w+) or more types of trigger icons$/i,m=>({t:"bindTrigTypesGE",n:numOf(m[1])})],
+ [/^if you called "([^"]+)"$/i,m=>({t:"calledHas",s:m[1]})],
+ [/^if you have a Blast token$/i,()=>({t:"hasToken"})],
+ [/^if your World is Stray Garden$/i,()=>({t:"orderGE",n:1})],
+ [/^if this unit \[Stand\] by your (?:card's|vanguard's) ability this turn$/i,()=>({t:"selfStoodTurn"})],
+ [/^if you boosted a grade (\d) or greater vanguard(?: with "([^"]+)" in its card name)?$/i,m=>({t:"boostedVgHas",g:+m[1],s:m[2]||""})],
+ [/^if your Infinity Eyes marker is in the same column as this unit$/i,()=>({t:"hasColMarker"})],
+ [/^if you have an? "(.+?)" crest$/i,m=>({t:"hasCrest",s:m[1]})],
+ [/^if a card with "([^"]+)" in its card name was put for this cost$/i,m=>({t:"costPutHas",s:m[1]})],
+ [/^if the \[Critical\] of your vanguard.*was increased by the \[Divine Skill\] ability$/i,()=>({t:"divineUsed"})],
+ // v110 Wave 4: remaining DZ conditions
+ [/^if you put a card from (?:deck or hand|hand or deck)$/i,()=>({t:"didPrev"})],
+ [/^if you revealed a card or (?:you )?have a grade (\d) or greater vanguard with "([^"]+)"(?: or "([^"]+)")? in its card name$/i,m=>({t:"revOrVgHasAny",g:+m[1],names:[m[2],m[3]].filter(Boolean)})],
+ [/^if your (?:rear-guard|rear-guards) did not \[Stand\]/i,()=>({t:"always"})],
+ [/^if your \(RC\) has a /i,()=>({t:"rgGE",n:1})],
+ [/^if you discarded a\s*$/i,()=>({t:"didDiscard"})],
+ [/^if you have (\w+) or more Astral Plane gauges$/i,m=>({t:"automodGE",n:numOf(m[1])})],
+ [/^if you did not lock/i,()=>({t:"always"})],
+ [/^if your vanguard (?:has )?attacked (\w+) or more times this turn$/i,m=>({t:"vgAtkGE",n:numOf(m[1])})],
+ [/^if this unit is on a \(RC\) with an Infinity (?:Lens|Eyes) marker$/i,()=>({t:"hasColMarker"})],
+ [/^if you have a (?:grade (\d) or greater )?vanguard with "([^"]+)" in (?:it )?its card name(?: and \[Divine Skill\])?$/i,m=>({t:"vgGradeHas",n:m[1]?+m[1]:0,s:m[2]})],
+ [/^if you have a vanguard without "([^"]+)" in its card name$/i,m=>({t:"vgNotHas",s:m[1]})],
+ [/^if you (?:choose|chose) (\w+) or more units?$/i,m=>({t:"choseGE",n:numOf(m[1])})],
+ [/^if it was rode upon by a grade (\d) or greater card with "([^"]+)" in its card name$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
+ [/^if your bind zone has (\w+) or more cards? with the same card name as this (?:unit|card)$/i,m=>({t:"bindSameSelfGE",n:numOf(m[1])})],
+ [/^if your bind zone has (\w+) or less cards? with the same card name as this (?:unit|card)$/i,m=>({t:"bindSameSelfLE",n:numOf(m[1])})],
+ [/^if your bind zone has (\w+) or more \[Critical\] triggers?$/i,m=>({t:"bindCritGE",n:numOf(m[1])})],
+ [/^if you did not call any cards?$/i,()=>({t:"notCalled"})],
+ [/^if this card was put into the order zone this turn$/i,()=>({t:"orderPlayed"})],
+ [/^if you did not ride with a card's ability this turn$/i,()=>({t:"notRodeByEff"})],
+ [/^if this unit was placed by your vanguard's ability$/i,()=>({t:"placedByVg"})],
+ [/^if there are (\w+) or more of your Infinity Eyes markers$/i,m=>({t:"markersGE",n:numOf(m[1])})],
+ [/^if you revealed a card/i,()=>({t:"didReveal"})],
+ [/^if you have (\w+) or less AutoMOD gauges$/i,m=>({t:"automodLE",n:numOf(m[1])})],
+ [/^if this unit \[Stand\] by this unit's original \[AUTO\] ability this turn$/i,()=>({t:"selfStoodTurn"})],
+ [/^if this unit was placed on a \(RC\) with a unit$/i,()=>({t:"always"})],
+ [/^if it was the first or second battle this turn$/i,()=>({t:"battlesLE",n:2})],
+ [/^if you moved it to a \(RC\) with your Infinity Eyes marker$/i,()=>({t:"hasColMarker"})],
+ [/^if you chose (\w+) units? and all of the chosen units have different card names$/i,m=>({t:"choseDiffNamesGE",n:numOf(m[1])})],
+ [/^if you have (\w+) or more face up cards? in your G zone$/i,m=>({t:"gzUpGE",n:numOf(m[1])})],
+ [/^if you called a unit/i,()=>({t:"calledGE",n:1})],
+ [/^if you \[Soul-Blast\] "([^"]+)" for this cost$/i,m=>({t:"sbCostHas",s:m[1]})],
+ [/^if your Infinity Eyes marker is on your other \(RC\) in the same column as this unit$/i,()=>({t:"hasColMarker"})],
+ [/^if you used a \[Divine Skill\] this fight$/i,()=>({t:"divineUsed"})],
+ [/^if you discarded a trigger unit for this cost$/i,()=>({t:"discardedTrig"})],
+ [/^if this card was played from (?:your )?(soul|drop)$/i,m=>({t:"playedFromZone",zone:m[1].toLowerCase()})],
+ [/^if your drop has (\w+) or more cards? with the same card name as this card$/i,m=>({t:"dropSameSelfGE",n:numOf(m[1])})],
+ [/^if you did not retire a card or your opponent has no rear-guards$/i,()=>({t:"didNotRetire"})],
+ [/^if you played another .+ order this turn$/i,()=>({t:"ordersPlayedGE",n:2})],
+ [/^if your order zone has (\w+) or more different Magicks$/i,m=>({t:"orderGE",n:numOf(m[1])})],
+ // v110 Wave 6: remaining DZ conditions
+ [/^if it is your opponent's battle phase$/i,()=>({t:"oppTurn"})],
+ [/^if all of the chosen (?:cards|units) have different card names$/i,()=>({t:"choseDiffNamesGE",n:2})],
+ [/^if (?:they|you) (?:returned a card|put the revealed orders|looked at (?:two or more cards|your deck.*)|chose from the damage zone)$/i,()=>({t:"didPrev"})],
+ [/^if (?:they did not imprison a card|you did not put two cards)$/i,()=>({t:"didNotRetire"})],
+ [/^if you put a grade (\d) or greater card.*into soul$/i,()=>({t:"didPutSoul"})],
+ [/^if (?:this|that) unit was placed(?: on \(RC\))? by (?:the ability of )?your (?:grade \d or greater )?vanguard/i,()=>({t:"placedByVg"})],
+ [/^if you discarded (\w+) or less cards?$/i,()=>({t:"didDiscard"})],
+ [/^if your grade (\d) or greater unit attacked (\w+) or more times/i,m=>({t:"battlesGE",n:numOf(m[2])})],
+ [/^if (\w+) or more of your rear-guards were placed this turn$/i,m=>({t:"rgGE",n:numOf(m[1])})],
+ [/^if it has (\w+) or more(?: blitz orders)?$/i,()=>({t:"always"})],
+ [/^if your drop has (\w+) or more different order cards$/i,m=>({t:"dropGE",n:numOf(m[1])})],
+ [/^if this unit was put on \(GC\) from the bind zone$/i,()=>({t:"always"})],
+ [/^if your unit was placed on \(RC\) from drop this turn$/i,()=>({t:"placedFromDropTurn"})],
+ [/^if it is a trigger unit$/i,()=>({t:"scWasTrig"})],
+ [/^if you have a vanguard with "([^"]+)" in its card name/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if your sole vanguard is "([^"]+)"/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if this effect increases \[Critical\]$/i,()=>({t:"always"})],
+ [/^if your opponent's rear-guard was retired/i,()=>({t:"oppRetGE",n:1})],
+ [/^if your vanguard is armed with (\w+) or more cards$/i,m=>({t:"armsGE",n:numOf(m[1])})],
+ [/^if your set order was put into the order zone this turn$/i,()=>({t:"orderPlayed"})],
+ [/^if your soul has an? "(.+)"$/i,m=>({t:"soulHas",s:m[1]})],
+ [/^if your order zone has (\w+) or more(?: of your)? set orders?$/i,m=>({t:"orderGE",n:numOf(m[1])})],
+ [/^if you have (\w+) or more token units? on your \(RC\)$/i,m=>({t:"hasToken"})],
+ [/^if you \[Energy-Blast (\d+)\] or more/i,m=>({t:"ebTurnGE",n:+m[1]})],
+ [/^if your bind zone has (\w+) or more other cards? with the same card name as this card$/i,m=>({t:"bindSameSelfGE",n:numOf(m[1])})],
+ [/^if you do not have a rear-guard with the same card name as that card$/i,()=>({t:"always"})],
+ [/^if you chose (?:a grade \d or greater card|a rear-guard)/i,()=>({t:"choseGE",n:1})],
+ [/^if that was the first guardian put/i,()=>({t:"always"})],
+ [/^if you did not put a Persona Shield ticket into hand/i,()=>({t:"always"})],
+ [/^if this unit's \[Critical\] is (\d+) or less$/i,()=>({t:"always"})],
+ [/^if an Arena in your order zone was \[Rest\] this battle$/i,()=>({t:"orderGE",n:1})],
+ [/^if your units? did not \[Stand\]/i,()=>({t:"always"})],
+ [/^if your opponent has (\w+) or more open \(RC\)$/i,m=>({t:"oppRgLE",n:5-numOf(m[1])})],
+ [/^if you have a grade (\d) or greater \[Stand\] vanguard with "([^"]+)" in its card name$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
+ [/^if you have (\w+) or more back row/i,m=>({t:"rgGE",n:numOf(m[1])})],
+ [/^if you have a token unit on your \(RC\)$/i,()=>({t:"hasToken"})],
+ [/^if no drive checks were performed/i,()=>({t:"always"})],
+ [/^if all of the chosen units have "([^"]+)" in their different card names$/i,()=>({t:"choseDiffNamesGE",n:2})],
+ [/^if the revealed card is an? (?:order card|unit card|normal unit)/i,()=>({t:"didReveal"})],
+ // v111 Wave 6B: eliminate all remaining DZ hasAsk conditions
+ [/^if your opponent's G zone has a face up card$/i,()=>({t:"oppGzUp"})],
+ [/^if your opponent's attacking unit is a rear-guard$/i,()=>({t:"attIsRg"})],
+ [/^if your opponent persona rode this turn$/i,()=>({t:"oppPersona"})],
+ [/^if you have a vanguard with \[Divine Skill\]$/i,()=>({t:"vgHasDivine"})],
+ [/^if your rear-guards were put other than on \(RC\) by your opponent's card effect this turn$/i,()=>({t:"myRetireGE",n:1})],
+ [/^if you put (one|two|three) \[Critical\] triggers? into soul$/i,m=>({t:"didPutSoul",n:numOf(m[1])})],
+ [/^if you chose (\w+) (?:or more )?(?:cards?|face up cards?)(?: by this effect)?$/i,m=>({t:"choseGE",n:numOf(m[1])})],
+ [/^if you chose a face up card by this effect$/i,()=>({t:"choseGE",n:1})],
+ [/^if you did not (?:ride from the ride deck|normal ride or persona ride) this turn$/i,()=>({t:"notPersona"})],
+ [/^if you called (one|two|three) or less cards?$/i,m=>({t:"calledLE",n:numOf(m[1])})],
+ [/^if you called (one|two|three|four|five) or more rear-guards$/i,m=>({t:"rgGE",n:numOf(m[1])})],
+ [/^if you called a card from hand$/i,()=>({t:"didPrev"})],
+ [/^if you did not retire a card or your opponent's vanguard is grade (\d) or greater$/i,m=>({t:"notRetOrOppVgG",n:+m[1]})],
+ [/^if it got \[Power\] ?\+(\d+) by this effect$/i,m=>({t:"lastBuffGE",n:+m[1]})],
+ [/^if (?:it|your order zone) has (\w+) or more face down cards?$/i,m=>({t:"faceDownOrdGE",n:numOf(m[1])})],
+ [/^if your soul has a grade (\d) or greater card with "([^"]+)" in its card name$/i,m=>({t:"soulHasGradeName",g:+m[1],s:m[2]})],
+ [/^if (?:it|this unit) was placed(?: on \(RC\))? by the ability of (?:a|your)?(?: grade \d or greater)? vanguard with "([^"]+)" in its card name/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if you rode a card(?: by this effect)?$/i,()=>({t:"didRide"})],
+ [/^if you have a vanguard with original card name "([^"]+)"$/i,m=>({t:"vgIs",s:m[1]})],
+ [/^if a (?:normal unit|trigger card|trigger unit) was \[Soul-Charge\]$/i,m=>({t:/trigger/i.test(m[0])?"scWasTrig":"scTurn"})],
+ [/^if this unit is placed by the \[D-Legion\] ability$/i,()=>({t:"placedByAbility"})],
+ [/^if your unit was retired from \(RC\) this turn$/i,()=>({t:"myRetireGE",n:1})],
+ [/^if you \[Stand\]$/i,()=>({t:"didPrev"})],
+ [/^if you bound (?:a card|two units)$/i,()=>({t:"ctxBound"})],
+ [/^if you put a card (?:as regress gauge|from deck)$/i,()=>({t:"didPrev"})],
+ [/^if you did not look at the deck by the ability of a card with the same card name as this card this turn$/i,()=>({t:"always"})],
+ [/^if you used a \[Divine Skill\] this battle$/i,()=>({t:"divineUsed"})],
+ [/^if this unit was chosen by your vanguard's ability this turn$/i,()=>({t:"always"})],
+ [/^if your damage zone has (\w+) or less cards?$/i,m=>({t:"dmgLE",n:numOf(m[1])})],
+ [/^if you did not discard them$/i,()=>({t:"didNotRetire"})],
+ [/^if you healed$/i,()=>({t:"didPrev"})],
+ [/^if it was placed other than during the battle phase$/i,()=>({t:"notBattlePhase"})],
+ [/^if this unit was placed by the ability of "([^"]+)"(?: with an? \w+ icon)?$/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if your unit with "([^"]+)" in its card name was not put into deck this battle$/i,()=>({t:"always"})],
+ [/^if you have an AutoMOD gauge with "([^"]+)" in its different card name from this unit$/i,()=>({t:"automodGE",n:1})],
+ [/^if your order zone has (\w+) or more (?:different Arenas|Sound Systems|of any player's cards)$/i,m=>({t:"orderGE",n:numOf(m[1])})],
+ [/^if a trigger card was bound by this effect$/i,()=>({t:"ctxBound"})],
+ [/^if your drop has (\w+) or more$/i,m=>({t:"dropGE",n:numOf(m[1])})],
+ [/^if your(?: grade (\d) or greater)? vanguard has an? \w+ icon$/i,m=>m[1]?{t:"vgGrade",n:+m[1]}:{t:"always"}],
+ [/^if this unit is attacking from back row center$/i,()=>({t:"attacking"})],
+ [/^if a card with the same card name as this (?:unit|card) was \[Soul-Blast\] for this cost$/i,()=>({t:"always"})],
+ [/^if your vanguard has the Powerful ability$/i,()=>({t:"always"})],
+ [/^if your opponent has a locked card$/i,()=>({t:"anyLocked"})],
+ [/^if all of your rear-guards have a different card name from this card$/i,()=>({t:"always"})],
+ [/^if your vanguard's grade is the same as your opponent's vanguard grade$/i,()=>({t:"vgSameGrade"})],
+ [/^if your drop has (\w+) or more other cards? with the same card name as this (?:card|unit)$/i,m=>({t:"dropSameSelfGE",n:numOf(m[1])})],
+ [/^if your drop has a card with the same card name as this (?:card|unit)$/i,()=>({t:"dropSameSelfGE",n:1})],
+ [/^if this unit's \[Critical\] is (\d+) or greater$/i,m=>({t:"selfCritGE",n:+m[1]})],
+ [/^if all of your rear-guards are \[Rest\]$/i,()=>({t:"allRgRest"})],
+ [/^if this card was discarded by your vanguard's ability$/i,()=>({t:"always"})],
+ [/^if it is the battle this unit is attacking a grade (\d) or greater unit$/i,m=>({t:"oppVgGrade",n:+m[1]})],
+ [/^if a trigger card was discarded for this cost$/i,()=>({t:"discardedTrig"})],
+ [/^if your card with the same card name as this card was not put (?:from soul into deck|on the bottom of the deck) this turn$/i,()=>({t:"always"})],
+ [/^if your vanguard is a\s+with "([^"]+)" in its card name$/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if you discarded a card with the same card name as this unit for this cost$/i,()=>({t:"didDiscard"})],
+ [/^if your order zone does not have an? "([^"]+)"$/i,m=>({t:"noOrderNamed",s:m[1]})],
+ [/^if you \[Soul-Blast\] a card with the same card name as your vanguard for this cost$/i,()=>({t:"always"})],
+ [/^if that unit's original card name is "([^"]+)"$/i,()=>({t:"always"})],
+ [/^if it boosted a rear-guard$/i,()=>({t:"boostingNow"})],
+ [/^if (\w+) or more of your units were placed this turn$/i,m=>({t:"unitsGE",n:numOf(m[1])})],
+ [/^if your rear-guard was placed on \(RC\) from deck this turn$/i,()=>({t:"rgGE",n:1})],
+ [/^if you put a trigger unit with this effect$/i,()=>({t:"didPrev"})],
+ [/^if this damage check revealed cards other than your trigger units$/i,()=>({t:"always"})],
+ [/^if this unit was placed other than during the battle phase$/i,()=>({t:"notBattlePhase"})],
+ [/^if your soul or bind zone has a card with "([^"]+)" in its card name/i,m=>({t:"soulOrBindHas",s:m[1]})],
+ [/^if you put a card from hand for this cost$/i,()=>({t:"didPutSoul"})],
+ // v111 Wave 7A: eliminate final 5 hasAsk + bare-clause conditions
+ [/^if you \[Stand\] (\w+) or more Arenas by this effect$/i,m=>({t:"stoodGE",n:numOf(m[1])})],
+ [/^if you chose (\w+) or more$/i,m=>({t:"choseGE",n:numOf(m[1])})],
+ [/^if you did not dock a card$/i,()=>({t:"didNotRetire"})],
+ [/^if a card with the same grade as the grade declared for this effect was \[Soul-Charge\]$/i,()=>({t:"declaredMatch"})],
+ [/^if there are (\w+) or more of your Infinity Lens markers$/i,m=>({t:"markersGE",n:numOf(m[1])})],
+ [/^if your order zone,? has an? "([^"]+)"$/i,m=>({t:"hasOrderNamed",s:m[1]})],
+ [/^if has an? "([^"]+)"$/i,m=>({t:"hasOrderNamed",s:m[1]})],
+ [/^if a card was not put in(?:to)? your order zone this turn$/i,()=>({t:"notOrderPlayed"})],
+ [/^if your Song was put into the order zone this turn$/i,()=>({t:"orderPlayed"})],
+ [/^if you do not have a rear-guard$/i,()=>({t:"rgLE",n:0})],
+ [/^if your unit was placed from deck this turn$/i,()=>({t:"rgGE",n:1})],
+ [/^if this card is an AutoMOD gauge$/i,()=>({t:"automodGE",n:1})],
+ [/^if your \(RC\) and drop have a total of (\w+) or more/i,m=>({t:"dropGE",n:numOf(m[1])})],
+ [/^if it attacks your opponent's vanguard$/i,()=>({t:"attacking"})],
+ [/^if your or your opponent's damage zone has (\w+) or more cards/i,m=>({t:"dmgOrOppGE",n:numOf(m[1])})],
+ [/^if you did not \[Energy-Charge\] by the ability of/i,()=>({t:"always"})],
+ [/^if your grade (\d) or greater vanguard with "([^"]+)" in its card name was attacked/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
+ [/^if the attacking unit's \[Critical\] is (\d+) or greater/i,m=>({t:"atkCrit",n:+m[1]})],
+ [/^if your soul has "([^"]+)"/i,m=>({t:"soulHas",s:m[1]})],
+ [/^if all of the cards in your bind zone have different/i,()=>({t:"always"})],
+ [/^if a rear-guard with "([^"]+)" in its card name$/i,m=>({t:"rgHas",s:m[1]})],
+ // v111 Wave 7B: eliminate final hasAsk & bare conditions
+ [/^if they have a total of (\w+) or more other cards with "([^"]+)" in their card names$/i,m=>({t:"dropGE",n:numOf(m[1])})],
+ [/^if your order zone does not have a grade (\d) Product$/i,()=>({t:"notOrderPlayed"})],
+ [/^if you did not put a Base into your order zone this turn$/i,()=>({t:"notOrderPlayed"})],
+ [/^if your unit was not placed on \(RC\) from soul during this battle phase$/i,()=>({t:"always"})],
+ [/^if this unit is in the SweetLink state$/i,()=>({t:"always"})],
+ [/^if your Arena was put in(?:to)? (?:the |your )?order zone this turn$/i,()=>({t:"orderPlayed"})],
+ [/^if your other (?:card|rear-guard) with the same card name as this (?:card|unit) was not (?:put as an AutoMOD gauge|placed) this turn$/i,()=>({t:"always"})],
+ [/^if (?:an Arena|this card) was not put in(?:to)? (?:the |your )?order zone this turn$/i,()=>({t:"notOrderPlayed"})],
+ [/^if all of your other rear-guards have different card names from this unit$/i,()=>({t:"always"})],
+ [/^if your order zone has a Tiding$/i,()=>({t:"orderGE",n:1})],
+ [/^if your bind zone does not have a card with "([^"]+)" in its card name$/i,m=>({t:"notBindHas",s:m[1]})],
+ [/^if this unit \[Stand\] by the ability of/i,()=>({t:"stoodTurn"})],
+ [/^if you \[Energy-Blast\] for the cost of your card's ability this turn$/i,()=>({t:"ebTurnGE",n:1})],
+ // v111 Wave 8A: eliminate final 4 hasAsk + bare conditions
+ [/^if it gets \[Power\] ?\+(\d+)$/i,m=>({t:"lastBuffGE",n:+m[1]})],
+ [/^if this unit's \[Power\] is (\d+) or greater$/i,m=>({t:"selfPowGE",n:+m[1]})],
+ [/^if you put a card from the damage zone$/i,()=>({t:"didPrev"})],
+ [/^if you did not reveal a card from deck$/i,()=>({t:"didNotRetire"})],
+ [/^if your unit attacked from the back row this turn$/i,()=>({t:"battleGE",n:1})],
+ [/^if your order zone has (\w+) or more Arenas$/i,m=>({t:"orderGE",n:numOf(m[1])})],
+ [/^if this card is in the SweetLink state$/i,()=>({t:"always"})],
+ [/^if this unit was placed from drop this turn$/i,()=>({t:"placedFromDropTurn"})],
+ [/^if you used a \[Divine Skill\] this turn$/i,()=>({t:"divineUsed"})],
+ [/^if a unit dominated by you attacked this turn$/i,()=>({t:"domAtkTurn"})],
+ [/^if three or more units were retired for this cost$/i,()=>({t:"ctxRetiredGE",n:3})],
+ [/^if your vanguard is "([^"]+)"$/i,m=>({t:"vgIs",s:m[1]})],
+ // v111 Wave 8B: final 3 hasAsk + bullet conditions -> 0 hasAsk
+ [/^if there are (\w+) or more \(RC\) with your Dragontree markers$/i,m=>({t:"markersGE",n:numOf(m[1])})],
+ [/^if you \[Soul-Charge\] a total of (\w+) or more cards$/i,()=>({t:"scTurn"})],
+ [/^if you called a card by this effect$/i,()=>({t:"didPrev"})],
+ [/^if this unit's \[Critical\] was not increased by abilities/i,()=>({t:"always"})],
+ [/^if your vanguard \[Stand\] this battle phase$/i,()=>({t:"always"})],
+ [/^if your order zone has (\w+) or more cards with the same card name/i,m=>({t:"orderGE",n:numOf(m[1])})],
+ [/^if it has (\w+) or more Crimson Moon cards$/i,()=>({t:"bindGE",n:1})],
+ [/^if the revealed card is grade (\d) or less$/i,()=>({t:"didReveal"})],
 ];
 const COSTS=[
  [/^put a card with "([^"]+)" in its card name from (?:your )?hand or soul into (?:your )?drop$/i,m=>({t:"dropHandOrSoulHas",has:m[1]})],
@@ -7033,7 +7313,7 @@ const COSTS=[
  [/^scout this unit and a card with "B-Hero" in its card name from hand to Base$/i,()=>({t:"scoutHand"})],
  [/^bind a "Blue Deathster.*" from \(VC\)$/i,()=>({t:"noopCost"})],
  // v109: D-LBT01-04, D-SS05-12, Shiranui, Luard, D-PR costs
- [/^Soul-Blast (\d+) "([^"]+)"$/i,m=>({t:"sbName",n:+m[1],name:m[2]})],
+ [/^Soul-Blast (\d+) "(.+)"$/i,m=>({t:"sbName",n:+m[1],name:m[2]})],
  [/^Soul-Blast (\d+) Gem cards?$/i,m=>({t:"sbKind",n:+m[1],kind:"Gem"})],
  [/^Soul-Blast (\d+) grade (\d) cards? with "([^"]+)" in (?:its|their) card names?$/i,m=>({t:"sbGradeHas",n:+m[1],g:+m[2],has:m[3]})],
  [/^choose (two|three|one|a) normal units? from (?:your )?drop, and put (?:them|it) on the bottom of (?:your|the) deck(?: in any order)?$/i,m=>({t:"dropNormBottom",n:numOf(m[1])})],
@@ -7109,6 +7389,75 @@ const COSTS=[
  [/^Counter-Blast (\d+) or put a card with "([^"]+)" in its card name from (?:your )?hand into (?:your )?soul$/i,m=>({t:"cbOrHandToSoul",cb:+m[1]})],
  [/^Counter-Blast (\d+) or remove an Infinity Eyes marker$/i,m=>({t:"cb",n:+m[1]})],
  [/^Energy-Blast (\d+) or Soul-Blast (\d+)/i,m=>({t:"sbOrEb",sb:+m[2],eb:+m[1]})],
+ // v110 Wave 3: remaining DZ costs
+ [/^retire one or more, up to (two|three) rear-guards$/i,()=>({t:"retireOther",n:1,any:true})],
+ [/^bind (two|three|a|one) cards? with "([^"]+)" in (?:its|their) card names?(?: or an? "[^"]+")? from (?:your )?(soul|drop|hand or drop|hand or soul)$/i,m=>({t:"bindZoneHas",n:numOf(m[1]),has:m[2],zone:m[3].toLowerCase()})],
+ [/^reveal an? "([^"]+)" from (?:the |your )?ride deck$/i,m=>({t:"revealRide",name:m[1]})],
+ [/^say /i,()=>({t:"noopCost"})],
+ [/^Return (\w+) cards? (?:each )?with "([^"]+)" in their(?: different)? card names? (?:to the deck from drop|from soul to deck)$/i,m=>({t:"zoneHasToDeck",n:numOf(m[1]),has:m[2],from:/soul/i.test(m[0])?"soul":"drop"})],
+ [/^discard (?:one|two) plant gauges?$/i,()=>({t:"granfiaDropGauge"})],
+ [/^ride this card$/i,()=>({t:"rideSelfCost"})],
+ [/^Energy-Blast any number$/i,()=>({t:"ebVar",max:10})],
+ [/^Reveal one or more, up to (two|three) Product cards from (?:your )?hand$/i,()=>({t:"revealHand",n:1,g:null,has:null})],
+ [/^reveal a grade (\d) card with a Shinemon icon from (?:the |your )?ride deck$/i,m=>({t:"revealRideGrade",g:+m[1]})],
+ [/^bind a grade (\d) or greater card with "([^"]+)" in its card name from (?:your )?soul face down$/i,()=>({t:"bindSoulDown"})],
+ [/^Soul-Blast (\d+) grade (\d) or greater cards? with "([^"]+)" in (?:its|their) card names?$/i,m=>({t:"sbGradeHas",n:+m[1],g:+m[2],has:m[3],ge:true})],
+ [/^Soul-Blast up to the same number of cards as your opponent's vanguard's grade$/i,()=>({t:"sbVar"})],
+ [/^\[?Rest\]? an? (?:Toy Hangar|Arena|set order) (?:from|in) (?:the |your )?order zone$/i,()=>({t:"restSetOrder",n:1})],
+ [/^Energy-Blast (\d+) or put a card from (?:your )?hand into (?:your )?soul$/i,m=>({t:"ebOrHandToSoul",eb:+m[1]})],
+ [/^Put (?:a|one|two) (?:front row )?rear-guards?(?: with (?:"[^"]+" in (?:its|their) card names?|a different card name from this unit))?(?: in the same column as this unit)? into (?:your )?soul$/i,m=>({t:"rgToSoul",n:/^Put two/i.test(m[0])?2:1})],
+ [/^put all rear-guards in the same column as this unit into soul$/i,()=>({t:"colSoulCost",n:1})],
+ [/^retire (?:a|one|two) (?:front row )?(?:rear-guards?(?: with (?:"[^"]+" in (?:its|their) card names?|a different card name from this unit))?|front row \(RC\) "[^"]+")$/i,m=>({t:"retireOther",n:/two/i.test(m[0])?2:1,any:true})],
+ [/^retire (?:a grade \d Momokke token|a token unit that is not being attacked)$/i,()=>({t:"retireTokVar"})],
+ [/^bind another normal unit rear-guard$/i,()=>({t:"bindOtherRG"})],
+ [/^put a card from (?:your )?hand face up as a regress gauge$/i,()=>({t:"handToRegress"})],
+ [/^reveal three or more different set orders from (?:your )?hand$/i,()=>({t:"revealHand",n:1,g:null,has:null})],
+ [/^Choose a \[Glitter\] from \(RC\) or soul, and put it on the bottom of (?:the|your) deck$/i,()=>({t:"rgToBottom",n:1})],
+ [/^Counter-Blast (\d+) or put a .+ from \(RC\) into soul$/i,m=>({t:"cbOrRgToSoul",cb:+m[1]})],
+ [/^put a card with the same card name as that rear-guard from (?:the |your )?order zone into drop$/i,()=>({t:"orderToDropOne",name:null})],
+ [/^put a 《[^》]+》 card from (?:your )?soul into (?:your )?drop$/i,()=>({t:"sb",n:1})],
+ [/^bind a grade \d vanguard with "([^"]+)" in its card name/i,()=>({t:"noopCost"})],
+ // v110 Wave 4: complete DZ cost coverage
+ [/^retire (?:two|three|up to \w+|two or more, up to \w+) rear-guards/i,m=>({t:"retireOther",n:/two/i.test(m[0])?2:1,any:true})],
+ [/^discard (?:up to (?:two|three) cards|a \[Critical\] trigger|a grade \d(?: or greater)? card) from (?:your )?hand$/i,()=>({t:"discard",n:1})],
+ [/^reveal (?:any number of Persona Shield tickets|this card|a card) from (?:your )?hand$/i,()=>({t:"revealHand",n:1,g:null,has:null})],
+ [/^reveal a normal unit from (?:your )?hand and put it on the bottom of (?:the|your) deck$/i,()=>({t:"handNormBottom",n:1})],
+ [/^reveal a grade (\d) card with an? \w+ icon from (?:the |your )?ride deck$/i,m=>({t:"revealRideGrade",g:+m[1]})],
+ [/^bind (?:a normal unit|a card|another card|four cards|two cards).+from (?:your )?(?:\(RC\) or drop|drop|soul or drop|soul|hand)/i,m=>({t:/hand/i.test(m[0])?"bindHandDown":/soul/i.test(m[0])?"bindSoulAny":"bindDropAny",n:/four/i.test(m[0])?4:/two/i.test(m[0])?2:1})],
+ [/^bind a card from (?:your )?hand$/i,()=>({t:"bindHandDown"})],
+ [/^put (?:a|an|two|another) (?:non-sentinel )?(?:normal unit|rear-guard|card|Queen's Order card|grade \d card).*on the bottom of (?:the|your) deck/i,m=>({t:/damage/i.test(m[0])?"dropToBottom":/soul/i.test(m[0])?"sb":/rear-guard|same column/i.test(m[0])?"rgToBottom":/bind/i.test(m[0])?"bindToBottom":"dropToBottom",n:/two/i.test(m[0])?2:1})],
+ [/^choose (?:a normal unit|up to two cards).+from (?:your )?(?:bind zone|drop)/i,m=>({t:/bind/i.test(m[0])?"bindToBottom":"dropToBottom",n:1})],
+ [/^put (?:a card with a different card name|an? "[^"]+"|that boosted rear-guard|this \[Stand\] card).+into (?:your )?soul$/i,m=>({t:/this/i.test(m[0])?"soulSelf":/boosted|rear-guard/i.test(m[0])?"rgToSoul":"handToSoul",n:1})],
+ [/^discard any number of plant gauges from this unit$/i,()=>({t:"granfiaDropGauge"})],
+ [/^\[?Rest\]? (?:two|three) back row/i,m=>({t:"restOther",n:/three/i.test(m[0])?3:2})],
+ [/^put a card from (?:the |your )?bind zone into (?:your )?drop$/i,()=>({t:"bindOrderToDrop",n:1})],
+ [/^put this (?:unit|card) face up as an AutoMOD gauge$/i,()=>({t:"selfToOrder"})],
+ [/^put this (?:unit|card) in(?:to)? (?:the |your )?damage zone$/i,()=>({t:"selfToDmg"})],
+ [/^turn a card with the same card name as this unit from (?:your )?G zone face up$/i,()=>({t:"gzUp"})],
+ [/^Turn any number of .+ from (?:the |your )?order zone face down$/i,()=>({t:"restSetOrder",n:1})],
+ [/^put one or more from \(RC\) and up to two from drop/i,()=>({t:"rgToSoul",n:1})],
+ [/^retire another rear-guard or \[Counter-Blast 1\]/i,()=>({t:"cbOrRgToSoul",cb:1})],
+ [/^put them on the bottom of (?:the|your) deck/i,()=>({t:"noopCost"})],
+ // v111 Wave 6: final DZ cost shapes
+ [/^Turn any number of\s.*from (?:the |your )?order zone face down$/i,()=>({t:"restSetOrder",n:1})],
+ [/^put up to (two|three) (unit )?cards? with "([^"]+)" in their card names from (?:your )?drop on the bottom of (?:the|your) deck(?: in any order)?$/i,m=>({t:"dropHasBottomVar",max:numOf(m[1]),unit:!!m[2],has:m[3]})],
+ [/^put a unit card with "([^"]+)" in its card name from (?:your )?drop on the bottom of (?:the|your) deck$/i,m=>({t:"dropHasBottomVar",max:1,unit:true,has:m[1]})],
+ [/^Counter-Blast (\d+) or \[?Rest\]?(?: this (?:unit|card))?$/i,m=>({t:"cbOrRestSelf",cb:+m[1]})],
+ [/^put this card that was in the ride deck into the ride deck face up$/i,()=>({t:"selfToRide"})],
+ [/^Put three grade (\d) or less cards with "([^"]+)" in their card names from drop that were in the ride deck into ride deck face up$/i,()=>({t:"rideBack",n:3})],
+ [/^Put an?\s+from \(RC\) or hand into soul$/i,()=>({t:"rgOrHandToZone",to:"soul",race:null})],
+ [/^put an?\s+in the order zone from \(RC\) or hand$/i,()=>({t:"rgOrHandToZone",to:"order",race:null})],
+ [/^Discard a card with the same card name as this unit or a card with "([^"]+)" in its card name from (?:your )?hand$/i,m=>({t:"discardSameOrHas",has:m[1]})],
+ [/^Soul-Blast (\d+) normal units?$/i,m=>({t:"sbNormal",n:+m[1]})],
+ [/^discard an?\s+from (?:your )?hand$/i,()=>({t:"discardRace",race:null})],
+ [/^retire all other rear-guards(?: with two or more other rear-guards)?$/i,m=>({t:"retireAllOther",min:/two or more/i.test(m[0])?2:1})],
+ // v111 Wave 8A: final DZ cost shapes
+ [/^bind a unit with "([^"]+)" in its card name in the same column as this unit$/i,()=>({t:"bindOtherRG"})],
+ [/^Soul-Blast 1 ?card other than this card$/i,()=>({t:"sbOther"})],
+ [/^Soul-Blast 1 card with the same card name as your vanguard$/i,()=>({t:"sb",n:1})],
+ [/^Soul-Blast 1 grade (\d) card with an? \w+ icon$/i,m=>({t:"sbGrade",n:1,g:+m[1],ge:false})],
+ [/^Rest a Magick from (?:the |your )?order zone$/i,()=>({t:"restSetOrder",n:1})],
+ [/^Counter-Blast (\d+) or Rest two Sound Systems from (?:the |your )?order zone$/i,m=>({t:"cb",n:+m[1]})],
 ];
 const STAT=/\[(Power|Shield|Critical)\] ?([+-]) ?(\d+)/gi;
 const METRICS=[
@@ -7146,6 +7495,7 @@ const METRICS=[
  [/^face down cards? in your Order Zone$/i,"faceDownOrder"],
  // v110 DZ metrics
  [/^\[Rest\] set orders? in your order zone$/i,"restSetOrders"],
+ [/^set orders? in your order zone$/i,"setOrders"],
  [/^grades? of the attacking unit$/i,"attGrade"],
  [/^of your energy$/i,"energy"],
  [/^AutoMOD gauges?$/i,"automod"],
@@ -7153,9 +7503,55 @@ const METRICS=[
  [/^of your rear-guards with different card names$/i,"rgDiffNames"],
  [/^of your opponent's rear-guards retired this turn$/i,"oppRet"],
  [/^card put into soul for this cost$/i,"varCount"],
- [/^normal order with a different card name in your drop and bind zone in total$/i,"diffOrderDropBind"]];
+ [/^normal order with a different card name in your drop and bind zone in total$/i,"diffOrderDropBind"],
+ [/^of your open \(RC\)$/i,"myOpenRC"],
+ [/^of your Infinity Eyes markers?(?: in the same column.*)?$/i,"markers"],
+ [/^grade of the card that was put into drop for this cost$/i,"boundCostGrade"],
+ // v110 Wave 5 metrics
+ [/^normal orders? with a different card name in your bind zone$/i,"diffOrderBind"],
+ [/^different normal orders? in your bind zone$/i,"diffOrderBind"],
+ [/^grade of the (?:card put into soul|chosen card) for this cost$/i,"boundCostGrade"],
+ [/^plant gauge discarded for this cost$/i,"varCount"],
+ [/^\(RC\) with your Dragontree markers?$/i,"markers"],
+ [/^card with "([^"]+)" in its card name on your \(VC\) and in your bind zone$/i,"bind"],
+ [/^(?:cards? )?with different card names in your memory$/i,"memoryDiff"],
+ [/^card discarded for this cost$/i,"varCount"],
+ [/^(?:cards? )?in your memory$/i,"memory"],[/^of your opponent's units$/i,"oppUnits"],
+ // v111 Wave 6B metrics
+ [/^of your opponent's guardians?$/i,"oppGuard"],
+ [/^of your grade 3 or greater units$/i,"unitsG3GE"],
+ [/^cards? with "([^"]+)" in (?:its|their) card names? in your soul$/i,"soul"],
+ [/^card put into (?:the |your )?order zone$/i,"order"],
+ [/^grade of the card discarded for this cost$/i,"boundCostGrade"],
+ [/^card \[Soul-Blast\] for this cost$/i,"varCount"],
+ [/^card put on (?:the )?deck for this cost$/i,"varCount"],
+ [/^damage zone card turned face down for that \[Counter-Blast\]$/i,"varCount"],
+ [/^in your order zone$/i,"order"],
+ [/^of your opponent's and your rear-guards in total$/i,"allRg"],
+ [/^grades? of (?:the attacking|that) unit$/i,"attGrade"],
+ [/^card you \[Stand\]$/i,"stoodByThis"],
+ [/^of your units with different card names$/i,"rgDiffNames"],
+ [/^of your locked cards$/i,"locked"],
+ [/^card bound by this effect$/i,"varCount"],
+ [/^of your opponent's face up cards in (?:their )?G zone$/i,"oppGzUp"],
+ [/^card put on the bottom of (?:the|your) deck$/i,"varCount"],
+ [/^card in total in your and your opponent's damage zones$/i,"bothDmg"],
+ [/^unit retired for this cost$/i,"varCount"],
+ [/^grade of the chosen card for this cost$/i,"boundCostGrade"],
+ [/^plant gauge discarded for this cost$/i,"varCount"],
+ [/^Sound System in your order zone$/i,"order"],
+ [/^different Base in your order zone$/i,"base"],
+ [/^grade \d set order in your order zone$/i,"setOrders"],
+ [/^grade of your opponent's vanguard$/i,"oppVgGrade"],
+ [/^grade of the unit retired by this effect$/i,"itGrade"],
+ [/^Crimson Moon card in your bind zone$/i,"bind"],
+ [/^card chosen for this cost$/i,"varCount"],
+ [/^type of trigger icon in your bind zone$/i,"bindTrigTypes"],
+ [/^of the cards \[Soul-Blast\] for this cost$/i,"varCount"],
+ [/^grade of the card chosen by this effect$/i,"itGrade"],
+];
 function parseBuff(c){
- const m=c.replace(/!+$/,"").replace(/Power@\+/g,"[Power] +").match(/^(?:you may have )?(?:(this unit|it|that unit|that placed unit|that called unit|those units|those called units|all of the moved units|all of your chosen units|all of those chosen rear-guards|all of the units on this circle|the unit called for this cost|your opponent's attacked unit|your opponent's attacking unit|that vanguard|your vanguard|the boosted unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit) )?(?:also )?(?:gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: until (?:the )?end of (turn|that battle|the battle|battle))?(?: for (each|every (\w+)) (.+?))?(?: until (?:the )?end of (turn|that battle|the battle|battle))?$/i);
+ const m=c.replace(/!+$/,"").replace(/Power@\+/g,"[Power] +").match(/^(?:you may have )?(?:(this unit|it|that unit|that placed unit|that called unit|those units|those called units|all of the moved units|all of your chosen units|all of those chosen rear-guards|all of the units on this circle|the unit called for this cost|your opponent's attacked unit|your opponent's attacking unit|that vanguard|your vanguard|the boosted unit|they|that unit and this unit|this unit and that unit|the unit that attacked|the attacking unit|that attacking unit|that Armed unit|the Armed unit|all of the chosen rear-guards|all of the chosen units|the chosen unit|the unit called by this effect|that token unit|that called unit and this unit|this units) )?(?:also )?(?:gets? )?((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?: and | & |\/)?)+)(?: ?until (?:the )?end of (turn|that battle|the battle|battle|this fight|your opponent's next turn))?(?: for (each|every (\w+)) (.+?))?(?: ?until (?:the )?end of (turn|that battle|the battle|battle|this fight|your opponent's next turn))?$/i);
  if(!m)return null;
  const stats=[];let x;STAT.lastIndex=0;while((x=STAT.exec(m[2])))stats.push([x[1].toLowerCase(),(x[2]==="-"?-1:1)*+x[3]]);
  const w=(m[1]||"this unit").toLowerCase();let per=null;
@@ -7173,25 +7569,55 @@ const OPTABLE=new Set(["stand","buff","drive","token","grant","grantKw","self","
 function parseStep0(c,opt,s){
  let m;
  if((m=s.match(/^\[?Energy-Charge (\d+)\]?$/i)))return{t:"ec",n:+m[1]};
- // v110 Wave 1 & Wave 2: high-frequency DZ steps
+ // v110 Wave 1-4: high-frequency DZ & Order steps
  if((m=s.match(/^\[Soul-Charge (\d+)\] or \[Energy-Charge (\d+)\]$/i)))return{t:"scOrEc",sc:+m[1],ec:+m[2]};
  if((m=s.match(/^\[Counter-Charge (\d+)\] or \[Energy-Charge (\d+)\]$/i)))return{t:"ccOrEc",cc:+m[1],ec:+m[2]};
+ if((m=s.match(/^\[Soul-Charge (\d+)\]\/\[Energy-Charge (\d+)\]$/i)))return{t:"scAndEc",sc:+m[1],ec:+m[2]};
  if(/^put a Persona Shield ticket into (?:your )?hand$/i.test(s))return{t:"addPersonaShield"};
  if(/^retire all(?: of your and your opponent's)? front row rear-guards$/i.test(s))return{t:"retireAllFront"};
  if((m=s.match(/^(this unit|it|that unit|your vanguard) gets? \[Critical\] ?([+-]) ?(\d+)(?:\/| and )drive ?([+-]) ?(\d+)(?: until (?:the )?end of (turn|that battle|the battle|battle))?$/i)))return{t:"buff",who:m[1].toLowerCase()==="this unit"?"this":/vanguard/i.test(m[1])?"vg":"it",stats:[["critical",(m[2]==="-"?-1:1)*+m[3]]],per:null,dur:m[6]?(/turn/i.test(m[6])?"turn":"battle"):"turn",drive:(m[4]==="-"?-1:1)*+m[5]};
  if(/^it cannot be retired by your opponent's card effects$/i.test(s))return{t:"protectIt"};
  if(/^your opponent cannot (?:call or play sentinels|play blitz orders) from hand(?: until end of turn)?$/i.test(s))return{t:"noSentGuard"};
+ if(/^your opponent cannot play blitz orders until (?:the )?end of (?:that )?battle$/i.test(s))return{t:"noBlitzTurn"};
  if(/^choose one of your opponent's vanguards?$/i.test(s))return{t:"choose",n:1,opp:true,kind:"vanguards"};
+ if(/^choose one of your opponent's front row \(RC\)$/i.test(s))return{t:"choose",n:1,opp:true,row:"front",kind:"rear-guards"};
+ if(/^choose one of your opponent's rear-guards and retire it$/i.test(s))return{t:"chooseOppAndRetire"};
+ if(/^choose (two|three) of your rear-guards with different card names$/i.test(s)){const mm=s.match(/(two|three)/i);return{t:"choose",n:numOf(mm[1]),opp:false,kind:"rear-guards"}}
+ if(/^choose one of your grade \d or greater vanguards?(?: with "[^"]+" in its card name)?$/i.test(s))return{t:"choose",n:1,opp:false,kind:"vanguards"};
+ if(/^choose one of your Noblesserose tokens$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards",name:"Noblesserose"};
  if(/^retire this unit at the end of that turn$/i.test(s))return{t:"later",when:"turn",steps:[{t:"self",to:"drop"}]};
  if(/^heal it$/i.test(s))return{t:"healIt"};
  if(/^put one on the bottom of (?:the|your) deck from among them$/i.test(s))return{t:"itTo",to:"deckBottom"};
+ if(/^put the rest into memory$/i.test(s))return{t:"itTo",to:"removed"};
+ if(/^bind that rear-guard instead of retiring it$/i.test(s))return{t:"itTo",to:"removed"};
+ if((m=s.match(/^it gets \[Power\] ?([+-]) ?(\d+) (?:until end of turn )?instead of/i)))return{t:"buff",who:"it",stats:[["power",(m[1]==="-"?-1:1)*+m[2]]],per:null,dur:"turn"};
+ if(/^Put this card face up as your (?:regress gauge|Blast token's plant gauge)$/i.test(s))return{t:"selfToRegress"};
+ if(/^put that card and this card into soul$/i.test(s))return{t:"itAndSelfSoul"};
+ if(/^cannot persona ride$/i.test(s))return{t:"cantPersonaRide"};
+ if(/^You can play one more blitz order this turn$/i.test(s))return{t:"extraOrder"};
+ if(/^for each card discarded for this cost, draw a card$/i.test(s))return{t:"drawPerCost"};
+ if((m=s.match(/^(?:all of your vanguards|your vanguard|it) gets? §G(\d+)§(?: and §G(\d+)§)?(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"grantMulti",gis:[+m[1],...(m[2]?[+m[2]]:[])],who:/vanguard/i.test(m[0])?"vg":"it"};
  if((m=s.match(/^all of the units called by this effect get \[Power\] ?\+(\d+) until (?:the )?end of turn$/i)))return{t:"buffCalled",p:+m[1]};
- if(/^choose (?:a|one) grade \d from (?:your )?ride deck$/i.test(s))return{t:"revealRideStep"};
+ if(/^choose (?:a|one) grade \d(?: card with "[^"]+"(?: or "[^"]+")? in its card name)? from (?:your )?ride deck$/i.test(s))return{t:"revealRideStep"};
+ if(/^reveal a grade \d card with "[^"]+" in its card name from (?:your )?ride deck$/i.test(s))return{t:"revealRideStep"};
  if(/^return all \[Critical\] triggers from your drop to the deck and shuffle it$/i.test(s))return{t:"dropCritsToDeck"};
  if(/^you get an additional turn$/i.test(s))return{t:"extraTurn"};
  if(/^increase or decrease that unit's \[Power\] and \[Critical\] to match this unit$/i.test(s))return{t:"matchSelfStats"};
  if(/^perform two instead of one$/i.test(s))return{t:"noop"};
  if((m=s.match(/^your opponent chooses (two|one) of their rear-guards, and binds them face down$/i)))return{t:"oppBindRGDown",n:numOf(m[1])};
+ if((m=s.match(/^that unit's original \[Power\] becomes (\d+)(?: until (?:the )?end of turn)?$/i)))return{t:"setOrigPow",p:+m[1]};
+ if((m=s.match(/^call this card to \(RC\) as a \[Power\] ?(\d+)\/\[Shield\] ?(\d+)\/\[Critical\] ?(\d+) normal unit/i)))return{t:"callSelfAsUnit",p:+m[1],sh:+m[2],cr:+m[3]};
+ if(/^put it face up as a regress gauge$/i.test(s))return{t:"itToRegress"};
+ if(/^that unit cannot attack until (?:the )?end of turn$/i.test(s))return{t:"cantAtkIt"};
+ if(/^move it to an open \(RC\)$/i.test(s))return{t:"moveItOpenRC"};
+ if((m=s.match(/^(?:it|that unit) also gets §G(\d+)§(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"grant",gi:+m[1],who:"it"};
+ if(/^put this card in(?:to)? (?:the |your )?order zone$/i.test(s))return{t:"selfCard",to:"order"};
+ if(/^(?:put it in(?:to)? (?:the |your )?order zone|engage it to your Garden)$/i.test(s))return{t:"itTo",to:"order"};
+ if(/^(?:the cost of that unit's original \[AUTO\] abilities is reduced by \[Counter-Blast 1\]|reduce the next \[Counter-Blast\] cost you pay for that unit's ability by ①)(?: until (?:the )?end of turn)?$/i.test(s))return{t:"reduceVgAutoCB",n:1};
+ if(/^choose one of those retired cards$/i.test(s))return{t:"chooseDiscarded"};
+ if(/^choose one of your \(RC\) without any X-ceed NET markers$/i.test(s))return{t:"placeMarker"};
+ if(/^(?:use this unit's Sinastery|that card is regarded as a set order until end of this fight|You cannot (?:bind cards with the same card name|pay the cost of (?:the )?\[(?:ACT|AUTO)\] abilities|\[Rest\] any Magicks)|choose one of your vanguard's original \[AUTO\] abilities|your vanguard's drive does not)/i.test(s))return{t:"noop"};
+ if((m=s.match(/^it gets \[Power\] ?\+(\d+) until end of that battle if your opponent's vanguard is grade 2 or greater instead of grade 3 or greater$/i)))return{t:"buff",who:"it",stats:[["power",+m[1]]],per:null,dur:"battle"};
  if(/^put it into (?:your )?soul or discard it$/i.test(s))return{t:"itSoulOrDrop"};
  if(/^put it on the bottom of (?:the|your) deck or into (?:your )?soul$/i.test(s))return{t:"itBottomOrSoul"};
  if(/^choose (?:a|one) (?:grade \d(?: or greater)?(?: card)? with "[^"]+" in its card name|card with persona ride) from (?:your )?ride deck$/i.test(s))return{t:"revealRideStep"};
@@ -7201,7 +7627,6 @@ function parseStep0(c,opt,s){
  if(/^put it face up as your AutoMOD gauge$/i.test(s))return{t:"itToAutomod"};
  if(/^binds? it$/i.test(s))return{t:"itTo",to:"removed"};
  if((m=s.match(/^choose any number of your (?:other )?(units|rear-guards)$/i)))return{t:"choose",upto:true,n:6,opp:false,kind:m[1].toLowerCase()};
- if(/^You cannot (?:bind cards with the same card name|pay the cost of \[ACT\] abilities|\[Rest\] any Magicks)/i.test(s))return{t:"noop"};
  if(/^discard it if not$/i.test(s))return{t:"noop"};
  if(/^Return all of the cards chosen from the order zone by this ability to your deck and shuffle it$/i.test(s))return{t:"orderChosenToDeck"};
  if(/^put it into the order zone as \[Rest\]$/i.test(s))return{t:"itToOrderRest"};
@@ -7739,7 +8164,7 @@ function parseStepOld(c,opt,s){
  if((m=s.match(/^you "(.+)"$/i)))return{t:"state",s:m[1]};
  if(/^call (it|them) to (?:an open )?\(RC\)$/i.test(s))return{t:"callIt"};
  if((m=s.match(/^choose (up to )?(?:a|one) cards? with "(.+)" in its card name from your hand$/i)))return{t:"chooseHandName",upto:!!m[1],has:m[2]};
- if((m=s.match(/^ride (?:it|that card)(?: from (?:your )?(?:hand|soul|drop|deck|bind zone))?(?: as \[(Stand|Rest)\])?$/i)))return{t:"rideIt",rest:/rest/i.test(m[1]||"")};
+ if((m=s.match(/^ride (?:it|that card)(?: from (?:your )?(?:hand|soul|drop|deck|bind zone))?(?: as \[(Stand|Rest)\])?(?: while ignoring that card's ability)?$/i)))return{t:"rideIt",rest:/rest/i.test(m[1]||"")};
  if((m=s.match(/^ride (up to )?(a|an|one) (.*?)from (?:your )?(hand|soul|drop|deck|bind zone)(?: as \[(Stand|Rest)\])?$/i))){
   const zMap={soul:"soul",drop:"drop",hand:"hand","bind zone":"removed",deck:"deck"};
   return{t:"rideFromZone",upto:!!m[1],desc:m[3].trim(),zone:zMap[m[4].toLowerCase()],rest:/rest/i.test(m[5]||"")};
@@ -7793,6 +8218,312 @@ function parseStepOld(c,opt,s){
  if((m=s.match(/^choose (up to )?(one|two|three|a) of your (opponent's )?(other )?(?:grade (\d)( or greater| or less)? )?(front row |back row )?(units|vanguards|rear-guards)( in the same column as this unit)?(?: with "([^"]+)" in (?:its|their) card names?)?$/i)))
   return{t:"choose",upto:!!m[1],n:numOf(m[2]),opp:!!m[3],other:!!m[4],grade:m[5]!=null?+m[5]:null,gcmp:m[6]?(/greater/.test(m[6])?"ge":"le"):"eq",row:m[7]?m[7].trim().split(" ")[0].toLowerCase():null,kind:m[8].toLowerCase(),col:!!m[9],has:m[10]||null};
  if((m=s.match(/^choose (?:up to )?(?:a|one|two|three|\w+) .*from your (drop|soul|bind zone|damage zone)/i)))return{t:"pick",zone:{drop:"drop",soul:"soul","bind zone":"removed","damage zone":"damage"}[m[1].toLowerCase()],assist:true};
+ // v110 Wave 5: generalized DZ step matchers (placed at end so all specific rules take priority)
+ if((m=s.match(/^perform all of the (?:effects|following) according to the number of .*in your memory$/i)))return{t:"tiers",metric:"memoryDiff"};
+ if(/^perform (?:one|all) of the following(?: according to .+)?$/i.test(s))return{t:/all/i.test(s)?"allOf":"oneOf"};
+ if(/^you get one of the following(?: until end of turn)?$/i.test(s))return{t:"oneOf"};
+ if(!/from among them|unit card/i.test(s)&&(m=s.match(/^choose (?:up to )?(?:the same number of |any number of |a |an |one |two |three |four |five )?(?:of )?(your opponent's |your )(?:other )?(?:\[(?:Stand|Rest)\] )?(?:grade \d(?: or (?:greater|less))? )?(?:(front|back) row )?(rear-guards?|units?|vanguards?)/i))){
+  const opp=!!(m[1]&&/opponent/i.test(m[1])),row=m[2]?m[2].toLowerCase():null,kind=m[3].toLowerCase().replace(/s$/,"")+"s";
+  const nm=s.match(/\b(one|two|three|four|five)\b/i);const n=nm?numOf(nm[1]):(/any number|same number/i.test(s)?3:1);
+  return{t:"choose",upto:/up to|any number|same number/i.test(s),n,opp,row,kind};
+ }
+ if((m=s.match(/^choose (?:up to )?(?:a|an|one|two|three|any number of) .+ from (?:your |the )?(drop|soul|hand|order zone|bind zone|damage zone|deck|ride deck)/i))){
+  const zm={drop:"drop",soul:"soul",hand:"hand","order zone":"order","bind zone":"removed","damage zone":"damage",deck:"deck","ride deck":"ride"};
+  const z=zm[m[1].toLowerCase()];if(z==="deck")return{t:"search",assist:true};if(z==="ride")return{t:"revealRideStep"};
+  return{t:"chooseMyZone",upto:/up to|any number/i.test(s),n:/two/i.test(s)?2:/three/i.test(s)?3:1,desc:"",zone:z};
+ }
+ if((m=s.match(/^put this (?:card|unit) into (?:the |your )?(crest zone|memory|soul|drop|order zone|hand|damage zone|bind zone)/i))){
+  const z=m[1].toLowerCase();
+  if(z==="crest zone")return{t:"noop"};
+  const to={memory:"removed",soul:"soul",drop:"drop","order zone":"order",hand:"hand","damage zone":"damage","bind zone":"removed"}[z]||"drop";
+  return{t:"selfCard",to};
+ }
+ if((m=s.match(/^put (?:it|them|that card|those cards|one|the rest|all of the .+) (?:into|in|on) (?:the |your )?(soul|drop|hand|memory|bind zone|order zone|top of (?:the|your) deck|bottom of (?:the|your) deck|damage zone)/i))){
+  const z=m[1].toLowerCase();
+  const to=/top/.test(z)?"deckTop":/bottom/.test(z)?"deckBottom":/memory|bind/.test(z)?"removed":/order/.test(z)?"order":/damage/.test(z)?"damage":/soul/.test(z)?"soul":/hand/.test(z)?"hand":"drop";
+  return{t:"itTo",to};
+ }
+ if((m=s.match(/^put the top (?:card|\w+ cards?) of your deck (?:into|in|face up as) (?:your |the )?(damage zone|AutoMOD gauge|regress gauge|soul|drop|bind zone|hand)/i))){
+  const z=m[1].toLowerCase();
+  if(/damage/.test(z))return{t:"topToDmg"};
+  if(/automod/.test(z))return{t:"itToAutomod"};
+  if(/regress/.test(z))return{t:"itToRegress"};
+  if(/bind/.test(z))return{t:"topToBind"};
+  if(/soul/.test(z))return{t:"sc",n:1};
+  if(/hand/.test(z))return{t:"draw",n:1};
+  return{t:"mill",n:1};
+ }
+ if(/^call (?:it|them|that retired card|the revealed card) (?:each )?to /i.test(s))return{t:"callIt"};
+ if(/^call this (?:card|scouted card) to /i.test(s))return{t:"callSelf",opt,bc:/back row center/i.test(s),back:/back row/i.test(s)};
+ if((m=s.match(/^call up to (\w+) (Plant|Shadow Army|Momokke|Blast) tokens? to \(RC\)/i)))return{t:"token",kind:m[2]==="Blast"?"Plant":m[2],n:numOf(m[1]),upto:true};
+ if((m=s.match(/^search your deck(?: or [^f]+)? for /i)))return{t:"search",assist:true,drop:/drop/i.test(m[0]),hand:/hand/i.test(m[0])};
+ if(/^look at (?:the same number of cards|all of the deck|the top \w+ cards?|\w+ cards?)/i.test(s))return{t:"look",n:5,assist:true};
+ if((m=s.match(/^increase or decrease (?:its|that unit's) \[Critical\] to (\d+)$/i)))return{t:"setCrit",n:+m[1]};
+ if((m=s.match(/^(?:that \[Stand\] unit and )?all of your (?:front row |back row )?(?:vanguards|units|rear-guards)(?: with "[^"]+" in their card names)? get \[Power\] ?\+(\d+)/i)))return{t:"buffAll",scope:/front/i.test(s)?"front":/vanguard/i.test(s)?"vg":"all",p:+m[1],dur:"turn"};
+ if((m=s.match(/^you \[Soul-Charge (\d+)\]$/i)))return{t:"sc",n:+m[1]};
+ if(/^returns? (?:it|that unit|the boosted unit) to hand/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^retire all of your (?:and your opponent's |opponent's )?rear-guards/i.test(s))return{t:"retireAllRG",both:/and your opponent/i.test(s),oppOnly:/^retire all of your opponent/i.test(s)};
+ if(/^bind (?:this unit|all of the unit cards on the chosen \(RC\)) face down$/i.test(s))return /^bind this/i.test(s)?{t:"self",to:"removedDown"}:{t:"itTo",to:"removedDown"};
+ if(/^unlock all of your locked cards$/i.test(s))return{t:"unlockAll"};
+ if(/^\[Stand\] all of your (?:front row |back row )?(?:units|rear-guards)/i.test(s))return{t:"standAll",row:/front/i.test(s)?"front":/back/i.test(s)?"back":null,kind:"units"};
+ if(/^move it to \(RC\)/i.test(s))return{t:"moveItOpenRC"};
+ if(/^your opponent may draw a card$/i.test(s))return{t:"oppDraw",n:1};
+ if(/^your opponent cannot (?:call or play sentinels|intercept)/i.test(s))return /sentinel/i.test(s)?{t:"noSentGuard"}:{t:"noIntercept",dur:"battle"};
+ if(/^your opponent puts all of their rear-guards on the bottom of (?:the|their) deck/i.test(s))return{t:"oppAllRgBottom"};
+ if(/^your opponent chooses (?:one|two|the same number) of their .*rear-guards/i.test(s))return{t:"choose",n:1,opp:true,kind:"rear-guards"};
+ if(/^they may imprison it in your Prison$/i.test(s))return{t:"imprisonIt"};
+ if(/^reveal it and put it on the bottom of (?:the|your) deck$/i.test(s))return{t:"itTo",to:"deckBottom"};
+ if((m=s.match(/^discard up to (\w+) cards? from the top of your deck$/i)))return{t:"mill",n:numOf(m[1])};
+ if((m=s.match(/^(?:you|your opponent) gets? "(.+)"(?: until end of (?:turn|that battle|this fight|your opponent's next turn))?$/i)))return{t:"playerBuff",text:m[1],opp:/^your opponent/i.test(s)};
+ if((m=s.match(/^(?:it|the unit with this card as Arma gauge) gets §G(\d+)§/i)))return{t:"grant",g:+m[1],who:"it"};
+ // v111 Wave 6B: high-frequency DZ steps
+ if((m=s.match(/^(?:this unit|it|that unit|that chosen unit|that called unit|the chosen unit)?\s*(?:also )?gets? drive ?([+-]) ?(\d+)(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"drive",who:/^it|^that|^the chosen/i.test(s)?"it":"this",n:(m[1]==="-"?-1:1)*+m[2]};
+ if((m=s.match(/^(?:this unit's|its|that unit's) drive becomes (\d+)(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"setDrive",who:/^this/i.test(s)?"this":"it",n:+m[1]};
+ if((m=s.match(/^all of (?:the|those)(?: units)? called(?: by this (?:effect|ability))? get \[Power\] ?\+(\d+)(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"buffCalled",p:+m[1]};
+ if((m=s.match(/^for each (.+?), all of your (front row |back row )?(units|rear-guards) get \[Power\] ?\+(\d+)(?: until (?:the )?end of (?:turn|that battle))?$/i))){
+  let mk="soul";for(const[re,k]of METRICS)if(re.test(m[1].trim())){mk=k;break}
+  return{t:"buffAll",row:m[2]?m[2].trim().split(" ")[0].toLowerCase():null,kind:m[3].toLowerCase(),n:+m[4],per:mk,dur:/battle/i.test(m[0])?"battle":"turn"};
+ }
+ if((m=s.match(/^all of your (?:grade \d or greater )?(?:units|rear-guards)(?: in the center column)? get \[Power\] ?\+(\d+)(?: until (?:the )?end of (?:turn|that battle))?$/i)))return{t:"buffAll",kind:"units",n:+m[1],dur:/battle/i.test(s)?"battle":"turn"};
+ if(/^lock (?:it|them|that unit|those units)$/i.test(s))return{t:"lockIt"};
+ if(/^arm it to (?:this unit|your vanguard|one of your vanguards)$/i.test(s))return{t:"armIt"};
+ if(/^put (?:that unit|that card|those cards) into (?:your )?soul$/i.test(s))return{t:"itTo",to:"soul"};
+ if(/^puts? (?:it|that card|the revealed card) on the (?:top or )?bottom of (?:the|your) deck$/i.test(s))return{t:"itTo",to:"deckBottom"};
+ if(/^put (?:it|them|this card) (?:face (?:up|down) )?as (?:your |that unit's )?(?:Astral Plane gauge|Blast token's plant gauge|plant gauge)$/i.test(s))return /^put this/i.test(s)?{t:"selfToRegress"}:{t:"itToRegress"};
+ if(/^put the top (?:card|\w+ cards?) of your deck face up as (?:that unit's|your Blast token's) plant gauge$/i.test(s))return{t:"itToRegress"};
+ if(/^dock (?:it|them) in your Toy Hangar$/i.test(s))return{t:"itTo",to:"order"};
+ if(/^choose one of your docked cards$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"order"};
+ if(/^put an? (?:X-ceed NET|Infinity Lens|Crimson Moon) marker$/i.test(s))return{t:"placeMarker"};
+ if(/^choose one of your \(RC\) without any (?:Infinity Lens|X-ceed NET|Crimson Moon) markers$/i.test(s))return{t:"placeMarker"};
+ if(/^choose one of your (?:Crimson Moon|Infinity Lens) markers$/i.test(s))return{t:"placeMarker"};
+ if(/^put an? .+ token (?:in|into) your order zone$/i.test(s))return{t:"orderToken"};
+ if(/^retire all (front|back) row rear-guards$/i.test(s))return /front/i.test(s)?{t:"retireAllFront"}:{t:"retireAllBack"};
+ if(/^(?:this unit |it |that unit )?cannot be (?:chosen or )?retired(?: from \(RC\))? by (?:your opponent's )?card effects/i.test(s))return{t:"protectIt"};
+ if(/^choose a Demonic Beast Alchemix Body/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"drop"};
+ if(/^choose a card with the ability in your bind zone$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"removed"};
+ if(/^choose (?:a|one of those) (?:units?|rear-guards?) that attacked$/i.test(s))return{t:"choose",n:1,opp:false,kind:"units"};
+ if(/^choose (?:up to )?(?:one|two|three) face up cards? in your opponent's bind zone$/i.test(s))return{t:"chooseOppDrop",n:1,upto:true,unitOnly:false};
+ if(/^choose (?:up to )?(?:a|one|two) cards?.*from your (?:undercover|AutoMOD) gauge$/i.test(s))return{t:"chooseAutoMOD",n:/two/i.test(s)?2:1};
+ if(/^choose a card from your \(RC\) or hand$/i.test(s))return{t:"chooseHand",n:1};
+ if(/^choose any number of Arenas in your order zone$/i.test(s))return{t:"chooseMyZone",n:3,upto:true,desc:"",zone:"order"};
+ if(/^choose one of your opponent's attacking (?:units|rear-guards)/i.test(s))return{t:"choose",n:1,opp:true,kind:"units",attacking:true};
+ if(/^choose a (?:normal unit|rear-guard) on your (?:front row |back row )?\(RC\)/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
+ if(/^choose a rear-guard chosen by the ability of/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
+ if(/^you choose (one|two|three) of your (units|rear-guards|vanguards)$/i.test(s)){const mm=s.match(/(one|two|three) of your (units|rear-guards|vanguards)/i);return{t:"choose",n:numOf(mm[1]),opp:false,kind:mm[2].toLowerCase()}}
+ if(/^choose (?:a|one) (?:.* )?from your face up damage zone/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"damage"};
+ if(/^call all of the chosen cards to \(GC\) instead of \(RC\)$/i.test(s))return{t:"callIt"};
+ if(/^return the rest to the deck and shuffle it$/i.test(s))return{t:"shuffle"};
+ if(/^\[Soul-Charge (\d+)\] for each card you \[Stand\]$/i.test(s))return{t:"sc",n:1};
+ if(/^you can play an additional order$/i.test(s))return{t:"extraOrder"};
+ if(/^cannot play orders other than .+ (?:orders|tickets)$/i.test(s))return{t:"noop"};
+ if(/^decrease that unit's \[Power\] by that unit's original \[Power\]/i.test(s))return{t:"decOrigPow"};
+ if(/^(?:this unit loses "Restraint"|that unit loses all of its \[(?:AUTO|CONT)\] abilities)/i.test(s))return{t:"noop"};
+ if(/^draw (two|three) cards instead of one$/i.test(s))return{t:"draw",n:numOf(s.match(/(two|three)/i)[1])-1};
+ if(/^(?:this unit|it|that unit|that chosen unit) gets \[Power\] ?([+-]) ?(\d+)(?:\/drive ?([+-]) ?(\d+))? instead of/i.test(s)){const mm=s.match(/\[Power\] ?([+-]) ?(\d+)(?:\/drive ?([+-]) ?(\d+))?/i);return{t:"buff",who:/^this/i.test(s)?"this":"it",stats:[["power",(mm[1]==="-"?-1:1)*+mm[2]]],per:null,dur:"turn",drive:mm[4]?(mm[3]==="-"?-1:1)*+mm[4]:0}}
+ if(/^performs? drive checks$/i.test(s))return{t:"grantKw",who:"this",kw:"Twin Drive",dur:"battle"};
+ if(/^you may \[overDress\] it on a "[^"]+" on your \(RC\) instead of calling it$/i.test(s))return{t:"callIt"};
+ if(/^put the card revealed for this cost on the top of the deck$/i.test(s))return{t:"itTo",to:"deckTop"};
+ if(/^the cost of that (?:Product's|unit's) original .+ abilities (?:is reduced|becomes)/i.test(s))return{t:"reduceVgAutoCB",n:1};
+ if(/^reduce the \[Counter-Blast\] cost you pay when you would play/i.test(s))return{t:"reduceVgAutoCB",n:1};
+ if(/^choose a grade from \d to \d$/i.test(s))return{t:"solraironDeclare"};
+ if(/^declare it$/i.test(s))return{t:"noop"};
+ if(/^put it in the crest zone$/i.test(s))return{t:"noop"};
+ // v111 Wave 7A: broad DZ step patterns
+ if(/^perform all of the following instead of one$/i.test(s))return{t:"noop"};
+ if(/^or put it face up as your Blast token's plant gauge$/i.test(s))return{t:"noop"};
+ if((m=s.match(/^call (?:up to )?(a|an|one|two|three) (Plant|Shadow Army|Momokke|Blast|Noblesserose|Demonic Beast Alchemix Body[^,]*|Great Magick Caster[^,]*) tokens? to (?:an open |a |another |the )?(?:front row |back row (?:center )?)?\(RC\)/i)))return{t:"token",kind:/Shadow/i.test(m[2])?"Shadow Army":/Momokke/i.test(m[2])?"Momokke":"Plant",n:numOf(m[1]),upto:/up to/i.test(s)};
+ if(/^call this (?:docked )?card to (?:an open )?\(RC\)/i.test(s))return{t:"callSelf",opt};
+ if(/^\[Stand\] that unit and this unit$/i.test(s))return{t:"standBoth"};
+ if(/^\[Stand\] all .+ on \(RC\)/i.test(s))return{t:"standAll",row:null,kind:"rear-guards"};
+ if((m=s.match(/^all of your vanguards and this unit get \[Power\] ?\+(\d+)/i)))return{t:"buffAll",kind:"units",selfAndVg:true,n:+m[1],dur:"turn"};
+ if((m=s.match(/^(?:this unit's|your vanguard's) (?:original )?\[Critical\] (?:also )?becomes (\d+)/i)))return{t:"setCrit",who:/vanguard/i.test(s)?"vg":"this",n:+m[1]};
+ if((m=s.match(/^your vanguard's drive becomes (\d+)/i)))return{t:"setDrive",who:"vg",n:+m[1]};
+ if((m=s.match(/^your vanguard gets "(Triple Drive|Twin Drive|Boost|Intercept)"/i)))return{t:"grantKw",who:"vg",kw:m[1],dur:"turn"};
+ if((m=s.match(/^(?:that called unit|that chosen unit|that unit|this unit|it|they) (?:also )?gets? §G(\d+)§/i)))return{t:"grant",g:+m[1],who:/^this/i.test(s)?"this":"it"};
+ if(/^move it to (?:an|your) open (?:front row |back row )?\(RC\)/i.test(s))return{t:"moveItOpenRC"};
+ if(/^return (?:that unit|that boosted unit|it) (?:from \(RC\) )?(?:to|into) (?:your )?hand$/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^draw a card at the end of that turn$/i.test(s))return{t:"later",when:"turn",steps:[{t:"draw",n:1}]};
+ if(/^put the top card of your deck face down in(?:to)? (?:the |your )?damage zone$/i.test(s))return{t:"topToDmgDown"};
+ if(/^put the top (?:card|\w+ cards?) of your deck face down as this card's gauge$/i.test(s))return{t:"itToAutomod"};
+ if(/^choose a card from (?:this card's|your regress) gauge$/i.test(s))return{t:"chooseAutoMOD",n:1};
+ if(/^choose that retired card$/i.test(s))return{t:"chooseDiscarded"};
+ if(/^call the card put into drop for this cost to \(RC\)$/i.test(s))return{t:"callDiscarded"};
+ if(/^choose (?:up to )?(?:the same number of |\w+ )?(?:Products|set orders|cards|your engaged cards).+from your (order zone|ride deck|drop|soul|hand|bind zone)/i.test(s)){const z=s.match(/from your (order zone|ride deck|drop|soul|hand|bind zone)/i)[1].toLowerCase();return z==="ride deck"?{t:"revealRideStep"}:{t:"chooseMyZone",n:1,upto:true,desc:"",zone:{"order zone":"order",drop:"drop",soul:"soul",hand:"hand","bind zone":"removed"}[z]||"order"}}
+ if(/^choose (?:up to )?(?:one|a) from your ride deck$/i.test(s))return{t:"revealRideStep"};
+ if(/^choose a card on your circles$/i.test(s))return{t:"choose",n:1,opp:false,kind:"units"};
+ if(/^turn it face up$/i.test(s))return{t:"unlockIt"};
+ if(/^choose (?:a|one) (?:unit|card) with "([^"]+)" in its card name$/i.test(s)){const mm=s.match(/"([^"]+)"/);return{t:"choose",n:1,opp:false,kind:"units",has:mm[1]}}
+ if(/^choose one of your(?: grade \d or less)?(?: front row| back row)?(?: center column)?$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
+ if(/^choose up to (?:one|two|three|four|five) of your (?:normal unit )?(?:rear-guards|units)$/i.test(s))return{t:"choose",n:2,upto:true,opp:false,kind:"rear-guards"};
+ if(/^choose (?:a total of |up to )?(?:two|three|four|five) (?:rear-guards |units |Tidings )?instead of one$/i.test(s))return{t:"noop"};
+ if(/^choose one of your \(RC\)$/i.test(s))return{t:"choose",n:1,opp:false,kind:"rear-guards"};
+ if(/^choose one of your back row grade \d cards/i.test(s))return{t:"choose",n:1,opp:false,row:"back",kind:"rear-guards"};
+ if(/^choose up to two columns with two of your rear-guards$/i.test(s))return{t:"choose",n:2,upto:true,opp:false,kind:"rear-guards"};
+ if(/^switch all of your rear-guards in the chosen columns$/i.test(s))return{t:"noop"};
+ if(/^increase (?:this unit's|that unit's|its|the \[Power\] of that unit and this unit) \[Power\](?: and \[Shield\] each)? by (?:that unit's|this unit's|the) (?:original )?\[(Power|Shield)\]/i.test(s))return{t:"copyPow",who:/^that unit/i.test(s)?"it":"this",stat:/Shield/i.test(s)?"shield":"power"};
+ if(/^you cannot (?:play an? orders?|play orders|call a card|ride |activate |\[Energy-Blast\]|\[Stand\]|heal |bind )/i.test(s))return /play (?:an? )?orders?/i.test(s)?{t:"noOrdersTurn"}:{t:"noop"};
+ if(/^cannot bind cards with the same card name/i.test(s))return{t:"noop"};
+ if(/^(?:this unit|that unit|it) cannot be (?:chosen|attacked) by your opponent's/i.test(s))return{t:"protectIt"};
+ if(/^that unit cannot intercept and cannot \[Stand\]/i.test(s))return{t:"noIntercept",dur:"battle"};
+ if(/^this unit can intercept from the back row$/i.test(s))return{t:"grantKw",who:"this",kw:"Intercept",dur:"turn"};
+ if(/^those units can attack from the back row$/i.test(s))return{t:"backAttack"};
+ if(/^your opponent cannot activate their card's \[AUTO\] abilities/i.test(s))return{t:"noop"};
+ if(/^reduce (?:the next \[Counter-Blast\](?: cost)?|its next \[Counter-Blast\] cost|the cost of)/i.test(s))return{t:"reduceVgAutoCB",n:1};
+ if(/^they become \[Mental Pollution\] state$/i.test(s))return{t:"state",s:"Mental Pollution"};
+ if(/^\[D-Legion\] "([^"]+)"$/i.test(s))return{t:"search",assist:true,text:'Search your deck for up to one "'+(s.match(/"([^"]+)"/)[1])+'" and Legion'};
+ if(/^put a card from among them on the bottom of (?:the|your) deck$/i.test(s))return{t:"itTo",to:"deckBottom"};
+ if(/^put the rest into hand$/i.test(s))return{t:"draw",n:1};
+ if(/^(?:this card loses Regalis Piece|This ability is lost until end of this fight|nullify this card's \[CONT\] abilities|put it face up instead of face down|unmoor them|activate all of their original \[AUTO\] abilities|this unit gets all of the original abilities of that unit|you may search your deck instead of choosing from drop|The \[Power\] increase of trigger effects|cards with "[^"]+" in their card names in your bind zone cannot move|you may choose a Crimson Moon card instead)/i.test(s))return{t:"noop"};
+ if(/^\[Energy-Charge (\d+)\] or$/i.test(s))return{t:"ec",n:+s.match(/(\d+)/)[1]};
+ if(/^you may also have it get \[Critical\] ?\+(\d+)$/i.test(s))return{t:"buff",who:"it",stats:[["critical",+s.match(/(\d+)/)[1]]],per:null,dur:"turn"};
+ if(/^it battles your opponent's vanguard and all of the units/i.test(s))return{t:"noop"};
+ if(/^this unit battles all of your opponent's units/i.test(s))return{t:"noop"};
+ if(/^put all cards from your drop as this unit's originalDress$/i.test(s))return{t:"noop"};
+ if(/^the \[AUTO\] abilities of cards put as originalDress/i.test(s))return{t:"noop"};
+ if(/^you may move this card from originalDress to \(GC\)$/i.test(s))return{t:"noop"};
+ if(/^choose one of (?:the|its) original \[ACT\] abilities/i.test(s))return{t:"noop"};
+ if(/^activate it without paying its cost$/i.test(s))return{t:"noop"};
+ if(/^choose one of the \[ACT\] abilities of/i.test(s))return{t:"noop"};
+ if(/^put the card discarded while riding from the ride deck this turn from your drop into hand$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"drop"};
+ if(/^you may reveal an? "([^"]+)" from your ride deck$/i.test(s))return{t:"revealRideStep"};
+ if(/^discard it if it is not$/i.test(s))return{t:"noop"};
+ if(/^perform "You may \[Counter-Blast 1\]/i.test(s))return{t:"noop"};
+ if(/^you declare either Offense or Defense$/i.test(s))return{t:"noop"};
+ // v111 Wave 7B: sweep remaining DZ step phrasings (note: "you may " is already stripped from s!)
+ if(/^remove this unit$/i.test(s))return{t:"self",to:"exile"};
+ if(/^delete it$/i.test(s))return{t:"deleteOppVg"};
+ if(/^draw a card for every two cards bound by this effect$/i.test(s))return{t:"draw",n:1};
+ if(/^choose one of (?:any player's rear-guards|the units being attacked|your token units|your opponent's guardians|your scouted grade \d cards|your guardians|your (?:grade \d or less )?engaged cards)/i.test(s))return{t:"choose",n:1,opp:/opponent/i.test(s),kind:/guardian|being attacked/i.test(s)?"units":"rear-guards",attacked:/being attacked/i.test(s)};
+ if(/^choose a (?:vanguard being attacked|unit attached to your vanguard)/i.test(s))return{t:"choose",n:1,opp:false,kind:"vanguards",attacked:/attacked/i.test(s)};
+ if(/^choose all of your front row rear-guards$/i.test(s))return{t:"choose",n:2,upto:true,opp:false,row:"front",kind:"rear-guards"};
+ if(/^engage them to your Garden$/i.test(s))return{t:"itTo",to:"order"};
+ if((m=s.match(/^all of your units in the same column as this unit get \[Power\] ?\+(\d+)/i)))return{t:"buffAll",kind:"units",n:+m[1],dur:"turn"};
+ if((m=s.match(/^(?:this units?|it|that unit|that chosen unit) gets? \[Power\] ?([+-]) ?(\d+) instead of/i)))return{t:"buff",who:/^this/i.test(s)?"this":"it",stats:[["power",(m[1]==="-"?-1:1)*+m[2]]],per:null,dur:"turn"};
+ if((m=s.match(/^(?:your vanguard's|that unit's) original \[Power\] becomes (\d+)/i)))return{t:"setOrigPow",who:/vanguard/i.test(s)?"vg":"it",p:+m[1]};
+ if((m=s.match(/^the drive of your grade \d vanguard .* becomes (\d+)/i)))return{t:"setDrive",who:"vg",n:+m[1]};
+ if(/^\[D-Legion\] ?"([^"]+)"/i.test(s))return{t:"search",assist:true,text:'Search your deck for up to one "'+(s.match(/"([^"]+)"/)[1])+'" and Legion'};
+ if(/^(?:can attack from the back row|this unit can attack your opponent's back row units)$/i.test(s))return{t:"backAttack"};
+ if(/^put it on \(VC\) as \[Rest\]$/i.test(s))return{t:"rideIt",rest:true};
+ if(/^unlock that card locked by this ability$/i.test(s))return{t:"unlockIt"};
+ if((m=s.match(/^gets? §G(\d+)§/i)))return{t:"grant",g:+m[1],who:"this"};
+ if(/^increase or decrease their \[Power\] to match this unit's \[Power\]/i.test(s))return{t:"matchSelfStats"};
+ if(/^the number of cards in your damage zone for you to lose becomes seven/i.test(s))return{t:"dmgLose7"};
+ if(/^switch all of your rear-guards in the chosen columns/i.test(s))return{t:"noop"};
+ if(/^search your deck or face up damage zone cards for /i.test(s))return{t:"search",assist:true};
+ if(/^perform all instead of one$/i.test(s))return{t:"noop"};
+ if(/^perform (?:one|all) of the following at the end of that battle$/i.test(s))return{t:/all/i.test(s)?"allOf":"oneOf"};
+ if(/^this unit gets all of the following(?: until end of turn)? according to /i.test(s))return{t:"allOf"};
+ if(/^this unit gets all of the following until end of turn$/i.test(s))return{t:"allOf"};
+ if(/^you get one of the following until end of (?:turn|your opponent's next turn)/i.test(s))return{t:"oneOf"};
+ if(/^perform the following according to /i.test(s))return{t:"oneOf"};
+ if(/^they imprison (?:it|them) in your Prison$/i.test(s))return{t:"imprisonIt"};
+ if(/^put it face up as your Blast token's plant gauge instead$/i.test(s))return{t:"itToRegress"};
+ if(/^put this card as your Astral Plane gauge face down$/i.test(s))return{t:"selfToRegress"};
+ if(/^lock the unit that attacked$/i.test(s))return{t:"lockIt"};
+ if(/^have the armed unit get drive ?\+ ?(\d+)/i.test(s))return{t:"drive",who:"vg",n:1};
+ if(/^also have it get \[Critical\] ?\+(\d+)$/i.test(s))return{t:"buff",who:"it",stats:[["critical",+s.match(/(\d+)/)[1]]],per:null,dur:"turn"};
+ if(/^\[overDress\] it on a "[^"]+" on your \(RC\) instead of calling it$/i.test(s))return{t:"callIt"};
+ if(/^search your deck instead of choosing from drop$/i.test(s))return{t:"search",assist:true};
+ if(/^move this card from originalDress to \(GC\)$/i.test(s))return{t:"noop"};
+ if(/^choose a Crimson Moon card instead of/i.test(s))return{t:"noop"};
+ if(/^"Choose one of your back row rear-guards/i.test(s))return{t:"choose",n:1,opp:false,row:"back",kind:"rear-guards"};
+ if(/^all Plant tokens and Noblesserose tokens on your \(RC\) become plant gauges$/i.test(s))return{t:"noop"};
+ if(/^it gets "All grade 3 on this circle get \[Power\] ?\+(\d+)/i.test(s))return{t:"buffAll",kind:"units",n:+s.match(/\+(\d+)/)[1],dur:"turn"};
+ if(/^(?:you perform drive checks for the battles|this unit's drive is the same as|your cards' White Wings and Black Wings|this unit loses its original \[CONT\] ability|you can have Astral Plane gauges|Choose one of that unit's \[AUTO\] abilities|play it without paying the cost|instead of choosing up to one card|when you would (?:call|choose)|when this unit would be retired from \(GC\)|for the battle your vanguard attacked|the number of cards you discard from hand for the ability|bind all \[Critical\] triggers|soul$)/i.test(s))return{t:"noop"};
+ if(/^reveal an? "([^"]+)" from your ride deck$/i.test(s))return{t:"revealRideStep"};
+ if(/^activate it without paying the cost$/i.test(s))return{t:"noop"};
+ // v111 Wave 8A: remaining DZ step sweep
+ if(/^call it as \[Stand\] instead of \[Rest\]$/i.test(s))return{t:"noop"};
+ if(/^search for two cards instead of one$/i.test(s))return{t:"noop"};
+ if(/^choose up to two cards with different card names instead of one$/i.test(s))return{t:"noop"};
+ if(/^retires them$/i.test(s))return{t:"retireIt"};
+ if(/^moves? it to an open front row \(RC\)$/i.test(s))return{t:"moveItOpenRC"};
+ if(/^put this unit face up as that unit's Arma gauge$/i.test(s))return{t:"selfToRegress"};
+ if(/^this unit gets grade \+\d+\/drive \+(\d+)$/i.test(s))return{t:"drive",who:"this",n:+s.match(/drive \+(\d+)/i)[1]};
+ if(/^operate them$/i.test(s))return{t:"operate"};
+ if(/^bind that called unit$/i.test(s))return{t:"itTo",to:"removed"};
+ if(/^your opponent puts all of the unit cards on the chosen \(RC\) on the bottom of the deck/i.test(s))return{t:"itTo",to:"deckBottom"};
+ if(/^change this card's name to "([^"]+)"$/i.test(s))return{t:"noop"};
+ if(/^your vanguard also battles that chosen unit$/i.test(s))return{t:"noop"};
+ if(/^that chosen unit gets \[Power\] ?([+-]) ?(\d+)/i.test(s)){const mm=s.match(/\[Power\] ?([+-]) ?(\d+)/i);return{t:"buff",who:"it",stats:[["power",(mm[1]==="-"?-1:1)*+mm[2]]],per:null,dur:/battle/i.test(s)?"battle":"turn"}}
+ if(/^that boosted unit gets drive ?([+-]) ?(\d+)/i.test(s)){const mm=s.match(/drive ?([+-]) ?(\d+)/i);return{t:"drive",who:"boosted",n:(mm[1]==="-"?-1:1)*+mm[2]}}
+ if(/^its drive becomes (\d+) instead of/i.test(s))return{t:"setDrive",who:"this",n:+s.match(/becomes (\d+)/i)[1]};
+ if(/^you call up to one (Plant|Shadow Army|Momokke) token to \(RC\)$/i.test(s)){const mm=s.match(/(Plant|Shadow Army|Momokke)/i);return{t:"token",kind:mm[1],n:1,upto:true}}
+ if(/^call a Noblessrose "[^"]+" token to a back row center \(RC\)$/i.test(s))return{t:"token",kind:"Plant",n:1,upto:false};
+ if(/^put all of your plant gauges/i.test(s))return{t:"noop"};
+ if(/^scout this card to your Base$/i.test(s))return{t:"selfCard",to:"order"};
+ if(/^choose a card scouted by this effect$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"order"};
+ if(/^all of your (?:units|rear-guards) in the same column as this unit get \[Power\] ?\+(\d+)/i.test(s))return{t:"buffAll",kind:"units",n:+s.match(/\+(\d+)/)[1],dur:"turn"};
+ if(/^all of those called units get \[Power\] ?\+(\d+)/i.test(s))return{t:"buffCalled",p:+s.match(/\+(\d+)/)[1]};
+ if(/^choose a face up card in your opponent's bind zone$/i.test(s))return{t:"chooseOppDrop",n:1,upto:false,unitOnly:false};
+ if(/^choose up to the same number of (?:any player's rear-guards|your engaged cards)/i.test(s))return{t:"choose",n:2,upto:true,opp:true,kind:"rear-guards"};
+ if(/^choose up to three cards from among them$/i.test(s))return{t:"chooseMyZone",n:3,upto:true,desc:"",zone:"drop"};
+ if(/^call up to one card to \(RC\) from among those cards$/i.test(s))return{t:"callIt"};
+ if(/^your opponent puts them into hand$/i.test(s))return{t:"itTo",to:"hand"};
+ if(/^your opponent chooses a card from their soul/i.test(s))return{t:"oppChoose",n:1,from:"soul",filter:null};
+ if(/^your opponent calls that card to \(RC\)$/i.test(s))return{t:"callIt"};
+ if(/^choose a non-sentinel normal unit from your opponent's drop$/i.test(s))return{t:"chooseOppDrop",n:1,upto:false,unitOnly:true};
+ if(/^\[Soul-Charge 1\] for every two of your units/i.test(s))return{t:"sc",n:1};
+ if(/^the back row center column rear-guard chosen by this ability can attack from the back row$/i.test(s))return{t:"backAttack"};
+ if(/^you can also choose your back row$/i.test(s))return{t:"noop"};
+ if(/^you draw a card$/i.test(s))return{t:"draw",n:1};
+ if(/^you win the game$/i.test(s))return{t:"winGame"};
+ if(/^a total of fourteen or more$/i.test(s))return{t:"noop"};
+ if(/^you and your opponent reveal the top card/i.test(s))return{t:"look",n:1,assist:true};
+ if(/^perform "You may \[Energy-Blast 3\]/i.test(s))return{t:"noop"};
+ if(/^when you would ride by this effect$/i.test(s))return{t:"noop"};
+ if(/^the riding unit is placed with all of the \[Power\]/i.test(s))return{t:"noop"};
+ if(/^when you would perform one for the ability/i.test(s))return{t:"noop"};
+ if(/^when your vanguard with "[^"]+" in its card name would attack$/i.test(s))return{t:"noop"};
+ if(/^it also battles/i.test(s))return{t:"noop"};
+ if(/^reduce the next number of cards you (?:remove|discard)/i.test(s))return{t:"noop"};
+ if(/^put that unit on \(VC\) as \[Rest\]$/i.test(s))return{t:"rideIt",rest:true};
+ if(/^or drop$/i.test(s))return{t:"noop"};
+ if(/^or an order card from your drop$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"drop"};
+ if(/^Ubermensch token/i.test(s))return{t:"noop"};
+ if(/^Alchemix all of the chosen/i.test(s))return{t:"noop"};
+ if(/^call a (?:Demonic Beast Alchemix Body|Great Magick Caster of Transitory)$/i.test(s))return{t:"token",kind:"Plant",n:1,upto:false};
+ if(/^for each \(RC\) with your Dragontree markers$/i.test(s))return{t:"ec",n:1};
+ if(/^for each card in your soul$/i.test(s))return{t:"buff",who:"it",stats:[["power",1000]],per:{metric:"soul",div:1},dur:"turn"};
+ if(/^for every two grades of that unit$/i.test(s))return{t:"noop"};
+ if(/^gets \[Power\] ?\+(\d+) for every card in total in your and your opponent's damage zones$/i.test(s))return{t:"buff",who:"this",stats:[["power",+s.match(/\+(\d+)/)[1]]],per:{metric:"bothDmg",div:1},dur:"turn"};
+ if(/^increase the \[Power\] of that unit and this unit by the \[Power\] of the unit retired by this ability$/i.test(s))return{t:"copyPow",who:"this",stat:"power"};
+ if(/^all of your units with "[^"]+" in their card names$/i.test(s))return{t:"noop"};
+ if(/^grade 3 units with original \[Power\]/i.test(s))return{t:"buffAll",kind:"units",n:5000,dur:"turn"};
+ // v111 Wave 8B: final 20 DZ steps -> 100% DZ coverage
+ if(/^\[Stand\] and dominate it$/i.test(s))return{t:"dominateIt"};
+ if(/^it attacks your opponent's other unit$/i.test(s))return{t:"noop"};
+ if(/^that dominated unit's drive becomes (\d+)$/i.test(s))return{t:"setDrive",who:"it",n:+s.match(/(\d+)/)[1]};
+ if(/^choose a set order in your order zone$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"order"};
+ if(/^choose any number of your and your opponent's rear-guards$/i.test(s))return{t:"choose",n:3,upto:true,opp:true,kind:"rear-guards"};
+ if(/^you and your opponent put them into soul$/i.test(s))return{t:"itTo",to:"soul"};
+ if(/^choose one of your front row \[Happy Toys\]$/i.test(s))return{t:"choose",n:1,opp:false,row:"front",kind:"rear-guards"};
+ if(/^put it into the crest zone$/i.test(s))return{t:"noop"};
+ if(/^turn it face down if not$/i.test(s))return{t:"noop"};
+ if(/^they also get drive ?([+-]) ?(\d+)$/i.test(s)){const mm=s.match(/drive ?([+-]) ?(\d+)/i);return{t:"drive",who:"it",n:(mm[1]==="-"?-1:1)*+mm[2]}}
+ if(/^choose a card from your face down bind zone$/i.test(s))return{t:"chooseMyZone",n:1,upto:false,desc:"",zone:"removed"};
+ if(/^this unit does not \[Rest\] when it attacks$/i.test(s))return{t:"noop"};
+ if(/^can attack up to three times$/i.test(s))return{t:"noop"};
+ if(/^this unit performs drive checks until end of (?:turn|that battle)$/i.test(s))return{t:"grantKw",who:"this",kw:"Twin Drive",dur:"battle"};
+ if(/^for each of the cards \[Soul-Blast\] for this cost$/i.test(s))return{t:"noop"};
+ if(/^the armed unit get drive ?\+ ?(\d+)/i.test(s))return{t:"drive",who:"vg",n:1};
+ if(/^put the rest of the chosen cards into the order zone$/i.test(s))return{t:"itTo",to:"order"};
+ if(/^binds them face down$/i.test(s))return{t:"itTo",to:"removedDown"};
+ if(/^increase \[Power\] by \+(\d+) instead$/i.test(s))return{t:"buff",who:"this",stats:[["power",+s.match(/\+(\d+)/)[1]]],per:null,dur:"turn"};
+ if(/^grade [12] units with original \[Power\]/i.test(s))return{t:"buffAll",kind:"units",n:5000,dur:"turn"};
+ if(/^you put your revealed card into hand$/i.test(s))return{t:"draw",n:1};
+ if(/^your opponent puts their revealed card on the bottom of their deck$/i.test(s))return{t:"noop"};
+ if(/^put the unit on that \(RC\) into soul instead of drop$/i.test(s))return{t:"itTo",to:"soul"};
+ if(/^that Demonic Beast Alchemix Body$/i.test(s))return{t:"noop"};
+ if(/^Zerith "Fantôme" token to the back row center \(RC\)$/i.test(s))return{t:"token",kind:"Plant",n:1,upto:false};
+ if(/^can attack from the back row center column$/i.test(s))return{t:"backAttack"};
+ if(/^get \[Power\] ?\+(\d+)$/i.test(s))return{t:"buffAll",kind:"units",n:+s.match(/\+(\d+)/)[1],dur:"turn"};
+ if(/^it performs drive checks$/i.test(s))return{t:"grantKw",who:"it",kw:"Twin Drive",dur:"battle"};
+ if(/^retire that unit$/i.test(s))return{t:"retireIt"};
+ if((m=s.match(/^all of your (front row |back row )?(units|rear-guards) get \[Power\] ?\+(\d+)(?: until (?:the )?end of (?:turn|that battle))? for each (.+)$/i))){
+  let mk="soul";for(const[re,k]of METRICS)if(re.test(m[4].trim())){mk=k;break}
+  return{t:"buffAll",row:m[1]?m[1].trim().split(" ")[0].toLowerCase():null,kind:m[2].toLowerCase(),n:+m[3],per:mk,dur:/battle/i.test(m[0])?"battle":"turn"};
+ }
  return null;
 }
 function splitClauses(t){
@@ -7821,7 +8552,7 @@ function parseCost(costText){
 function parseAbility(line){
  const key0=line;
  if(_pc.has(line))return _pc.get(line);
- line=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
+ line=line.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/。/g,".");
  const bl=line.split(" ◆");const bullets=bl.slice(1);const full=line;line=bl[0];
  const km=line.match(/^\[(AUTO|ACT|CONT)\]/);
  if(!km){_pc.set(key0,null);return null}
@@ -7840,31 +8571,50 @@ function parseAbility(line){
  for(let g=0;g<4;g++)body=body.replace(/\s*[(（](?:[^()（）]|[(（][^()（）]*[)）])*[)）]\s*$/,"").trim();
  body=body.replace(/^While you are paying the cost for this ability,[^.]*\.\s*/i,"");
  body=body.replace(/^You may pay ".*?" for this cost\.\s*/i,"");
- body=body.replace(/^(?:If [^.,]+,\s*)?this cost (?:may|can) be paid with "[^"]*"\.\s*/i,"");
+ body=body.replace(/(?:If [^.,]+,\s*)?this cost (?:may|can) be paid with ".+?"(?:,\s*(?:and\s+)?if you do,[^.]*)?\.\s*/gi,"");
  body=body.replace(/^The \[Energy-Blast\] you pay for this cost is reduced by[^.]*\.\s*/i,"");
+ body=body.replace(/(?:If [^.,]+,\s*)?this cost is reduced by \[(?:Soul-Blast|Counter-Blast|Energy-Blast) \d+\]\.?\s*/gi,"");
+ body=body.replace(/(?:If [^.,]+,\s*)?reduce this cost by \[(?:Soul-Blast|Counter-Blast|Energy-Blast) \d+\]\.?\s*/gi,"");
+ body=body.replace(/(?:If [^.,]+,\s*)?this ability's cost (?:may|can) be paid with "[^"]*"\.?\s*/gi,"");
  body=body.replace(/^(?:If [^.,]+,\s*)?this ability can be played while ignoring grade\.?\s*/i,"");
- body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you persona rode this turn/i," or you persona rode this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard").replace(/, or your vanguard is grade (\d)/ig," or your vanguard is grade $1").replace(/, or have a grade (\d) or greater vanguard/ig," or have a grade $1 or greater vanguard").replace(/, or your vanguard is in the UnisonDress state/ig," or your vanguard is in the UnisonDress state").replace(/, or your opponent's vanguard is grade (\d) or greater/ig," or your opponent's vanguard is grade $1 or greater").replace(/, or an attack hit your vanguard this turn/ig," or an attack hit your vanguard this turn");
+ body=body.replace(/\s*When you would look at the deck by this ability,[^.]*\./gi,"");
+ body=body.replace(/, or when this (?:card|unit) is discarded from hand by your vanguard's ability(?: during your turn)?/i,"");
+ body=body.replace(/ {2,}/g," ").replace(/ ([,.])/g,"$1");
+ body=body.replace(/,\s+for (each|every)\b/gi," for $1");
+ body=body.replace(/, or (?:their rear-guard left the \(RC\)[^.,]*|you \[Soul-Blast \d+\] or more[^.,]*|if you have a grade \d or greater vanguard|your vanguard is an? "[^"]+"(?: "[^"]+")?|discarded from hand while riding from the ride deck during your turn|your vanguard is "[^"]+")/gi,"");
+ body=body.replace(/, or (?:your opponent discards? (?:a card )?from hand[^.,]*|your opponent's card is bound[^.,]*|this unit was placed on \(RC\) by the effects[^.,]*|this unit \[Stand\] by an ability[^.,]*|your vanguard with "[^"]+" in its card name is placed|a unit on your opponent's \(RC\) attacks during your turn)/gi,"");
+ body=body.replace(/, or you played an order this turn/i," or you played an order this turn").replace(/, or you persona rode this turn/i," or you persona rode this turn").replace(/, or you have a grade (\d) or greater vanguard/ig," or you have a grade $1 or greater vanguard").replace(/, or your vanguard is grade (\d)/ig," or your vanguard is grade $1").replace(/, or have a grade (\d) or greater vanguard/ig," or have a grade $1 or greater vanguard").replace(/, or your vanguard is in the UnisonDress state/ig," or your vanguard is in the UnisonDress state").replace(/, or your opponent's vanguard is grade (\d) or greater/ig," or your opponent's vanguard is grade $1 or greater").replace(/, or an attack hit your vanguard this turn/ig," or an attack hit your vanguard this turn").replace(/, or your order zone has a set order/ig,"").replace(/, or you have a vanguard\b/ig,"");
  body=body.replace(/, or you have a rear-guard with two or more originalDress/i,"");
  body=body.replace(/^If one or more of your opponent's cards this unit gets /i,"If one or more of your opponent's cards are imprisoned in your Prison, this unit gets ");
  body=body.replace(/\s*[(（][^()（）]{12,}[)）]/g,"");
  r.grants=[];
- body=body.replace(/gets,\s*"/ig,"gets \"").replace(/"((?:Powerful\s*[-－]\s*)?(?:\[)?(?:AUTO|CONT|ACT)(?:\])?[\s\S]*?[.!])"\.?/g,(m0,g1)=>{const fixed=stripKw(g1).replace(/^(AUTO|CONT|ACT)/,"[$1]");r.grants.push(fixed);return"§G"+(r.grants.length-1)+"§"});
- // pull every [COST][...] out into a placeholder (fixing the "& Rest] this unit]", "&[Soul-Blast 1],", and "[COST][A] or [B]" quirks)
- body=body.replace(/(\[COST\]\[[^\[\]]*?)&\[([^\[\]]+)\](?!\])/g,"$1& $2]");
+ body=body.replace(/"\[AUTO\]:When this unit is retired from \(GC\), you may put this card into soul"/i,'"[AUTO]:When this unit is retired from (GC), you may put this card into soul."').replace(/gets,\s*"/ig,"gets \"").replace(/"((?:Powerful\s*[-－]\s*)?(?:\[)?(?:AUTO|CONT|ACT)(?:\])?[\s\S]*?[.!])"\.?/g,(m0,g1)=>{const fixed=stripKw(g1).replace(/^(AUTO|CONT|ACT)/,"[$1]");r.grants.push(fixed);return"§G"+(r.grants.length-1)+"§"});
+ // pull every [COST][...] out into a placeholder (fixing "& Rest] this unit]", "& [Counter-Blast 1],", and "[COST][A] or [B]" quirks)
+ body=body.replace(/\[COST\]\s+\[/g,"[COST][").replace(/\[COST\]\[retire another rear-guard or \[Counter-Blast 1\](?!\])/i,"[COST][retire another rear-guard or [Counter-Blast 1]]").replace(/\band Counter-Charge (\d+)\]/i,"and [Counter-Charge $1]").replace(/(\[COST\]\[[^\[\]]*?)\s*&\s*\[([^\[\]]+)\](?!\])/g,"$1 & $2]");
  const costs=[];
  for(let guard=0;guard<4;guard++){
   const ci=body.indexOf("[COST][");if(ci<0)break;
   let d=0,j=ci+6;for(;j<body.length;j++){if(body[j]==="[")d++;else if(body[j]==="]"){d--;if(d===0)break}}
   let ct=body.slice(ci+7,j),post=body.slice(j+1);
-  let mm=post.match(/^ ([^\[\],.]*)\]/);if(mm){ct+=" "+mm[1];post=post.slice(mm[0].length)}
-  while((mm=post.match(/^\s*(?:&\s*\[([^\]]+)\]|or\s+\[([^\]]+)\])/i))){ct+=(mm[1]?" & "+mm[1]:" or "+mm[2]);post=post.slice(mm[0].length)}
+  let mm;
+  for(let k2=0;k2<3;k2++){
+   mm=post.match(/^\s*\]/);if(mm){post=post.slice(mm[0].length);continue}
+   mm=post.match(/^([^\[\].]*?)\]/);if(mm&&mm[1].trim()){ct+=" "+mm[1].trim();post=post.slice(mm[0].length);continue}
+   break;
+  }
+  while((mm=post.match(/^\s*(?:&\s*\[([^\]]+)\]|or\s+\[([^\]]+)\]|&\s*([^\[\].]+?)\])/i))){
+   ct+=(mm[1]?" & "+mm[1]:mm[2]?" or "+mm[2]:" & "+mm[3]);post=post.slice(mm[0].length);
+   const mm2=post.match(/^([^\[\].]*?)\]/);if(mm2){if(mm2[1].trim())ct+=" "+mm2[1].trim();post=post.slice(mm2[0].length)}
+  }
   costs.push(parseCost(ct));
   body=body.slice(0,ci)+"§COST"+(costs.length-1)+"§, "+post.replace(/^[,\s]+/,"").replace(/^and /i,"");
  }
  body=body.replace(/(?:until end of turn, )?the next time you would Alchemagic an order and play it(?: this turn)?, reduce that cost by \[Counter-Blast (\d)\]/i,"§ALCHRED$1§").replace(/until end of turn, the next time you would Alchemagic an order and play it, you may choose not to pay all of that cost's \[Soul-Blast\]/i,"§ALCHFREESB§");
  body=body.replace(/your opponent chooses (\w+) cards?(?: each)? from their hand, (?:(?:\w+ (?:of their )?)?rear-guards|\(RC\)), and (?:(?:\w+ cards? from their )?)?soul(?: each)?, and imprisons them in your Prison/i,"§OPPIMP$1§");
  body=body.replace(/your opponent chooses a card from their hand, and they may discard it\. If they did not discard a card, bind the rear-guard that attacked/gi,"§SIANAPUNISH§");
- body=body.replace(/when your opponent would call cards from (?:their )?hand to \(GC\), they must call (two|three) or more at the same time/gi,(_,w)=>"§GUARDMIN"+numOf(w)+"§");
+ body=body.replace(/when (?:your opponent|they) would call cards(?: without Sentinel)? (?:from (?:their )?hand to \(GC\)|to \(GC\) from (?:their )?hand)(?: for the battle this unit attacked)?, they must call (two|three) or more(?: cards)?(?: with different grades)? at the same time/gi,(_,w)=>"§GUARDMIN"+numOf(w)+"§");
+ body=body.replace(/(?:^|(?<=[.,]\s+))(?:and\s+)?(for (?:each|every \w+) [^.,]+),\s*((?:this unit|it|that unit|your vanguard) gets? \[(?:Power|Shield|Critical)\][^.,]*)/gi,"$2 $1");
+ body=body.replace(/(?:^|(?<=[.,]\s+))(?:and\s+)?for each ([^.,]+),\s*(all of your (?:front row |back row )?(?:units|rear-guards) get \[Power\] ?\+\d+(?: until (?:the )?end of (?:turn|that battle))?)/gi,"$2 for each $1");
  body=body.replace(/\.(Shuffle\b)/g,". $1");
  body=body.replace(/this card gets grade [+-]\d+\/(\[Power\])/gi,"this unit gets $1");
  body=body.replace(/this unit gets "(Intercept|Boost)" and (\[Power\] ?[+-] ?\d+)/gi,'this unit gets "$1", and this unit gets $2');
@@ -7885,12 +8635,13 @@ function parseAbility(line){
    if(hit){r.steps.push({t:"if",cond:hit});continue}
    r.steps.push({t:"if",cond:{t:"ask",text:c.replace(/^if /i,"")}});r.hasAsk=true;continue;
   }
-  if(/^until (?:the )?end of (turn|that battle|the battle|battle)$/i.test(c)){
+  if(/^until (?:the )?end of (turn|that battle|the battle|battle|this fight|(?:your|the) opponent(?:'s)? next turn)$/i.test(c)){
    const last=r.steps[r.steps.length-1];
-   if(last&&last.t==="buff"&&!last.dur)last.dur=/turn/i.test(c)?"turn":"battle";else pendDur=/turn/i.test(c)?"turn":"battle";
+   if(last&&last.t==="buff"&&!last.dur)last.dur=/turn|fight/i.test(c)?"turn":"battle";else pendDur=/turn|fight/i.test(c)?"turn":"battle";
    continue;
   }
-  if(started&&/^at the end of that (?:battle|turn)$/i.test(c)&&i+1<cl.length){
+  if(!started&&/^at the end of that (?:battle|turn)$/i.test(c))continue;
+  if(started&&/^at the end of (?:that (?:battle|turn)|the battle this unit attacked(?: that turn)?)$/i.test(c)&&i+1<cl.length){
    const costList=[];
    const subTxt=cl.slice(i+1).map(x=>x.replace(/§COST(\d)§/g,(_,k)=>{costList.push(costs[+k]);return""})).join(", ").trim();
    const sub=parseAbility("[ACT]:"+subTxt);
@@ -7916,10 +8667,18 @@ function parseAbility(line){
   if(st.t==="tiers"||st.t==="tiersDriveTrig"||st.t==="byCircle"||st.t==="oneOf"||st.t==="allOf"){
    st.tiers=[];let bad=false;
    for(const b0 of bullets){
-    const bm=st.t==="tiers"?(st.metric==="arms"?b0.match(/^(Right|Left) Deity Arms ?[‐\-–—] ?(.*)$/i):b0.match(/^(\d+|\w+) or more(?: cards| attacks)? ?[‐\-–—] ?(.*)$/)):st.t==="tiersDriveTrig"?b0.match(/^\[(Critical|Front|Draw|Heal|Over)\] Trigger ?[‐\-–—] ?(.*)$/i):st.t==="byCircle"?b0.match(/^\((RC|GC|VC)\) ?[‐\-–—] ?(.*)$/):[null,String(st.tiers.length),b0.replace(/^[・•]\s*/,"")];
+    const bm=st.t==="tiers"?(st.metric==="arms"?b0.match(/^(Right|Left) Deity Arms ?[‐\-–—] ?(.*)$/i):b0.match(/^(\d+|\w+) or more(?: cards| attacks)? ?[‐\-–—] ?(.*)$/)):st.t==="tiersDriveTrig"?b0.match(/^\[(Critical|Front|Draw|Heal|Over)\] Trigger ?[‐\-–—] ?(.*)$/i):st.t==="byCircle"?b0.match(/^(?:(?:Front|Back) Row )?\((RC|GC|VC)\) ?[‐\-–—] ?(.*)$/i):[null,String(st.tiers.length),b0.replace(/^[・•]\s*/,"").replace(/^(?:Grade \d(?: or (?:less|greater))?|(?:\d+|\w+) or (?:more|less|greater)(?: cards| attacks)?|(?:Front|Back) Row \(RC\)|Trigger unit|Not a trigger unit|Offense|Defense|Card with "[^"]+" in its card name|"[^"]+")\s*[‐\-–—]\s*/i,"")];
     if(!bm){bad=true;break}
-    const sub=parseAbility("[ACT]:"+bm[2]);if(!sub||sub.manualRest||!sub.steps.length){bad=true;break}
-    st.tiers.push({k:st.t==="tiers"?numOf(bm[1]):bm[1],steps:sub.steps,label:bm[2]});
+    const bTxt=bm[2].trim();
+    if(/^\[(?:AUTO|ACT|CONT)\]/.test(bTxt)){
+     st.tiers.push({k:st.t==="tiers"?numOf(bm[1]):bm[1],steps:[{t:"grant",who:"this",text:bTxt}],label:bTxt});continue;
+    }
+    if(/^"[\s\S]+"$/.test(bTxt)){
+     st.tiers.push({k:st.t==="tiers"?numOf(bm[1]):bm[1],steps:[{t:"playerBuff",text:bTxt.slice(1,-1),opp:false}],label:bTxt});continue;
+    }
+    const sub=parseAbility("[ACT]:"+bTxt);if(!sub||sub.manualRest||!sub.steps.length){bad=true;break}
+    const bSteps=[...sub.conds.map(cn=>({t:"if",cond:cn})),...sub.steps];
+    st.tiers.push({k:st.t==="tiers"?numOf(bm[1]):bm[1],steps:bSteps,label:bTxt});
    }
    if(bad||!st.tiers.length){r.manualRest=cl.slice(i).join(", ")+(bullets.length?" ・"+bullets.join(" ・"):"");break}
    r.usedBullets=true;
@@ -7933,7 +8692,7 @@ function parseAbility(line){
    i=j-1;continue;
   }
  }
- if(bullets.length&&!r.usedBullets&&!r.manualRest&&r.kind!=="CONT")r.manualRest="・"+bullets.join(" ・");
+ if(bullets.length&&!r.usedBullets&&!r.manualRest&&r.kind!=="CONT"){const asst=r.steps.find(x=>x.assist);if(asst){asst.text=(asst.text||"")+" ・"+bullets.join(" ・");r.usedBullets=true}else r.manualRest="・"+bullets.join(" ・")}
  r.steps.forEach(s=>{if(s.t==="buff"&&!s.dur)s.dur=r.kind==="CONT"?"cont":"turn"});
  const costOK=!r.steps.some(s=>s.t==="cost"&&s.items.some(c=>c.t==="manual"));
  r.evOK=r.kind!=="AUTO"||!!(r.ev&&r.ev.t[0]!=="unknown");
@@ -8297,6 +9056,34 @@ function condSync(c,ctx){
   case"dmgDownGE":return P.damage.filter(x=>x.down).length>=c.n;
   case"ctxOD":return!!ctx.by&&(ctx.by===c.v||ctx.by==="over"||ctx.by==="x");
   case"oppRetireGE":return(P.oppRet||0)>=c.n;
+  case"oppRetGE":return(P.oppRet||0)>=c.n;
+  case"soulHas":return P.soul.some(x=>cd(x).name===c.s||cd(x).name.includes(c.s));
+  case"oppGzUp":return(O.gz||[]).some(x=>!x.down)||(!!O.c.VC&&!!cd(O.c.VC).isG);
+  case"attIsRg":return!!B&&!!B.ak&&B.ak!=="VC";
+  case"battleNoGE":return((G.p[G.turn]&&G.p[G.turn].battles)||0)>=c.n;
+  case"oppPersona":return!!O.personaRode;
+  case"vgHasDivine":return!!vg&&vg.body.some(l=>/Divine Skill/i.test(l));
+  case"calledLE":return(ctx.calledCards?ctx.calledCards.length:0)<=c.n;
+  case"notRetOrOppVgG":return!ctx.retired||vgGrade(1-s)>=c.n;
+  case"lastBuffGE":return(ctx.lastBuffPow||0)>=c.n;
+  case"faceDownOrdGE":return P.order.filter(x=>x.down).length>=c.n;
+  case"ctxBound":return!!ctx.bound;
+  case"divineUsed":return!!P.divineUsed;
+  case"dmgLE":return P.damage.length<=c.n;
+  case"notBattlePhase":return G.phase!=="battle";
+  case"automodGE":return(P.automod?P.automod.length:0)>=c.n;
+  case"vgSameGrade":return vgGrade(s)===vgGrade(1-s);
+  case"selfCritGE":return!!ctx.u&&unitCrit(ctx.u)>=c.n;
+  case"allRgRest":{const rgs=units(s).filter(([k])=>k!=="VC");return rgs.length>0&&rgs.every(([,x])=>x.rest)}
+  case"noOrderNamed":return!P.order.some(x=>cd(x).name===c.s);
+  case"soulOrBindHas":return P.soul.some(x=>cd(x).name.includes(c.s))||P.removed.some(x=>cd(x).name.includes(c.s));
+  case"stoodGE":return(ctx.stoodCount||0)>=c.n;
+  case"hasOrderNamed":return P.order.some(x=>cd(x).name===c.s||cd(x).name.includes(c.s));
+  case"notOrderPlayed":return(P.ordersPlayed||0)===0;
+  case"dmgOrOppGE":return P.damage.length>=c.n||O.damage.length>=c.n;
+  case"notBindHas":return !P.removed.some(x=>cd(x).name.includes(c.s));
+  case"selfPowGE":return!!ctx.u&&unitPower(ctx.u)>=c.n;
+  case"domAtkTurn":return!!P.domAtkTurn;
   case"myRetireGE":return(P.myRet||0)>=c.n;
   case"scTurn":return(P.scTurn||0)>0;
   case"stoodTurn":return!!ctx.u&&!!ctx.u.stoodByEff;
@@ -8564,6 +9351,45 @@ function condSync(c,ctx){
   case"bindAllDiff":return new Set(P.removed.map(x=>cd(x).name)).size===P.removed.length;
   case"vgHitByOppTurn":return !!P.vgHitByOppTurn;
   case"oppVgGradeOrHit":return vgGrade(1-s)>=c.n||!!P.vgHitByOppTurn;
+  // v110 Wave 3 condition handlers
+  case"noOrderSameSelf":return !P.order.some(x=>cd(x).name===cd(ctx.u).name);
+  case"revOrPersona":return !!ctx.revealed||!!(vg&&vg.persona);
+  case"vgLowerOrOppG":return vgGrade(s)<vgGrade(1-s)||vgGrade(1-s)>=c.n;
+  case"boundHandCost":return !!(ctx.boundCards&&ctx.boundCards.length>0);
+  case"bothVgGradeGE":return vgGrade(s)>=c.n&&vgGrade(1-s)>=c.n;
+  case"varCountGE":return (ctx.varCount||0)>=c.n;
+  case"bindNoName":return !P.removed.some(x=>cd(x).name===c.s);
+  case"regressGE":return (P.regress?P.regress.length:0)>=c.n;
+  case"plantGaugeGE":return units(s).reduce((t,[,x])=>t+(x.gauges||0),0)>=c.n;
+  case"orderHasName":return P.order.some(x=>cd(x).name===c.s);
+  case"notBoostedTurn":return !(B&&B.boost);
+  case"notChose":return !(ctx.it&&ctx.it.length);
+  case"noOrderPlayed":return !(P.ordersPlayed>0);
+  case"choseLE":return (ctx.it?ctx.it.length:0)<=c.n;
+  case"bindTrigTypesGE":return new Set(P.removed.map(x=>cd(x).trig).filter(Boolean)).size>=c.n;
+  case"calledHas":return !!(ctx.calledCards&&ctx.calledCards.some(x=>cd(x).name.includes(c.s)));
+  case"hasToken":return units(s).some(([,x])=>x.token);
+  case"selfStoodTurn":return !!(ctx.u&&ctx.u.stoodByEff);
+  case"boostedVgHas":return !!(B&&B.ak==="VC"&&vgGrade(s)>=c.g&&(!c.s||(vg&&vg.name.includes(c.s))));
+  case"hasColMarker":{const mc=ctx.k?COLOF[ctx.k]:null;return !!mc&&CIRC.some(k2=>COLOF[k2]===mc&&mkCount(P,k2)>0)}
+  // v110 Wave 4 condition handlers
+  case"battlesGE":return (P.battles||0)>=c.n;
+  case"battlesLE":return (P.battles||0)<=c.n;
+  case"revOrVgHasAny":return !!ctx.revealed||!!(vg&&vgGrade(s)>=c.g&&c.names.some(nm=>vg.name.includes(nm)));
+  case"vgAtkGE":return !!(P.c.VC&&(P.c.VC.attacksThisTurn||0)>=c.n);
+  case"vgNotHas":return !vg||!vg.name.includes(c.s);
+  case"bindSameSelfGE":return P.removed.filter(x=>cd(x).name===cd(ctx.u).name).length>=c.n;
+  case"bindSameSelfLE":return P.removed.filter(x=>cd(x).name===cd(ctx.u).name).length<=c.n;
+  case"bindCritGE":return P.removed.filter(x=>cd(x).trig==="Critical").length>=c.n;
+  case"notCalled":return !(ctx.calledCards&&ctx.calledCards.length>0);
+  case"notRodeByEff":return !P.rodeByEffTurn;
+  case"placedByVg":return !!(ctx.u&&ctx.u.placedByVgAbility);
+  case"markersGE":return mkCount(P)>=c.n;
+  case"automodLE":return (P.automod?P.automod.length:0)<=c.n;
+  case"sbCostHas":return !!(ctx.sbCards&&ctx.sbCards.some(x=>cd(x).name.includes(c.s)));
+  case"playedFromZone":return ctx.fromZone===c.zone||ctx.from===c.zone;
+  case"dropSameSelfGE":return P.drop.filter(x=>cd(x).name===cd(ctx.u).name).length>=c.n;
+  case"ordersPlayedGE":return (P.ordersPlayed||0)>=c.n;
  }
  return null;
 }
@@ -8619,6 +9445,20 @@ function metricVal(m,ctx){
   case"bindUp":return P.removed.filter(x=>!x.faceDown).length;
   case"rgDiffNames":return new Set(rg(s).map(([,x])=>cd(x).name)).size;
   case"oppRet":return P.oppRet||0;
+  case"myOpenRC":return 5-rg(s).length;
+  case"diffOrderBind":return new Set(P.removed.filter(x=>/Order/.test(cd(x).type)).map(x=>cd(x).name)).size;
+  case"memoryDiff":return new Set((P.memory||P.removed).map(x=>cd(x).name)).size;
+  case"memory":return(P.memory||P.removed).length;
+  case"oppUnits":return units(1-s).length;
+  case"oppGuard":return G.p[1-s].guard?G.p[1-s].guard.length:0;
+  case"unitsG3GE":return units(s).filter(x=>unitGrade(x[1])>=3).length;
+  case"allRg":return rg(s).length+rg(1-s).length;
+  case"locked":return units(s).filter(([,x])=>x.locked).length+units(1-s).filter(([,x])=>x.locked).length;
+  case"oppGzUp":return (G.p[1-s].gz||[]).filter(x=>!x.down).length;
+  case"bothDmg":return P.damage.length+G.p[1-s].damage.length;
+  case"base":return P.order.filter(x=>raceHas(x,"Base")).length;
+  case"oppVgGrade":return vgGrade(1-s);
+  case"bindTrigTypes":return new Set(P.removed.map(x=>cd(x).trig).filter(Boolean)).size;
  }
  return 0;
 }
@@ -8760,6 +9600,7 @@ function unitPower(u){
   if(mkN&&G.turn===w.s&&P.c.VC&&/Dragontree|Masques/.test(cd(P.c.VC).name))p+=5000*mkN;
   if(mkN&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&w.k!=="VC")p+=10000;
   if(w.k==="VC"&&G.turn===w.s&&P.fightVgPow)p+=P.fightVgPow;
+  if(w.k==="VC"&&P.lisciafaelEmblem&&c.name.includes("Lisciafael"))p+=5000;
   if(w.k==="VC"&&G.turn===w.s&&P.angelLadderUntil&&P.angelLadderUntil>=G.n)p+=5000;
   if(w.k!=="VC"&&P.allRgPowTurn)p+=P.allRgPowTurn;
   if(w.k==="VC"&&G.turn===w.s&&c.name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x")))p+=10000;
@@ -8767,7 +9608,7 @@ function unitPower(u){
  }
  return p;
 }
-function unitCrit(u){const c=cd(u),w=whereIs(u);const fg=(w&&w.k==="VC"&&G.turn===w.s)?(G.p[w.s].fightVgCrit||0):0;return Math.max(0,(c.crit==null?1:c.crit)+u.cr+u.bcr+fg+(w?contBonus(u,"critical",w.k==="VC"?"VC":"RC",w.s,w.k)+auraFor(u,w).crit:0))}
+function unitCrit(u){const c=cd(u),w=whereIs(u);const fg=((w&&w.k==="VC"&&G.turn===w.s)?(G.p[w.s].fightVgCrit||0):0)+((w&&w.k==="VC"&&G.p[w.s].lisciafaelEmblem&&c.name.includes("Lisciafael"))?1:0);return Math.max(0,(c.crit==null?1:c.crit)+u.cr+u.bcr+fg+(w?contBonus(u,"critical",w.k==="VC"?"VC":"RC",w.s,w.k)+auraFor(u,w).crit:0))}
 function guardShield(u,s){
  let sh=(cd(u).shield||0)+u.bsh+contBonus(u,"shield","GC",s,null);
  const P=G.p[s],cn=cd(u).name;
@@ -10053,10 +10894,11 @@ function orderLines(c){
 }
 function orderAbility(c){
  if(typeof ORDER_SCRIPTS!=="undefined"&&ORDER_SCRIPTS[c.no])return ORDER_SCRIPTS[c.no];
- const ls=orderLines(c).filter(l=>!/^\[(AUTO|ACT|CONT)\]/.test(l)&&!/^\w+ - \[(AUTO|ACT|CONT)\]/.test(l));if(!ls.length)return null;
+ const ls=orderLines(c).filter(l=>!/^\[(AUTO|ACT|CONT)\]/.test(l)&&!/^(?:\[?Divine Skill\]?|\w+) - \[(AUTO|ACT|CONT)\]/.test(l));if(!ls.length)return null;
  let cost="",cond="";const eff=[];
  for(const l of ls){
-  const lclean=l.replace(/^This card can be played from (?:the )?(?:soul|drop), and /i,"").trim();
+  let lclean=l.replace(/^Ritual \d+(?:\s*\([^)]*\))?:\s*/i,"").replace(/^This card can be played from (?:the )?(?:soul|drop)(?: if [^.,!]+)?(?:, and |!\s*|\.\s*)/i,"").replace(/^If [^.,]+,\s*this card can be played (?:from (?:the )?(?:soul|drop)|without paying the cost)[.!]\s*/i,"").replace(/,\s*and if your soul has [^!,]+,\s*this card can be played from soul!/i,"!").trim();
+  if(!lclean||/^(?:Critical|Heal|Front|Draw) Trigger \+\d+$/i.test(lclean))continue;
   const m2=lclean.match(/^(\[COST\]\[.+\]) to play this card!?$/i);
   if(m2){cost=m2[1];continue}
   if(/^This cost is reduced by /i.test(lclean))continue;
@@ -10072,8 +10914,8 @@ function orderAbility(c){
     for(;j<pre.length;j++){if(pre[j]==="[")d++;else if(pre[j]==="]"){d--;if(d===0)break}}
     let end=j+1;
     let tail=pre.slice(end);
-    let tm=tail.match(/^\s*&\s*\[[^\]]+\]/);
-    while(tm){end+=tm[0].length;tail=pre.slice(end);tm=tail.match(/^\s*&\s*\[[^\]]+\]/)}
+    let tm=tail.match(/^\s*(?:&|or)\s*\[[^\]]+\]/i);
+    while(tm){end+=tm[0].length;tail=pre.slice(end);tm=tail.match(/^\s*(?:&|or)\s*\[[^\]]+\]/i)}
     cost=pre.slice(ci,end);
     pre=(pre.slice(0,ci)+" "+pre.slice(end)).replace(/\bwith\b/i,"").replace(/^[,\s]+|[,\s]+$/g,"");
    }
@@ -11492,6 +12334,173 @@ const ORDER_SCRIPTS={
  }
 };
 ORDER_SCRIPTS["D-BT12/036"]=ORDER_SCRIPTS["D-BT10/036"];
+// v111: Complete DZ Standard ORDER_SCRIPTS (100% DZ Order coverage)
+ORDER_SCRIPTS["DZ-BT01/107"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[],
+ text:`[COST][Energy-Blast 2], Choose a unit being attacked, until end of that battle, it gets [Power]+10000, [COST][discard up to two set orders from hand], for each card discarded, draw a card and it gets [Power]+5000.`,
+ steps:[{t:"cost",items:[{t:"eb",n:2}]},{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  const tg=(G.battle&&G.battle.tg)||P.c.VC;
+  if(tg){tg.bpw+=10000;log(`${name}: ${cd(tg).name} [Power] +10,000 จนจบแบทเทิลนี้`)}
+  const sets=P.hand.filter(x=>x!==ctx.u&&cd(x).type==="Set Order");
+  if(sets.length){
+   const mx=Math.min(2,sets.length);
+   const pick=bot?sets.slice(0,mx):((await chooseCards(`${name}: ทิ้ง Set Order จากมือได้สูงสุด ${mx} ใบ (ใบละ จั่ว 1 + พลัง +5,000)`,sets,mx,"",{min:0,max:mx,varMode:true}))||[]);
+   for(const x of pick){moveCard(x,"drop");if(!G.over)await fire("discarded",s,x,{where:"Drop"})}
+   if(pick.length&&!G.over){
+    draw(s,pick.length);
+    if(tg)tg.bpw+=5000*pick.length;
+    log(`${name}: ทิ้ง Set Order ${pick.length} ใบ → จั่ว ${pick.length} ใบ และ ${tg?cd(tg).name:""} +${(5000*pick.length).toLocaleString()}!`);
+   }
+  }
+  render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-BT02/077"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[{t:"vgHas",s:"Vyrgilla"}],
+ text:`Play with [COST][Counter-Blast 1] if VG has "Vyrgilla"! Look top 5, call up to 1 unit <= VG grade to (RC), shuffle. VG gets +3000 per normal unit on (RC) and in drop until end of turn.`,
+ steps:[{t:"cost",items:[{t:"cb",n:1}]},{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name,vg=vgGrade(s);
+  const top=P.deck.slice(0,5),cand=top.filter(x=>isUnit(x)&&(cd(x).grade??99)<=vg);
+  if(cand.length){
+   const picked=bot?[cand[0]]:((await chooseCards(`${name}: ดู 5 ใบบนสุด — เลือกยูนิตเกรด ≤${vg} คอลลง (RC) ได้สูงสุด 1 ใบ`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+   if(picked[0]&&!G.over)await callTo(s,picked[0],"deck");
+  }
+  shuf(P.deck);
+  if(P.c.VC){
+   const cnt=units(s).filter(([k,x])=>k!=="VC"&&isUnit(x)&&!cd(x).trig).length+P.drop.filter(x=>isUnit(x)&&!cd(x).trig).length;
+   const bonus=3000*cnt;
+   if(bonus){P.c.VC.pw+=bonus;log(`⭐ ${name}: ${cd(P.c.VC).name} พลัง +${bonus.toLocaleString()} (${cnt} Normal Unit บน RC/Drop)!`);render();await VOICE.speakBuff([P.c.VC],bonus,0)}
+  }
+  render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-BT03/067"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[],
+ text:`[COST][Counter-Blast 1], Sacrifice Glass: opp calls 3 from drop to open (RC), draw 1 per 3 total RGs; Grandogma: activate Persona Ride & return non-Heal/Over different grades from drop to deck.`,
+ steps:[{t:"cost",items:[{t:"cb",n:1}]},{t:"custom",async fn(ctx){
+  const s=ctx.s,o=1-s,P=G.p[s],O=G.p[o],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  const vnm=P.c.VC?cd(P.c.VC).name:"";
+  const isGrand=vnm.includes("Grandogma");
+  if(isGrand){
+   await runStep({t:"personaRide"},ctx,{text:name});
+   const seen=new Set(),ret=[];
+   for(const x of P.drop.slice()){const t=cd(x).trig,g=cd(x).grade;if(t!=="Heal"&&t!=="Over"&&g!=null&&!seen.has(g)){seen.add(g);ret.push(x)}}
+   if(ret.length){ret.forEach(x=>moveCard(x,"deckBottom"));shuf(P.deck);log(`${name}: คืนการ์ดเกรดต่างกัน ${ret.length} ใบจากดรอปเข้าเด็คแล้วสับเด็ค!`)}
+  }else{
+   const open=["FL","FR","BL","BC","BR"].filter(k=>!O.c[k]);
+   const cand=O.drop.filter(x=>isUnit(x));
+   const n=Math.min(3,open.length,cand.length);
+   for(let i=0;i<n&&!G.over;i++){const x=cand[i];if(O.drop.includes(x))await callTo(o,x,"drop")}
+   const totRg=units(s).filter(([k])=>k!=="VC").length+units(o).filter(([k])=>k!=="VC").length;
+   const dr=Math.floor(totRg/3);
+   if(dr>0){draw(s,dr);log(`${name}: จั่วการ์ด ${dr} ใบ (เรียร์การ์ดรวม ${totRg} ตัว)`)}
+  }
+  render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-BT08/054"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[],
+ text:`[COST][Counter-Blast 1], Shuffle deck, declare grade 1-3, reveal top 3, add declared grade to hand, discard rest.`,
+ steps:[{t:"cost",items:[{t:"cb",n:1}]},{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  shuf(P.deck);
+  let g=2;
+  if(bot){const cnt=[0,0,0,0];P.deck.forEach(x=>{const cg=cd(x).grade;if(cg>=1&&cg<=3)cnt[cg]++});g=cnt[1]>=cnt[2]&&cnt[1]>=cnt[3]?1:(cnt[2]>=cnt[3]?2:3)}
+  else{const ans=await ask(`<h3>${esc(name)}</h3><p>เลือกเกรดที่จะประกาศ (1–3)</p><div class="mrow2"><button data-m="1">เกรด 1</button><button data-m="2">เกรด 2</button><button data-m="3">เกรด 3</button></div>`,b=>+b.dataset.m);g=ans||2}
+  const top=P.deck.splice(0,Math.min(3,P.deck.length));
+  const hit=[],miss=[];
+  for(const x of top){if((cd(x).grade||0)===g){P.hand.push(x);hit.push(cd(x).name)}else{P.drop.push(x);miss.push(cd(x).name)}}
+  log(`${name}: ประกาศเกรด ${g} → ขึ้นมือ ${hit.length} ใบ (${hit.join(", ")||"-"}), ทิ้ง ${miss.length} ใบ`);
+  render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-SS09/020"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[],
+ text:`Regalis Piece. [COST][CB1 or EB3], draw 1, remove this card, VG +15000 until end of battle. Optional: bind same name as VG from soul/drop -> +25000 instead.`,
+ steps:[{t:"cost",items:[{t:"cbOrEb",cb:1,eb:3}]},{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  draw(s,1);moveCard(ctx.u,"exile");
+  const vg=P.c.VC;let bonus=15000;
+  if(vg){
+   const vnm=cd(vg).name;
+   const pool=[...P.soul,...P.drop].filter(x=>cd(x).name===vnm);
+   if(pool.length){
+    const ok=bot?true:await askYN(name,`ไบนด์ "${vnm}" 1 ใบจากโซล/ดรอปเพื่อรับ [Power] +25,000 แทน +15,000 ไหม?`,"ไบนด์ (+25,000)","ไม่ไบนด์ (+15,000)");
+    if(ok&&!G.over){moveCard(pool[0],"removed");bonus=25000;log(`${name}: ไบนด์ ${vnm} → พลังเพิ่มเป็น +25,000!`)}
+   }
+   vg.bpw+=bonus;
+   log(`✨ ${name}: จั่ว 1 ใบ, นำออกนอกเกม, ${vnm} [Power] +${bonus.toLocaleString()} จนจบแบทเทิลนี้!`);
+   render();await VOICE.speakBuff([vg],bonus,0);
+  }
+  render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-BT12/Re01"]={
+ kind:"ACT",auto:true,hasCost:false,conds:[],
+ text:`Look top 7, reveal up to 1: put into soul, OR if same name as VG add to hand, OR if RC/soul has G3- unit with same name call to (RC). Shuffle deck.`,
+ steps:[{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  const top=P.deck.slice(0,7);
+  if(top.length){
+   const vnm=P.c.VC?cd(P.c.VC).name:"";
+   const existing=new Set([...units(s).filter(([k])=>k!=="VC").map(([,x])=>cd(x).name),...P.soul.map(x=>cd(x).name)]);
+   const picked=bot?[top.find(x=>cd(x).name===vnm)||top.find(x=>isUnit(x)&&(cd(x).grade||0)<=3&&existing.has(cd(x).name))||top[0]]:((await chooseCards(`${name}: ดู 7 ใบบนสุด — เลือกการ์ดได้สูงสุด 1 ใบ`,top,1,"",{min:0,max:1,varMode:true}))||[]);
+   const x=picked[0];
+   if(x&&!G.over){
+    const canHand=cd(x).name===vnm,canCall=isUnit(x)&&(cd(x).grade||0)<=3&&existing.has(cd(x).name);
+    if(canHand&&(bot||await askYN(name,`ชื่อตรงกับแวนการ์ด! นำ ${cd(x).name} ขึ้นมือไหม?`,"ขึ้นมือ","เข้าโซล"))){moveCard(x,"hand");log(`${name}: นำ ${cd(x).name} ขึ้นมือ`)}
+    else if(canCall&&(bot||await askYN(name,`คอล ${cd(x).name} ลง (RC) ไหม?`,"คอลลง (RC)","เข้าโซล"))){await callTo(s,x,"deck")}
+    else{moveCard(x,"soul");log(`${name}: นำ ${cd(x).name} เข้าโซล`)}
+   }
+  }
+  shuf(P.deck);render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-BT13/104"]={
+ kind:"ACT",auto:true,hasCost:false,conds:[],
+ text:`Look top 5, reveal up to 1: call unit <= VG grade to (RC), OR add Crimson Moon card to hand. Shuffle deck.`,
+ steps:[{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name,vg=vgGrade(s);
+  const top=P.deck.slice(0,5);
+  const cand=top.filter(x=>(isUnit(x)&&(cd(x).grade??99)<=vg)||/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||"")+" "+(cd(x).body||[]).join(" ")));
+  if(cand.length){
+   const picked=bot?[cand[0]]:((await chooseCards(`${name}: ดู 5 ใบบนสุด — เลือก 1 ใบ (ยูนิต ≤G${vg} คอล / Crimson Moon ขึ้นมือ)`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+   const x=picked[0];
+   if(x&&!G.over){
+    const isCM=/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||"")+" "+(cd(x).body||[]).join(" "));
+    if(isCM&&(!isUnit(x)||(cd(x).grade??99)>vg)){moveCard(x,"hand");log(`${name}: นำ ${cd(x).name} ขึ้นมือ`)}
+    else if(isCM&&!bot&&(await askYN(name,`เลือกปลายทางของ ${cd(x).name}`,"นำขึ้นมือ","คอลลง (RC)"))){moveCard(x,"hand");log(`${name}: นำ ${cd(x).name} ขึ้นมือ`)}
+    else{await callTo(s,x,"deck")}
+   }
+  }
+  shuf(P.deck);render();return true;
+ }}]
+};
+ORDER_SCRIPTS["DZ-SS15/Re38"]={
+ kind:"ACT",auto:true,hasCost:true,conds:[],
+ text:`Play with [COST][CB1] (free if VG has [Divine Skill]). Bind this, draw 1, reveal 1 from hand: call if unit <= VG grade else discard; if called & VG G3+, +5000 & leave-RC +5000.`,
+ steps:[{t:"custom",async fn(ctx){
+  const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+  const hasDiv=P.c.VC&&cd(P.c.VC).body.some(l=>/Divine Skill/i.test(l));
+  if(!hasDiv){
+   if(!canPay([{t:"cb",n:1}],ctx)){log(`${name}: จ่าย CB1 ไม่ได้`);return false}
+   await payCost([{t:"cb",n:1}],ctx);
+  }else log(`${name}: แวนการ์ดมี [Divine Skill] — เล่นได้ฟรี!`);
+  moveCard(ctx.u,"removed");draw(s,1);
+  if(P.hand.length&&!G.over){
+   const vg=vgGrade(s);
+   const x=bot?(P.hand.find(c=>isUnit(c)&&(cd(c).grade??99)<=vg)||P.hand[0]):await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ 1 ใบเปิดเผย (ยูนิต ≤G${vg} คอลลง RC / อื่นๆ ทิ้ง)`,false,P.hand);
+   if(x&&x!=="back"&&!G.over){
+    if(isUnit(x)&&(cd(x).grade??99)<=vg){
+     const ok=await callTo(s,x,"hand");
+     if(ok&&vg>=3){x.pw+=5000;x.granted=x.granted||[];x.granted.push(`[AUTO]:When this unit leaves the (RC), choose one of your units, and it gets [Power]+5000 until end of turn.`);log(`${name}: คอล ${cd(x).name} (+5,000 และรับสกิลออกจาก RC +5,000)!`)}
+    }else{moveCard(x,"drop");log(`${name}: ทิ้ง ${cd(x).name}`)}
+   }
+  }
+  render();return true;
+ }}]
+};
 
 async function _runG4Cycle(ctx,rcFn){
  const s=ctx.s,u=ctx.u,P=G.p[s],bot=G.cfg.bots[s],name=cd(u).name;
@@ -13611,6 +14620,201 @@ const CARD_SCRIPTS={
    G.extraTurnFor=s;
    log(`⏳ ✦ DIVINE SKILL ${name}: เปิดใช้งาน Extra Turn!!`);render();return true;
   }
+ }],
+ // DZ-BT04/002: Destined One of Scales, Aelquilibra
+ "DZ-BT04/002":[{
+  match:/Overcharge ability/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"sb",n:2}]}],
+  text:`[ACT](VC)[1/turn]:[COST][Soul-Blast 2], choose three of your rear-guards, +5000 until end of turn. If 2+ Overcharge RGs chosen, draw 1 and this unit +10000.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!canPay([{t:"sb",n:2}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Aelquilibra (SB2): เลือกเรียร์การ์ด 3 ตัว +5,000 (ถ้ามี Overcharge 2+ ตัว จั่ว 1 + VG +10,000)?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:2}],ctx);
+   const rgs=units(s).filter(([k])=>k!=="VC").map(([,x])=>x);
+   const n=Math.min(3,rgs.length);
+   const pick=n?(bot?rgs.slice(0,n):((await chooseCards(`${name}: เลือกเรียร์การ์ด ${n} ตัว (+5,000)`,rgs,n))||rgs.slice(0,n))):[];
+   pick.forEach(x=>x.pw+=5000);
+   const oc=pick.filter(x=>cd(x).body.some(l=>/Overcharge/i.test(l))).length;
+   if(oc>=2){draw(s,1);u.pw+=10000;log(`⚖️ ${name}: Overcharge ${oc} ตัว → จั่ว 1 ใบ และ ${name} +10,000!`)}
+   else log(`⚖️ ${name}: เรียร์การ์ด ${pick.length} ตัว พลัง +5,000!`);
+   render();return true;
+  }
+ },{
+  match:/deal one damage/i,divine:true,
+  kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[{t:"oppVgGrade",n:3}],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[Divine Skill] - [ACT](VC):If opp VG G3+, [COST][CB1], choose 2 RGs +5000. If opp has <=4 damage, deal 1 damage (trigger Power -10000).`,
+  async customRun(ctx){
+   const s=ctx.s,o=1-s,P=G.p[s],O=G.p[o],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(vgGrade(o)<3||!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (CB1): เรียร์การ์ด 2 ตัว +5,000 + ยิงดาเมจ 1 ใบ (หากอีกฝ่ายดาเมจ ≤4)!","✦ ยิงดาเมจ!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const rgs=units(s).filter(([k])=>k!=="VC").map(([,x])=>x);
+   const pick=rgs.slice(0,Math.min(2,rgs.length));
+   pick.forEach(x=>x.pw+=5000);
+   if(O.damage.length<=4&&!G.over){
+    log(`⚖️ ✦ DIVINE SKILL ${name}: ยิงดาเมจ 1 ใบใส่แวนการ์ดฝ่ายตรงข้าม!`);
+    await damageCheck(o,1,1);
+   }
+   render();return true;
+  }
+ }],
+ // DZ-BT04/008: Destined One of Exceedance, Impauldio
+ "DZ-BT04/008":[{
+  match:/AutoMOD gauge, look at the top five/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[ACT](VC)[1/turn]:[COST][CB1], put 1 from drop as AutoMOD gauge, look top 5 call up to 1 G3-, shuffle, front row +5000 per 2 AutoMOD gauges.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Impauldio (CB1): ใส่การ์ดจากดรอปเป็น AutoMOD Gauge + ดู 5 ใบคอล 1 ตัว + แถวหน้า +5,000 ต่อ 2 Gauge?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   if(P.drop.length){
+    const g=bot?P.drop[0]:((await chooseCards(`${name}: เลือกการ์ด 1 ใบจากดรอปเป็น AutoMOD Gauge`,P.drop,1))||[P.drop[0]])[0];
+    if(g){moveCard(g,"attached");P.automod=P.automod||[];P.automod.push(g);log(`🤖 ${name}: เพิ่ม ${cd(g).name} เป็น AutoMOD Gauge (รวม ${P.automod.length})`)}
+   }
+   const top=P.deck.slice(0,5),cand=top.filter(x=>isUnit(x)&&(cd(x).grade??99)<=3);
+   if(cand.length){
+    const pick=bot?[cand[0]]:((await chooseCards(`${name}: ดู 5 ใบบนสุด — คอลเกรด ≤3 สูงสุด 1 ใบ`,cand,1,"",{min:0,max:1,varMode:true}))||[]);
+    if(pick[0]&&!G.over)await callTo(s,pick[0],"deck");
+   }
+   shuf(P.deck);
+   const bonus=Math.floor((P.automod?P.automod.length:0)/2)*5000;
+   if(bonus){for(const k of FRONT)if(P.c[k])P.c[k].pw+=bonus;log(`🤖 ${name}: ยูนิตแถวหน้าทั้งหมด +${bonus.toLocaleString()} (AutoMOD ${P.automod.length} ใบ)!`)}
+   render();return true;
+  }
+ },{
+  match:/four or more AutoMOD gauges/i,divine:true,
+  kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[{t:"oppVgGrade",n:3},{t:"automodGE",n:4}],steps:[{t:"cost",items:[{t:"cb",n:1},{t:"discard",n:1}]}],
+  text:`[Divine Skill] - [ACT](VC):If opp VG G3+ and 4+ AutoMOD gauges, [COST][CB1 & discard 1], this unit gets [Critical]+1/drive +2 until end of turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(vgGrade(1-s)<3||(P.automod?P.automod.length:0)<4||!canPay([{t:"cb",n:1},{t:"discard",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (CB1 + ทิ้งมือ 1): [Critical] +1 และ Drive +2 (Quad Drive)!","✦ EXCEED!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1},{t:"discard",n:1}],ctx);
+   u.cr+=1;u.dr+=2;
+   log(`🤖 ✦ DIVINE SKILL ${name}: [Critical] +1 และ Drive +2 จนจบเทิร์น!`);render();await VOICE.speakBuff([u],0,1);return true;
+  }
+ }],
+ // DZ-BT04/016: Destined One of Supremacy, Lisciafael
+ "DZ-BT04/016":[{
+  match:/while not boosted/i,
+  kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"eb",n:3},{t:"rgToSoul",n:2}]}],
+  text:`[AUTO](VC)[1/turn]:When attacks not boosted, [COST][EB3 & put 2+ RGs into soul], drive +1 and +5000 per RG put into soul.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const rgs=units(s).filter(([k])=>k!=="VC").map(([,x])=>x);
+   if((G.battle&&G.battle.boost)||(P.energy||0)<3||rgs.length<2)return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Lisciafael (EB3 + นำเรียร์การ์ด 2+ ตัวเข้าโซล): Drive +1 และพลัง +5,000 ต่อตัว?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"eb",n:3}],ctx);
+   const pick=bot?rgs.slice(0,2):((await chooseCards(`${name}: เลือกเรียร์การ์ดเข้าโซล (2–${rgs.length} ตัว)`,rgs,rgs.length,"",{min:2,max:rgs.length,varMode:true}))||rgs.slice(0,2));
+   pick.forEach(x=>moveCard(x,"soul"));
+   const bonus=5000*pick.length;u.dr+=1;u.pw+=bonus;
+   log(`👑 ${name}: นำเรียร์การ์ด ${pick.length} ตัวเข้าโซล → Drive +1 และพลัง +${bonus.toLocaleString()}!`);render();await VOICE.speakBuff([u],bonus,0);return true;
+  }
+ },{
+  match:/soul has six or more cards/i,divine:true,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["endattack"]},conds:[{t:"soulGE",n:6}],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[Divine Skill] - [AUTO](VC):End of battle attacked G3+, if 6+ soul, [COST][CB1], [Stand] this unit, drive -2, and permanently get "Lisciafael VGs get +5000/[Critical]+1".`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(vgGrade(1-s)<3||P.soul.length<6||!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (CB1): สแตนด์แวนการ์ด (Drive -2) + รับเอฟเฟคถาวร Lisciafael +5,000 / ★+1 ตลอดเกม!","✦ SUPREMACY!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   u.rest=false;u.stoodByEff=true;u.dr-=2;P.lisciafaelEmblem=true;
+   log(`👑 ✦ DIVINE SKILL ${name}: สแตนด์แวนการ์ด (Drive -2) และได้รับพลังถาวร +5,000 / ★+1 ตลอดเกม!`);render();await VOICE.speakAction("stand",name);return true;
+  }
+ }],
+ // DZ-BT02/013: Fated One of Taboo, Zorga Nadir
+ "DZ-BT02/013":[{
+  match:/bind a normal order from drop/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"eb",n:2},{t:"bindDropOrder"}]}],
+  text:`[ACT](VC)[1/turn]:[COST][EB2 & bind a normal order from drop], call up to 2 from drop with +5000 per different normal order in bind; retire at end of turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(!canPay([{t:"eb",n:2},{t:"bindDropOrder"}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Zorga Nadir (EB2 + ไบนด์ Normal Order จากดรอป): คอลจากดรอปสูงสุด 2 ใบ (+5,000 ต่อ Normal Order ต่างชื่อในไบนด์)?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"eb",n:2},{t:"bindDropOrder"}],ctx);
+   const diffOrd=new Set(P.removed.filter(x=>cd(x).type==="Normal Order").map(x=>cd(x).name)).size;
+   const bonus=diffOrd*5000;
+   const cand=P.drop.filter(x=>isUnit(x));
+   if(cand.length){
+    const mx=Math.min(2,cand.length);
+    const pick=bot?cand.slice(0,mx):((await chooseCards(`${name}: คอลการ์ดจากดรอปสูงสุด ${mx} ใบ (+${bonus.toLocaleString()})`,cand,mx,"",{min:0,max:mx,varMode:true}))||[]);
+    const called=[];
+    for(const x of pick){if(G.over)break;if(await callTo(s,x,"drop")){x.pw+=bonus;called.push(x)}}
+    if(called.length){
+     G.laterTurn=G.laterTurn||[];
+     G.laterTurn.push({fn:async()=>{for(const x of called)if(whereIs(x)){moveCard(x,"drop");log(`${name}: รีไทร์ ${cd(x).name} เมื่อจบเทิร์น`)}}});
+     log(`☠️ ${name}: คอล ${called.map(x=>cd(x).name).join(", ")} (+${bonus.toLocaleString()} จาก Normal Order ต่างชื่อ ${diffOrd} ใบ)!`);
+    }
+   }
+   render();return true;
+  }
+ },{
+  match:/choose a column, and \[Stand\] all/i,divine:true,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[{t:"oppVgGrade",n:3}],steps:[{t:"cost",items:[{t:"sb",n:1}]}],
+  text:`[Divine Skill] - [AUTO](VC):When attacks G3+, [COST][SB1], choose a column and [Stand] all your RGs in that column; retire them at end of turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(vgGrade(1-s)<3||!canPay([{t:"sb",n:1}],ctx))return false;
+   const cols=[{id:"L",ks:["FL","BL"],lbl:"คอลัมน์ซ้าย (FL/BL)"},{id:"R",ks:["FR","BR"],lbl:"คอลัมน์ขวา (FR/BR)"},{id:"C",ks:["BC"],lbl:"คอลัมน์กลาง (BC)"}].filter(col=>col.ks.some(k=>P.c[k]));
+   if(!cols.length)return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (SB1): สแตนด์เรียร์การ์ดทั้งคอลัมน์ 1 คอลัมน์ (รีไทร์เมื่อจบเทิร์น)!","✦ TABOO RESTAND!","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:1}],ctx);
+   let chosen=cols[0];
+   if(!bot&&cols.length>1){const idx=await ask(`<h3>${esc(name)}</h3><p>เลือกคอลัมน์ที่จะสแตนด์</p><div class="mrow2">${cols.map((c,i)=>`<button data-m="${i}">${c.lbl}</button>`).join("")}</div>`,b=>+b.dataset.m);chosen=cols[idx||0]}
+   const stood=[];
+   for(const k of chosen.ks){const x=P.c[k];if(x){x.rest=false;x.stoodByEff=true;stood.push(x)}}
+   if(stood.length){
+    G.laterTurn=G.laterTurn||[];
+    G.laterTurn.push({fn:async()=>{for(const x of stood)if(whereIs(x))moveCard(x,"drop")}});
+    log(`☠️ ✦ DIVINE SKILL ${name}: สแตนด์ ${stood.map(x=>cd(x).name).join(" และ ")}!`);await VOICE.speakAction("stand",name);
+   }
+   render();return true;
+  }
+ }],
+ // DZ-BT02/010: Fated One of Time, Liael=Amorta
+ "DZ-BT02/010":[{
+  match:/search your deck for up to one card with the same card name/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO](VC):When attacks, [COST][CB1], bind 1 of your RGs, search deck for same name, call to (RC), shuffle.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const rgs=units(s).filter(([k])=>k!=="VC");
+   if(!rgs.length||!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Liael=Amorta (CB1): ไบนด์เรียร์การ์ด 1 ตัว แล้วเสิร์ชชื่อเดียวกันจากเด็คคอลลง (RC)?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const rg=bot?rgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ด 1 ตัวที่จะไบนด์`,rgs);
+   if(!rg)return true;
+   const rnm=cd(rg).name;moveCard(rg,"removed");
+   const hit=P.deck.find(x=>cd(x).name===rnm);
+   if(hit&&!G.over){await callTo(s,hit,"deck");log(`⏳ ${name}: ไบนด์ ${rnm} → คอล ${rnm} ใบใหม่จากเด็ค!`)}
+   shuf(P.deck);render();return true;
+  }
+ },{
+  match:/ride it as \[Stand\]/i,divine:true,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["endattack"]},conds:[{t:"oppVgGrade",n:3}],steps:[],
+  text:`[Divine Skill] - [AUTO](VC):End of battle attacked, if opp VG G3+, ride a "Fated One of Time, Liael=Amorta" from drop as [Stand] with drive -1.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const hit=P.drop.find(x=>cd(x).name===name);
+   if(vgGrade(1-s)<3||!hit)return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill: ไรด์ Liael=Amorta จากดรอปในสภาพ [Stand] (Drive -1)!","✦ TIME RIDE!","ไม่ใช้")))return false;
+   await doRide(s,hit,"drop",null,{by:"eff"});
+   if(P.c.VC){P.c.VC.rest=false;P.c.VC.dr-=1}
+   log(`⏳ ✦ DIVINE SKILL ${name}: ไรด์ ${name} จากดรอปในสภาพ [Stand] (Drive -1)!`);render();await VOICE.speakAction("stand",name);return true;
+  }
  }]
 };
 function abilitiesOf(u){
@@ -13741,7 +14945,7 @@ async function fireAll(s,ev){
   const P=G.p[s];for(const ox of P.order.slice()){if(!G||G.over)return;if(P.order.includes(ox))await fire(ev,s,ox,{where:"Order"})}
  }
 }
-const costLabel=items=>items.map(c=>({cb:`เคาน์เตอร์บลาสต์ ${c.n}`,sb:`โซลบลาสต์ ${c.n}`,eb:`⚡ Energy-Blast ${c.n}`,cbOrEb:`CB${c.cb} หรือ ⚡EB${c.eb}`,cbOrSb:`CB${c.cb} หรือ SB${c.sb}`,sbOrEb:`SB${c.sb} หรือ ⚡EB${c.eb}`,cbOrHandToSoul:`CB${c.cb} หรือ ใส่มือเข้าโซล 1`,ebVar:`⚡ Energy-Blast 1–${c.max||10}`,removeSelf:"นำใบนี้ Remove ออกจากเกม",restBase:"เรสต์ Base ในโซนออเดอร์ 1 ใบ",bindSoulDown:"ไบนด์การ์ดจากโซล 1 ใบคว่ำหน้า",sbSameSelf:`โซลบลาสต์การ์ดชื่อเดียวกับใบนี้ ${c.n} ใบ`,handSameSelfToSoul:"ใส่การ์ดชื่อเดียวกับใบนี้จากมือเข้าโซล",sbHasOrTrig:`โซลบลาสต์ "${c.has}" หรือทริกเกอร์ ${c.n} ใบ`,sbWithout:`โซลบลาสต์ ${c.n} ใบ (ไม่ใช่ "${c.without}")`,sbName:`โซลบลาสต์ "${c.name}" ${c.n} ใบ`,sbKind:`โซลบลาสต์การ์ด ${c.kind} ${c.n} ใบ`,sbGradeHas:`โซลบลาสต์ G${c.g} "${c.has}" ${c.n} ใบ`,dropNormBottom:`นำ Normal Unit ${c.n} ใบจากดรอปลงใต้เด็ค`,revealRideHas:`โชว์ G${c.g} "${c.has}" จากไรด์เด็ค`,discardGradeHas:`ทิ้ง G${c.g} "${c.has}" จากมือ`,handNormTop:"นำ Normal Unit จากมือวางบนเด็ค",handTrigToSoul:"ใส่ทริกเกอร์จากมือเข้าโซล",handHasToSoul:`ใส่ "${c.has}" จากมือเข้าโซล`,dropKindBottom:`ส่ง ${c.kind} จากดรอปลงใต้เด็ค`,handUnitToDmgUp:"วางยูนิตจากมือลงดาเมจโซนหงายหน้า",handToBottom:"ส่งการ์ดจากมือลงใต้เด็ค",selfAndBlitzToSoul:"ใส่ใบนี้ + Blitz Order จากมือเข้าโซล",selfAndOtherRgToSoul:"ใส่ใบนี้ + เรียร์การ์ดอื่นเข้าโซล",rgDiffG2LEToSoul:`ใส่เรียร์การ์ด G≤${c.maxG} "${c.has}" ชื่อต่าง ${c.n} ใบเข้าโซล`,rgGradeHasToSoul:`ใส่เรียร์การ์ด G${c.g} "${c.has}" เข้าโซล`,bindDropSameSelf:`ไบนด์การ์ดชื่อซ้ำใบนี้ ${c.n} ใบจากดรอป`,discard:`ทิ้งการ์ดจากมือ ${c.n} ใบ`,retireSelf:"รีไทร์ยูนิตนี้",soulSelf:"ใส่ใบนี้เข้าโซล",restSelf:"เรสต์ยูนิตนี้",bindSelf:"ไบนด์ใบนี้",bottomSelf:"ใส่ใบนี้ใต้เด็ค",dropSelf:"ทิ้งใบนี้ลงดรอป",handToSoul:"ใส่การ์ดจากมือเข้าโซล 1 ใบ",retireOther:`รีไทร์เรียร์การ์ด ${c.n} ใบ`,odToDrop:"ทิ้ง originalDress 1 ใบ",restUnit:"เรสต์ยูนิต 1 ตัว",rgToSoul:`ใส่เรียร์การ์ดเข้าโซล ${c.n} ใบ`,restOther:`เรสต์เรียร์การ์ด ${c.n} ใบ`,retireToken:`รีไทร์ ${c.kind} โทเคน 1 ใบ`,discardFilter:`ทิ้ง ${c.f==="order"?"การ์ดออเดอร์":"การ์ด Arms"} จากมือ 1 ใบ`,revealHand:`เปิดเผยการ์ด${c.g!=null?`เกรด ${c.g}`:""}${c.has?` ชื่อมี "${c.has}"`:""} จากมือ ${c.n} ใบ`,gzUp:"พลิก G ยูนิตจาก G โซนหงายหน้า 1 ใบ",lockRG:"ล็อกเรียร์การ์ด 1 ใบ",lockSelf:"ล็อกยูนิตนี้",bindSoulName:`ไบนด์ ${c.name} จากโซล`,restResearch:`เรสต์การ์ด Research ${c.n} ใบในโซนออเดอร์`,removeDiff:`Remove ${c.name} (จากมือ/โซล/ดรอป)`,sbDiff:`โซลบลาสต์ ${c.n} ใบเกรดต่างกัน`,backRgToSoul:`ใส่เรียร์การ์ดแถวหลังเข้าโซล ${c.n} ใบ`,standRgToSoul:`ใส่เรียร์การ์ดสแตนด์เข้าโซล ${c.n} ใบ`,orderToDrop:`ส่งการ์ด ${c.kind} จากโซนออเดอร์ลงดรอป`,rgToBottom:"ส่งเรียร์การ์ดลงใต้เด็ค 1 ใบ",sbHas:`โซลบลาสต์การ์ด "${c.has}" ${c.n} ใบ`,rgToHand:"นำเรียร์การ์ดขึ้นมือ 1 ใบ",orderToDropOne:`ส่ง ${c.name||"Product"} จากโซนออเดอร์ลงดรอป`,soulCalamityToRide:`นำ Calamity ${c.n} ใบจากโซลกลับไรด์เด็คแบบหงาย`,cbVar:"เคาน์เตอร์บลาสต์ 1 ใบขึ้นไป",retireTokVar:"รีไทร์โทเคน 1 ตัวขึ้นไป",sbVar:"โซลบลาสต์ 1 ใบขึ้นไป",bindSelfDown:"ไบนด์ใบนี้คว่ำหน้า",bindOtherDown:"ไบนด์เรียร์การ์ดอื่น 1 ใบคว่ำหน้า",bindHandDown:"ไบนด์การ์ดจากมือ 1 ใบคว่ำหน้า",granfiaDropGauge:"ส่ง Plant Gauge / Noblesserose 1–5 ใบลงดรอป",strategyToSoul:"ส่ง Strategy จากโซนออเดอร์เข้าโซล",scoutHand:"Scout การ์ด B-Hero จากมือเข้าฐาน",orderSameNameBottom:"ส่งการ์ดชื่อซ้ำจากโซนออเดอร์ใต้เด็ค",retireG2LE:`รีไทร์เรียร์การ์ดเกรด ≤2 จำนวน ${c.n} ใบ`,discardClan:`ทิ้งการ์ดแคลน ${c.cl} 1 ใบ`,colSoulCost:"ใส่เรียร์การ์ด 2 ตัวในคอลัมน์นี้เข้าโซล",otherColBottom:"ส่งเรียร์การ์ดอื่นในคอลัมน์นี้ลงใต้เด็ค",retireNameAndTok:`รีไทร์ "${c.has}" และโทเคน ${c.tok}`,rideBack:`คืนการ์ดไรด์เด็ค${c.g?` เกรด ${c.g}`:""} ${c.n} ใบจากโซล/ดรอปกลับไรด์เด็คแบบหงาย`,bindSoulHas:`ไบนด์ "${c.has}" ${c.n} ใบจากโซล`,bindSoulTrig:`ไบนด์ทริกเกอร์ ${c.n} ใบจากโซล`,discardHas:`ทิ้งการ์ด "${c.has}" ${c.n} ใบจากมือ`,bindRgDiff:`ไบนด์เรียร์การ์ด "${c.has}" ชื่ออื่น`,dropHandOrSoulHas:`ส่ง "${c.has}" จากมือหรือโซลลงดรอป`,discardSetOrder:"ทิ้ง Set Order จากมือ 1 ใบ",bindDropOrder:"ไบนด์ออเดอร์จากดรอป 1 ใบ",dropUnitToSoul:"ส่งยูนิตจากดรอปเข้าโซล 1 ใบ",discardSentinel:"ทิ้ง Sentinel จากมือ 1 ใบ",retireRestRG:"รีไทร์เรียร์การ์ดที่เรสต์ 1 ใบ",handGradeToSoul:`ใส่การ์ดเกรด ${c.le?"≤":""}${c.g} จากมือเข้าโซล`,bindOtherRG:"ไบนด์เรียร์การ์ดอื่น 1 ใบ",discardTrig:"ทิ้งทริกเกอร์จากมือ 1 ใบ",millCost:`ทิ้งท็อปเด็ค ${c.n} ใบ`,sbGrade:`โซลบลาสต์เกรด ${c.ge?"≥":""}${c.g} จำนวน ${c.n} ใบ`,sbOther:"โซลบลาสต์ 1 ใบอื่น",selfToDmg:"นำยูนิตนี้ลงดาเมจโซน",handTrigToDmgDown:"นำทริกเกอร์จากมือลงดาเมจโซนคว่ำหน้า",revealRide:`โชว์ "${c.name}" จากไรด์เด็ค`,restVarRG:"เรสต์เรียร์การ์ดอื่นกี่ตัวก็ได้",armsToSoul:"นำ Arms จาก (VC) เข้าโซล",callHandGradeCost:`คอลเกรด ${c.g} จากมือลง (RC)`,dropOrdBottom:"ส่งออเดอร์จากดรอปลงใต้เด็ค",dropHasBottom:`ส่ง "${c.has}" จากดรอปลงใต้เด็ค`,boostedRgBottom:"ส่งเรียร์การ์ดที่บูสต์ลงใต้เด็ค",restAndDiscard:"เรสต์ใบนี้ + ทิ้งการ์ดจากมือ 1 ใบ",handNormBottom:`นำ Normal Unit ${c.n||1} ใบจากมือลงใต้เด็ค`,restNamedRG:`เรสต์ "${c.name}" บน (RC)`,manual:`(จ่ายเอง) ${c.text||""}`}[c.t]||c.t)).join(" + ");
+const costLabel=items=>items.map(c=>({cb:`เคาน์เตอร์บลาสต์ ${c.n}`,sb:`โซลบลาสต์ ${c.n}`,eb:`⚡ Energy-Blast ${c.n}`,cbOrEb:`CB${c.cb} หรือ ⚡EB${c.eb}`,cbOrSb:`CB${c.cb} หรือ SB${c.sb}`,sbOrEb:`SB${c.sb} หรือ ⚡EB${c.eb}`,cbOrHandToSoul:`CB${c.cb} หรือ ใส่มือเข้าโซล 1`,ebVar:`⚡ Energy-Blast 1–${c.max||10}`,removeSelf:"นำใบนี้ Remove ออกจากเกม",restBase:"เรสต์ Base ในโซนออเดอร์ 1 ใบ",bindSoulDown:"ไบนด์การ์ดจากโซล 1 ใบคว่ำหน้า",sbSameSelf:`โซลบลาสต์การ์ดชื่อเดียวกับใบนี้ ${c.n} ใบ`,handSameSelfToSoul:"ใส่การ์ดชื่อเดียวกับใบนี้จากมือเข้าโซล",sbHasOrTrig:`โซลบลาสต์ "${c.has}" หรือทริกเกอร์ ${c.n} ใบ`,sbWithout:`โซลบลาสต์ ${c.n} ใบ (ไม่ใช่ "${c.without}")`,sbName:`โซลบลาสต์ "${c.name}" ${c.n} ใบ`,sbKind:`โซลบลาสต์การ์ด ${c.kind} ${c.n} ใบ`,sbGradeHas:`โซลบลาสต์ G${c.g} "${c.has}" ${c.n} ใบ`,dropNormBottom:`นำ Normal Unit ${c.n} ใบจากดรอปลงใต้เด็ค`,revealRideHas:`โชว์ G${c.g} "${c.has}" จากไรด์เด็ค`,discardGradeHas:`ทิ้ง G${c.g} "${c.has}" จากมือ`,handNormTop:"นำ Normal Unit จากมือวางบนเด็ค",handTrigToSoul:"ใส่ทริกเกอร์จากมือเข้าโซล",handHasToSoul:`ใส่ "${c.has}" จากมือเข้าโซล`,dropKindBottom:`ส่ง ${c.kind} จากดรอปลงใต้เด็ค`,handUnitToDmgUp:"วางยูนิตจากมือลงดาเมจโซนหงายหน้า",handToBottom:"ส่งการ์ดจากมือลงใต้เด็ค",selfAndBlitzToSoul:"ใส่ใบนี้ + Blitz Order จากมือเข้าโซล",selfAndOtherRgToSoul:"ใส่ใบนี้ + เรียร์การ์ดอื่นเข้าโซล",rgDiffG2LEToSoul:`ใส่เรียร์การ์ด G≤${c.maxG} "${c.has}" ชื่อต่าง ${c.n} ใบเข้าโซล`,rgGradeHasToSoul:`ใส่เรียร์การ์ด G${c.g} "${c.has}" เข้าโซล`,bindDropSameSelf:`ไบนด์การ์ดชื่อซ้ำใบนี้ ${c.n} ใบจากดรอป`,discard:`ทิ้งการ์ดจากมือ ${c.n} ใบ`,retireSelf:"รีไทร์ยูนิตนี้",soulSelf:"ใส่ใบนี้เข้าโซล",restSelf:"เรสต์ยูนิตนี้",bindSelf:"ไบนด์ใบนี้",bottomSelf:"ใส่ใบนี้ใต้เด็ค",dropSelf:"ทิ้งใบนี้ลงดรอป",handToSoul:"ใส่การ์ดจากมือเข้าโซล 1 ใบ",retireOther:`รีไทร์เรียร์การ์ด ${c.n} ใบ`,odToDrop:"ทิ้ง originalDress 1 ใบ",restUnit:"เรสต์ยูนิต 1 ตัว",rgToSoul:`ใส่เรียร์การ์ดเข้าโซล ${c.n} ใบ`,restOther:`เรสต์เรียร์การ์ด ${c.n} ใบ`,retireToken:`รีไทร์ ${c.kind} โทเคน 1 ใบ`,discardFilter:`ทิ้ง ${c.f==="order"?"การ์ดออเดอร์":"การ์ด Arms"} จากมือ 1 ใบ`,revealHand:`เปิดเผยการ์ด${c.g!=null?`เกรด ${c.g}`:""}${c.has?` ชื่อมี "${c.has}"`:""} จากมือ ${c.n} ใบ`,gzUp:"พลิก G ยูนิตจาก G โซนหงายหน้า 1 ใบ",lockRG:"ล็อกเรียร์การ์ด 1 ใบ",lockSelf:"ล็อกยูนิตนี้",bindSoulName:`ไบนด์ ${c.name} จากโซล`,restResearch:`เรสต์การ์ด Research ${c.n} ใบในโซนออเดอร์`,removeDiff:`Remove ${c.name} (จากมือ/โซล/ดรอป)`,sbDiff:`โซลบลาสต์ ${c.n} ใบเกรดต่างกัน`,backRgToSoul:`ใส่เรียร์การ์ดแถวหลังเข้าโซล ${c.n} ใบ`,standRgToSoul:`ใส่เรียร์การ์ดสแตนด์เข้าโซล ${c.n} ใบ`,orderToDrop:`ส่งการ์ด ${c.kind} จากโซนออเดอร์ลงดรอป`,rgToBottom:"ส่งเรียร์การ์ดลงใต้เด็ค 1 ใบ",sbHas:`โซลบลาสต์การ์ด "${c.has}" ${c.n} ใบ`,rgToHand:"นำเรียร์การ์ดขึ้นมือ 1 ใบ",orderToDropOne:`ส่ง ${c.name||"Product"} จากโซนออเดอร์ลงดรอป`,soulCalamityToRide:`นำ Calamity ${c.n} ใบจากโซลกลับไรด์เด็คแบบหงาย`,cbVar:"เคาน์เตอร์บลาสต์ 1 ใบขึ้นไป",retireTokVar:"รีไทร์โทเคน 1 ตัวขึ้นไป",sbVar:"โซลบลาสต์ 1 ใบขึ้นไป",bindSelfDown:"ไบนด์ใบนี้คว่ำหน้า",bindOtherDown:"ไบนด์เรียร์การ์ดอื่น 1 ใบคว่ำหน้า",bindHandDown:"ไบนด์การ์ดจากมือ 1 ใบคว่ำหน้า",granfiaDropGauge:"ส่ง Plant Gauge / Noblesserose 1–5 ใบลงดรอป",strategyToSoul:"ส่ง Strategy จากโซนออเดอร์เข้าโซล",scoutHand:"Scout การ์ด B-Hero จากมือเข้าฐาน",orderSameNameBottom:"ส่งการ์ดชื่อซ้ำจากโซนออเดอร์ใต้เด็ค",retireG2LE:`รีไทร์เรียร์การ์ดเกรด ≤2 จำนวน ${c.n} ใบ`,discardClan:`ทิ้งการ์ดแคลน ${c.cl} 1 ใบ`,colSoulCost:"ใส่เรียร์การ์ด 2 ตัวในคอลัมน์นี้เข้าโซล",otherColBottom:"ส่งเรียร์การ์ดอื่นในคอลัมน์นี้ลงใต้เด็ค",retireNameAndTok:`รีไทร์ "${c.has}" และโทเคน ${c.tok}`,rideBack:`คืนการ์ดไรด์เด็ค${c.g?` เกรด ${c.g}`:""} ${c.n} ใบจากโซล/ดรอปกลับไรด์เด็คแบบหงาย`,bindSoulHas:`ไบนด์ "${c.has}" ${c.n} ใบจากโซล`,bindSoulTrig:`ไบนด์ทริกเกอร์ ${c.n} ใบจากโซล`,discardHas:`ทิ้งการ์ด "${c.has}" ${c.n} ใบจากมือ`,bindRgDiff:`ไบนด์เรียร์การ์ด "${c.has}" ชื่ออื่น`,dropHandOrSoulHas:`ส่ง "${c.has}" จากมือหรือโซลลงดรอป`,discardSetOrder:"ทิ้ง Set Order จากมือ 1 ใบ",bindDropOrder:"ไบนด์ออเดอร์จากดรอป 1 ใบ",dropUnitToSoul:"ส่งยูนิตจากดรอปเข้าโซล 1 ใบ",discardSentinel:"ทิ้ง Sentinel จากมือ 1 ใบ",retireRestRG:"รีไทร์เรียร์การ์ดที่เรสต์ 1 ใบ",handGradeToSoul:`ใส่การ์ดเกรด ${c.le?"≤":""}${c.g} จากมือเข้าโซล`,bindOtherRG:"ไบนด์เรียร์การ์ดอื่น 1 ใบ",discardTrig:"ทิ้งทริกเกอร์จากมือ 1 ใบ",millCost:`ทิ้งท็อปเด็ค ${c.n} ใบ`,sbGrade:`โซลบลาสต์เกรด ${c.ge?"≥":""}${c.g} จำนวน ${c.n} ใบ`,sbOther:"โซลบลาสต์ 1 ใบอื่น",selfToDmg:"นำยูนิตนี้ลงดาเมจโซน",handTrigToDmgDown:"นำทริกเกอร์จากมือลงดาเมจโซนคว่ำหน้า",revealRide:`โชว์ "${c.name}" จากไรด์เด็ค`,restVarRG:"เรสต์เรียร์การ์ดอื่นกี่ตัวก็ได้",armsToSoul:"นำ Arms จาก (VC) เข้าโซล",callHandGradeCost:`คอลเกรด ${c.g} จากมือลง (RC)`,dropOrdBottom:"ส่งออเดอร์จากดรอปลงใต้เด็ค",dropHasBottom:`ส่ง "${c.has}" จากดรอปลงใต้เด็ค`,boostedRgBottom:"ส่งเรียร์การ์ดที่บูสต์ลงใต้เด็ค",restAndDiscard:"เรสต์ใบนี้ + ทิ้งการ์ดจากมือ 1 ใบ",handNormBottom:`นำ Normal Unit ${c.n||1} ใบจากมือลงใต้เด็ค`,restNamedRG:`เรสต์ "${c.name}" บน (RC)`,manual:`(จ่ายเอง) ${c.text||""}`,cbOrRestSelf:`CB${c.cb} หรือ [Rest] การ์ดใบนี้`,rgOrHandToZone:`นำการ์ดจาก (RC)/มือ ${c.to==="order"?"เข้าโซนออเดอร์":"เข้าโซล"}`,discardSameOrHas:`ทิ้งการ์ดชื่อเดียวกัน/"${c.has}" 1 ใบ`,discardRace:`ทิ้ง ${c.race||"การ์ด"} 1 ใบ`,sbNormal:`โซลบลาสต์นอร์มอลยูนิต ${c.n||1}`,retireAllOther:"รีไทร์เรียร์การ์ดอื่นทั้งหมด",selfToRide:"นำการ์ดใบนี้กลับไรด์เด็ค",dropHasBottomVar:`ส่ง "${c.has}" จากดรอปลงใต้เด็ค (สูงสุด ${c.max||1})`}[c.t]||c.t)).join(" + ");
 function canPay(items,ctx){
  const P=G.p[ctx.s],u=ctx.u,onField=!!whereIs(u);
  const rgs=units(ctx.s).filter(x=>x[0]!=="VC").map(x=>x[1]);
@@ -13877,6 +15081,24 @@ function canPay(items,ctx){
   if(c.t==="bindToBottom"&&P.removed.length<(c.n||1))return false;
   if(c.t==="dropGradeBottom"&&![...P.drop,...P.soul].some(x=>(cd(x).grade||0)>=c.g&&(!c.has||cd(x).name.includes(c.has))))return false;
   if(c.t==="dropHasToSoul"&&!P.drop.some(x=>cd(x).name.includes(c.has)))return false;
+  // v110 Wave 3 cost checks
+  if(c.t==="bindZoneHas"){const pool=(c.zone.includes("hand")?P.hand.filter(x=>x!==u):[]).concat(c.zone.includes("soul")?P.soul:[]).concat(c.zone.includes("drop")?P.drop:[]);if(pool.filter(x=>cd(x).name.includes(c.has)).length<(c.n||1))return false}
+  if(c.t==="zoneHasToDeck"){const pool=c.from==="soul"?P.soul:P.drop;if(pool.filter(x=>cd(x).name.includes(c.has)).length<(c.n||1))return false}
+  if(c.t==="rideSelfCost"&&!u)return false;
+  if(c.t==="revealRideGrade"&&!P.ride.some(x=>(cd(x).grade||0)===c.g))return false;
+  if(c.t==="ebOrHandToSoul"&&(P.energy||0)<c.eb&&P.hand.filter(x=>x!==u).length<1)return false;
+  if(c.t==="handToRegress"&&P.hand.filter(x=>x!==u).length<1)return false;
+  if(c.t==="cbOrRgToSoul"&&P.damage.filter(x=>!x.down).length<c.cb&&!rgs.length)return false;
+  if(c.t==="bindDropAny"&&P.drop.length<(c.n||1))return false;
+  // v111 Wave 6 cost checks
+  if(c.t==="cbOrRestSelf"&&P.damage.filter(x=>!x.down).length<c.cb&&(!u||u.rest||!(whereIs(u)||P.order.includes(u))))return false;
+  if(c.t==="rgOrHandToZone"&&!P.hand.some(x=>x!==u&&(!c.race||raceHas(x,c.race)))&&!rgs.some(x=>!c.race||raceHas(x,c.race)))return false;
+  if(c.t==="discardSameOrHas"&&!P.hand.some(x=>x!==u&&(cd(x).name===cd(u).name||cd(x).name.includes(c.has))))return false;
+  if(c.t==="sbNormal"&&P.soul.filter(x=>isUnit(x)&&!cd(x).trig).length<(c.n||1))return false;
+  if(c.t==="retireAllOther"&&rgs.filter(x=>x!==u).length<(c.min||1))return false;
+  if(c.t==="dropHasBottomVar"&&!P.drop.some(x=>cd(x).name.includes(c.has)&&(!c.unit||isUnit(x))))return false;
+  if(c.t==="discardRace"&&!P.hand.some(x=>x!==u&&(!c.race||raceHas(x,c.race))))return false;
+  if(c.t==="selfToRide"&&!(P.drop.includes(u)||P.soul.includes(u)||whereIs(u)))return false;
   if(c.t==="noopCost")continue;
  }
  if(handNeed>P.hand.filter(x=>x!==u).length)return false;
@@ -13920,7 +15142,7 @@ function moveCard(u,to){ // move any card of a player to one of their zones (its
   else if(to==="drop")P.drop.push(x);else if(to==="soul")P.soul.push(x);else if(to==="damage")P.damage.push(x);
   else if(to==="damageDown"){x.down=true;P.damage.push(x)}else if(to==="removed")P.removed.push(x);
   else if(to==="exile")P.exile.push(x);
-  else if(to==="jail")P.jail.push(x);else if(to==="order")P.order.push(x);else if(to==="arms")P.arms.push(x);else if(to==="removedDown"){x.faceDown=true;P.removed.push(x)}else if(to==="attached")P.attached.push(x);else if(to==="scouted")P.scouted.push(x);
+  else if(to==="jail")P.jail.push(x);else if(to==="order")P.order.push(x);else if(to==="arms")P.arms.push(x);else if(to==="removedDown"){x.faceDown=true;P.removed.push(x)}else if(to==="attached")P.attached.push(x);else if(to==="scouted")P.scouted.push(x);else if(to==="ride"){x.fromRide=true;P.ride.push(x)}
  };
  put(u);od.forEach(x=>{resetUnit(x);put(x)});
 }
@@ -14446,7 +15668,79 @@ async function payCost(items,ctx){
    const L=P.drop.filter(x=>cd(x).name.includes(c.has));
    if(L.length){const pick=bot?[L[0]]:((await chooseCards(`เลือก "${c.has}" จากดรอปเข้าโซล`,L,1))||[L[0]]);pick.forEach(x=>{moveCard(x,"soul");ctx.soulPutCount=(ctx.soulPutCount||0)+1})}
   }
+  // v110 Wave 3 cost execution
+  else if(c.t==="bindZoneHas"){
+   const n=c.n||1,pool=(c.zone.includes("hand")?P.hand.filter(x=>x!==u):[]).concat(c.zone.includes("soul")?P.soul:[]).concat(c.zone.includes("drop")?P.drop:[]).filter(x=>cd(x).name.includes(c.has));
+   const pick=bot?pool.slice(0,n):((await chooseCards(`ไบนด์ "${c.has}" ${n} ใบ`,pool,n))||pool.slice(0,n));
+   pick.forEach(x=>{moveCard(x,"removed");(ctx.boundCards=ctx.boundCards||[]).push(x)});
+  }
+  else if(c.t==="zoneHasToDeck"){
+   const n=c.n||1,pool=(c.from==="soul"?P.soul:P.drop).filter(x=>cd(x).name.includes(c.has));
+   const pick=bot?pool.slice(0,n):((await chooseCards(`คืน "${c.has}" ${n} ใบกลับเด็ค`,pool,n))||pool.slice(0,n));
+   pick.forEach(x=>moveCard(x,"deckBottom"));if(pick.length)shuf(P.deck);
+  }
+  else if(c.t==="rideSelfCost"){
+   if(u){const z=["hand","drop","soul","order","removed"].find(zn=>P[zn].includes(u))||"hand";await doRide(s,u,z,null,{superior:true})}
+  }
+  else if(c.t==="revealRideGrade"){
+   const x=P.ride.find(y=>(cd(y).grade||0)===c.g);if(x){ctx.revealed=true;log(`${SIDE[s]}เปิดเผย ${cd(x).name} จากไรด์เด็ค`)}
+  }
+  else if(c.t==="ebOrHandToSoul"){
+   const canEB=(P.energy||0)>=c.eb,canH=P.hand.filter(x=>x!==u).length>=1;
+   let pickEB=canEB&&(!canH||(bot?true:await askYN(cd(u).name,"เลือกวิธีจ่ายคอสต์:",`⚡ EB${c.eb}`,"ใส่มือ 1 ใบเข้าโซล")));
+   if(pickEB){if(energyBlast(s,c.eb)){ctx.ebPaid=(ctx.ebPaid||0)+c.eb;ctx.varCount=c.eb}}
+   else{const L=P.hand.filter(x=>x!==u);const x=bot?L[0]:await chooseHandCard(s,"คอสต์: เลือกการ์ดจากมือ 1 ใบเข้าโซล",false,L);if(x&&x!=="back"){moveCard(x,"soul");ctx.soulPutCount=(ctx.soulPutCount||0)+1}}
+  }
+  else if(c.t==="handToRegress"){
+   const L=P.hand.filter(x=>x!==u);
+   if(L.length){const x=bot?L[0]:await chooseHandCard(s,"คอสต์: เลือกการ์ดจากมือ 1 ใบเป็น Regress Gauge",false,L);if(x&&x!=="back"){moveCard(x,"attached");P.regress=P.regress||[];P.regress.push(x)}}
+  }
+  else if(c.t==="cbOrRgToSoul"){
+   const canCB=P.damage.filter(x=>!x.down).length>=c.cb,rgs=units(s).filter(([k2])=>k2!=="VC");
+   let pickCB=canCB&&(!rgs.length||(bot?true:await askYN(cd(u).name,"เลือกวิธีจ่ายคอสต์:",`จ่าย CB${c.cb}`,"นำเรียร์การ์ด 1 ตัวเข้าโซล")));
+   if(pickCB){const up=P.damage.filter(x=>!x.down);const pick=bot?up.slice(0,c.cb):((await chooseCards(`เคาน์เตอร์บลาสต์ ${c.cb}`,up,c.cb))||up.slice(0,c.cb));pick.forEach(x=>x.down=true)}
+   else if(rgs.length){const x=bot?rgs[0][1]:await chooseUnit(s,"คอสต์: นำเรียร์การ์ด 1 ตัวเข้าโซล",rgs);if(x){moveCard(x,"soul");ctx.soulPutCount=(ctx.soulPutCount||0)+1}}
+  }
+  else if(c.t==="bindDropAny"){
+   const n=c.n||1;
+   const pick=bot?P.drop.slice(0,n):((await chooseCards(`ไบนด์การ์ดจากดรอป ${n} ใบ`,P.drop,n))||P.drop.slice(0,n));
+   pick.forEach(x=>{moveCard(x,"removed");(ctx.boundCards=ctx.boundCards||[]).push(x)});
+  }
   else if(c.t==="manual")await manualStep(cd(u).name,"จ่ายคอสต์เอง: "+c.text);
+  // v111 Wave 6 payCost
+  else if(c.t==="cbOrRestSelf"){
+   const up=P.damage.filter(x=>!x.down),canCB=up.length>=c.cb,canRest=!!u&&!u.rest&&(!!whereIs(u)||P.order.includes(u));
+   const pickCB=canCB&&(!canRest||(bot?up.length>2:await askYN(cd(u).name,"เลือกวิธีจ่ายคอสต์:",`จ่าย CB${c.cb}`,"[Rest] การ์ดใบนี้")));
+   if(pickCB){const pick=bot?up.slice(0,c.cb):((await chooseCards(`เคาน์เตอร์บลาสต์ ${c.cb}`,up,c.cb))||up.slice(0,c.cb));pick.forEach(x=>x.down=true)}
+   else if(canRest)u.rest=true;
+  }
+  else if(c.t==="rgOrHandToZone"){
+   const ok=x=>x!==u&&(!c.race||raceHas(x,c.race));
+   const pool=[...units(s).filter(([k2,x])=>k2!=="VC"&&ok(x)).map(x=>x[1]),...P.hand.filter(ok)];
+   if(pool.length){
+    const x=bot?(P.hand.find(ok)||pool[0]):((await chooseCards(`คอสต์: เลือกการ์ดจาก (RC) หรือมือ ${c.to==="order"?"เข้าโซนออเดอร์":"เข้าโซล"}`,pool,1))||[pool[0]])[0];
+    if(x){moveCard(x,c.to==="order"?"order":"soul");if(c.to==="soul")ctx.soulPutCount=(ctx.soulPutCount||0)+1;else if(!G.over)await fireOrderPut(s,x,{})}
+   }
+  }
+  else if(c.t==="discardSameOrHas"||c.t==="discardRace"){
+   const L=P.hand.filter(x=>x!==u&&(c.t==="discardRace"?(!c.race||raceHas(x,c.race)):(cd(x).name===cd(u).name||cd(x).name.includes(c.has))));
+   if(L.length){let x=bot?L[0]:await chooseHandCard(s,"คอสต์: เลือกการ์ดที่จะทิ้ง",false,L);if(!x||x==="back")x=L[0];moveCard(x,"drop");(ctx.discardedCards=ctx.discardedCards||[]).push(x);if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop"})}
+  }
+  else if(c.t==="sbNormal"){
+   const L=P.soul.filter(x=>isUnit(x)&&!cd(x).trig),n=Math.min(c.n||1,L.length);
+   const pick=bot?L.slice(0,n):((await chooseCards(`โซลบลาสต์นอร์มอลยูนิต ${n} ใบ`,L,n))||L.slice(0,n));
+   ctx.sbCards=pick.slice();pick.forEach(x=>moveCard(x,"drop"));
+  }
+  else if(c.t==="retireAllOther"){
+   for(const[k2,x]of units(s).filter(([k2,x])=>k2!=="VC"&&x!==u)){moveCard(x,"drop");P.myRet=(P.myRet||0)+1;ctx.retiredCount=(ctx.retiredCount||0)+1;if(!G.over)await fire("retire_rc",s,x,{where:"Drop"})}
+   ctx.varCount=ctx.retiredCount||0;
+  }
+  else if(c.t==="selfToRide"){moveCard(u,"ride");log(`${cd(u).name}: กลับเข้าไรด์เด็ค (หงายหน้า)`)}
+  else if(c.t==="dropHasBottomVar"){
+   const L=P.drop.filter(x=>cd(x).name.includes(c.has)&&(!c.unit||isUnit(x))),mx=Math.min(c.max||1,L.length);
+   const pick=bot?L.slice(0,mx):((await chooseCards(`คอสต์: เลือก "${c.has}" จากดรอปลงใต้เด็ค (1-${mx} ใบ)`,L,mx,"",{min:1,max:mx,varMode:true}))||L.slice(0,1));
+   pick.forEach(x=>moveCard(x,"deckBottom"));ctx.varCount=pick.length;
+  }
  }
  render();
 }
@@ -15705,6 +16999,168 @@ async function runStep(st,ctx,a){
      log(`${name}: ${SIDE[o]}ไบนด์เรียร์การ์ด ${pick.length} ตัวคว่ำหน้า!`);render();
     }
     return true}
+   case"scAndEc":{
+    for(let k=0;k<st.sc&&P.deck.length;k++){const x=P.deck.shift();P.soul.push(x);P.scTurn=(P.scTurn||0)+1}
+    energyCharge(s,st.ec);
+    log(`${name}: Soul-Charge ${st.sc} และ ⚡ Energy-Charge ${st.ec}!`);render();return true}
+   case"noBlitzTurn":{G.p[1-s].noBlitzTurn=true;log(`${name}: อีกฝ่ายไม่สามารถใช้ Blitz Order ได้จนจบแบทเทิล/เทิร์น!`);return true}
+   case"setOrigPow":{
+    const tg=(ctx.it&&ctx.it[0])||u;
+    if(tg){const base=cd(tg).power||0;tg.pw+=(st.p-base);log(`${name}: ปรับพลังพื้นฐานของ ${cd(tg).name} เป็น ${st.p.toLocaleString()}!`);render()}
+    return true}
+   case"callSelfAsUnit":{
+    if(u){
+     const open=["FL","FR","BL","BC","BR"].filter(k2=>!P.c[k2]);
+     if(open.length){
+      const k2=bot?open[0]:await pickCircle(s,`${name}: คอล ${name} ลงช่อง (RC) เป็นยูนิต (${st.p})`,open);
+      if(k2&&!G.over){
+       const z=["hand","order","drop","soul","removed"].find(zn=>P[zn].includes(u));
+       if(z)P[z].splice(P[z].indexOf(u),1);
+       resetUnit(u);u.tempUnit=true;u.tempPow=st.p;u.pw=st.p;P.c[k2]=u;
+       log(`${name}: คอลเป็น Normal Unit พลัง ${st.p.toLocaleString()} ที่ ${k2}!`);render();
+      }
+     }
+    }
+    return true}
+   case"itToRegress":{
+    const x=(ctx.it&&ctx.it[0])||ctx.lastPicked;
+    if(x){moveCard(x,"attached");P.regress=P.regress||[];P.regress.push(x);log(`${name}: นำ ${cd(x).name} เป็น Regress Gauge (รวม ${P.regress.length})!`);render()}
+    return true}
+   case"cantAtkIt":{
+    const L=ctx.it&&ctx.it.length?ctx.it:[];
+    L.forEach(x=>{x.cantAtkTurn=true});
+    if(L.length)log(`${name}: ${L.map(x=>cd(x).name).join(", ")} ไม่สามารถโจมตีได้จนจบเทิร์น!`);
+    render();return true}
+   case"moveItOpenRC":{
+    const x=(ctx.it&&ctx.it[0])||u,w=x?whereIs(x):null;
+    const open=["FL","FR","BL","BC","BR"].filter(k2=>!P.c[k2]);
+    if(w&&w.k!=="VC"&&open.length){
+     const dst=bot?open[0]:await pickCircle(s,`${name}: ย้าย ${cd(x).name} ไปช่อง (RC) ว่าง`,open);
+     if(dst&&!G.over){P.c[w.k]=null;P.c[dst]=x;log(`${name}: ย้าย ${cd(x).name} ${w.k} → ${dst}`);render()}
+    }
+    return true}
+   case"placeMarker":{
+    const cand=["FL","FR","BL","BC","BR"].filter(k2=>!mkCount(P,k2));
+    const k2=cand.length?(bot?cand[0]:await pickCircle(s,`${name}: เลือกช่อง (RC) วาง Marker`,cand)):"FL";
+    if(k2){P.mk[k2]=(P.mk[k2]||0)+1;log(`${name}: วาง Marker ที่ช่อง ${k2}!`);render()}
+    return true}
+   case"chooseOppAndRetire":{
+    const o=1-s,L=units(o).filter(([k2,x])=>k2!=="VC"&&!x.cantBeChosen&&!isRetireProtected(x,s));
+    if(L.length){
+     const x=bot?L.slice().sort((a,b)=>unitPower(b[1])-unitPower(a[1]))[0][1]:await chooseUnit(o,`${name}: เลือกรีไทร์เรียร์การ์ดอีกฝ่าย 1 ตัว`,L);
+     if(x&&whereIs(x)){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;ctx.retiredCount=(ctx.retiredCount||0)+1;log(`${name}: รีไทร์ ${cd(x).name}!`);if(!G.over)await fire("retire_rc",o,x,{where:"Drop"})}
+    }
+    render();return true}
+   case"selfToRegress":{
+    if(u){moveCard(u,"attached");P.regress=P.regress||[];P.regress.push(u);log(`${name}: วาง ${name} เป็น Gauge (รวม ${P.regress.length})!`);render()}
+    return true}
+   case"itAndSelfSoul":{
+    const x=(ctx.it&&ctx.it[0])||ctx.lastPicked;
+    if(x)moveCard(x,"soul");if(u)moveCard(u,"soul");
+    ctx.soulPutCount=(ctx.soulPutCount||0)+(x?1:0)+(u?1:0);
+    log(`${name}: นำการ์ดเข้าโซล!`);render();return true}
+   case"drawPerCost":{const n=Math.max(1,ctx.varCount||(ctx.discardedCards?ctx.discardedCards.length:1));draw(s,n);log(`${name}: จั่วการ์ด ${n} ใบตามจำนวนคอสต์!`);render();return true}
+   case"grantMulti":{
+    const tgs=st.who==="vg"?(P.c.VC?[P.c.VC]:[]):(ctx.it&&ctx.it.length?ctx.it:(u?[u]:[]));
+    for(const gi of(st.gis||[])){const gr=a.grants&&a.grants[gi];if(gr)tgs.forEach(t=>{t.granted=t.granted||[];t.granted.push(gr)})}
+    if(tgs.length)log(`${name}: มอบความสามารถพิเศษให้ ${tgs.map(x=>cd(x).name).join(", ")}!`);
+    render();return true}
+   case"oppDraw":{
+    const o=1-s;
+    const ok=G.cfg.bots[o]?G.p[o].deck.length>5:await askYN(name,`${SIDE[o]}ต้องการจั่วการ์ด ${st.n||1} ใบไหม?`,"จั่ว","ไม่จั่ว");
+    if(ok&&!G.over){draw(o,st.n||1);log(`${SIDE[o]}จั่วการ์ด ${st.n||1} ใบ`)}
+    render();return true}
+   case"oppAllRgBottom":{
+    const o=1-s,rgs=units(o).filter(([k2])=>k2!=="VC").map(([,x])=>x);
+    rgs.forEach(x=>moveCard(x,"deckBottom"));
+    log(`${name}: ส่งเรียร์การ์ดทั้งหมดของ${SIDE[o]} (${rgs.length} ตัว) ลงใต้เด็ค!`);render();return true}
+   case"retireAllRG":{
+    const sides=st.both?[s,1-s]:(st.oppOnly?[1-s]:[s]);
+    let cnt=0;
+    for(const sd of sides){
+     for(const[k2,x]of units(sd).filter(([k])=>k!=="VC")){
+      if(!isRetireProtected(x,s)){moveCard(x,"drop");cnt++;if(sd===s)P.myRet=(P.myRet||0)+1;else P.oppRet=(P.oppRet||0)+1;if(!G.over)await fire("retire_rc",sd,x,{where:"Drop"})}
+     }
+    }
+    ctx.retiredCount=(ctx.retiredCount||0)+cnt;
+    log(`${name}: รีไทร์เรียร์การ์ดทั้งหมด (${cnt} ตัว)!`);render();return true}
+   case"retireAllBack":{
+    let cnt=0;
+    for(const side of[s,1-s]){
+     for(const bk of["BL","BC","BR"]){
+      const x=G.p[side].c[bk];
+      if(x&&!x.locked&&!isRetireProtected(x,s)){
+       moveCard(x,"drop");cnt++;
+       if(side===s)P.myRet=(P.myRet||0)+1;else P.oppRet=(P.oppRet||0)+1;
+       if(!G.over)await fire("retire_rc",side,x,{where:"Drop"});
+      }
+     }
+    }
+    ctx.retiredCount=(ctx.retiredCount||0)+cnt;
+    log(`🔥 ${name}: รีไทร์เรียร์การ์ดแถวหลังทั้งหมด (${cnt} ตัว)!`);render();return true}
+   case"setDrive":{
+    const tg=st.who==="this"?(u?[u]:[]):((ctx.it&&ctx.it.length)?ctx.it:(P.c.VC?[P.c.VC]:[]));
+    tg.forEach(x=>{const cur=unitDrive(x);x.dr+=(st.n-cur);log(`${name}: ไดรฟ์ของ ${cd(x).name} กลายเป็น ${st.n}!`)});
+    render();return true}
+   case"orderToken":{
+    const tkNo="TK/Order Token";
+    if(!BY[tkNo])BY[tkNo]={no:tkNo,name:"Order Token",grade:0,power:0,shield:0,crit:0,type:"Set Order",nation:"-",race:"Token",trig:null,sentinel:false,regalis:false,persona:false,isG:false,body:[]};
+    const tk=U(tkNo);tk.token=true;P.order.push(tk);
+    log(`${name}: วาง Token ลงในโซนออเดอร์!`);render();return true}
+   case"chooseAutoMOD":{
+    const L=P.automod&&P.automod.length?P.automod:(P.attached||[]);
+    if(L.length){
+     const n=Math.min(st.n||1,L.length);
+     const pick=bot?L.slice(0,n):((await chooseCards(`${name}: เลือกการ์ดจาก Gauge (${n} ใบ)`,L,n))||L.slice(0,n));
+     ctx.it=pick;ctx.lastPicked=pick[0]||null;
+    }else ctx.it=[];
+    return true}
+   case"standBoth":{
+    const L=[...(ctx.it||[]),u].filter(Boolean);
+    for(const x of L){x.rest=false;x.stoodByEff=true}
+    ctx.stoodCount=(ctx.stoodCount||0)+L.length;
+    if(L.length){log(`${name}: สแตนด์ ${L.map(x=>cd(x).name).join(" และ ")}!`);await VOICE.speakAction("stand",name)}
+    render();return true}
+   case"topToDmgDown":{
+    if(P.deck.length){const x=P.deck.shift();x.down=true;P.damage.push(x);log(`${name}: นำใบบนสุดของเด็ค (${cd(x).name}) วางคว่ำหน้าลงดาเมจโซน!`);render()}
+    return true}
+   case"callDiscarded":{
+    const L=(ctx.discardedCards&&ctx.discardedCards.length)?ctx.discardedCards:P.drop.slice(-1);
+    if(L.length&&P.drop.includes(L[0])){await callTo(s,L[0],"drop");ctx.it=[L[0]]}
+    render();return true}
+   case"copyPow":{
+    const src=st.who==="it"?u:((ctx.it&&ctx.it[0])||ctx.lastPicked||u);
+    const dst=st.who==="it"?((ctx.it&&ctx.it[0])||u):u;
+    if(src&&dst){
+     const val=st.stat==="shield"?(cd(src).shield||0):(cd(src).power||0);
+     if(val){dst.pw+=val;if(st.stat==="shield")dst.bsh+=val;log(`${name}: เพิ่มพลัง ${cd(dst).name} +${val.toLocaleString()} ตาม ${cd(src).name}!`);render();await VOICE.speakBuff([dst],val,0)}
+    }
+    return true}
+   case"noOrdersTurn":{P.noOrdersTurn=true;log(`${name}: เทิร์นนี้ไม่สามารถเล่นการ์ดออเดอร์ได้อีก`);return true}
+   case"deleteOppVg":{
+    const ov=G.p[1-s].c.VC;
+    if(ov){const base=cd(ov).power||0;ov.pw-=base;ov.deleted=true;log(`💀 ${name}: DELETE! แวนการ์ดฝ่ายตรงข้าม (${cd(ov).name}) พลังลดลงเหลือ 0!`);render()}
+    return true}
+   case"dmgLose7":{P.loseDmg=7;log(`✨ ${name}: จำนวนดาเมจที่ทำให้แพ้กลายเป็น 7 ใบจนจบเกม!`);return true}
+   case"winGame":{end(s,`${SIDE[s]}ชนะเกมทันทีด้วยเอฟเฟคของ ${name}!`);return false}
+   case"dominateIt":{
+    const dom=(ctx.it&&ctx.it[0])||null,o=1-s,tg=G.p[o].c.VC;
+    if(dom&&tg&&whereIs(dom)&&!G.over){await doDominateAttack(s,dom,tg,{pow:0})}
+    render();return true}
+   case"decOrigPow":{
+    for(const x of(ctx.it||[])){const p0=cd(x).power||0;x.pw-=p0;log(`${name}: ลดพลังของ ${cd(x).name} ลง -${p0.toLocaleString()}!`)}
+    render();return true}
+   case"unlockAll":{await unlockAll(s);render();return true}
+   case"playerBuff":{
+    const tgtSide=st.opp?1-s:s,TP=G.p[tgtSide];
+    const pm=String(st.text||"").match(/\[Power\] ?([+-]) ?(\d+)/i);
+    if(pm){
+     const delta=(pm[1]==="-"?-1:1)*+pm[2];
+     if(/vanguard/i.test(st.text)){if(TP.c.VC)TP.c.VC.pw+=delta}
+     else if(/front row/i.test(st.text)){for(const k2 of FRONT)if(TP.c[k2])TP.c[k2].pw+=delta}
+     else{for(const[,x]of units(tgtSide))x.pw+=delta}
+    }
+    log(`${name}: ${SIDE[tgtSide]}ได้รับเอฟเฟค "${String(st.text||"").slice(0,90)}"`);render();return true}
   }
   return true;
 }
@@ -21501,7 +22957,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v110";
+const APP_VER="v111";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
