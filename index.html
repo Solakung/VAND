@@ -4563,53 +4563,80 @@ input:focus,select:focus{
 #deckAnalytics .da-b.sh{border-color:rgba(74,222,128,.35);color:#86efac}
 .kbd-hint{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;vertical-align:middle}
 @media(max-width:720px){.kbd-hint{display:none}}
-/* v123: Soft Diffused Under-Card Flashlight Glow (Nation-Colored) & Spinning VC Magic Ring */
-@keyframes vcMagicSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes effUnderBreath{
- 0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.96)}
- 50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+/* v124: Rectangular Card-Contour Diffused Backlight (Beams Upward Along Card Frame, Nation-Colored) */
+@keyframes effRectBreath{
+ 0%,100%{opacity:.82;transform:translate(-50%,-52%) scale(1.02,1.04)}
+ 50%{opacity:1;transform:translate(-50%,-55%) scale(1.08,1.12)}
 }
-@keyframes effUnderSurge{
- 0%{opacity:1;transform:translate(-50%,-50%) scale(1.28);filter:blur(15px) brightness(1.42)}
- 55%{opacity:1;transform:translate(-50%,-50%) scale(1.13);filter:blur(14px) brightness(1.18)}
- 100%{opacity:.9;transform:translate(-50%,-50%) scale(1);filter:blur(13px) brightness(1)}
+@keyframes effRectBreathRest{
+ 0%,100%{opacity:.82;transform:translate(-50%,-50%) rotate(90deg) scale(.88,.90)}
+ 50%{opacity:1;transform:translate(-50%,-50%) rotate(90deg) scale(.94,.96)}
+}
+@keyframes effRectBreathRestOpp{
+ 0%,100%{opacity:.82;transform:translate(-50%,-50%) rotate(-90deg) scale(.88,.90)}
+ 50%{opacity:1;transform:translate(-50%,-50%) rotate(-90deg) scale(.94,.96)}
+}
+@keyframes effRectSurge{
+ 0%{opacity:1;transform:translate(-50%,-58%) scale(1.18,1.24);filter:blur(11px) brightness(1.48)}
+ 55%{opacity:1;transform:translate(-50%,-55%) scale(1.1,1.15);filter:blur(10px) brightness(1.18)}
+ 100%{opacity:.9;transform:translate(-50%,-53%) scale(1.04,1.06);filter:blur(9px) brightness(1)}
 }
 @keyframes energyMaxPulse{
  0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.65),0 0 10px rgba(56,189,248,.45)}
  50%{box-shadow:0 0 0 2px #7dd3fc,0 0 18px rgba(56,189,248,.85)}
 }
-.cell .vc-magic{
- position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1/1;border-radius:50%;
- pointer-events:none;z-index:0;opacity:.38;
- border:1.5px dashed var(--vc-nc,#38bdf8);
- box-shadow:0 0 18px color-mix(in srgb,var(--vc-nc,#38bdf8) 38%,transparent),inset 0 0 14px color-mix(in srgb,var(--vc-nc,#38bdf8) 22%,transparent);
- background:radial-gradient(circle,transparent 58%,color-mix(in srgb,var(--vc-nc,#38bdf8) 14%,transparent) 76%,transparent 80%);
- animation:vcMagicSpin 28s linear infinite;will-change:transform;
-}
-/* Soft diffused flashlight glow shining up from underneath the buffed card (NO hard border box) */
+.cell .vc-magic{display:none}
+/* Soft diffused rectangular backlight rising along the card's exact frame (NO circle, NO hard border) */
 .cell .eff-under{
- position:absolute;left:50%;top:50%;width:205%;height:172%;border-radius:50%;
+ position:absolute;left:50%;top:50%;width:104%;height:104%;border-radius:9px;
  pointer-events:none;z-index:1;
- background:radial-gradient(ellipse 50% 50% at 50% 50%,
+ background:linear-gradient(180deg,
   color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,#ffffff) 0%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 96%,transparent) 34%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent) 52%,
-  color-mix(in srgb,var(--eff-nc,#38bdf8) 28%,transparent) 72%,
-  transparent 92%);
- filter:blur(13px);
- animation:effUnderBreath 2.4s ease-in-out infinite;
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 95%,transparent) 42%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 65%,transparent) 100%);
+ box-shadow:
+  0 -5px 14px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 88%,transparent),
+  0 0 16px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent),
+  0 -12px 26px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 44%,transparent);
+ filter:blur(9px);
+ animation:effRectBreath 2.2s ease-in-out infinite;
  will-change:transform,opacity;
 }
-.cell.eff-surge .eff-under{
- animation:effUnderSurge 1.05s cubic-bezier(.22,.61,.36,1) 1,effUnderBreath 2.4s ease-in-out 1.05s infinite;
+.ar-mat.opp .cell .eff-under{
+ background:linear-gradient(0deg,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,#ffffff) 0%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 95%,transparent) 42%,
+  color-mix(in srgb,var(--eff-nc,#38bdf8) 65%,transparent) 100%);
+ box-shadow:
+  0 5px 14px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 88%,transparent),
+  0 0 16px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 68%,transparent),
+  0 12px 26px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 44%,transparent);
+}
+.cell.is-rest .eff-under{
+ animation:effRectBreathRest 2.2s ease-in-out infinite;
+}
+.ar-mat.opp .cell.is-rest .eff-under{
+ animation:effRectBreathRestOpp 2.2s ease-in-out infinite;
+}
+.cell.eff-surge:not(.is-rest) .eff-under{
+ animation:effRectSurge 1.05s cubic-bezier(.22,.61,.36,1) 1,effRectBreath 2.2s ease-in-out 1.05s infinite;
 }
 .cell.vc-ring .ch,.cell.eff-buff .ch{position:relative;z-index:2}
 .cell.eff-buff .ch{
- box-shadow:0 4px 14px rgba(0,0,0,.82),0 0 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,transparent),0 0 36px 4px color-mix(in srgb,var(--eff-nc,#38bdf8) 30%,transparent);
+ box-shadow:
+  0 3px 10px rgba(0,0,0,.72),
+  0 0 9px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff),
+  0 -4px 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 54%,transparent);
+}
+.ar-mat.opp .cell.eff-buff .ch{
+ box-shadow:
+  0 3px 10px rgba(0,0,0,.72),
+  0 0 9px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 76%,#ffffff),
+  0 4px 18px 2px color-mix(in srgb,var(--eff-nc,#38bdf8) 54%,transparent);
 }
 .ar-mat .cell .ch.bst,.dd-mat .cell .ch.bst{
  outline:none!important;
- box-shadow:0 4px 12px rgba(0,0,0,.78),0 0 24px 3px rgba(251,191,36,.72);
+ box-shadow:0 3px 10px rgba(0,0,0,.72),0 0 12px 1px rgba(254,240,138,.78),0 -4px 20px 3px rgba(251,191,36,.62);
  z-index:5;
 }
 .ar-statpill.up{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
@@ -21416,9 +21443,8 @@ function cell(s,k){
  }
  if(styleParts.length)cellStyle=` style="${styleParts.join(";")}"`;
  const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
- const vcMagicHtml=(isV&&u&&!u.locked&&!u.down)?`<span class="vc-magic" aria-hidden="true"></span>`:"";
  const effUnderHtml=effCls?`<span class="eff-under" aria-hidden="true"></span>`:"";
- return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls} ${effCls}" data-circ="${k}" data-s="${s}"${cellStyle}>${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${vcMagicHtml}${effUnderHtml}${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
+ return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${u&&u.rest?"is-rest":""} ${armsHtml?"has-arms":""} ${auraCls} ${effCls}" data-circ="${k}" data-s="${s}"${cellStyle}>${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${effUnderHtml}${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
 function matHTML(s){
@@ -24745,7 +24771,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v123";
+const APP_VER="v124";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
