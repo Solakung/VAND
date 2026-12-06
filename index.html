@@ -10117,12 +10117,22 @@ const BGM_DECKS=[
  {re:/Magnolia/i,id:"K_03EO1KgAY",title:"Make a Splash! (Magnolia)"},
  {re:/Lianorn/i,id:"U_pZfxZRZi0",title:"Vidhelvasti (Lianorn)"},
  {re:/Zorga/i,id:"6GaFpmqaKl0",title:"Into the Cemetery (Zorga)"},
- {re:/Kairi|Astesice|Clarissa|Alestiel|Loronerol|Feltyrosa|Wilista|Luticia|Michu|Krysrain|Petralka|Lisciafael/i,id:"Eo1RQQCYdvc",title:"Brand New!! (Lyrical Monasterio)"},
- // v113: Divinez (DZ) Main Character Ace BGM
- {re:/Rezael|Varga|Vyrgilla/i,id:"U9GBBSI_ssE",title:"Trump Card · Divinez Theme (V.W.P)"},
- {re:/Blangdmire|Liael/i,id:"UzHqDnQvSxQ",title:"Fate · Divinez S2 Theme (Strawberry Prince)"},
- {re:/Levidras|Aelquilibra|Impauldio|Alden/i,id:"CmsVxrpHL50",title:"Meramera · Divinez DELUXE (Kis-My-Ft2)"},
- {re:/Artisaria|Mirazh|Zerith|Almajestar/i,id:"J7vOviByEnw",title:"The Phantom World · Divinez (V.W.P)"}
+ // v117: Official Divinez (DZ) Character Insert Songs (S1/S2 + DELUXE Album, all oEmbed-verified)
+ {re:/Rezael.*(?:Vita|Veritas)/i,id:"aHDPSx6xU-Q",title:"Noisllietar (Akina · Rezael Vita / Veritas)"},
+ {re:/Rezael/i,id:"NxgHEOeCdqc",title:"Sanactuarior (Akina · Rezael)"},
+ {re:/Varga.*(?:Rakshasa|Heavenwake)/i,id:"6CupXQpGaDc",title:"FATAL Finale (Sybilt · Varga Rakshasa)"},
+ {re:/Varga/i,id:"42O2ehTbGOE",title:"MONONOFU Overture (Nao · Varga Dragres)"},
+ {re:/Blangdmire/i,id:"n3YACQ-L8Co",title:"The Apocalypse (Suo · Blangdmire)"},
+ {re:/Liael/i,id:"lTVeIFRxJGw",title:"Sreneugid (Erika & Hikari · Liael)"},
+ {re:/Levidras/i,id:"CdaHwCwbBSQ",title:"Sua Tu (Kuon · Levidras)"},
+ {re:/Aelquilibra|Impauldio|Lisciafael|Alden|Welstra/i,id:"mJRrXXkUl2s",title:"Cevi (Destined Ones / Blitz Arms)"},
+ {re:/Veissrugr/i,id:"bvsrPwdv46U",title:"Lunatic Keeper (Kagetsu · Veissrugr)"},
+ {re:/Artisaria/i,id:"WE6DbF8UPL4",title:"ti ti / mivundss (Suzune · Artisaria)"},
+ {re:/Nannaclir/i,id:"4ZSIcmJ0zc4",title:"Skybound (Ruka · Nannaclir)"},
+ {re:/Krysrain/i,id:"Eo1RQQCYdvc",title:"Brand New!! (Mikoto · Krysrain)"},
+ {re:/Vyrgilla/i,id:"U9GBBSI_ssE",title:"Trump Card (Vyrgilla · Divinez)"},
+ {re:/Mirazh|Zerith|Almajestar/i,id:"J7vOviByEnw",title:"The Phantom World (Divinez Parallactic)"},
+ {re:/Kairi|Astesice|Clarissa|Alestiel|Loronerol|Feltyrosa|Wilista|Luticia|Michu|Petralka/i,id:"Eo1RQQCYdvc",title:"Brand New!! (Lyrical Monasterio)"}
 ];
 function ytIdFrom(str){
  if(!str)return null;
@@ -20059,7 +20069,7 @@ function buildSetup(initMode){
    normCore:[[/^Gravidia Nordlinger$/i,3],[/^Neatness Meteor Shower$/i,8],[/^Falling Hellhazard$/i,2],[/^Gravidia Bacubirito$/i,4],[/^Gravidia Peters$/i,4],[/^Gravidia Stanner$/i,3],[/^Combine Rusher$/i,2]],
    hardCore:[[/Nordlinger Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Lloyd Akzeriyuth/i,4],[/^Neatness Meteor Shower$/i,6],[/^Falling Hellhazard$/i,2],[/^Gravidia Bacubirito$/i,3],[/^Gravidia Peters$/i,2],[/^Gravidia Claxton$/i,2]]}
   /* --- DIVINEZ (DZ) FATED & DESTINED ONES BOSSES (Auto-shown in DZ Standard) --- */
-  ,{id:"akina",faction:"divinez",name:"อาคินะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Miracles, Rezael",hardAce:"Rezael Vita (Divine Miracle Meta)",bgm:"62Y4T1xK8qI",theme:"keter",
+  ,{id:"akina",faction:"divinez",name:"อาคินะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Miracles, Rezael",hardAce:"Rezael Vita (Divine Miracle Meta)",bgm:"NxgHEOeCdqc",theme:"keter",
     aceRe:/^Fated One of Miracles, Rezael$/i,hardAceRe:/^Fated King of Miracles, Rezael Vita$/i,
     quote:"เพื่อความปรารถนาของทุกคน... ฉันจะทำให้ปาฏิหาริย์เกิดขึ้นให้ดู! 奇跡降臨!",
     hardQuote:"ปีกแห่งชีวิตและปาฏิหาริย์จงกางออก! Fated King of Miracles, Rezael Vita — 奇跡降臨!!",
@@ -20068,7 +20078,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Fated One of Miracles, Rezael$/i,3],[/Cerrgaon/i,4],[/Cadwalla/i,4],[/Rifistor/i,3],[/Gabwelius/i,3],[/Orcades/i,3],[/Sia/i,3]],
     hardCore:[[/^Fated King of Miracles, Rezael Vita$/i,4],[/^Fated One of Miracles, Rezael$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Cerrgaon/i,4],[/Knight of Great Favor, Orcades/i,3],[/Rifistor/i,4],[/Cadwalla/i,3]]},
-  {id:"nao",faction:"divinez",name:"นาโอะ อินาเบะ (Fated One)",nation:"Dragon Empire",ace:"Fated One of Unparalleled, Varga Dragres",hardAce:"Varga Dragres \"Rakshasa\" (Divine Slash)",bgm:"4j-l6V6W9iM",theme:"dragon",
+  {id:"nao",faction:"divinez",name:"นาโอะ อินาเบะ (Fated One)",nation:"Dragon Empire",ace:"Fated One of Unparalleled, Varga Dragres",hardAce:"Varga Dragres \"Rakshasa\" (Divine Slash)",bgm:"42O2ehTbGOE",theme:"dragon",
     aceRe:/^Fated One of Unparalleled, Varga Dragres$/i,hardAceRe:/Varga Dragres "Rakshasa"/i,
     quote:"เอาล่ะนะ! ดาบเพลิงไร้เทียมทานของ Varga Dragres จะไม่ยอมให้ใครขวางทางหรอก!",
     hardQuote:"อสุราสีชาดจงตื่นขึ้น! Unparalleled Drekasleif, Varga Dragres \"Rakshasa\" — ไร้เทียมทาน!",
@@ -20077,7 +20087,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Boulder Axe Dragon/i,4],[/Dragritter, Midhat/i,4],[/Storm Slasher Dragon/i,4],[/Dragresonance/i,2]],
     hardCore:[[/Varga Dragres "Rakshasa"/i,4],[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Storm Slasher Dragon/i,4],[/Boulder Axe Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Dragresonance/i,2]]},
-  {id:"suo",faction:"divinez",name:"ซุโอ โยบิสึงิ (Fated One)",nation:"Dark States",ace:"Fated One of Zero, Blangdmire",hardAce:"Blangdmire Nexus (Zero Void Meta)",bgm:"mL1V7kP6k2E",theme:"dark",
+  {id:"suo",faction:"divinez",name:"ซุโอ โยบิสึงิ (Fated One)",nation:"Dark States",ace:"Fated One of Zero, Blangdmire",hardAce:"Blangdmire Nexus (Zero Void Meta)",bgm:"n3YACQ-L8Co",theme:"dark",
     aceRe:/^Fated One of Zero, Blangdmire$/i,hardAceRe:/Blangdmire Nexus/i,
     quote:"ทุกอย่าง... จะกลับคืนสู่ศูนย์ทั้งหมด... Fated One of Zero, Blangdmire",
     hardQuote:"ก้าวเดินออกจากความว่างเปล่า... Blangdmire Nexus — ผนึกเซนติเนลและสกิลทั้งหมดเป็นศูนย์!",
@@ -20086,7 +20096,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Fated One of Zero, Blangdmire$/i,3],[/Steam Raider, Zamuug/i,4],[/Veidrock Dragon/i,4],[/Evoke Alchemist/i,4],[/Hollow Raptor/i,4],[/Steam Artist, Arwyum/i,3]],
     hardCore:[[/Blangdmire Nexus/i,4],[/^Fated One of Zero, Blangdmire$/i,3],[/Veidrock Dragon/i,4],[/Steam Raider, Zamuug/i,4],[/Evoke Alchemist/i,4],[/Master of the Veiled Wings, Vesper/i,4],[/Hollow Raptor/i,3]]},
-  {id:"kuon",faction:"divinez",name:"คุอง ไอคาวะ (Destined One)",nation:"Stoicheia",ace:"Destined One of Infinity, Levidras",hardAce:"Levidras Empireo (Infinity Eyes Meta)",bgm:"9xM2f4J7o5A",theme:"stoicheia",
+  {id:"kuon",faction:"divinez",name:"คุอง ไอคาวะ (Destined One)",nation:"Stoicheia",ace:"Destined One of Infinity, Levidras",hardAce:"Levidras Empireo (Infinity Eyes Meta)",bgm:"CdaHwCwbBSQ",theme:"stoicheia",
     aceRe:/^Destined One of Infinity, Levidras$/i,hardAceRe:/Levidras Empireo/i,
     quote:"ความเป็นไปได้อันไร้ที่สิ้นสุดอยู่ในมือฉันแล้ว... Infinity Eyes จงเปิดออก!",
     hardQuote:"ราชาแห่งอนันตกาลจุติ! Destined King of Infinity, Levidras Empireo — ควบคุมสนามทั้งหมด!",
@@ -20095,7 +20105,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Infinity, Levidras$/i,3],[/Full Knowledge Foxil/i,4],[/Knight of Formosity, Charmnet/i,4],[/Mantiscythe Dragon/i,4],[/Searching for Infinity Knowledge/i,3],[/Counsel Woltis/i,4]],
     hardCore:[[/Levidras Empireo/i,4],[/^Destined One of Infinity, Levidras$/i,3],[/Full Knowledge Foxil/i,4],[/Knight of Formosity, Charmnet/i,4],[/Counsel Woltis/i,4],[/Searching for Infinity Knowledge/i,3],[/Mantiscythe Dragon/i,4]]},
-  {id:"erika",faction:"divinez",name:"เอริกะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Time, Liael=Amorta",hardAce:"Liael=Draconis (Sacred Time Meta)",bgm:"62Y4T1xK8qI",theme:"keter",
+  {id:"erika",faction:"divinez",name:"เอริกะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Time, Liael=Amorta",hardAce:"Liael=Draconis (Sacred Time Meta)",bgm:"lTVeIFRxJGw",theme:"keter",
     aceRe:/^Fated One of Time, Liael=Amorta$/i,hardAceRe:/Liael=Draconis/i,
     quote:"ฉันข้ามกาลเวลามาเพื่อปกป้องอนาคต... Fated One of Time, Liael=Amorta!",
     hardQuote:"สายธารแห่งกาลเวลาอันศักดิ์สิทธิ์เอ๋ย จงส่องสว่าง! Liael=Draconis!",
@@ -20104,7 +20114,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Fated One of Time, Liael=Amorta$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Elapse Wizard/i,4],[/Cerrgaon/i,4],[/Knight of True Meaning, Menaduk/i,4],[/Cadwalla/i,3]],
     hardCore:[[/Liael=Draconis/i,4],[/^Fated One of Time, Liael=Amorta$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Elapse Wizard/i,4],[/Knight of True Meaning, Menaduk/i,4],[/Cerrgaon/i,4]]},
-  {id:"hikari_dz",faction:"divinez",name:"ฮิคาริ เมียวโด (Destined One)",nation:"Dark States",ace:"Destined One of Time, Liael=Odium",hardAce:"Liael=Odium (Extra Turn Regress Meta)",bgm:"mL1V7kP6k2E",theme:"dark",
+  {id:"hikari_dz",faction:"divinez",name:"ฮิคาริ เมียวโด (Destined One)",nation:"Dark States",ace:"Destined One of Time, Liael=Odium",hardAce:"Liael=Odium (Extra Turn Regress Meta)",bgm:"lTVeIFRxJGw",theme:"dark",
     aceRe:/^Destined One of Time, Liael=Odium$/i,hardAceRe:/^Destined One of Time, Liael=Odium$/i,
     quote:"ถ้ากาลเวลามันโหดร้ายนัก... ฉันก็จะย้อนเวลากลับไปแก้ไขมันเอง! Liael=Odium!",
     hardQuote:"เข็มนาฬิกาจงหมุนทวนกระแส! Divine Skill — Extra Turn ของ Liael=Odium!",
@@ -20113,7 +20123,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Time, Liael=Odium$/i,3],[/Anachronous Dragon/i,4],[/Avarice Wrester/i,4],[/Brainwash Swirler/i,4],[/Falcate Performer/i,4],[/Steam Raider, Zamuug/i,3]],
     hardCore:[[/^Destined One of Time, Liael=Odium$/i,4],[/Anachronous Dragon/i,4],[/Avarice Wrester/i,4],[/Brainwash Swirler/i,4],[/Falcate Performer/i,4],[/Veidrock Dragon/i,4]]},
-  {id:"mikoto",faction:"divinez",name:"มิโคโตะ ไซโตะ (Fated One)",nation:"Lyrical Monasterio",ace:"Fated One of Ever-changing, Krysrain",hardAce:"Krysrain Cadenza (Shining Stage Meta)",bgm:"U_pZfxZRZi0",theme:"lyrical",
+  {id:"mikoto",faction:"divinez",name:"มิโคโตะ ไซโตะ (Fated One)",nation:"Lyrical Monasterio",ace:"Fated One of Ever-changing, Krysrain",hardAce:"Krysrain Cadenza (Shining Stage Meta)",bgm:"Eo1RQQCYdvc",theme:"lyrical",
     aceRe:/^Fated One of Ever-changing, Krysrain$/i,hardAceRe:/Krysrain Cadenza/i,
     quote:"ถึงเวลาเฉิดฉายบนเวทีแล้วค่ะ! Krysrain — Shining Stage!",
     hardQuote:"บทเพลงอันเปล่งประกายจะก้องไปทั่วสนาม! Fated One of Ever-changing, Krysrain Cadenza!",
@@ -20122,7 +20132,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Fated One of Ever-changing, Krysrain$/i,3],[/Loving Pink, Francette/i,4],[/Cooling Heart, Yuika/i,4],[/One Night Witch, Strega/i,4],[/Mythisch of Ever-changing, Urtineas/i,3],[/Dreamilavand, Marylise/i,3]],
     hardCore:[[/Krysrain Cadenza/i,4],[/^Fated One of Ever-changing, Krysrain$/i,3],[/Loving Pink, Francette/i,4],[/Cooling Heart, Yuika/i,4],[/Mythisch of Ever-changing, Urtineas/i,4],[/One Night Witch, Strega/i,4]]},
-  {id:"kyohma",faction:"divinez",name:"เคียวมะ คุโรซากิ (Destined One)",nation:"Dragon Empire",ace:"Destined One of Scales, Aelquilibra",hardAce:"Aelquilibra (Overcharge Burn Meta)",bgm:"4j-l6V6W9iM",theme:"dragon",
+  {id:"kyohma",faction:"divinez",name:"เคียวมะ คุโรซากิ (Destined One)",nation:"Dragon Empire",ace:"Destined One of Scales, Aelquilibra",hardAce:"Aelquilibra (Overcharge Burn Meta)",bgm:"mJRrXXkUl2s",theme:"dragon",
     aceRe:/^Destined One of Scales, Aelquilibra$/i,hardAceRe:/^Destined One of Scales, Aelquilibra$/i,
     quote:"ตราชั่งแห่งชะตากรรมเอียงมาทางฉันแล้ว... Destined One of Scales, Aelquilibra!",
     hardQuote:"เปิดระบบ Overcharge เต็มพิกัด! ตราชั่งแห่งการพิพากษาจะเผาผลาญทุกดาเมจของนาย!",
@@ -20131,7 +20141,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Scales, Aelquilibra$/i,3],[/To Equilibrize the Scales of the World/i,3],[/Gatling Kanone Dragon/i,4],[/Raketenwerfer Dragon/i,4],[/Bogart/i,4],[/Ryuutou/i,3]],
     hardCore:[[/^Destined One of Scales, Aelquilibra$/i,4],[/To Equilibrize the Scales of the World/i,4],[/Librate Battalion, Gatling Kanone Dragon/i,4],[/Librate Battalion, Raketenwerfer Dragon/i,4],[/Victirs/i,4],[/Farvid/i,4]]},
-  {id:"senka",faction:"divinez",name:"เซนกะ คานาเมะ (Destined One)",nation:"Brandt Gate",ace:"Destined One of Exceedance, Impauldio",hardAce:"Impauldio (AutoMOD Quadruple Drive)",bgm:"spe2fiA2UuU",theme:"brandt",
+  {id:"senka",faction:"divinez",name:"เซนกะ คานาเมะ (Destined One)",nation:"Brandt Gate",ace:"Destined One of Exceedance, Impauldio",hardAce:"Impauldio (AutoMOD Quadruple Drive)",bgm:"mJRrXXkUl2s",theme:"brandt",
     aceRe:/^Destined One of Exceedance, Impauldio$/i,hardAceRe:/^Destined One of Exceedance, Impauldio$/i,
     quote:"วิเคราะห์เสร็จสิ้น! เตรียมรับมือระบบ AutoMOD ของ Impauldio ได้เลย!",
     hardQuote:"ทะลุทุกขีดจำกัด! Impauldio Divine Skill — Quadruple Drive เดินเครื่องเต็มกำลัง!",
@@ -20140,7 +20150,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Exceedance, Impauldio$/i,3],[/Dras Evolia/i,4],[/Inno Progrett/i,4],[/Feuto Ristic/i,4],[/Bobalmine/i,4],[/Combine Rusher/i,3]],
     hardCore:[[/^Destined One of Exceedance, Impauldio$/i,4],[/X-CeeDaNCe, Dras Evolia/i,4],[/X-CeeDaNCe, Inno Progrett/i,4],[/Feuto Ristic/i,4],[/Bobalmine/i,4],[/Combine Rusher/i,4]]},
-  {id:"yuna",faction:"divinez",name:"ยูนะ ไซอนจิ (Destined One)",nation:"Lyrical Monasterio",ace:"Destined One of Supremacy, Lisciafael",hardAce:"Lisciafael (Supremacy Restand Meta)",bgm:"U_pZfxZRZi0",theme:"lyrical",
+  {id:"yuna",faction:"divinez",name:"ยูนะ ไซอนจิ (Destined One)",nation:"Lyrical Monasterio",ace:"Destined One of Supremacy, Lisciafael",hardAce:"Lisciafael (Supremacy Restand Meta)",bgm:"mJRrXXkUl2s",theme:"lyrical",
     aceRe:/^Destined One of Supremacy, Lisciafael$/i,hardAceRe:/^Destined One of Supremacy, Lisciafael$/i,
     quote:"ความสมบูรณ์แบบคือตัวตนของฉัน! Destined One of Supremacy, Lisciafael!",
     hardQuote:"มงกุฎแห่งความเหนือชั้นจะส่องแสงตลอดทั้งเกม! Lisciafael — โจมตีซ้ำไร้ความปรานี!",
@@ -20149,7 +20159,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Supremacy, Lisciafael$/i,3],[/Sweetest Sweets Supremacy!/i,3],[/Mature Lures, Lutikca/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]],
     hardCore:[[/^Destined One of Supremacy, Lisciafael$/i,4],[/Sweetest Sweets Supremacy!/i,4],[/Moonflower Stealth Fiend, Lutikca/i,4],[/Moonflower Stealth Fiend, Viilea/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]]},
-  {id:"taizo_dz",faction:"divinez",name:"ไทโซ คิโยคุระ (Fated One)",nation:"Brandt Gate",ace:"Welstra \"Blitz Arms\"",hardAce:"Welstra \"Blitz Arms\" (Full Operate)",bgm:"spe2fiA2UuU",theme:"brandt",
+  {id:"taizo_dz",faction:"divinez",name:"ไทโซ คิโยคุระ (Fated One)",nation:"Brandt Gate",ace:"Welstra \"Blitz Arms\"",hardAce:"Welstra \"Blitz Arms\" (Full Operate)",bgm:"mJRrXXkUl2s",theme:"brandt",
     aceRe:/Welstra "Blitz Arms"/i,hardAceRe:/Welstra "Blitz Arms"/i,
     quote:"บริษัท Blitz Industry ขอต้อนรับ! จงชมศักยภาพของ Welstra \"Blitz Arms\"!",
     hardQuote:"เดินเครื่องโรงงานสูงสุด! Divine Skill — ปฏิบัติการ Blitz Arms เต็มรูปแบบ!",
@@ -20158,7 +20168,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/Welstra "Blitz Arms"/i,3],[/Blitz Operator, Trolle/i,4],[/Blitz Head Researcher, Uber/i,4],[/Blitz Publicist, Fentlichta/i,4],[/Extreme Satellite Weaponry, Euryanthe/i,3],[/Freischutz Maximum/i,3]],
     hardCore:[[/Welstra "Blitz Arms"/i,4],[/Blitz Fleet, Uvestei Dragon/i,4],[/Blitz Fleet, Uber/i,4],[/Blitz Operator, Trolle/i,4],[/Extreme Satellite Weaponry, Euryanthe/i,4],[/Freischutz Maximum/i,4]]},
-  {id:"sybilt",faction:"calamity",name:"ชิบิลท์ (Sybilt — Divinez Calamity)",nation:"Dragon Empire",ace:"Varga Dragres \"Rakshasa\" (Possessed)",hardAce:"Varga Dragres \"Heavenwake\" (Calamity)",bgm:"RQadBPr6GJY",theme:"dragon",
+  {id:"sybilt",faction:"calamity",name:"ชิบิลท์ (Sybilt — Divinez Calamity)",nation:"Dragon Empire",ace:"Varga Dragres \"Rakshasa\" (Possessed)",hardAce:"Varga Dragres \"Heavenwake\" (Calamity)",bgm:"6CupXQpGaDc",theme:"dragon",
     aceRe:/Varga Dragres "Rakshasa"/i,hardAceRe:/Varga Dragres "Heavenwake"/i,
     quote:"ชะตากรรมของเหล่า Fated และ Destined Ones จะถูกฉันกลืนกินทั้งหมด... อสุราสีชาดจงคำราม!",
     hardQuote:"จงสั่นสะท้านต่อภัยพิบัติแห่ง Divinez! Varga Dragres \"Heavenwake\" — ปลุกสวรรค์ทำลายล้าง!!",
@@ -23726,7 +23736,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v116";
+const APP_VER="v117";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
