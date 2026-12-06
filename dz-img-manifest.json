@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "format": "VGIMG1",
   "webp_width": 340,
   "webp_quality": 76,
   "total_cards": 2776,
-  "total_bytes": 115770888,
+  "total_bytes": 115729602,
   "packs": [
     {
       "file": "dz-imgs/img-dz-td.vgimg",
@@ -22,7 +22,8 @@
       "file": "dz-imgs/img-dz-bt02.vgimg",
       "box": "DZ-BT02",
       "count": 151,
-      "size": 5724457
+      "size": 5780831,
+      "ver": 2
     },
     {
       "file": "dz-imgs/img-dz-ss.vgimg",
@@ -88,7 +89,8 @@
       "file": "dz-imgs/img-dz-bt11.vgimg",
       "box": "DZ-BT11",
       "count": 153,
-      "size": 6346719
+      "size": 6249059,
+      "ver": 2
     },
     {
       "file": "dz-imgs/img-dz-lbt02.vgimg",

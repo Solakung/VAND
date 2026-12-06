@@ -6022,7 +6022,7 @@ async function loadHostedDZImgParts(forceAll=false){
   const man=await mRes.json();
   const packs=(man&&Array.isArray(man.packs))?man.packs:[];
   const missing=[];
-  for(const pk of packs){if(forceAll||!(await idbGet("dzImgPart:"+pk.file)))missing.push(pk)}
+  for(const pk of packs){const want=pk.ver||1;if(forceAll||(await idbGet("dzImgPart:"+pk.file))!==want)missing.push(pk)}
   for(let idx=0;idx<missing.length;idx++){
    if(_dzImgAbort||!isDZ())break;
    const pk=missing[idx];
@@ -6041,7 +6041,7 @@ async function loadHostedDZImgParts(forceAll=false){
     const buf=await res.arrayBuffer();
     if(_dzImgAbort||!isDZ())break;
     await importBuf(buf,true);
-    await idbSet("dzImgPart:"+pk.file,1);
+    await idbSet("dzImgPart:"+pk.file,pk.ver||1);
     loadedAny=true;
     upd(1);
     if(zno&&!$("#zoom").hidden)paintZoom();if(gridView==="img")paintGrid();renderLobby();
@@ -23726,7 +23726,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v115";
+const APP_VER="v116";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
