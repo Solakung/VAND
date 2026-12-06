@@ -342,6 +342,18 @@ button,.ch,.cell,.tile,.mc,.zb{touch-action:manipulation;-webkit-tap-highlight-c
  --mat-opp:radial-gradient(130% 105% at 50% 92%,#331b42 0%,#1f1029 55%,#100816 100%);
  --mat-bdr:#f472b6;--mat-bdr-opp:#8b5cf6;--ring-r:#f9a8d4;--ring-v:#fb7185;
 }
+#play[data-theme="moongate"]{
+ --arena-bg:radial-gradient(ellipse at 50% 42%,#162447 0%,#0b132b 58%,#040712 100%);
+ --mat-me:radial-gradient(130% 105% at 50% 8%,#233a6e 0%,#111f42 54%,#080f24 100%);
+ --mat-opp:radial-gradient(130% 105% at 50% 92%,#241b4b 0%,#130f30 55%,#09071a 100%);
+ --mat-bdr:#93c5fd;--mat-bdr-opp:#6366f1;--ring-r:#e0f2fe;--ring-v:#bae6fd;
+}
+#play[data-theme="divinez"]{
+ --arena-bg:radial-gradient(ellipse at 50% 45%,#1d2542 0%,#0f1529 58%,#060914 100%);
+ --mat-me:radial-gradient(130% 105% at 50% 8%,#3b335c 0%,#1c2547 52%,#0c1328 100%);
+ --mat-opp:radial-gradient(130% 105% at 50% 92%,#3b2038 0%,#211226 55%,#110815 100%);
+ --mat-bdr:#fbbf24;--mat-bdr-opp:#38bdf8;--ring-r:#fde047;--ring-v:#38bdf8;
+}
 #pbar{background:rgba(9,13,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.1)}
 #pboard{background:var(--arena-bg);position:relative}
 #pact{background:rgba(10,14,22,.94);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.1)}
@@ -4551,6 +4563,48 @@ input:focus,select:focus{
 #deckAnalytics .da-b.sh{border-color:rgba(74,222,128,.35);color:#86efac}
 .kbd-hint{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;vertical-align:middle}
 @media(max-width:720px){.kbd-hint{display:none}}
+/* v120: Spinning VC Nation Magic Circle, Reactive Nation-Colored Buff/Effect Glow & HUD Polish */
+@keyframes vcMagicSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes effFrameBreath{
+ 0%,100%{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 12px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 58%,transparent),inset 0 0 8px color-mix(in srgb,var(--eff-nc,#38bdf8) 28%,transparent)}
+ 50%{box-shadow:0 0 0 2.5px var(--eff-nc,#38bdf8),0 0 20px 3px color-mix(in srgb,var(--eff-nc,#38bdf8) 82%,transparent),inset 0 0 13px color-mix(in srgb,var(--eff-nc,#38bdf8) 42%,transparent)}
+}
+@keyframes effSurgeFlare{
+ 0%{box-shadow:0 0 0 2px #fff,0 0 26px 8px var(--eff-nc,#38bdf8),inset 0 0 18px color-mix(in srgb,var(--eff-nc,#38bdf8) 70%,white);filter:brightness(1.18)}
+ 45%{box-shadow:0 0 0 3px var(--eff-nc,#38bdf8),0 0 24px 6px color-mix(in srgb,var(--eff-nc,#38bdf8) 85%,transparent),inset 0 0 12px color-mix(in srgb,var(--eff-nc,#38bdf8) 45%,transparent);filter:brightness(1.07)}
+ 100%{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 12px 1px color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,transparent);filter:brightness(1)}
+}
+@keyframes energyMaxPulse{
+ 0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.65),0 0 10px rgba(56,189,248,.45)}
+ 50%{box-shadow:0 0 0 2px #7dd3fc,0 0 18px rgba(56,189,248,.85)}
+}
+.cell[data-circ="VC"].vc-ring::before{
+ content:"";position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1/1;border-radius:50%;
+ pointer-events:none;z-index:0;opacity:.46;
+ border:1.5px dashed var(--vc-nc,#38bdf8);
+ box-shadow:0 0 18px color-mix(in srgb,var(--vc-nc,#38bdf8) 42%,transparent),inset 0 0 16px color-mix(in srgb,var(--vc-nc,#38bdf8) 28%,transparent);
+ background:radial-gradient(circle,transparent 56%,color-mix(in srgb,var(--vc-nc,#38bdf8) 14%,transparent) 74%,transparent 76%);
+ animation:vcMagicSpin 26s linear infinite;will-change:transform;
+}
+.cell[data-circ="VC"].vc-ring .ch{position:relative;z-index:2}
+/* Reactive Nation-Colored Frame Glow: ONLY active when a unit is affected/buffed by an Order, Skill, Trigger, or Aura */
+.cell.eff-buff .ch{
+ border-color:var(--eff-nc,#38bdf8)!important;
+ animation:effFrameBreath 2.2s ease-in-out infinite;
+}
+.cell.eff-surge .ch{
+ border-color:#fff!important;
+ animation:effSurgeFlare 1.1s cubic-bezier(.22,.61,.36,1) 1,effFrameBreath 2.2s ease-in-out 1.1s infinite;
+}
+.ar-statpill.up{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.cell.eff-surge .ar-statpill.up{transform:translateX(-50%) scale(1.12)}
+.ar-mz.energy.max10,.hb.energy.max10{
+ border-color:#38bdf8!important;color:#e0f2fe!important;
+ background:linear-gradient(135deg,rgba(14,165,233,.36),rgba(99,102,241,.28))!important;
+ animation:energyMaxPulse 1.6s ease-in-out infinite;
+}
+.ar-hud-badges .stglow.moon{background:linear-gradient(90deg,#3b82f6,#a5b4fc,#38bdf8);color:#061224;text-shadow:none}
+.ar-hud-badges .stglow.divr{background:linear-gradient(90deg,#f59e0b,#fde047,#38bdf8);color:#0f172a;text-shadow:none}
 </style>
 </head>
 <body>
@@ -5866,6 +5920,9 @@ const DZ_PRESETS=[
  {id:"DZ:akina",name:"✦ DZ อาคินะ · Fated One of Miracles, Rezael",nation:"Keter Sanctuary",bgm:"NxgHEOeCdqc",
   ride:[/Noble|Rugos|Catellus/i,/Cerrgaon|Sia|Fort/i,/Cadwalla|Gurgant|Rifistor/i,/^Fated One of Miracles, Rezael$/i],
   core:[[/^Fated One of Miracles, Rezael$/i,3],[/^Fated King of Miracles, Rezael Vita$/i,2],[/Blest Dragon, Gabwelius/i,4],[/Cerrgaon/i,4],[/Rifistor/i,4],[/Cadwalla/i,4],[/Knight of Great Favor, Orcades/i,3],[/Sia/i,3]]},
+ {id:"DZ:akina_veritas",name:"✦ DZ อาคินะ G4 · Rezael Veritas (Moon Gate)",nation:"Keter Sanctuary",bgm:"NxgHEOeCdqc",
+  ride:[/^Pristine Dragon$/i,/^Patrol of True Veracity, Ventesta$/i,/^Knight of True Bravery, Ascensior$/i,/^Fated One of Miracles, Rezael$/i],
+  core:[[/^Miracles of the Moon, Rezael Veritas$/i,4],[/^Mythisch of Twin Skies, Hraesvelz$/i,4],[/Mythisch of Miracles, Rifistor/i,4],[/Knight of Great Favor, Orcades/i,4],[/^Flower Rain Angel$/i,3],[/Wings of Lifebrook, Soel/i,4],[/Knight of Premise, Sledda/i,2],[/Blest Dragon, Gabwelius/i,2],[/Knight of Bow Streaks, Nilberis/i,2]]},
  {id:"DZ:nao",name:"✦ DZ นาโอะ · Fated One of Unparalleled, Varga Dragres",nation:"Dragon Empire",bgm:"42O2ehTbGOE",
   ride:[/Sunrise Egg|Conroe|Vyrgilla/i,/Rokusei|Midhat/i,/Boulder Axe|Shuura/i,/^Fated One of Unparalleled, Varga Dragres$/i],
   core:[[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Varga Dragres "Rakshasa"/i,2],[/Rokusei/i,4],[/Boulder Axe Dragon/i,4],[/Storm Slasher Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Dragritter, Midhat/i,4],[/Dragresonance/i,2]]},
@@ -10030,6 +10087,7 @@ function auraFor(u,w){ // power, critical, and keywords given by "All of your ..
  }
  return{pow,crit,kw,loseKw};
 }
+const hasMoonGate=P=>!!(P&&P.order&&P.order.some(x=>cd(x).name==="Moon Gate"));
 function hasKw(u,kw){
  if(u.locked)return false;
  const w=whereIs(u),au=w?auraFor(u,w):null;
@@ -10038,6 +10096,8 @@ function hasKw(u,kw){
  if(u.kw&&u.kw[kw])return true;
  if(!w)return false;
  if(kw==="Intercept"&&w.k!=="VC"&&!u.noContTurn&&c.name==="Sealed Blaze Dragon, Samsara"&&G.p[w.s].arms.some(a=>armSide(a)==="left"))return true;
+ if(kw==="Intercept"&&w.k!=="VC"&&!u.noContTurn&&c.name==="Mythisch of Twin Skies, Hraesvelz"&&hasMoonGate(G.p[w.s]))return true;
+ if(kw==="Boost"&&w.k!=="VC"&&!u.noContTurn&&c.name==="Flower Rain Angel"&&hasMoonGate(G.p[w.s]))return true;
  const where=w.k==="VC"?"VC":"RC";
  for(const l of linesOf(u)){
   if(l[1]!=="C")continue;
@@ -10071,6 +10131,7 @@ function unitPower(u){
    if(c.name==="Spouting Intimacy, Amlia"&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="Servitude of Funeral Procession, Lianorn Masques")p+=5000;
    if((c.name==="Generous Evil Swordsman, Zaleos"||c.name==="Sylvan Horned Beast, Kornms")&&P.mk[w.k])p+=5000;
    if(c.name==="Sealed Blaze Dragon, Samsara"&&G.turn===w.s&&P.arms.some(a=>armSide(a)==="right"))p+=5000;
+   if(G.turn===w.s&&c.name.includes("Mythisch")&&(u.placedByAbility||u.placedByVgAbility)&&P.order.some(x=>x.no==="TK/Moon Gate"))p+=5000;
   }
   if(w.k==="VC"&&c.isG)for(const h of P.heart)p+=cd(h).power||0;
   if(w.k==="VC")for(const a of P.arms)for(const l of cd(a).body){const m=l.match(/^\[CONT\]\(VC\):(During your turn, )?the unit Armed with this card gets \[Power\] ?\+ ?(\d+)/i);if(m&&(!m[1]||G.turn===w.s))p+=+m[2]}
@@ -10106,6 +10167,8 @@ function guardShield(u,s){
   if(cn==="Aurora Battle Princess, Penetrate Aquas"&&prisonCount(s)>=2)sh+=10000;
   if(cn==="Sylvan Horned Beast, Maleeva"&&vcN==="Sylvan Horned Beast King of Calamity, Magnolia Masques")sh+=mkCount(P)*5000;
   if((cn==="Generous Evil Swordsman, Zaleos"||cn==="Sylvan Horned Beast, Kornms")&&u.interFromMk)sh+=5000;
+  if(cn==="Mythisch of Twin Skies, Hraesvelz")sh+=10000;
+  if(cn==="Pristine Dragon"&&P.c.VC&&unitGrade(P.c.VC)>=3&&vcN.includes("Rezael"))sh+=5000;
  }
  const O=G.p[1-s];
  if(O&&O.shieldMinusTrigIcons&&cd(u).trig&&O.removed.some(x=>cd(x).trig===cd(u).trig))sh=Math.max(0,sh-5000);
@@ -11730,7 +11793,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  }
  if(G.over){fin();return}
  const retiredG=PD.guard.slice();
- PD.guard.forEach(u=>{resetUnit(u);PD.drop.push(u)});PD.guard=[];render();
+ PD.guard.forEach(u=>{const toS=!!u.toSoulFromGC;resetUnit(u);if(toS){PD.soul.push(u);log(`${cd(u).name} เข้าสู่โซนโซลจาก (GC)!`)}else PD.drop.push(u)});PD.guard=[];render();
  for(const gu of retiredG){if(G.over)break;await fire("retire_gc",d,gu,{where:"Drop"})}
  if(!G.over&&PA.c[ak]===att)await fire("endatk",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});
  if(!G.over&&ak==="VC")for(const[k,x]of units(a)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("endVgAtk",a,x,{where:"RC",k,tk,tg})}
@@ -15171,8 +15234,122 @@ const CARD_SCRIPTS={
    log(`🌑 ✦ DIVINE SKILL ${name}: Crit +1, ห้ามใช้ Sentinel และลบล้างความสามารถของแวนการ์ดอีกฝ่าย!!`);render();return true;
   }
  }],
- // DZ-BT17/010: Miracles of the Moon, Rezael Veritas (inherits Rezael Divine Skill from soul or drop)
+ // DZ-BT17/T03: Moon Gate Token (Order Zone Set Order Token)
+ "TK/Moon Gate":[{
+  kind:"ACT",zones:["Order"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](Order Zone)[1/Turn]:[COST][Soul-Blast 2] or [Energy-Blast 3], search your deck for up to one card with "Mythisch" in its card name, call it to (RC), and shuffle the deck.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name="Moon Gate";
+   const hasSledda=P.soul.some(x=>cd(x).name==="Knight of Premise, Sledda");
+   const canSB=P.soul.length>=2||hasSledda;
+   const canEB=(P.energy||0)>=3;
+   if(!canSB&&!canEB)return false;
+   let mode=null;
+   if(canSB&&canEB){
+    mode=bot?(hasSledda||P.soul.length>=3?"sb":"eb"):(await askYN("🌙 Moon Gate Token","เลือกจ่ายคอสต์เพื่อเสิร์ชและคอล Mythisch จากเด็ค 1 ใบ:\n• Soul-Blast 2 (Sledda นับเป็น 2 โซล)\n• Energy-Blast 3","Soul-Blast 2","Energy-Blast 3")?"sb":"eb");
+   }else mode=canSB?"sb":"eb";
+   if(mode==="sb"){
+    if(hasSledda&&(P.soul.length<2||bot||await askYN("Knight of Premise, Sledda","ใช้ Knight of Premise, Sledda ในโซลแทนการ Soul-Blast 2 ใบ?","ใช้ Sledda แทน 2 โซล","เลือก Soul-Blast 2 ใบปกติ"))){
+     const sl=P.soul.find(x=>cd(x).name==="Knight of Premise, Sledda");
+     if(sl){moveCard(sl,"drop");log(`🌙 Moon Gate: ใช้ Knight of Premise, Sledda Soul-Blast แทน 2 ใบ!`)}
+    }else{
+     if(!canPay([{t:"sb",n:2}],ctx))return false;
+     await payCost([{t:"sb",n:2}],ctx);
+    }
+   }else{
+    if(!energyBlast(s,3))return false;
+   }
+   const cands=P.deck.filter(x=>isUnit(x)&&cd(x).name.includes("Mythisch"));
+   if(cands.length){
+    const pick=bot?(cands.find(x=>cd(x).name.includes("Hraesvelz"))||cands[0]):((await chooseCards("🌙 Moon Gate: เลือก Mythisch จากเด็ค 1 ใบคอลลง (RC)",cands,1,"",{min:0,max:1}))||[])[0];
+    if(pick&&P.deck.includes(pick)){
+     const ok=await callTo(s,pick,"deck");
+     if(ok){pick.placedByAbility=true;pick.effNation="Keter Sanctuary";if(typeof markEffGlow==="function"){const w=whereIs(pick);if(w)markEffGlow(w.s,w.k,"Keter Sanctuary")}}
+    }
+   }
+   shuf(P.deck);
+   if(typeof VFX!=="undefined"&&VFX.veritasMoon)VFX.veritasMoon(s);
+   log(`🌙 ${SIDE[s]}เปิดประตูจันทรา Moon Gate! (+5,000 ให้ Mythisch ที่คอลด้วยสกิลเทิร์นนี้)`);render();return true;
+  }
+ }],
+ // DZ-BT17/102: Knight of True Bravery, Ascensior -> puts Moon Gate Token into Order Zone
+ "DZ-BT17/102":[{
+  match:/Moon Gate token/i,
+  kind:"AUTO",zones:null,row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["rode"],byGrade:3},conds:[],steps:[],
+  text:`[AUTO]:When this unit is rode upon by a grade 3, if that unit's original card name is "Fated One of Miracles, Rezael", put a Moon Gate token in your order zone.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s];
+   const vc=P.c.VC;
+   if(!vc||cd(vc).name!=="Fated One of Miracles, Rezael")return false;
+   const tkNo="TK/Moon Gate";
+   if(!BY[tkNo])BY[tkNo]={no:tkNo,name:"Moon Gate",grade:0,power:0,shield:0,crit:0,type:"Set Order",nation:"Keter Sanctuary",race:"Token",trig:null,sentinel:false,regalis:false,persona:false,isG:false,body:["[CONT](Order Zone):You can only ride \"Miracles of the Moon, Rezael Veritas\".","[ACT](Order Zone)[1/Turn]:[COST][Soul-Blast 2] or [Energy-Blast 3], search your deck for up to one card with \"Mythisch\" in its card name, call it to (RC), and shuffle the deck.","[CONT](Order Zone):During your turn, all rear-guards with \"Mythisch\" in their card names placed by your card's ability this turn get [Power]+5000."]};
+   const tk=U(tkNo);tk.token=true;P.order.push(tk);
+   if(typeof VFX!=="undefined"&&VFX.veritasMoon)VFX.veritasMoon(s);
+   log(`🌙 Knight of True Bravery, Ascensior: อัญเชิญ Moon Gate Token ลงสู่ Order Zone!`);render();return true;
+  }
+ }],
+ // DZ-BT17/010: Miracles of the Moon, Rezael Veritas (Attack call 2 G2+ & discard Veritas/Mythisch for 3rd +5k + inherited Divine Skill)
  "DZ-BT17/010":[{
+  match:/When this unit attacks/i,
+  kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO](VC)[1/Turn]:When this unit attacks, [COST][Counter-Blast 1], choose up to two grade 2 or greater cards with different card names from your drop, and call them to (RC). [COST][Discard a card with the same card name as this unit or a card with "Mythisch" in its card name from hand], choose a grade 3 or less card from your drop, call it to (RC), and all of the units called by this effect get [Power]+5000 until end of turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!canPay([{t:"cb",n:1}],ctx))return false;
+   const pool1=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)>=2);
+   if(!pool1.length)return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Rezael Veritas (CB1): ชุบการ์ด G2+ ชื่อไม่ซ้ำสูงสุด 2 ใบจากดรอปลง (RC)?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const called=[];
+   const chosenNames=new Set();
+   for(let i=0;i<2;i++){
+    const avail=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)>=2&&!chosenNames.has(cd(x).name));
+    if(!avail.length)break;
+    let pick=null;
+    if(bot){
+     pick=avail.find(x=>cd(x).name.includes("Hraesvelz"))||avail.find(x=>cd(x).name.includes("Rifistor"))||avail.find(x=>cd(x).name.includes("Gabwelius"))||avail[0];
+    }else{
+     const r=await chooseCards(`${name}: เลือก G2+ ชื่อไม่ซ้ำจากดรอป (${i+1}/2)`,avail,1,"",{min:0,max:1});
+     pick=r&&r[0];
+    }
+    if(!pick)break;
+    chosenNames.add(cd(pick).name);
+    const ok=await callTo(s,pick,"drop");
+    if(ok){pick.placedByAbility=true;pick.placedByVgAbility=true;called.push(pick)}
+   }
+   const discPool=P.hand.filter(x=>cd(x).name===name||cd(x).name.includes("Mythisch"));
+   const pool2=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=3);
+   if(discPool.length&&pool2.length){
+    const doExtra=bot?true:await askYN(name,"ทิ้ง Rezael Veritas หรือ Mythisch จากมือ 1 ใบ เพื่อชุบการ์ด G3 หรือต่ำกว่าจากดรอปเพิ่มอีก 1 ใบ และบัฟ +5,000 ให้ทุกใบที่ชุบ?","ทิ้งเพื่อชุบ+บัฟ +5k","ไม่ทิ้ง");
+    if(doExtra){
+     const dc=bot?discPool[0]:await chooseHandCard(s,`${name}: เลือกทิ้ง Rezael Veritas หรือ Mythisch 1 ใบ`,false,discPool);
+     if(dc&&dc!=="back"){
+      moveCard(dc,"drop");
+      const avail2=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=3);
+      if(avail2.length){
+       const pick3=bot?(avail2.find(x=>cd(x).name.includes("Rifistor"))||avail2.find(x=>cd(x).name.includes("Hraesvelz"))||avail2[0]):((await chooseCards(`${name}: เลือกการ์ด G3 หรือต่ำกว่าจากดรอป 1 ใบคอลลง (RC)`,avail2,1,"",{min:1,max:1}))||[])[0];
+       if(pick3&&P.drop.includes(pick3)){
+        const ok=await callTo(s,pick3,"drop");
+        if(ok){pick3.placedByAbility=true;pick3.placedByVgAbility=true;called.push(pick3)}
+       }
+      }
+      for(const cu of called){
+       if(whereIs(cu)){
+        cu.pw+=5000;cu.effNation="Keter Sanctuary";
+        if(typeof markEffGlow==="function"){const w=whereIs(cu);if(w)markEffGlow(w.s,w.k,"Keter Sanctuary")}
+       }
+      }
+      log(`🌙🪶 ${name}: ชุบการ์ดรวม ${called.length} ใบและบัฟพลัง +5,000 ทุกใบจนจบเทิร์น!`);
+     }
+    }
+   }
+   if(typeof VFX!=="undefined"&&VFX.veritasMoon)VFX.veritasMoon(s);
+   render();return true;
+  }
+ },{
   extra:true,divine:true,
   kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
   ev:null,conds:[],steps:[{t:"cost",items:[{t:"sb",n:1}]}],
@@ -15185,8 +15362,85 @@ const CARD_SCRIPTS={
    await payCost([{t:"sb",n:1}],ctx);
    const cs=P.drop.filter(x=>cd(x).trig==="Critical");
    cs.forEach(x=>moveCard(x,"deckBottom"));if(cs.length)shuf(P.deck);
-   u.dr+=1;P.miracleHeal=true;
+   u.dr+=1;P.miracleHeal=true;u.effNation="Keter Sanctuary";
+   if(typeof VFX!=="undefined"&&VFX.veritasMoon)VFX.veritasMoon(s);
    log(`🪶 ✦ DIVINE SKILL ${name}: คืน Critical ${cs.length} ใบกลับเด็ค, drive +1 และเปิดใช้งานปาฏิหาริย์ฮีล!`);render();return true;
+  }
+ }],
+ // DZ-BT17/011: Mythisch of Twin Skies, Hraesvelz (+5k on attack & Front Row RC VG Restand + Power Transfer!)
+ "DZ-BT17/011":[{
+  match:/When this unit attacks/i,
+  kind:"AUTO",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[],
+  text:`[AUTO](RC):When this unit attacks (with Moon Gate), if your opponent's vanguard is grade 3 or greater, this unit gets [Power]+5000 until end of that battle.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u;
+   if(!hasMoonGate(P)||vgGrade(1-s)<3)return false;
+   u.bpw+=5000;u.effNation="Keter Sanctuary";
+   if(typeof markEffGlow==="function"){const w=whereIs(u);if(w)markEffGlow(w.s,w.k,"Keter Sanctuary")}
+   log(`🌙 Mythisch of Twin Skies, Hraesvelz: มี Moon Gate และอีกฝั่ง G3+ → พลัง +5,000 จนจบการต่อสู้!`);render();return true;
+  }
+ },{
+  extra:true,
+  kind:"AUTO",zones:["RC"],row:"front",once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["endVgAtk"]},conds:[],steps:[],
+  text:`[AUTO]Front Row (RC)[1/Turn]:At the end of the battle "Miracles of the Moon, Rezael Veritas" attacked (with Moon Gate & placed by VG ability, VG did not Stand this battle phase), [COST][Rest this unit & put 2 "Mythisch" from drop on bottom of deck], [Stand] your VG, drive -3, and add this unit's [Power] to VG!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const vc=P.c.VC;
+   if(!vc||cd(vc).name!=="Miracles of the Moon, Rezael Veritas")return false;
+   if(!hasMoonGate(P)||!u.placedByVgAbility||u.rest||vc.stoodByEff)return false;
+   const mythDrop=P.drop.filter(x=>cd(x).name.includes("Mythisch"));
+   if(mythDrop.length<2)return false;
+   const pGain=unitPower(u);
+   if(!bot&&!(await askYN(`🌙 ${name}`,`เรสต์ ${name} และคืน Mythisch 2 ใบจากดรอปเข้าใต้กอง เพื่อ [Stand] Rezael Veritas (drive -3) และบวกพลัง +${pGain.toLocaleString()} ให้แวนการ์ด?`,"🌙 Stand แวนการ์ด!","ไม่ใช้")))return false;
+   const ret=bot?mythDrop.slice(0,2):((await chooseCards(`${name}: เลือก Mythisch 2 ใบจากดรอปคืนใต้กอง`,mythDrop,2,"",{min:2,max:2}))||[]);
+   if(ret.length<2)return false;
+   u.rest=true;
+   ret.forEach(x=>moveCard(x,"deckBottom"));
+   vc.rest=false;vc.stoodByEff=true;vc.dr-=3;vc.pw+=pGain;vc.effNation="Keter Sanctuary";
+   if(typeof markEffGlow==="function")markEffGlow(s,"VC","Keter Sanctuary");
+   if(typeof VFX!=="undefined"&&VFX.veritasMoon)VFX.veritasMoon(s);
+   log(`🌙⚔️ ${name}: เรสต์ตัวเองและคืน Mythisch 2 ใบเข้าใต้กอง → [Stand] Rezael Veritas (drive -3) พร้อมถ่ายทอดพลัง +${pGain.toLocaleString()}!!`);
+   await VOICE.speakAction("stand",name);
+   render();return true;
+  }
+ }],
+ // DZ-BT17/034: Flower Rain Angel
+ "DZ-BT17/034":[{
+  match:/When this unit is placed on \(RC\) from hand/i,
+  kind:"AUTO",zones:["RC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["place_rc"],from:"hand"},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO]:When placed on (RC) from hand (reveal G3 Rezael from ride deck or have G3+ Rezael VG), [COST][CB1], draw 1 OR (Main Phase w/ Moon Gate) call a G2+ from drop to (RC).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const hasRez=(P.c.VC&&unitGrade(P.c.VC)>=3&&cd(P.c.VC).name.includes("Rezael"))||P.ride.some(x=>(cd(x).grade||0)===3&&cd(x).name.includes("Rezael"));
+   if(!hasRez||!canPay([{t:"cb",n:1}],ctx))return false;
+   const canCall=G.phase!=="battle"&&hasMoonGate(P)&&P.drop.some(x=>isUnit(x)&&(cd(x).grade||0)>=2);
+   if(!bot&&!(await askYN(name,`ใช้สกิล ${name} (CB1): จั่วการ์ด 1 ใบ${canCall?" หรือชุบ G2+ จากดรอป 1 ใบ":""}?`,"ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   let doCall=false;
+   if(canCall)doCall=bot?true:await askYN(name,"เลือกผลของ Flower Rain Angel:","ชุบ G2+ จากดรอป (Moon Gate)","จั่วการ์ด 1 ใบ");
+   if(doCall){
+    const cands=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)>=2);
+    const pick=bot?cands[0]:((await chooseCards(`${name}: เลือก G2+ จากดรอป 1 ใบคอลลง (RC)`,cands,1,"",{min:1,max:1}))||[])[0];
+    if(pick&&P.drop.includes(pick)){const ok=await callTo(s,pick,"drop");if(ok)pick.placedByAbility=true}
+   }else{draw(s,1);log(`${name}: จั่วการ์ด 1 ใบ`)}
+   render();return true;
+  }
+ }],
+ // DZ-BT17/061: Knight of Premise, Sledda (+5k Shield & moves to Soul when retired from GC)
+ "DZ-BT17/061":[{
+  match:/When this unit is put on \(GC\)/i,
+  kind:"AUTO",zones:["GC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["gc"]},conds:[],steps:[],
+  text:`[AUTO]:When put on (GC) (reveal G3 Rezael from ride deck or have G3+ Rezael VG), [Shield]+5000 and put into soul when retired from (GC).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u;
+   const hasRez=(P.c.VC&&unitGrade(P.c.VC)>=3&&cd(P.c.VC).name.includes("Rezael"))||P.ride.some(x=>(cd(x).grade||0)===3&&cd(x).name.includes("Rezael"));
+   if(!hasRez)return false;
+   u.bsh+=5000;u.toSoulFromGC=true;
+   log(`🛡️ Knight of Premise, Sledda: Shield +5,000 และจะเข้าโซลเมื่อจบการป้องกัน (นับเป็น 2 โซลให้ Moon Gate)!`);render();return true;
   }
  }],
  // DZ-BT05/005: Destined One of Time, Liael=Odium
@@ -16498,11 +16752,18 @@ async function runStep(st,ctx,a){
   case"buff":{
    const tg=st.who==="this"?[u]:st.who==="boosted"?(ctx.boosted?[ctx.boosted]:[]):st.who==="selfAndAtk"?[u,...(G.battle&&G.battle.att?[G.battle.att]:[])]:st.who==="attacker"?(G.battle?[G.battle.att]:[]):st.who==="attacked"?(G.battle&&G.battle.tg?[G.battle.tg]:[]):st.who==="vg"?[P.c.VC].filter(Boolean):st.who==="both"?[...(ctx.it||[]),u]:((ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]));
    const mul=st.per?Math.floor(metricVal(st.per.metric,ctx)/st.per.div):1;
+   const srcNat=(u&&cd(u)&&NAT[cd(u).nation])?cd(u).nation:null;
    let pTot=0,cTot=0;
-   for(const x of tg)for(const[stat,n0]of st.stats){const n=n0*mul;
-    if(stat==="power"){if(st.dur==="battle")x.bpw+=n;else x.pw+=n;ctx.lastBuffPow=Math.max(ctx.lastBuffPow||0,n);pTot=n}
-    else if(stat==="critical"){if(st.dur==="battle")x.bcr+=n;else x.cr+=n;cTot=n}
-    else if(stat==="shield")x.bsh+=n;
+   for(const x of tg){
+    for(const[stat,n0]of st.stats){const n=n0*mul;
+     if(stat==="power"){if(st.dur==="battle")x.bpw+=n;else x.pw+=n;ctx.lastBuffPow=Math.max(ctx.lastBuffPow||0,n);pTot=n}
+     else if(stat==="critical"){if(st.dur==="battle")x.bcr+=n;else x.cr+=n;cTot=n}
+     else if(stat==="shield")x.bsh+=n;
+    }
+    if(pTot>0||cTot>0||(st.drive&&st.drive>0)){
+     x.effNation=srcNat||cd(x).nation;
+     if(typeof markEffGlow==="function"){const w=whereIs(x);if(w)markEffGlow(w.s,w.k,x.effNation)}
+    }
    }
    if(st.drive)tg.forEach(x=>x.dr+=st.drive);
    if(tg.length){
@@ -16510,7 +16771,7 @@ async function runStep(st,ctx,a){
     if(pTot||cTot){render();await VOICE.speakBuff(tg,pTot,cTot)}
    }
    return true}
-  case"buffAll":{const effRow=st.row||(st.scope==="front"?"front":null),effKind=st.kind||(st.scope==="rgHas"?"rear-guards":null);const L=units(s).filter(([k,x])=>(effKind!=="rear-guards"||k!=="VC")&&(!effRow||(effRow==="front")===FRONT.includes(k))&&(!st.odAbilityOrSelf||x===u||hasODAbility(x))&&(!st.has||cd(x).name.includes(st.has))&&(!st.selfAndVg||x===u||k==="VC")&&(st.gradeLE==null||unitGrade(x)<=st.gradeLE));const mKey=typeof st.per==="string"?st.per:(st.per&&st.per.metric);const mul=mKey?metricVal(mKey,ctx):1,val=(st.n!=null?st.n:(st.p||0))*mul;ctx.it=L.map(x=>x[1]);if(val&&L.length){L.forEach(([k,x])=>{if(st.dur==="battle")x.bpw+=val;else x.pw+=val});log(`${name}: ยูนิต${effRow==="front"?"แถวหน้า":effRow==="back"?"แถวหลัง":""}ทั้งหมด +${val}`);render();await VOICE.speakBuff(ctx.it,val,0,effRow||"all")}return true}
+  case"buffAll":{const effRow=st.row||(st.scope==="front"?"front":null),effKind=st.kind||(st.scope==="rgHas"?"rear-guards":null);const L=units(s).filter(([k,x])=>(effKind!=="rear-guards"||k!=="VC")&&(!effRow||(effRow==="front")===FRONT.includes(k))&&(!st.odAbilityOrSelf||x===u||hasODAbility(x))&&(!st.has||cd(x).name.includes(st.has))&&(!st.selfAndVg||x===u||k==="VC")&&(st.gradeLE==null||unitGrade(x)<=st.gradeLE));const mKey=typeof st.per==="string"?st.per:(st.per&&st.per.metric);const mul=mKey?metricVal(mKey,ctx):1,val=(st.n!=null?st.n:(st.p||0))*mul;const srcNat=(u&&cd(u)&&NAT[cd(u).nation])?cd(u).nation:null;ctx.it=L.map(x=>x[1]);if(val&&L.length){L.forEach(([k,x])=>{if(st.dur==="battle")x.bpw+=val;else x.pw+=val;if(val>0){x.effNation=srcNat||cd(x).nation;if(typeof markEffGlow==="function")markEffGlow(s,k,x.effNation)}});log(`${name}: ยูนิต${effRow==="front"?"แถวหน้า":effRow==="back"?"แถวหลัง":""}ทั้งหมด +${val}`);render();await VOICE.speakBuff(ctx.it,val,0,effRow||"all")}return true}
   case"drive":{if(ctx.appliedRideDrive&&st.n<0){ctx.appliedRideDrive=false;return true}const tg=(st.who==="vg"?[P.c.VC]:st.who==="this"?(ctx.where==="Order"||!whereIs(u)?[P.c.VC]:[u]):((ctx.it&&ctx.it.length)?ctx.it:[P.c.VC])).filter(Boolean);tg.forEach(x=>{if(st.n<0&&driveProtected(s,x)){log(`${cd(x).name}: ไดรฟ์ไม่สามารถลดลงได้ (มี Dragonic Overlord ในโซล)!`)}else{x.dr+=st.n;log(`${name}: ${cd(x).name} ไดรฟ์ ${st.n>0?"+":""}${st.n}`);const w=whereIs(x);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,`DRIVE ${st.n>0?"+":""}${st.n}`,"crit")}});render();return true}
   case"choose":{
    const L=candidates(st,ctx);ctx.it=[];
@@ -17883,6 +18144,8 @@ function manualMove(id,to){
 /* =====================  DEAR DAYS FX & WEB AUDIO SYNTH  ===================== */
 const MAT_THEMES=[
  ["classic","Classic Official Playmat (มาตรฐาน)"],
+ ["moongate","🌙 Moon Gate (ประตูจันทราสีเงิน)"],
+ ["divinez","✦ Divinez Sanctuary (วิหารแห่งปาฏิหาริย์)"],
  ["digital","Digital Fight Space (Uniformers Cyber Grid)"],
  ["dragon","Dragon Empire (เพลิงแดง)"],
  ["dark","Dark States (ม่วงอาร์เคน)"],
@@ -18285,6 +18548,15 @@ function spawnCellPopup(s,k,text,cls=""){
  document.body.appendChild(d);
  setTimeout(()=>d.remove(),940);
 }
+const _effGlowMap=new Map();
+const _NAT_HEX={"Dragon Empire":"#f97316","Dark States":"#a855f7","Keter Sanctuary":"#facc15","Brandt Gate":"#38bdf8","Stoicheia":"#34d399","Lyrical Monasterio":"#f472b6"};
+function _natColorHex(nat){return _NAT_HEX[nat]||"#38bdf8"}
+function markEffGlow(s,k,nation){
+ if(s==null||!k)return;
+ const u=G&&G.p[s]&&G.p[s].c[k];
+ const nat=nation||(u&&(u.effNation||cd(u).nation))||"";
+ _effGlowMap.set(`${s}:${k}`,{col:_natColorHex(nat),until:performance.now()+1150});
+}
 function checkPowerPopups(){
  if(!G||G.quit)return;
  for(const s of[0,1]){
@@ -18298,6 +18570,12 @@ function checkPowerPopups(){
     if(dpw>=10000000)spawnCellPopup(s,k,`+${dpw.toLocaleString()}!!`,"over");
     else if(dpw>0)spawnCellPopup(s,k,`+${dpw.toLocaleString()}!!`);
     if(dcr>0)setTimeout(()=>spawnCellPopup(s,k,`CRIT +${dcr}!!`,"crit"),dpw>0?140:0);
+    if(dpw>0||dcr>0){
+     const col=_natColorHex(u.effNation||cd(u).nation);
+     _effGlowMap.set(key,{col,until:performance.now()+1150});
+     const ce=document.querySelector(`#pboard .cell[data-s="${s}"][data-circ="${k}"]`);
+     if(ce){ce.style.setProperty("--eff-nc",col);ce.classList.add("eff-buff","eff-surge")}
+    }
    }
    _prevStatMap[key]={id:u.id,pw,cr};
   }
@@ -20918,9 +21196,9 @@ function armFlankHTML(s){
 }
 function cell(s,k){
  const P=G.p[s],u=P.c[k],isV=k==="VC",dtN=mkCount(P,k),isDT=dtN>0;
- let pill="",soul="",armsHtml="";
+ let pill="",soul="",armsHtml="",curP=0,baseP=0,cr=1,baseCr=1;
  if(u&&!u.locked&&!u.down){
-  const curP=unitPower(u),baseP=u.tempPow||cd(u).power||0,cr=unitCrit(u);
+  curP=unitPower(u);baseP=u.tempPow||cd(u).power||0;cr=unitCrit(u);baseCr=cd(u).crit==null?1:cd(u).crit;
   const pcls=curP>baseP?"up":curP<baseP?"dn":"";
   const gTag=u.tempGrade!=null?`<span class="st-g">G${u.tempGrade}</span>`:"";
   pill=`<div class="ar-statpill ${pcls}" data-pw="${curP}" data-key="${s}:${k}">${gTag}<span class="st-pw">${curP.toLocaleString()}</span><span class="st-cr">★${cr}</span></div>`;
@@ -20929,10 +21207,27 @@ function cell(s,k){
   soul=`<button class="ar-soulpill" data-z="soul" data-s="${s}" title="ดูโซล">SOUL ${P.soul.length}</button>`;
   armsHtml=armFlankHTML(s);
  }
- let auraCls="";
- if(u&&!u.locked&&!u.down){const pNow=unitPower(u);if(pNow>=100000000)auraCls="aura-over";else if(pNow>=50000)auraCls="aura-50k";else if(pNow>=30000)auraCls="aura-30k"}
+ let auraCls="",effCls="",cellStyle="";
+ const styleParts=[];
+ if(isV&&u&&!u.locked&&!u.down){
+  auraCls="vc-ring";
+  styleParts.push(`--vc-nc:${_natColorHex(cd(u).nation)}`);
+ }
+ if(u&&!u.locked&&!u.down){
+  if(curP>=100000000)auraCls+=(auraCls?" ":"")+"aura-over";
+  else if(curP>=50000)auraCls+=(auraCls?" ":"")+"aura-50k";
+  else if(curP>=30000)auraCls+=(auraCls?" ":"")+"aura-30k";
+  const gKey=`${s}:${k}`,sg=_effGlowMap.get(gKey),surgeOn=!!(sg&&performance.now()<sg.until);
+  const isBuffed=(curP>baseP)||(cr>baseCr)||(u.dr>0)||!!u.interFromBack||!!u.backAtk||!!u.nohit;
+  if(surgeOn||isBuffed){
+   const effCol=(surgeOn&&sg.col)||_natColorHex(u.effNation||cd(u).nation);
+   styleParts.push(`--eff-nc:${effCol}`);
+   effCls=surgeOn?"eff-buff eff-surge":"eff-buff";
+  }
+ }
+ if(styleParts.length)cellStyle=` style="${styleParts.join(";")}"`;
  const canAtk=G.phase==="battle"&&s===G.turn&&!G.cfg.bots[s]&&u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&G.n>1&&(FRONT.includes(k)||canBackAtk(u));
- return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls}" data-circ="${k}" data-s="${s}">${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
+ return `<div class="cell ${hlCell(s,k)?"hl":""} ${canAtk?"can-atk":""} ${isDT?"mk":""} ${armsHtml?"has-arms":""} ${auraCls} ${effCls}" data-circ="${k}" data-s="${s}"${cellStyle}>${RUNE_SVG(isV,isDT)}<span class="clbl">${isV?"V":(dtN>1?`DT×${dtN}`:(isDT?"DT":"R"))}</span>${armsHtml}${u?qchip(u,s,"field"):""}${pill}${soul}</div>`;
 }
 function zbtn(s,z,label,n){return `<button class="zb" data-z="${z}" data-s="${s}"><small>${label}</small><b>${n}</b></button>`}
 function matHTML(s){
@@ -20956,10 +21251,11 @@ function matHTML(s){
  const dropBtn=`<button class="ar-slot-drop" data-z="drop" data-s="${s}" title="ดรอปโซน">${topDrop&&IMG[topDrop.no]?`<img src="${IMG[topDrop.no]}" alt="">`:""}<span class="pl-lbl">DROP ${P.drop.length}</span></button>`;
  const crestReady=P.crest&&s===actSide()&&myMove()&&CRESTS[P.crest]&&CRESTS[P.crest].canAct(s);
  const egReady=G.isDZ&&P.hasEnergyGen&&s===actSide()&&myMove()&&G.phase==="main"&&P.energyDrawUsed!==G.n&&(P.energy||0)>=7;
+ const egMax=G.isDZ&&P.hasEnergyGen&&(P.energy||0)>=10;
  const dZones=`<div class="ar-dzone">
   ${!useOrdTL?`<button class="ar-mz" data-z="order" data-s="${s}">ORD ${P.order.length}</button>`:`<button class="ar-mz" data-z="ride" data-s="${s}">RIDE ${P.ride.length}</button>`}
   <button class="ar-mz" data-z="removed" data-s="${s}">BIND ${P.removed.length}</button>
-  ${G.isDZ&&P.hasEnergyGen?`<button class="ar-mz energy ${egReady?"ready":""}" data-energy="${s}" title="Energy Generator (แตะเพื่อดู/ใช้ EB7 จั่ว 1)">⚡ ${P.energy||0}/10</button>`:""}
+  ${G.isDZ&&P.hasEnergyGen?`<button class="ar-mz energy ${egReady?"ready":""} ${egMax?"max10":""}" data-energy="${s}" title="Energy Generator (แตะเพื่อดู/ใช้ EB7 จั่ว 1)">⚡ ${P.energy||0}/10</button>`:""}
   ${P.exile.length?`<button class="ar-mz exile" data-z="exile" data-s="${s}">OUT ${P.exile.length}</button>`:""}
   ${P.gz.length?`<button class="ar-mz" data-z="gz" data-s="${s}">G ${P.gz.filter(x=>!x.down).length}/${P.gz.length}</button>`:""}
   ${P.crest?`<button class="ar-mz crest ${crestReady?"ready":""}" data-crest="${s}">⚙ CREST</button>`:""}
@@ -21005,10 +21301,13 @@ function peekShow(id){
 function renderHud(s){
  const P=G.p[s],vc=P.c.VC?cd(P.c.VC):null;
  const md=maxDmg(s);
+ const hasDivReady=G.isDZ&&!P.divineUsed&&P.c.VC&&(!!(vc&&vc.text&&/\[Divine Skill\]/i.test(vc.text))||abilitiesOf(P.c.VC).some(x=>x.a&&x.a.divine));
+ const egMax=G.isDZ&&P.hasEnergyGen&&(P.energy||0)>=10;
  const badges=[
   P.persona?`<span class="stglow">Persona +${(P.personaCount||1)*10000}</span>`:"",
-  G.isDZ&&P.hasEnergyGen?`<button class="hb energy" data-energy="${s}">⚡ Energy ${P.energy||0}/10</button>`:"",
-  P.divineUsed?`<span class="tag">✦ Divine ใช้แล้ว</span>`:"",
+  hasMoonGate(P)?`<span class="stglow moon">🌙 Moon Gate</span>`:"",
+  G.isDZ&&P.hasEnergyGen?`<button class="hb energy ${egMax?"max10":""}" data-energy="${s}">⚡ Energy ${P.energy||0}/10</button>`:"",
+  P.divineUsed?`<span class="tag">✦ Divine ใช้แล้ว</span>`:(hasDivReady?`<span class="stglow divr">✦ Divine พร้อมใช้</span>`:""),
   P.crest?`<button class="hb" data-crest="${s}">⚙ Crest: ${esc(P.crest)}</button>`:"",
   ...Object.keys(P.states).map(x=>`<span class="stglow cy">${esc(x)}</span>`),
   worldOf(s)?`<span class="stglow cy">${worldOf(s)}</span>`:"",
@@ -23763,6 +24062,16 @@ const VFX=(()=>{
      ctx.beginPath();ctx.arc(fx.x,fx.y,rF+15,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
      if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#e11d48",180,3.2,0.52,false);spawnBurst(fx.x,fx.y,"bind",24,0.95)}
      ctx.restore();
+    }else if(fx.kind==="veritas_moon"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*0.72;
+     const rV=80+p*16;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#f8fafc";ctx.lineWidth=3.2;ctx.shadowColor="#38bdf8";ctx.shadowBlur=22;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rV,-1.1+p*1.2,2.1+p*1.2);ctx.stroke();
+     ctx.strokeStyle="#fde047";ctx.lineWidth=2.0;ctx.setLineDash([7,7]);ctx.lineDashOffset=-p*65;
+     ctx.beginPath();ctx.arc(fx.x,fx.y,rV+15,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     if(!fx.burstDone&&p>=0.24){fx.burstDone=true;addRing(fx.x,fx.y,"#e0f2fe",185,3.2,0.52,false);addRing(fx.x,fx.y,"#fde047",150,2.2,0.46,false)}
+     ctx.restore();
     }
    }
    ctx.restore();
@@ -24129,7 +24438,8 @@ const VFX=(()=>{
  function artisariaSound(s){ensure();const pt=_vcPt(s);customFX.push({kind:"artisaria",x:pt.x,y:pt.y,life:0,maxLife:1.14,burstDone:false})}
  function nannaclirGarden(s){ensure();const pt=_vcPt(s);customFX.push({kind:"nannaclir",x:pt.x,y:pt.y,life:0,maxLife:1.14,burstDone:false})}
  function fantomeMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"fantome",x:pt.x,y:pt.y,life:0,maxLife:1.22,burstDone:false})}
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield,veissrugrMoon,artisariaSound,nannaclirGarden,fantomeMoon};
+ function veritasMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"veritas_moon",x:pt.x,y:pt.y,life:0,maxLife:1.28,burstDone:false});rezaelFeathers(s,false)}
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield,veissrugrMoon,artisariaSound,nannaclirGarden,fantomeMoon,veritasMoon};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -24244,7 +24554,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v119";
+const APP_VER="v120";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
