@@ -6978,6 +6978,79 @@ const EVENTS=[
  [/^When /i,()=>({t:["place_rc"]})],
 ];
 const CONDS=[
+ [/^if you have more rear-guards than your opponent$/i,()=>({t:"moreRgThanOpp"})],
+ [/^if you played an order(?: card)? this turn$/i,()=>({t:"orderPlayed"})],
+ [/^if you did not play any orders this turn$/i,()=>({t:"notOrderPlayed"})],
+ [/^if an attack hit your vanguard this turn$/i,()=>({t:"vgHitByOppTurn"})],
+ [/^if you have a vanguard with persona ride$/i,()=>({t:"vgHasPersona"})],
+ [/^if you have a grade (\d) or greater vanguard with (?:a clan icon|only (?:[«《][^»》]+[»》] )?for its clan)$/i,m=>({t:"vgGrade",n:+m[1]})],
+ [/^if you have a grade (\d) or greater vanguard with "([^"]+)" in its card name(?: and only [«《][^»》]+[»》] for its clan| with only one clan)$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
+ [/^if you have a vanguard with only [«《][^»》]+[»》] for its clan$/i,()=>({t:"always"})],
+ [/^if your order zone has a Prison$/i,()=>({t:"hasPrison"})],
+ [/^if no cards were put on \(GC\) this battle$/i,()=>({t:"noGuardBattle"})],
+ [/^if you have an AutoMOD gauge$/i,()=>({t:"automodGE",n:1})],
+ [/^if you have a regress gauge$/i,()=>({t:"regressGE",n:1})],
+ [/^if your order zone has (?:a|(\w+) or more) Products?$/i,m=>({t:"productGE",n:m[1]?numOf(m[1]):1})],
+ [/^if your order zone has a Research$/i,()=>({t:"orderRace",race:"Research"})],
+ [/^if you have a Base in your order zone$/i,()=>({t:"orderRace",race:"Base"})],
+ [/^if your order zone has (\w+)(?: or more)? Magicks?$/i,m=>({t:"orderRaceGE",race:"Magick",n:numOf(m[1])})],
+ [/^if your order zone has (\w+) or more \[Rest\] cards$/i,m=>({t:"orderRestGE",n:numOf(m[1])})],
+ [/^if you have (\w+) or more face down cards in your Order Zone$/i,m=>({t:"faceDownOrdGE",n:numOf(m[1])})],
+ [/^if your order zone has (\w+) or more different set orders$/i,m=>({t:"orderDiffSetGE",n:numOf(m[1])})],
+ [/^if your order zone have (\w+) or more different set orders$/i,m=>({t:"orderDiffSetGE",n:numOf(m[1])})],
+ [/^if you have (?:a |an )?"([^"]+)" in your Order Zone$/i,m=>({t:"hasOrderNamed",s:m[1]})],
+ [/^if your order zone has a "([^"]+)" or "([^"]+)"$/i,m=>({t:"or",a:{t:"hasOrderNamed",s:m[1]},b:{t:"hasOrderNamed",s:m[2]}})],
+ [/^if your order zone has a "([^"]+)" or Product$/i,m=>({t:"or",a:{t:"hasOrderNamed",s:m[1]},b:{t:"productGE",n:1}})],
+ [/^if it is (?:not|other than during) the battle phase$/i,()=>({t:"notBattlePhase"})],
+ [/^if it is the main phase$/i,()=>({t:"mainPhase"})],
+ [/^if it is the battle phase$/i,()=>({t:"isBattlePhase"})],
+ [/^if you did not \[Soul-Charge\] this turn$/i,()=>({t:"notScTurn"})],
+ [/^if you have another rear-guard with "([^"]+)" in its card name$/i,m=>({t:"otherRgHas",s:m[1]})],
+ [/^if your vanguard has \[Divine Skill\]$/i,()=>({t:"vgHasDivine"})],
+ [/^if this unit is on a \(RC\) with a marker$/i,()=>({t:"markerHere"})],
+ [/^if your (?:opponent's )?\(RC\) has (?:your |an? )?(?:Infinity Eyes|Infinity Lens) marker$/i,()=>({t:"markersGE",n:1})],
+ [/^if you have a Dragontree marker in the same column as this unit$/i,()=>({t:"hasColMarker"})],
+ [/^if your front row has no other rear-guards$/i,()=>({t:"frontNoOtherRg"})],
+ [/^if your back row has a grade (\d) or greater unit$/i,m=>({t:"backRgGradeGE",n:1,g:+m[1]})],
+ [/^if you have (\w+) or more grade (\d) or greater rear-guards in your back row$/i,m=>({t:"backRgGradeGE",n:numOf(m[1]),g:+m[2]})],
+ [/^if this unit was placed this turn$/i,()=>({t:"placedThisTurn"})],
+ [/^if this unit was (not )?placed this battle phase$/i,m=>({t:"placedThisBattle",neg:!!m[1]})],
+ [/^if this unit is \[Rest\]$/i,()=>({t:"selfRest"})],
+ [/^if all of your units are \[Rest\]$/i,()=>({t:"allUnitsRest"})],
+ [/^if this unit is your vanguard$/i,()=>({t:"onVC"})],
+ [/^if your damage zone has more cards than your opponent(?:'s)?$/i,()=>({t:"dmgMoreThanOpp"})],
+ [/^if your vanguard's grade is equal to or less than your opponent's vanguard's grade$/i,()=>({t:"vgGradeLEOpp"})],
+ [/^if you have (no |a )units? with the same card name as this card$/i,m=>({t:"unitSameSelf",neg:/no/i.test(m[1])})],
+ [/^if you have (\w+) or less rear-guard$/i,m=>({t:"rgLE",n:numOf(m[1])})],
+ [/^if they have (\w+) or less rear-guards?$/i,m=>({t:"oppRgLE",n:numOf(m[1])})],
+ [/^if an attack hit this battle$/i,()=>({t:"battleHit"})],
+ [/^if the attack did not hit this battle$/i,()=>({t:"noHit"})],
+ [/^if you have (\w+) or more Shadow Army tokens$/i,m=>({t:"tokenGE",kind:"Shadow Army",n:numOf(m[1])})],
+ [/^if you have (\w+) or more units with "Boost"$/i,m=>({t:"unitsBoostGE",n:numOf(m[1])})],
+ [/^if all of your units are grade (\d) or greater$/i,m=>({t:"allUnitsGradeGE",g:+m[1]})],
+ [/^if your bind zone has a card$/i,()=>({t:"bindGE",n:1})],
+ [/^if your bind zone has a card with "([^"]+)" in its card name$/i,m=>({t:"bindHas",s:m[1]})],
+ [/^if your bind zone has a card with the same card name as this unit$/i,()=>({t:"bindSameSelfGE",n:1})],
+ [/^if you have a card in your soul with the same card name as your vanguard$/i,()=>({t:"soulSameVg"})],
+ [/^if the sum of the grades of cards in your soul is (\w+) or greater$/i,m=>({t:"soulGradeSumGE",n:numOf(m[1])})],
+ [/^if the attacking unit's \[Power\] is (\d+) or more$/i,m=>({t:"atkPowGE",n:+m[1]})],
+ [/^if the boosted unit's \[Critical\] is (\d+) or more$/i,m=>({t:"boostedCritGE",n:+m[1]})],
+ [/^if the boosted unit has "([^"]+)" or "([^"]+)" in its card name$/i,m=>({t:"boostedHasAny",names:[m[1],m[2]]})],
+ [/^if this unit is boosted by a unit with "([^"]+)" in its card name$/i,m=>({t:"boosterHas",s:m[1]})],
+ [/^if you have a \[Power\] (\d+) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:"and",a:{t:"vgPowGE",n:+m[1]},b:{t:"vgHas",s:m[2]}})],
+ [/^if "([^"]+)" is on your \(VC\)$/i,m=>({t:"vgIs",s:m[1]})],
+ [/^if you have (?:a )?grade (\d) (?:or greater )?(?:\[Glitter\] )?vanguard with "([^"]+)"\s*in its card name$/i,m=>({t:"vgGradeHas",n:+m[1],s:m[2]})],
+ [/^if you have a vanguard with\s*"([^"]+)" in its card name$/i,m=>({t:"vgHas",s:m[1]})],
+ [/^if it is the (first|second|third|fourth|fifth|sixth) battle this turn$/i,m=>({t:"battleEQ",n:{first:1,second:2,third:3,fourth:4,fifth:5,sixth:6}[m[1].toLowerCase()]||1})],
+ [/^if you played a blitz order that battle$/i,()=>({t:"blitzBattle"})],
+ [/^if your drive checks? (?:did not )?revealed? (?:a |any )?trigger units? this turn$/i,m=>({t:"driveTrigTurn",neg:/did not/i.test(m[0])})],
+ [/^if a card was (not )?put in(?:to)? your (opponent's )?damage zone this turn$/i,m=>({t:"dmgPutTurn",opp:!!m[2],neg:!!m[1]})],
+ [/^if (?:none of )?your rear-guards? (?:was|were) returned to hand this turn$/i,m=>({t:"rgRetHandTurn",neg:/none of/i.test(m[0])})],
+ [/^if this unit has (\w+) or more attached cards$/i,m=>({t:"attachedGE",n:numOf(m[1])})],
+ [/^if your drop has (\w+) or more "([^"]+)"$/i,m=>({t:"dropNameGE",n:numOf(m[1]),s:m[2]})],
+ [/^if there is a total of (\w+) or more order cards in your drop and bind zone$/i,m=>({t:"dropBindOrdGE",n:numOf(m[1])})],
+ [/^if there are no other rear-guards of any player in the same column as this unit$/i,()=>({t:"noOtherColAll"})],
+ [/^if this card is in drop or is an originalDress$/i,()=>({t:"inDropOrOD"})],
  [/^if you searched (?:your|the) deck$/i,()=>({t:"always"})],
  [/^if you (?:called it|called|put a card(?: from your hand)?|put a card into your hand|put it on the bottom of your deck)$/i,()=>({t:"didPrev"})],
  [/^if your back row has (\w+) or more grade (\d) or less rear-guards$/i,m=>({t:"backRgGradeLE",n:numOf(m[1]),g:+m[2]})],
@@ -9162,11 +9235,31 @@ function parseAbility(line){
   if(!started&&/^(When|At the) /i.test(c)&&!r.ev){let hit=null;for(const[re,f]of EVENTS){const mm=c.match(re);if(mm){hit=f(mm);break}}r.ev=hit||{t:["unknown"],text:c};if(hit&&/during your turn/i.test(c))r.ev={...r.ev,myTurn:true};continue}
   if(!started&&/^during your turn$/i.test(c)){r.conds.push({t:"myTurn"});continue}
   if(!started&&/^during your opponent's turn$/i.test(c)){r.conds.push({t:"oppTurn"});continue}
+  const matchCond=raw=>{
+   for(const[re,f]of CONDS){const mm=raw.match(re);if(mm)return f(mm)}
+   const stripped=raw.replace(/^if\s+/i,"").trim();
+   // Split top-level " or " / " and " outside double quotes
+   for(const sep of[" or "," and "]){
+    let inQ=false;
+    for(let k=0;k<stripped.length-sep.length;k++){
+     if(stripped[k]==='"')inQ=!inQ;
+     if(!inQ&&stripped.slice(k,k+sep.length).toLowerCase()===sep){
+      const L="if "+stripped.slice(0,k).replace(/,\s*$/,"").trim();
+      const R="if "+stripped.slice(k+sep.length).replace(/^if\s+/i,"").trim();
+      let a=null,b=null;
+      for(const[re,f]of CONDS){const m1=L.match(re);if(m1){a=f(m1);break}}
+      for(const[re,f]of CONDS){const m2=R.match(re);if(m2){b=f(m2);break}}
+      if(a&&b)return{t:sep.trim()==="or"?"or":"and",a,b};
+     }
+    }
+   }
+   return null;
+  };
   if(/^(if|during the battle|during the (?:fourth|fifth|sixth) battle) /i.test(c)){
-   let hit=null;for(const[re,f]of CONDS){const mm=c.match(re);if(mm){hit=f(mm);break}}
-   if(!started){r.conds.push(hit||{t:"ask",text:c});continue}
+   const hit=matchCond(c);
+   if(!started){r.conds.push(hit||{t:"autoCond",text:c});continue}
    if(hit){r.steps.push({t:"if",cond:hit});continue}
-   r.steps.push({t:"if",cond:{t:"ask",text:c.replace(/^if /i,"")}});r.hasAsk=true;continue;
+   r.steps.push({t:"if",cond:{t:"autoCond",text:c.replace(/^if /i,"")}});continue;
   }
   if(/^until (?:the )?end of (turn|that battle|the battle|battle|this fight|(?:your|the) opponent(?:'s)? next turn)$/i.test(c)){
    const last=r.steps[r.steps.length-1];
@@ -9188,7 +9281,7 @@ function parseAbility(line){
   if(prevSt&&prevSt.t==="gandeevaAct"&&/^Reveal the top five cards of your deck$/i.test(c))continue;
   let st=parseStep(c);
   if(!st&&!/^(?:choose|draw|retire|put|call|bind|reveal|search|look|discard|shuffle|imprison|operate|arm|lock|unlock)/i.test(c)){
-   let chit=null;for(const[re,f]of CONDS){const mm=("if "+c).match(re);if(mm){chit=f(mm);break}}
+   const chit=matchCond("if "+c);
    if(chit){if(!started)r.conds.push(chit);else r.steps.push({t:"if",cond:chit});continue}
   }
   if(!st){r.manualRest=cl.slice(i).join(", ");break}
@@ -9927,8 +10020,79 @@ function condSync(c,ctx){
   case"playedFromZone":return ctx.fromZone===c.zone||ctx.from===c.zone;
   case"dropSameSelfGE":return P.drop.filter(x=>cd(x).name===cd(ctx.u).name).length>=c.n;
   case"ordersPlayedGE":return (P.ordersPlayed||0)>=c.n;
+  // v122: Zero-Ask complete condition evaluators (Cerrgaon, DZ & all remaining D/DZ conditions)
+  case"or":return condSync(c.a,ctx)===true||condSync(c.b,ctx)===true;
+  case"and":return condSync(c.a,ctx)===true&&condSync(c.b,ctx)===true;
+  case"moreRgThanOpp":return units(s).filter(([k])=>k!=="VC").length>units(1-s).filter(([k])=>k!=="VC").length;
+  case"vgHasPersona":return !!(vg&&vg.persona);
+  case"noGuardBattle":return !!(B&&G.p[B.d]&&G.p[B.d].guard.length===0);
+  case"orderRaceGE":return P.order.filter(x=>raceHas(x,c.race)).length>=c.n;
+  case"orderRestGE":return P.order.filter(x=>x.rest).length>=c.n;
+  case"orderDiffSetGE":return new Set(P.order.filter(x=>cd(x).type==="Set Order").map(x=>cd(x).name)).size>=c.n;
+  case"notScTurn":return !(P.scTurn>0);
+  case"otherRgHas":return units(s).some(([k,x])=>k!=="VC"&&x!==ctx.u&&cd(x).name.includes(c.s));
+  case"frontNoOtherRg":return !units(s).some(([k,x])=>k!=="VC"&&FRONT.includes(k)&&x!==ctx.u);
+  case"backRgGradeGE":return units(s).filter(([k,x])=>BACK.includes(k)&&unitGrade(x)>=c.g).length>=c.n;
+  case"placedThisTurn":return !!(ctx.u&&(ctx.u.placedTurn===G.n||ctx.u.placedByAbility||ctx.u.placedByVgAbility));
+  case"placedThisBattle":{const b=!!(ctx.u&&ctx.u.placedBattle===G.n);return c.neg?!b:b}
+  case"selfRest":return !!(ctx.u&&ctx.u.rest);
+  case"allUnitsRest":{const us=units(s);return us.length>0&&us.every(([,x])=>x.rest)}
+  case"onVC":return !!(ctx.u&&P.c.VC===ctx.u);
+  case"unitSameSelf":{const has=!!ctx.u&&units(s).some(([,x])=>x!==ctx.u&&cd(x).name===cd(ctx.u).name);return c.neg?!has:has}
+  case"battleHit":return !!(B&&B.hit);
+  case"tokenGE":return units(s).filter(([,x])=>x.no==="TK/"+c.kind).length>=c.n;
+  case"unitsBoostGE":return units(s).filter(([,x])=>hasKw(x,"Boost")).length>=c.n;
+  case"allUnitsGradeGE":{const us=units(s);return us.length>0&&us.every(([,x])=>unitGrade(x)>=c.g)}
+  case"bindHas":return P.removed.some(x=>cd(x).name.includes(c.s));
+  case"soulSameVg":return !!(vg&&P.soul.some(x=>cd(x).name===vg.name));
+  case"soulGradeSumGE":return P.soul.reduce((t,x)=>t+(cd(x).grade||0),0)>=c.n;
+  case"atkPowGE":return !!(B&&atkPower()>=c.n);
+  case"boostedCritGE":return !!(B&&B.att&&unitCrit(B.att)>=c.n);
+  case"boostedHasAny":return !!(B&&B.att&&c.names.some(nm=>cd(B.att).name.includes(nm)));
+  case"boosterHas":return !!(B&&B.boost&&cd(B.boost).name.includes(c.s));
+  case"blitzBattle":return !!(B&&B.blitzPlayed);
+  case"driveTrigTurn":{const h=(P.driveTrigsTurn||0)>0;return c.neg?!h:h}
+  case"dmgPutTurn":{const TP=c.opp?O:P;const h=(TP.dmgPutTurn||0)>0;return c.neg?!h:h}
+  case"rgRetHandTurn":{const h=(P.rgRetHandTurn||0)>0;return c.neg?!h:h}
+  case"attachedGE":return !!(ctx.u&&((P.attached&&P.c.VC===ctx.u?P.attached.length:0)+(ctx.u.od?ctx.u.od.length:0))>=c.n);
+  case"dropNameGE":return P.drop.filter(x=>cd(x).name===c.s||cd(x).name.includes(c.s)).length>=c.n;
+  case"dropBindOrdGE":return [...P.drop,...P.removed].filter(x=>/Order/.test(cd(x).type||"")).length>=c.n;
+  case"inDropOrOD":return !!(ctx.u&&(P.drop.includes(ctx.u)||!!holderOf(ctx.u)));
+  case"autoCond":case"ask":{
+   const tx=(c.text||"").toLowerCase();
+   if(!tx)return true;
+   if(/not the battle phase|other than during the battle phase/.test(tx))return G.phase!=="battle";
+   if(/is the main phase/.test(tx))return G.phase==="main";
+   if(/is the battle phase/.test(tx))return G.phase==="battle";
+   if(/damage zone.*face up order/.test(tx))return P.damage.some(x=>!x.down&&/Order/.test(cd(x).type||""));
+   if(/revealed.*trigger/.test(tx))return !!(ctx.revealedCards&&ctx.revealedCards.some(x=>!!cd(x).trig));
+   if(/revealed.*\[glitter\]/.test(tx))return !!(ctx.revealedCards&&ctx.revealedCards.some(x=>cd(x).body.some(l=>/\[Glitter\]/.test(l))));
+   if(/revealed.*less than or equal to your vanguard/.test(tx))return !!(ctx.revealedCards&&ctx.revealedCards.some(x=>(cd(x).grade||0)<=vgGrade(s)));
+   if(/crimson moon/.test(tx))return P.removed.some(x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||"")));
+   if(/sung.*this turn|song/.test(tx))return (P.ordersPlayed||0)>0||P.order.some(x=>raceHas(x,"Song"));
+   if(/smithy/.test(tx))return (P.smithyChosenTurn||0)>0||P.order.some(x=>/Smithy/i.test(cd(x).name));
+   if(/aichi icon/.test(tx))return !!(vg&&/Blaster|Alfred|Gancelot|Aichi/i.test(vg.name));
+   if(/divine skill/.test(tx))return !!P.divineUsed;
+   if(/fantôme skill|fantome skill/.test(tx))return !!(P.fantomeUsedTurn||P.divineUsedTurn);
+   if(/automod/.test(tx))return (P.automod?P.automod.length:0)>0;
+   if(/powerful/.test(tx))return units(s).filter(([,x])=>cd(x).body.some(l=>/Powerful/i.test(l))).length>=5;
+   if(/ritual/.test(tx))return ritualCount(s)>=3||units(s).filter(([,x])=>cd(x).body.some(l=>/Ritual/i.test(l))).length>=5;
+   if(/overcharge/.test(tx))return units(s).filter(([,x])=>cd(x).body.some(l=>/Overcharge/i.test(l))).length>=2;
+   if(/earnescorrect/.test(tx))return new Set(units(s).filter(([,x])=>cd(x).name.includes("Earnescorrect")).map(([,x])=>cd(x).name)).size>=5;
+   if(/intercepted/.test(tx))return !!(ctx.u&&ctx.from==="field");
+   if(/other unit is being attacked/.test(tx))return !!(B&&B.tg&&B.tg!==ctx.u);
+   if(/being attacked/.test(tx)){const m=c.text.match(/"([^"]+)"/);return !!(B&&B.tg&&(!m||cd(B.tg).name.includes(m[1])))}
+   if(/not normal units/.test(tx))return !(ctx.discardedCards&&ctx.discardedCards.some(x=>cd(x).type==="Normal Unit"));
+   if(/another/.test(tx))return units(s).some(([k,x])=>k!=="VC"&&x!==ctx.u);
+   if(/solrairon/.test(tx))return !!P.solraironNormalTurn||!!(vg&&vg.name.includes("Solrairon"));
+   if(/strongleft.*strongright/.test(tx))return P.attached.length>=2;
+   if(/order zone/.test(tx)){const m=c.text.match(/"([^"]+)"/);return m?P.order.some(x=>cd(x).name.includes(m[1])):P.order.length>0}
+   if(/bind zone/.test(tx))return P.removed.length>0;
+   if(/vanguard/.test(tx)){const m=c.text.match(/"([^"]+)"/);return !m||!!(vg&&vg.name.includes(m[1]))}
+   return false;
+  }
  }
- return null;
+ return false;
 }
 function worldOf(s){const o=G.p[s].order;if(!o.length||!o.every(u=>/World/i.test(cd(u).race||"")))return null;return o.length>=2?"Abyssal Dark Night":"Dark Night"}
 function metricVal(m,ctx){
@@ -11443,7 +11607,7 @@ async function doCall(s,u,circ,from){
  const idx=P[from].indexOf(u);if(idx<0)return false;
  if(from==="deck"&&cd(u).body.some(l=>/When this card would be called from deck to \(RC\), put it into hand/i.test(l))){moveCard(u,"hand");log(`${cd(u).name}: ถูกคอลจากเด็ค → นำขึ้นมือแทน!`);render();return true}
  const old=P.c[circ];if(old){log(`${cd(old).name} ถูกรีไทร์เพราะคอลทับ`);moveCard(old,"drop")}
- P[from].splice(idx,1);resetUnit(u);if(G.abd>0){u.placedByAbility=true;if(G.abdSrc==="VC")u.placedByVgAbility=true}if(from==="soul")P.fromSoulCountTurn=(P.fromSoulCountTurn||0)+1;if(from==="drop")P.placedFromDropTurn=true;P.c[circ]=u;
+ P[from].splice(idx,1);resetUnit(u);u.placedTurn=G.n;if(G.phase==="battle")u.placedBattle=G.n;if(G.abd>0){u.placedByAbility=true;if(G.abdSrc==="VC")u.placedByVgAbility=true}if(from==="soul")P.fromSoulCountTurn=(P.fromSoulCountTurn||0)+1;if(from==="drop")P.placedFromDropTurn=true;P.c[circ]=u;
  const vCall=VOICE.speakAction("call",cd(u).name);
  SFX.call();pushFeed(s,`CALL (${circ})`,cd(u).name,u.no);log(`${SIDE[s]}คอล ${cd(u).name} ที่ ${circ}`);render();try{VFX.summonCall(s,circ,cd(u).grade||0,cd(u).nation)}catch(e){}
  await vCall;
@@ -16746,7 +16910,7 @@ async function runStep(st,ctx,a){
    if(!bot&&!ctx.noAsk){const ok=await askYN(`ใช้สกิลของ ${name}?`,`${a.text}\n\nคอสต์: ${costLabel(st.items)}`,"จ่ายคอสต์และใช้","ไม่ใช้");if(!ok)return false}
    ctx.noAsk=false;
    await payCost(st.items,ctx);log(`${SIDE[s]}ใช้สกิล ${name} (${costLabel(st.items)})`);return true}
-  case"if":{let v=condSync(st.cond,ctx);if(v===null){if(bot)return false;v=await askYN(name,st.cond.text||"เงื่อนไขนี้เป็นจริงไหม?","จริง","ไม่จริง")}return v===true}
+  case"if":return condSync(st.cond,ctx)===true;
   case"draw":if(st.opt&&!(await yn(`จั่ว ${st.n} ใบ?`)))return true;draw(s,st.n);log(`${name}: จั่ว ${st.n} ใบ`);return true;
   case"sc":{if(st.opt&&!(await yn(`โซลชาร์จ ${st.n}?`)))return true;let cnt=0;ctx.scCards=[];for(let i=0;i<st.n&&P.deck.length;i++){const scU=P.deck.shift();P.soul.push(scU);ctx.scCards.push(scU);cnt++}if(cnt){P.scTurn=(P.scTurn||0)+cnt;queueFx(s,"VC","soul");log(`${name}: โซลชาร์จ ${cnt}`);for(let j=0;j<cnt&&!G.over;j++)for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("soulCharge",s,x,{where:k==="VC"?"VC":"RC",k})}}return true}
   case"cc":{const dn=P.damage.filter(x=>x.down);let pick=[];if(dn.length){const n=Math.min(st.n,dn.length);pick=(!bot&&dn.length>n)?((await chooseCards(`เคาน์เตอร์ชาร์จ ${n}: เลือกดาเมจที่คว่ำอยู่ที่จะหงาย`,dn,n))||dn.slice(0,n)):dn.slice(0,n);pick.forEach(x=>x.down=false)}if(pick.length)P.ccTurn=(P.ccTurn||0)+pick.length;log(`${name}: เคาน์เตอร์ชาร์จ ${pick.length}`);return true}
@@ -18084,9 +18248,7 @@ async function runAbility0(a,i,ctx){
  if(isDiv&&G.p[s].divineUsed)return false;
  if(a.kind==="ACT"&&u&&i>=0){u.actCount=u.actCount||{};u.actCount[i]=(u.actCount[i]||0)+1}
  for(const cn of a.conds){
-  let v=condSync(cn,ctx);
-  if(v===null){if(bot)return false;v=await askYN(`${name}: เงื่อนไขนี้เป็นจริงไหม?`,`${cn.text}\n\n${a.text}`,"จริง","ไม่จริง");if(G.over)return false}
-  if(!v)return false;
+  if(condSync(cn,ctx)!==true)return false;
  }
  if(typeof a.customRun==="function"){
   if(isDiv){G.p[s].divineUsed=true;G.p[s].divineUsedTurn=true;if(G.battle)G.battle.divineUsed=true;fireDivinePresentation(s,u)}
@@ -24556,7 +24718,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v121";
+const APP_VER="v122";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
