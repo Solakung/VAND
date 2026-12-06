@@ -9681,8 +9681,8 @@ function condSync(c,ctx){
  const s=ctx.s,P=G.p[s],O=G.p[1-s],vg=P.c.VC?cd(P.c.VC):null,B=G.battle;
  switch(c.t){
   case"second":return s!==G.first;
-  case"vgHas":{if(!vg)return false;const ns=[vg.name,...P.heart.map(h=>cd(h).name)];const al=vg.body.find(l=>/This unit is also regarded as "([^"]+)"/i.test(l));if(al)ns.push(al.match(/"([^"]+)"/)[1]);return ns.some(n=>n.includes(c.s))}
-  case"vgIs":{if(!vg)return false;const ns=[vg.name,...P.heart.map(h=>cd(h).name)];const al=vg.body.find(l=>/This unit is also regarded as "([^"]+)"/i.test(l));if(al)ns.push(al.match(/"([^"]+)"/)[1]);return ns.includes(c.s)}
+  case"vgHas":{if(!vg)return false;const ns=[...cardAliases(vg),...P.heart.flatMap(h=>cardAliases(cd(h)))];return ns.some(n=>n.includes(c.s))}
+  case"vgIs":{if(!vg)return false;const ns=[...cardAliases(vg),...P.heart.flatMap(h=>cardAliases(cd(h)))];return ns.includes(c.s)}
   case"alch":return!!P.alch;
   case"ctxAlch":return!!ctx.alch;
   case"vgGlitter":return!!vg&&vg.body.some(l=>/^\[Glitter\]/.test(l));
@@ -11527,7 +11527,7 @@ function imprison(u,by,opts={}){ // "by" imprisons card u (owned by the other pl
 async function armCard(s,u){
  const P=G.p[s],a=armSide(u),vg=P.c.VC;
  if(P.noArmTurn){log(`${cd(u).name}: เทิร์นนี้ไม่สามารถติด Arms เพิ่มได้`);return false}
- if(!a||!vg||cd(vg).name!==a.name){moveCard(u,"drop");log(`${cd(u).name}: แวนการ์ดไม่ใช่ ${a?a.name:"-"} จึงลงดรอป`);return false}
+ if(!a||!vg||!cardAliases(cd(vg)).includes(a.name)){moveCard(u,"drop");log(`${cd(u).name}: แวนการ์ดไม่ใช่ ${a?a.name:"-"} จึงลงดรอป`);return false}
  for(const x of P.arms.slice()){const b=armSide(x);if(b&&b.side===a.side){moveCard(x,"drop");log(`${cd(x).name} ถูกแทนที่ ลงดรอป`)}}
  moveCard(u,"arms");showArchFX("bavsargra",{side:s,armSide:a.side});showCutin(a.side==="Right"?"RIGHT DEITY ARMS!":"LEFT DEITY ARMS!",`${cd(u).name} ➔ ${cd(vg).name}`,"dress");pushFeed(s,`ARM (${a.side==="Right"?"ขวา":"ซ้าย"})`,cd(u).name,u.no);log(`${cd(vg).name} ติดอาวุธ ${cd(u).name} (${a.side==="Right"?"ขวา":"ซ้าย"})`);render();
  await fire("armedCard",s,u,{where:"VC"});
@@ -11556,10 +11556,26 @@ function canRide(s,u){
  if(P.crest==="Alter Ego Messiah"&&(c.grade||0)>=3&&!c.name.includes("Messiah"))return false;
  if(P.crest==='Demon Stealth Dragon, Shiranui "Oboro"'&&(c.grade||0)>=3&&!c.name.includes("Shiranui"))return false;
  if(P.crest==="Dragheart, Luard"&&(c.grade||0)>=3&&!c.name.includes("Luard"))return false;
+ const vNames=cardAliases(v,true),cNames=cardAliases(c,false);
+ // VG-side ride locks (e.g. Blond Ezel, Sephirogila)
+ for(const vl of v.body){
+  const ml=vl.match(/you can only ride cards with "([^"]+)" in their card names?/i);
+  if(ml&&!cNames.some(n=>n.includes(ml[1])))return false;
+ }
+ // New card ride restrictions (cannot be ridden / can only be ridden from ...)
  for(const l of c.body){
-  if(/This card cannot be ridden/i.test(l))return false;
-  const m=l.match(/can only be ridden from a grade (\d)(?: card)? with "(.+?)" in its card name/i);
-  if(m&&!(g===+m[1]&&v.name.includes(m[2])))return false;
+  if(/This card cannot be ridden|cannot be ridden/i.test(l))return false;
+  const mOr=l.match(/can only be ridden from a (?:grade (\d) )?(?:card|unit)?\s*with "([^"]+)" or "([^"]+)" in its card name/i);
+  if(mOr){
+   if(mOr[1]&&g!==+mOr[1])return false;
+   if(!vNames.some(n=>n.includes(mOr[2])||n.includes(mOr[3])))return false;
+   continue;
+  }
+  const m=l.match(/can only be ridden from a (?:grade (\d) )?(?:card|unit)?\s*with "([^"]+)" in its card name/i);
+  if(m){
+   if(m[1]&&g!==+m[1])return false;
+   if(!vNames.some(n=>n.includes(m[2])))return false;
+  }
  }
  return c.grade===g||c.grade===g+1;
 }
@@ -11571,7 +11587,7 @@ async function doRide(s,u,from,disc,opts){
  P[from].splice(P[from].indexOf(u),1);
  if(from==="ride"&&disc){P.hand.splice(P.hand.indexOf(disc),1);P.drop.push(disc)}
  P.soul.push(old);resetUnit(old);resetUnit(u);P.c.VC=u;if(opts.rest)u.rest=true;if(opts.driveDelta)u.dr+=opts.driveDelta;
- for(const x of P.arms.slice()){const a=armSide(x);if(!a||a.name!==c.name)moveCard(x,"drop")}
+ for(const x of P.arms.slice()){const a=armSide(x);if(!a||!cardAliases(c).includes(a.name))moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=oldAlias?[oc.name,oldAlias]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
  const vRide=VOICE.speakAction(persona?"persona":(opts.by==="revol"?"revol":"ride"),c.name);
@@ -11858,12 +11874,43 @@ function soulDiffNames(P){const s=new Set();let mik=0;for(const x of P.soul){con
 
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function driveProtected(s,u){return G.turn===s&&cd(u).body.some(l=>/drive cannot decrease from card effects/i.test(l))&&G.p[s].soul.some(x=>cd(x).name==="Dragonic Overlord")}
+function cardAliases(c,whenRodeUpon=false){
+ if(!c)return[];
+ const out=[c.name];
+ for(const l of (c.body||[])){
+  const md=l.match(/DressUp\s*[-－‐]\s*"(.+?)"(?:\s*\(|$)/i);
+  if(md&&!out.includes(md[1]))out.push(md[1]);
+  if(/when this card would be rode upon/i.test(l)&&!whenRodeUpon)continue;
+  const mr=l.match(/(?:also\s+)?regarded\s+as\s+"(.+?)"(?=\s*(?:\.|,|and\b|until\b|$))/i);
+  if(mr&&!out.includes(mr[1]))out.push(mr[1]);
+ }
+ return out;
+}
 function crossPersona(oc,c){
- if(!oc.persona||!c.persona)return false;
- if(oc.name===c.name)return true;
+ if(!oc||!c||!oc.persona||!c.persona)return false;
+ const oNames=cardAliases(oc,true),nNames=cardAliases(c,false);
+ const normN=s=>s.replace(/^#/,"").trim().toLowerCase();
+ const nSet=new Set(nNames.map(normN));
+ for(const a of oNames)if(nSet.has(normN(a)))return true;
  if(oc.body.some(l=>/regarded as persona ride too/i.test(l)))return true;
- if(oc.body.some(l=>/with ["“]Thegrea["”] in its different card name/i.test(l))&&c.name.includes("Thegrea"))return true;
- if(oc.body.some(l=>new RegExp(`regarded as "${escRe(c.name)}"`,"i").test(l)))return true;
+ for(const l of oc.body){
+  const m=l.match(/normal ride .*?with ["“]([^"”]+)["”] in its different card name .*?becomes a persona ride/i);
+  if(m&&nNames.some(n=>n.includes(m[1])))return true;
+ }
+ for(const l of c.body){
+  if(/becomes a persona ride/i.test(l)){
+   const mOr=l.match(/from a grade (\d) card with "([^"]+)" or "([^"]+)" in its card name/i);
+   if(mOr&&(oc.grade||0)===+mOr[1]&&oNames.some(n=>n.includes(mOr[2])||n.includes(mOr[3])))return true;
+   const mDif=l.match(/grade (\d) card with ["“]([^"”]+)["”] in its different card name/i);
+   if(mDif&&(oc.grade||0)===+mDif[1]&&oNames.some(n=>n.includes(mDif[2])))return true;
+   const mIcon=l.match(/grade (\d) card with an? (Aichi|Kai|Shinemon|Ren) icon/i);
+   if(mIcon&&(oc.grade||0)===+mIcon[1]&&oc.name!==c.name){
+    const ic=mIcon[2].toLowerCase();
+    const iconRe={aichi:/Royal Paladin|Alfred|Blaster Blade|Majesty Lord|Soul Saver|Gancelot/i,kai:/Kagero|Overlord|Blademaster|Vortex|Nouvelle|Waterfall/i,shinemon:/Genesis|Astral|Uranus|Astraios|Valkerion|Artemis/i,ren:/Shadow Paladin|Blaster Dark|Phantom Blaster|Mordred|Luard|Revenger|Badhabh/i}[ic];
+    if(iconRe&&(iconRe.test(oc.name)||iconRe.test(oc.race||"")||oc.body.some(x=>new RegExp(ic+" icon","i").test(x))))return true;
+   }
+  }
+ }
  return false;
 }
 function canBackRowIntercept(d,k,u){
@@ -15276,22 +15323,43 @@ const CARD_SCRIPTS={
   match:/When this unit attacks a vanguard/i,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
   ev:{t:["attack"],tgt:"vg"},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
-  text:`[AUTO](VC):When this unit attacks a vanguard, [COST][Counter-Blast 1], call up to 2 different-grade units from drop (total grade ≤ damage) and they get [Power] +5000.`,
+  text:`[AUTO](VC):When this unit attacks a vanguard, [COST][Counter-Blast 1], call up to 2 different-grade units from drop (total grade ≤ damage). Then, [COST][put a G3+ "Rezael" from hand into soul], call 1 G3- unit from drop. If opp VG is G3+, all called units get [Power]+5000.`,
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
    const maxG=P.damage.length;
    const pool=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=maxG);
-   if(!pool.length||!canPay([{t:"cb",n:1}],ctx))return false;
-   if(!bot&&!(await askYN(name,`ใช้สกิล Rezael Vita (CB1): คอลยูนิตจากดรอปสูงสุด 2 ใบ (เกรดรวม ≤ ${maxG}) +5,000?`,"ใช้สกิล","ไม่ใช้")))return false;
+   const handRez=P.hand.filter(x=>(cd(x).grade||0)>=3&&cd(x).name.includes("Rezael"));
+   if((!pool.length&&!handRez.length)||!canPay([{t:"cb",n:1}],ctx))return false;
+   const oppG3=vgGrade(1-s)>=3;
+   if(!bot&&!(await askYN(name,`ใช้สกิล Rezael Vita (CB1): คอลจากดรอปสูงสุด 2 ใบ (เกรดรวม ≤ ${maxG})${handRez.length?" + เลือกนำ Rezael จากมือเข้าโซลเพื่อคอลเพิ่มอีก 1 ใบ":""}${oppG3?" (ทุกตัวที่คอล +5,000)":""}?`,"ใช้สกิล","ไม่ใช้")))return false;
    await payCost([{t:"cb",n:1}],ctx);
+   const called=[];
    let rem=maxG,usedG=new Set();
    for(let k=0;k<2&&!G.over;k++){
     const cand=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=rem&&!usedG.has(cd(x).grade||0));
     if(!cand.length)break;
-    const x=bot?cand.slice().sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]:(await chooseCards(`${name}: เลือกยูนิตจากดรอปคอล (+5,000, งบเกรดเหลือ ${rem})`,cand,1,"",{min:0,max:1}))?.[0];
+    const x=bot?cand.slice().sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]:(await chooseCards(`${name}: เลือกยูนิตจากดรอปคอล (งบเกรดเหลือ ${rem})`,cand,1,"",{min:0,max:1}))?.[0];
     if(!x)break;
     usedG.add(cd(x).grade||0);rem-=(cd(x).grade||0);
-    if(await callTo(s,x,"drop"))x.pw+=5000;
+    if(await callTo(s,x,"drop"))called.push(x);
+   }
+   const handRez2=P.hand.filter(x=>(cd(x).grade||0)>=3&&cd(x).name.includes("Rezael"));
+   const dropG3=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=3);
+   if(!G.over&&handRez2.length&&dropG3.length){
+    const doExtra=bot?true:await askYN(name,`[เพิ่มเติม] นำการ์ดเกรด 3+ ที่มี "Rezael" จากมือเข้าโซล เพื่อคอลยูนิตเกรด ≤3 จากดรอปเพิ่มอีก 1 ใบไหม?`,"นำเข้าโซล + คอลเพิ่ม","ข้าม");
+    if(doExtra){
+     const rz=bot?handRez2[0]:(handRez2.length===1?handRez2[0]:(await chooseCards(`${name}: เลือกการ์ด Rezael จากมือเข้าโซล`,handRez2,1))?.[0]);
+     if(rz){
+      moveCard(rz,"soul");log(`${name}: นำ ${cd(rz).name} จากมือเข้าโซล!`);
+      const cands3=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=3);
+      const x3=bot?cands3.slice().sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]:(await chooseCards(`${name}: เลือกยูนิตเกรด ≤3 จากดรอปคอลเพิ่ม`,cands3,1))?.[0];
+      if(x3&&await callTo(s,x3,"drop"))called.push(x3);
+     }
+    }
+   }
+   if(vgGrade(1-s)>=3&&called.length){
+    for(const cu of called){cu.pw+=5000;cu.effNation=cd(ctx.u).nation;const w=whereIs(cu);if(w)markEffGlow(w.s,w.k,cd(ctx.u).nation)}
+    log(`${name}: ยูนิตที่คอลจากสกิล ${called.length} ตัว พลัง +5,000 จนจบเทิร์น!`);
    }
    render();return true;
   }
@@ -24823,7 +24891,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v126";
+const APP_VER="v127";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
