@@ -2710,6 +2710,8 @@ body.fx-quiet #flameLayer,body.fx-quiet #drajLayer,body.fx-quiet #drajDim,body.f
 .boss-card.unif .bc-info b{color:#e9d5ff}
 .boss-card.calam{border-color:rgba(244,63,94,.7);background:linear-gradient(135deg,rgba(127,29,29,.42),rgba(15,10,24,.94));box-shadow:0 0 18px rgba(225,29,72,.22)}
 .boss-card.calam .bc-info b{color:#fda4af}
+.boss-card.divinez{border-color:rgba(56,189,248,.62);background:linear-gradient(135deg,rgba(14,116,144,.32),rgba(15,23,42,.92));box-shadow:0 0 18px rgba(56,189,248,.2)}
+.boss-card.divinez .bc-info b{color:#7dd3fc}
 
 /* Decklist Export Preview Modal */
 #dlModal{
@@ -4957,9 +4959,9 @@ $("#imgBtn").onclick=()=>{$("#imgMenu").hidden=!$("#imgMenu").hidden};
 $("#imImg").onclick=()=>$("#fImg").click();$("#imPack").onclick=()=>$("#fPack").click();
 $("#fImg").onchange=async e=>{await importImages(e.target.files);e.target.value=""};
 $("#fPack").onchange=async e=>{if(e.target.files[0])await importPack(e.target.files[0]);e.target.value=""};
-$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);$("#imSync").onclick=()=>{$("#imgMenu").hidden=true;loadHostedImgParts(true)};
+$("#exPack").onclick=exportPack;$("#exAll").onclick=()=>buildPack(true);$("#imSync").onclick=async()=>{$("#imgMenu").hidden=true;await loadHostedImgParts(true);if(isDZ())await loadHostedDZImgParts(true)};
 let clrArm=0;$("#imClear").onclick=async()=>{if(!clrArm){clrArm=1;$("#imClear").textContent="กดอีกครั้งเพื่อลบรูปทั้งหมด";setTimeout(()=>{clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด"},2500);return}
- clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");for(const k of Object.keys(imgBlobs))st.delete("img:"+k);for(let i=1;i<=12;i++){st.delete("imgPart:"+i);st.delete("imgPartSize:"+i)}t.oncomplete=r;t.onerror=r})}catch(e){}
+ clrArm=0;$("#imClear").textContent="ลบรูปทั้งหมด";try{const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");const st=t.objectStore("kv");const req=st.getAllKeys();req.onsuccess=()=>{for(const k of (req.result||[])){if(typeof k==="string"&&(k.startsWith("img:")||k.startsWith("imgPart:")||k.startsWith("imgPartSize:")||k.startsWith("dzImgPart:")))st.delete(k)}};t.oncomplete=r;t.onerror=r})}catch(e){}
  Object.values(IMG).forEach(u=>URL.revokeObjectURL(u));for(const k in IMG)delete IMG[k];imgBlobs={};imgInfo()};
 
 /* ---------- normalize ---------- */
@@ -6009,7 +6011,7 @@ async function ensureDZCardsLoaded(silent=false){
  _dzLoading=false;
  return false;
 }
-async function loadHostedDZImgParts(){
+async function loadHostedDZImgParts(forceAll=false){
  if(!isDZ()||_dzImgRunning||!location.protocol.startsWith("http"))return;
  _dzImgRunning=true;_dzImgAbort=false;
  const el=$("#bgLoad"),txt=$("#bglTxt"),pct=$("#bglPct"),fill=$("#bglFill");
@@ -6020,7 +6022,7 @@ async function loadHostedDZImgParts(){
   const man=await mRes.json();
   const packs=(man&&Array.isArray(man.packs))?man.packs:[];
   const missing=[];
-  for(const pk of packs){if(!(await idbGet("dzImgPart:"+pk.file)))missing.push(pk)}
+  for(const pk of packs){if(forceAll||!(await idbGet("dzImgPart:"+pk.file)))missing.push(pk)}
   for(let idx=0;idx<missing.length;idx++){
    if(_dzImgAbort||!isDZ())break;
    const pk=missing[idx];
@@ -7282,7 +7284,7 @@ const CONDS=[
  [/^if you bound (?:a card|two units)$/i,()=>({t:"ctxBound"})],
  [/^if you put a card (?:as regress gauge|from deck)$/i,()=>({t:"didPrev"})],
  [/^if you did not look at the deck by the ability of a card with the same card name as this card this turn$/i,()=>({t:"always"})],
- [/^if you used a \[Divine Skill\] this battle$/i,()=>({t:"divineUsed"})],
+ [/^if you used a \[Divine Skill\] this battle$/i,()=>({t:"divineUsedBattle"})],
  [/^if this unit was chosen by your vanguard's ability this turn$/i,()=>({t:"always"})],
  [/^if your damage zone has (\w+) or less cards?$/i,m=>({t:"dmgLE",n:numOf(m[1])})],
  [/^if you did not discard them$/i,()=>({t:"didNotRetire"})],
@@ -7367,7 +7369,7 @@ const CONDS=[
  [/^if your order zone has (\w+) or more Arenas$/i,m=>({t:"orderGE",n:numOf(m[1])})],
  [/^if this card is in the SweetLink state$/i,()=>({t:"always"})],
  [/^if this unit was placed from drop this turn$/i,()=>({t:"placedFromDropTurn"})],
- [/^if you used a \[Divine Skill\] this turn$/i,()=>({t:"divineUsed"})],
+ [/^if you used a \[Divine Skill\] this turn$/i,()=>({t:"divineUsedTurn"})],
  [/^if a unit dominated by you attacked this turn$/i,()=>({t:"domAtkTurn"})],
  [/^if three or more units were retired for this cost$/i,()=>({t:"ctxRetiredGE",n:3})],
  [/^if your vanguard is "([^"]+)"$/i,m=>({t:"vgIs",s:m[1]})],
@@ -9013,7 +9015,7 @@ const actSide=()=>G?(isOnline()?mySide():(G.cfg.bots[G.turn]?0:G.turn)):0;
 function log(t){if(!t||!G)return;G.log.push(t);if(G.log.length>500)G.log.shift();const el=$("#plogList");if(el&&!$("#plog").hidden){el.innerHTML=G.log.slice(-100).map(x=>`<div>${esc(x)}</div>`).join("");el.scrollTop=1e9}}
 
 function mkPlayer(deck){
- const P={deck:shuf(expand(deck.main)),ride:expand(deck.ride),gz:expand(deck.g),hand:[],drop:[],soul:[],damage:[],order:[],removed:[],exile:[],guard:[],attached:[],scouted:[],ordersPlayed:0,persona:false,personaCount:0,personaRode:false,states:{},mk:{},battles:0,jail:[],arms:[],operated:false,extraArms:false,heart:[],alch:false,regalisUsed:false,vg3:false,oppRet:0,myRet:0,scTurn:0,ccTurn:0,boostCountTurn:0,botDeckTurn:false,rodeThisTurn:false,rodeFromName:null,rodeFromNames:[],rodeFromG3:false,rodeG3ThisTurn:false,rodeByEffTurn:false,vgHitTurn:false,vgAttackedTurn:false,vgHitByOppTurn:false,blasterRetCost:0,rgDrive:false,fightVgPow:0,fightVgCrit:0,crest:null,nullTrigIcons:false,shieldMinusTrigIcons:false,noBlitzTurn:false,atkBackRow:false,moveSameRow:false,actCBRed:0,attachedThisTurn:false,cantRide:false,fromSoulCountTurn:0,rcToSoulCountTurn:0,vermilionMulti:false,bindOnHit:false,noRgFrontPow:0,orderDropTurn:false,forgeActTurn:false,energy:0,hasEnergyGen:false,energyDrawUsed:-1,ebTurn:0,ecTurn:0,divineUsed:false,
+ const P={deck:shuf(expand(deck.main)),ride:expand(deck.ride),gz:expand(deck.g),hand:[],drop:[],soul:[],damage:[],order:[],removed:[],exile:[],guard:[],attached:[],scouted:[],ordersPlayed:0,persona:false,personaCount:0,personaRode:false,states:{},mk:{},battles:0,jail:[],arms:[],operated:false,extraArms:false,heart:[],alch:false,regalisUsed:false,vg3:false,oppRet:0,myRet:0,scTurn:0,ccTurn:0,boostCountTurn:0,botDeckTurn:false,rodeThisTurn:false,rodeFromName:null,rodeFromNames:[],rodeFromG3:false,rodeG3ThisTurn:false,rodeByEffTurn:false,vgHitTurn:false,vgAttackedTurn:false,vgHitByOppTurn:false,blasterRetCost:0,rgDrive:false,fightVgPow:0,fightVgCrit:0,crest:null,nullTrigIcons:false,shieldMinusTrigIcons:false,noBlitzTurn:false,atkBackRow:false,moveSameRow:false,actCBRed:0,attachedThisTurn:false,cantRide:false,fromSoulCountTurn:0,rcToSoulCountTurn:0,vermilionMulti:false,bindOnHit:false,noRgFrontPow:0,orderDropTurn:false,forgeActTurn:false,energy:0,hasEnergyGen:false,energyDrawUsed:-1,ebTurn:0,ecTurn:0,divineUsed:false,divineUsedTurn:false,mediellTwoDropTurn:false,
   c:{FL:null,VC:null,FR:null,BL:null,BC:null,BR:null}};
  P.ride.forEach(u=>u.fromRide=true);P.ride.sort((a,b)=>(cd(a).grade||0)-(cd(b).grade||0));P.gz.forEach(u=>u.down=true);
  let i=P.ride.findIndex(u=>cd(u).grade===0&&!cd(u).trig&&isUnit(u)),v;
@@ -9261,6 +9263,8 @@ function condSync(c,ctx){
   case"faceDownOrdGE":return P.order.filter(x=>x.down).length>=c.n;
   case"ctxBound":return!!ctx.bound;
   case"divineUsed":return!!P.divineUsed;
+  case"divineUsedTurn":return!!P.divineUsedTurn;
+  case"divineUsedBattle":return!!(G.battle&&G.battle.divineUsed);
   case"dmgLE":return P.damage.length<=c.n;
   case"notBattlePhase":return G.phase!=="battle";
   case"automodGE":return(P.automod?P.automod.length:0)>=c.n;
@@ -9517,6 +9521,8 @@ function condSync(c,ctx){
   case"notEnergyBlastTurn":return !(P.ebTurn>0);
   case"ebCostGE":return (ctx.ebPaid||0)>=c.n;
   case"divineUsed":return !!P.divineUsed;
+  case"divineUsedTurn":return !!P.divineUsedTurn;
+  case"divineUsedBattle":return !!(G.battle&&G.battle.divineUsed);
   case"vgGradeLEOpp":return vgGrade(s)<=vgGrade(1-s);
   case"backRowEmpty":return !BACK.some(k2=>P.c[k2]&&!P.c[k2].locked);
   case"didStandIt":return !!(ctx.didStand||ctx.stoodCount>0||(ctx.it&&ctx.it.some(x=>x.stoodByEff)));
@@ -9794,6 +9800,9 @@ function unitPower(u){
   if(w.k==="VC"&&G.turn===w.s&&P.fightVgPow)p+=P.fightVgPow;
   if(w.k==="VC"&&P.lisciafaelEmblem&&c.name.includes("Lisciafael"))p+=5000;
   if(w.k==="VC"&&G.turn===w.s&&c.name==="Fated King of Miracles, Rezael Vita")p+=P.soul.filter(x=>cd(x).name==="Fated One of Miracles, Rezael").length*5000;
+  if(w.k==="VC"&&G.turn===w.s&&c.name==="Destined King of Infinity, Levidras Empireo")p+=P.soul.filter(x=>cd(x).name==="Destined One of Infinity, Levidras").length*5000;
+  if(w.k!=="VC"&&FRONT.includes(w.k)&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="One Who Walks From Zero, Blangdmire Nexus"&&P.soul.some(x=>cd(x).name==="Fated One of Zero, Blangdmire"||cd(x).name==="One Who Walks From Zero, Blangdmire Nexus"))p+=5000;
+  if(G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="Miracles of the Moon, Rezael Veritas")p+=5000;
   if(w.k==="VC"&&G.turn===w.s&&P.angelLadderUntil&&P.angelLadderUntil>=G.n)p+=5000;
   if(w.k!=="VC"&&P.allRgPowTurn)p+=P.allRgPowTurn;
   if(w.k==="VC"&&G.turn===w.s&&c.name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x")))p+=10000;
@@ -10856,7 +10865,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0;u.smithyChosenTurn=false}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.ebTurn=0;P.ecTurn=0;P.maxVgSbTurn=0;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromNames=[];P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.orderDropTurn=false;P.forgeActTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.autoCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.cantPersonaTurn=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.allRgPowTurn=0;P.trigPowBonus=0;P.scBonusTurn=0;P.freeStrideTurn=false;P.domAtkTurn=false;P.smithyChosenTurn=0;P.songsSungTurn=0;P.gemsPlayedTurn=[];P.sbNamesTurn=[];P.noOrdersTurn=false;P.onlyOrderNameTurn=null;P.trickTreatCountTurn=0;P.centerAttacksTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0;u.smithyChosenTurn=false}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.ebTurn=0;P.ecTurn=0;P.maxVgSbTurn=0;P.divineUsedTurn=false;G.p[0].divineUsedTurn=false;G.p[1].divineUsedTurn=false;P.mediellTwoDropTurn=false;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromNames=[];P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.orderDropTurn=false;P.forgeActTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.autoCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.cantPersonaTurn=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.allRgPowTurn=0;P.trigPowBonus=0;P.scBonusTurn=0;P.freeStrideTurn=false;P.domAtkTurn=false;P.smithyChosenTurn=0;P.songsSungTurn=0;P.gemsPlayedTurn=[];P.sbNamesTurn=[];P.noOrdersTurn=false;P.onlyOrderNameTurn=null;P.trickTreatCountTurn=0;P.centerAttacksTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);
  if(G.isDZ&&P.hasEnergyGen)energyCharge(s,3);
@@ -14829,6 +14838,56 @@ const CARD_SCRIPTS={
    att.bpw+=(mine?10000:-10000);
    log(`👁️ ${name}: ${cd(att).name} ได้รับ [Power] ${mine?"+10000":"-10000"}!`);render();return true;
   }
+ },{
+  extra:true,divine:true,
+  kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[{t:"soulHasName",s:"Destined One of Infinity, Levidras"},{t:"oppVgGrade",n:3}],steps:[{t:"cost",items:[{t:"sb",n:1}]}],
+  text:`[Divine Skill] (จาก Levidras ในโซล) - [ACT](VC):หากแวนการ์ดอีกฝ่าย G3+, [COST][Soul-Blast 1], วาง Infinity Eyes Marker ฝั่งละ 1 ช่อง และยูนิตนี้ +10000 / [Critical] +1!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!P.soul.some(x=>cd(x).name==="Destined One of Infinity, Levidras")||vgGrade(1-s)<3||!canPay([{t:"sb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Levidras ในโซล (SB1): วาง Infinity Eyes Marker ฝั่งละ 1 ช่อง และ VG +10000 / Crit +1?","✦ INFINITY EYES!","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:1}],ctx);
+   const myK=bot?"FL":((await chooseCircle(s,"เลือกช่อง (RC) ฝั่งเราเพื่อวาง Infinity Eyes Marker",CIRC.filter(k=>k!=="VC")))||"FL");
+   const opK=bot?"FL":((await chooseCircle(1-s,"เลือกช่อง (RC) ฝั่งตรงข้ามเพื่อวาง Infinity Eyes Marker",CIRC.filter(k=>k!=="VC")))||"FL");
+   P.mk[myK]=(P.mk[myK]||0)+1;G.p[1-s].mk[opK]=(G.p[1-s].mk[opK]||0)+1;
+   u.pw+=10000;u.cr+=1;
+   log(`👁️ ✦ DIVINE SKILL ${name}: วาง Infinity Eyes Marker ฝั่งละ 1 ช่อง (${myK}/${opK}) และ VG +10000 / Crit +1!!`);render();return true;
+  }
+ }],
+ // DZ-BT08/004: One Who Walks From Zero, Blangdmire Nexus (inherits Blangdmire Divine Skill from soul)
+ "DZ-BT08/004":[{
+  extra:true,divine:true,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[],
+  text:`[Divine Skill] (จาก Blangdmire ในโซล) - [AUTO](VC):หากโซลมี Blangdmire และไบนด์คว่ำ ≥ 8 ใบ, [Critical]+1, ห้ามอีกฝ่ายใช้ Sentinel และลบล้างสกิล VG อีกฝ่าย!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!P.soul.some(x=>cd(x).name==="Fated One of Zero, Blangdmire"))return false;
+   if(P.removed.filter(x=>x.faceDown).length<8)return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Blangdmire ในโซล (ไบนด์คว่ำ ≥ 8): Crit +1, ห้ามใช้ Sentinel และลบล้างสกิล VG อีกฝ่าย!","✦ DIVINE SKILL!","ไม่ใช้")))return false;
+   u.cr+=1;if(G.battle)G.battle.noSentGuard=true;
+   const ov=G.p[1-s].c.VC;if(ov)ov.noContTurn=true;
+   log(`🌑 ✦ DIVINE SKILL ${name}: Crit +1, ห้ามใช้ Sentinel และลบล้างความสามารถของแวนการ์ดอีกฝ่าย!!`);render();return true;
+  }
+ }],
+ // DZ-BT17/010: Miracles of the Moon, Rezael Veritas (inherits Rezael Divine Skill from soul or drop)
+ "DZ-BT17/010":[{
+  extra:true,divine:true,
+  kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"sb",n:1}]}],
+  text:`[Divine Skill] (จาก Rezael ในโซลหรือดรอป) - [ACT](VC):[COST][Soul-Blast 1], คืน Critical Trigger ทั้งหมดจากดรอปเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const hasRez=P.soul.some(x=>cd(x).name==="Fated One of Miracles, Rezael")||P.drop.some(x=>cd(x).name==="Fated One of Miracles, Rezael");
+   if(!hasRez||!canPay([{t:"sb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล/ดรอป (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ 奇跡降臨!","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:1}],ctx);
+   const cs=P.drop.filter(x=>cd(x).trig==="Critical");
+   cs.forEach(x=>moveCard(x,"deckBottom"));if(cs.length)shuf(P.deck);
+   u.dr+=1;P.miracleHeal=true;
+   log(`🪶 ✦ DIVINE SKILL ${name}: คืน Critical ${cs.length} ใบกลับเด็ค, drive +1 และเปิดใช้งานปาฏิหาริย์ฮีล!`);render();return true;
+  }
  }],
  // DZ-BT05/005: Destined One of Time, Liael=Odium
  "DZ-BT05/005":[{
@@ -17467,12 +17526,12 @@ async function runAbility0(a,i,ctx){
   if(!v)return false;
  }
  if(typeof a.customRun==="function"){
-  if(isDiv){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
+  if(isDiv){G.p[s].divineUsed=true;G.p[s].divineUsedTurn=true;if(G.battle)G.battle.divineUsed=true;fireDivinePresentation(s,u)}
   if(u){showSkillCorner(s,u);if(ctx.where==="VC"&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"skill",ev:ctx.ev});if(a.kind==="ACT"&&ctx.ev!=="order")await VOICE.speakAction("skill",name)}
   let didC=false;
   try{didC=await a.customRun(ctx)!==false}catch(err){console.error("customRun error:",name,err);log(`⚠️ สกิล ${name} ขัดข้อง (${err.message})`)}
   if(didC&&a.once&&i>=0)u.used[i]=G.n;
-  if(!didC&&isDiv)G.p[s].divineUsed=false;
+  if(!didC&&isDiv){G.p[s].divineUsed=false;G.p[s].divineUsedTurn=false;if(G.battle)G.battle.divineUsed=false}
   if(G&&!G.over)sweep();
   if(didC&&bot)await pause(.5);
   render();return didC;
@@ -17488,7 +17547,7 @@ async function runAbility0(a,i,ctx){
   if(ok===false){if(st.t==="if")gated=true;break}
   if(!skPopped&&u&&st.t!=="if"&&st.t!=="noop"){
    skPopped=true;
-   if(isDiv){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
+   if(isDiv){G.p[s].divineUsed=true;G.p[s].divineUsedTurn=true;if(G.battle)G.battle.divineUsed=true;fireDivinePresentation(s,u)}
    showSkillCorner(s,u);if(ctx.where==="VC"&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"skill",ev:ctx.ev});if(a.kind==="ACT"&&ctx.ev!=="order")await VOICE.speakAction("skill",name);
   }
   did=true;render();
@@ -17498,7 +17557,7 @@ async function runAbility0(a,i,ctx){
   const costStopped=a.steps.some(x=>x.t==="cost")&&!did;
   if(!costStopped){log(`ℹ️ ${name}: ${a.manualRest.replace(/§COST\d§,?\s*/g,"[คอสต์เพิ่ม] ").slice(0,120)}`);did=true}
  }
- if(did&&isDiv&&!G.p[s].divineUsed){G.p[s].divineUsed=true;fireDivinePresentation(s,u)}
+ if(did&&isDiv&&!G.p[s].divineUsed){G.p[s].divineUsed=true;G.p[s].divineUsedTurn=true;if(G.battle)G.battle.divineUsed=true;fireDivinePresentation(s,u)}
  if(did&&a.once&&i>=0)u.used[i]=G.n;
  if(G&&!G.over)sweep();
  if(did&&bot)await pause(.5);
@@ -17639,11 +17698,15 @@ function showCutin0(title,sub="",style="persona",voiceKey=null){
  clearTimeout(ciTimer);ciTimer=setTimeout(()=>{el.hidden=true;el.innerHTML="";el.classList.remove("ci-top")},Math.round(920*speedMult()*(topMode?1.65:1.35)));
 }
 const DIVINE_CHANTS=[
+ [/Rezael.*Veritas/i,"✦ DIVINE SKILL · ปาฏิหาริย์แห่งจันทรา! ✦","ディヴァインスキル発動！|月の奇跡、レザエル・ヴェリタス！|奇跡…|降臨っ！！","rezael"],
  [/Rezael.*Vita/i,"✦ DIVINE SKILL · ปาฏิหาริย์แห่งชีวิต! ✦","ディヴァインスキル発動！|奇跡の運命王、レザエル・ヴィータ！|奇跡…|降臨っ！！","rezael"],
  [/Rezael/i,"✦ DIVINE SKILL · ปาฏิหาริย์จุติ! ✦","ディヴァインスキル発動！|奇跡の運命者、レザエル！|奇跡…|降臨っ！！","rezael"],
+ [/Varga.*Heavenwake/i,"✦ DIVINE SKILL · อสุราปลุกสวรรค์! ✦","ディヴァインスキル発動！|無双羅刹竜、ヴァルガ・ドラグレス！|天を穿つ無双連撃っ！！","varga"],
  [/Varga.*Rakshasa/i,"✦ DIVINE SKILL · คมดาบอสุราไร้เทียมทาน! ✦","ディヴァインスキル発動！|無双の羅刹、ヴァルガ・ドラグレス！|全てを断ち切れっ！！","varga"],
  [/Varga/i,"✦ DIVINE SKILL · อัสนีดาบเพลิงไร้เทียมทาน! ✦","ディヴァインスキル発動！|無双の運命者、ヴァルガ・ドラグレス！|無双連撃っ！！","varga"],
+ [/Blangdmire.*Nexus/i,"✦ DIVINE SKILL · ก้าวเดินจากความว่างเปล่า! ✦","ディヴァインスキル発動…|零から歩む者、ブラグドマイヤー・ネクサス…|全てを零へ還せ！","blangdmire"],
  [/Blangdmire/i,"✦ DIVINE SKILL · สู่ความว่างเปล่าแห่งศูนย์! ✦","ディヴァインスキル発動…|零の運命者、ブラグドマイヤー…|全てを零へ還せ！","blangdmire"],
+ [/Krysrain.*Cadenza/i,"✦ DIVINE SKILL · บทเพลงคริสตัลคาเดนซา! ✦","ディヴァインスキル発動！|万化の運命者、クリスレイン・カデンツァ！|シャイニングステージっ！！","krysrain"],
  [/Krysrain/i,"✦ DIVINE SKILL · เวทีคริสตัลเปลี่ยนแปร! ✦","ディヴァインスキル発動！|万化の運命者、クリスレイン！|シャイニングステージっ！！","krysrain"],
  [/Levidras.*Empireo/i,"✦ DIVINE SKILL · เนตรอนันต์เอ็มไพร์โอ! ✦","ディヴァインスキル発動！|無限の宿命王、レヴィドラス・エンピレオ！|インフィニティ・アイズっ！！","levidras"],
  [/Levidras/i,"✦ DIVINE SKILL · เนตรอนันต์ Infinity Eyes! ✦","ディヴァインスキル発動！|無限の宿命者、レヴィドラス！|インフィニティ・アイズっ！！","levidras"],
@@ -17654,7 +17717,8 @@ const DIVINE_CHANTS=[
  [/Lisciafael/i,"✦ DIVINE SKILL · มงกุฎแห่งความเหนือชั้น! ✦","ディヴァインスキル発動！|至高の宿命者、リシアフェール！|至高の輝きをっ！！","lisciafael"],
  [/Zorga/i,"✦ DIVINE SKILL · ศาสตร์ต้องห้ามแห่งความตาย! ✦","ディヴァインスキル発動！|禁忌の運命者、ゾルガ・ネイダール！|禁忌の蘇生っ！！","zorgadz"],
  [/Welstra/i,"✦ DIVINE SKILL · Blitz Arms ปฏิบัติการสูงสุด! ✦","ディヴァインスキル発動！|標の運命者、ヴェルストラ！|ブリッツアームズ展開っ！！","welstra"],
- [/Alden/i,"✦ DIVINE SKILL · โล่พิทักษ์แห่งปฐพี! ✦","ディヴァインスキル発動！|守護の宿命者、オールデン！|鉄壁の守護っ！！","bastion"]
+ [/Liael.*Draconis/i,"✦ DIVINE SKILL · กาลเวลาอันศักดิ์สิทธิ์! ✦","ディヴァインスキル発動！|聖なる時の運命者、リィエル＝ドラコニス！|時を超えて立ち上がれっ！！","liael"],
+ [/Alden/i,"✦ DIVINE SKILL · โล่พิทักษ์แห่งปฐพี! ✦","ディヴァインスキル発動！|守護の宿命者、オールデン！|鉄壁の守護っ！！","alden"]
 ];
 function fireDivinePresentation(s,u){
  const name=u?cd(u).name:"Vanguard";
@@ -18259,6 +18323,10 @@ function showArchFX(type,opts={},fromNet=false){
   if(typeof VFX!=="undefined"&&VFX.vyrgillaStar)VFX.vyrgillaStar(sd,!!opts.divine);
   SFX.epic();
   if(opts.cutin)showCutin("⭐ REWRITE THE STAR · VYRGILLA!",opts.sub||"ดาวฤกษ์สีชาดเขียนชะตากรรมบทใหม่!","dztop");
+ }else if(type==="alden"){
+  if(typeof VFX!=="undefined"&&VFX.aldenShield)VFX.aldenShield(sd,!!opts.divine);
+  SFX.epic();
+  if(opts.cutin)showCutin("🛡️ AEGIS OF PROTECTION · ALDEN!",opts.sub||"โล่แสงพิทักษ์แห่งปฐพีคุ้มกันพันธมิตรไร้พ่าย!","dztop");
  }
  root.appendChild(wrap);
  setTimeout(()=>wrap.remove(),dur);
@@ -19990,6 +20058,115 @@ function buildSetup(initMode){
    elementaria:true,
    normCore:[[/^Gravidia Nordlinger$/i,3],[/^Neatness Meteor Shower$/i,8],[/^Falling Hellhazard$/i,2],[/^Gravidia Bacubirito$/i,4],[/^Gravidia Peters$/i,4],[/^Gravidia Stanner$/i,3],[/^Combine Rusher$/i,2]],
    hardCore:[[/Nordlinger Masques/i,4],[/^Masque of Hydragrum$/i,3],[/Dragontree Wretch, Lloyd Akzeriyuth/i,4],[/^Neatness Meteor Shower$/i,6],[/^Falling Hellhazard$/i,2],[/^Gravidia Bacubirito$/i,3],[/^Gravidia Peters$/i,2],[/^Gravidia Claxton$/i,2]]}
+  /* --- DIVINEZ (DZ) FATED & DESTINED ONES BOSSES (Auto-shown in DZ Standard) --- */
+  ,{id:"akina",faction:"divinez",name:"อาคินะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Miracles, Rezael",hardAce:"Rezael Vita (Divine Miracle Meta)",bgm:"62Y4T1xK8qI",theme:"keter",
+    aceRe:/^Fated One of Miracles, Rezael$/i,hardAceRe:/^Fated King of Miracles, Rezael Vita$/i,
+    quote:"เพื่อความปรารถนาของทุกคน... ฉันจะทำให้ปาฏิหาริย์เกิดขึ้นให้ดู! 奇跡降臨!",
+    hardQuote:"ปีกแห่งชีวิตและปาฏิหาริย์จงกางออก! Fated King of Miracles, Rezael Vita — 奇跡降臨!!",
+    normRide:[/Noble|Rugos|Catellus/i,/Cerrgaon|Sia|Fort/i,/Cadwalla|Gurgant|Rifistor/i,/^Fated One of Miracles, Rezael$/i],
+    hardRide:[/Noble|Rugos|Catellus/i,/Cerrgaon|Sia|Fort/i,/Cadwalla|Gurgant|Rifistor/i,/^Fated One of Miracles, Rezael$/i],
+    elementaria:true,
+    normCore:[[/^Fated One of Miracles, Rezael$/i,3],[/Cerrgaon/i,4],[/Cadwalla/i,4],[/Rifistor/i,3],[/Gabwelius/i,3],[/Orcades/i,3],[/Sia/i,3]],
+    hardCore:[[/^Fated King of Miracles, Rezael Vita$/i,4],[/^Fated One of Miracles, Rezael$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Cerrgaon/i,4],[/Knight of Great Favor, Orcades/i,3],[/Rifistor/i,4],[/Cadwalla/i,3]]},
+  {id:"nao",faction:"divinez",name:"นาโอะ อินาเบะ (Fated One)",nation:"Dragon Empire",ace:"Fated One of Unparalleled, Varga Dragres",hardAce:"Varga Dragres \"Rakshasa\" (Divine Slash)",bgm:"4j-l6V6W9iM",theme:"dragon",
+    aceRe:/^Fated One of Unparalleled, Varga Dragres$/i,hardAceRe:/Varga Dragres "Rakshasa"/i,
+    quote:"เอาล่ะนะ! ดาบเพลิงไร้เทียมทานของ Varga Dragres จะไม่ยอมให้ใครขวางทางหรอก!",
+    hardQuote:"อสุราสีชาดจงตื่นขึ้น! Unparalleled Drekasleif, Varga Dragres \"Rakshasa\" — ไร้เทียมทาน!",
+    normRide:[/Sunrise Egg|Conroe|Vyrgilla/i,/Rokusei|Midhat/i,/Boulder Axe|Shuura/i,/^Fated One of Unparalleled, Varga Dragres$/i],
+    hardRide:[/Sunrise Egg|Conroe|Vyrgilla/i,/Rokusei|Midhat/i,/Boulder Axe|Shuura/i,/^Fated One of Unparalleled, Varga Dragres$/i],
+    elementaria:true,
+    normCore:[[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Boulder Axe Dragon/i,4],[/Dragritter, Midhat/i,4],[/Storm Slasher Dragon/i,4],[/Dragresonance/i,2]],
+    hardCore:[[/Varga Dragres "Rakshasa"/i,4],[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Storm Slasher Dragon/i,4],[/Boulder Axe Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Dragresonance/i,2]]},
+  {id:"suo",faction:"divinez",name:"ซุโอ โยบิสึงิ (Fated One)",nation:"Dark States",ace:"Fated One of Zero, Blangdmire",hardAce:"Blangdmire Nexus (Zero Void Meta)",bgm:"mL1V7kP6k2E",theme:"dark",
+    aceRe:/^Fated One of Zero, Blangdmire$/i,hardAceRe:/Blangdmire Nexus/i,
+    quote:"ทุกอย่าง... จะกลับคืนสู่ศูนย์ทั้งหมด... Fated One of Zero, Blangdmire",
+    hardQuote:"ก้าวเดินออกจากความว่างเปล่า... Blangdmire Nexus — ผนึกเซนติเนลและสกิลทั้งหมดเป็นศูนย์!",
+    normRide:[/Gear Quetzal|Bad.*Steve|Happiness/i,/Evoke Alchemist|Hollow Raptor|Arwyum/i,/Zamuug|Veidrock/i,/^Fated One of Zero, Blangdmire$/i],
+    hardRide:[/Gear Quetzal|Bad.*Steve|Happiness/i,/Evoke Alchemist|Hollow Raptor|Arwyum/i,/Zamuug|Veidrock/i,/^Fated One of Zero, Blangdmire$/i],
+    elementaria:true,
+    normCore:[[/^Fated One of Zero, Blangdmire$/i,3],[/Steam Raider, Zamuug/i,4],[/Veidrock Dragon/i,4],[/Evoke Alchemist/i,4],[/Hollow Raptor/i,4],[/Steam Artist, Arwyum/i,3]],
+    hardCore:[[/Blangdmire Nexus/i,4],[/^Fated One of Zero, Blangdmire$/i,3],[/Veidrock Dragon/i,4],[/Steam Raider, Zamuug/i,4],[/Evoke Alchemist/i,4],[/Master of the Veiled Wings, Vesper/i,4],[/Hollow Raptor/i,3]]},
+  {id:"kuon",faction:"divinez",name:"คุอง ไอคาวะ (Destined One)",nation:"Stoicheia",ace:"Destined One of Infinity, Levidras",hardAce:"Levidras Empireo (Infinity Eyes Meta)",bgm:"9xM2f4J7o5A",theme:"stoicheia",
+    aceRe:/^Destined One of Infinity, Levidras$/i,hardAceRe:/Levidras Empireo/i,
+    quote:"ความเป็นไปได้อันไร้ที่สิ้นสุดอยู่ในมือฉันแล้ว... Infinity Eyes จงเปิดออก!",
+    hardQuote:"ราชาแห่งอนันตกาลจุติ! Destined King of Infinity, Levidras Empireo — ควบคุมสนามทั้งหมด!",
+    normRide:[/Stagnipper/i,/Foxil|Rancor/i,/Mantiscythe|Woltis/i,/^Destined One of Infinity, Levidras$/i],
+    hardRide:[/Stagnipper/i,/Foxil|Rancor/i,/Mantiscythe|Woltis/i,/^Destined One of Infinity, Levidras$/i],
+    elementaria:true,
+    normCore:[[/^Destined One of Infinity, Levidras$/i,3],[/Full Knowledge Foxil/i,4],[/Knight of Formosity, Charmnet/i,4],[/Mantiscythe Dragon/i,4],[/Searching for Infinity Knowledge/i,3],[/Counsel Woltis/i,4]],
+    hardCore:[[/Levidras Empireo/i,4],[/^Destined One of Infinity, Levidras$/i,3],[/Full Knowledge Foxil/i,4],[/Knight of Formosity, Charmnet/i,4],[/Counsel Woltis/i,4],[/Searching for Infinity Knowledge/i,3],[/Mantiscythe Dragon/i,4]]},
+  {id:"erika",faction:"divinez",name:"เอริกะ เมียวโด (Fated One)",nation:"Keter Sanctuary",ace:"Fated One of Time, Liael=Amorta",hardAce:"Liael=Draconis (Sacred Time Meta)",bgm:"62Y4T1xK8qI",theme:"keter",
+    aceRe:/^Fated One of Time, Liael=Amorta$/i,hardAceRe:/Liael=Draconis/i,
+    quote:"ฉันข้ามกาลเวลามาเพื่อปกป้องอนาคต... Fated One of Time, Liael=Amorta!",
+    hardQuote:"สายธารแห่งกาลเวลาอันศักดิ์สิทธิ์เอ๋ย จงส่องสว่าง! Liael=Draconis!",
+    normRide:[/Catellus|Admis|Rugos/i,/Menaduk|Cerrgaon/i,/Elapse Wizard|Cadwalla/i,/^Fated One of Time, Liael=Amorta$/i],
+    hardRide:[/Catellus|Admis|Rugos/i,/Menaduk|Cerrgaon/i,/Elapse Wizard|Cadwalla/i,/^Fated One of Time, Liael=Amorta$/i],
+    elementaria:true,
+    normCore:[[/^Fated One of Time, Liael=Amorta$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Elapse Wizard/i,4],[/Cerrgaon/i,4],[/Knight of True Meaning, Menaduk/i,4],[/Cadwalla/i,3]],
+    hardCore:[[/Liael=Draconis/i,4],[/^Fated One of Time, Liael=Amorta$/i,3],[/Blest Dragon, Gabwelius/i,4],[/Elapse Wizard/i,4],[/Knight of True Meaning, Menaduk/i,4],[/Cerrgaon/i,4]]},
+  {id:"hikari_dz",faction:"divinez",name:"ฮิคาริ เมียวโด (Destined One)",nation:"Dark States",ace:"Destined One of Time, Liael=Odium",hardAce:"Liael=Odium (Extra Turn Regress Meta)",bgm:"mL1V7kP6k2E",theme:"dark",
+    aceRe:/^Destined One of Time, Liael=Odium$/i,hardAceRe:/^Destined One of Time, Liael=Odium$/i,
+    quote:"ถ้ากาลเวลามันโหดร้ายนัก... ฉันก็จะย้อนเวลากลับไปแก้ไขมันเอง! Liael=Odium!",
+    hardQuote:"เข็มนาฬิกาจงหมุนทวนกระแส! Divine Skill — Extra Turn ของ Liael=Odium!",
+    normRide:[/Gear Quetzal|Pypis/i,/Avarice Wrester|Schwart/i,/Zamuug|Turan/i,/^Destined One of Time, Liael=Odium$/i],
+    hardRide:[/Gear Quetzal|Pypis/i,/Avarice Wrester|Schwart/i,/Zamuug|Turan/i,/^Destined One of Time, Liael=Odium$/i],
+    elementaria:true,
+    normCore:[[/^Destined One of Time, Liael=Odium$/i,3],[/Anachronous Dragon/i,4],[/Avarice Wrester/i,4],[/Brainwash Swirler/i,4],[/Falcate Performer/i,4],[/Steam Raider, Zamuug/i,3]],
+    hardCore:[[/^Destined One of Time, Liael=Odium$/i,4],[/Anachronous Dragon/i,4],[/Avarice Wrester/i,4],[/Brainwash Swirler/i,4],[/Falcate Performer/i,4],[/Veidrock Dragon/i,4]]},
+  {id:"mikoto",faction:"divinez",name:"มิโคโตะ ไซโตะ (Fated One)",nation:"Lyrical Monasterio",ace:"Fated One of Ever-changing, Krysrain",hardAce:"Krysrain Cadenza (Shining Stage Meta)",bgm:"U_pZfxZRZi0",theme:"lyrical",
+    aceRe:/^Fated One of Ever-changing, Krysrain$/i,hardAceRe:/Krysrain Cadenza/i,
+    quote:"ถึงเวลาเฉิดฉายบนเวทีแล้วค่ะ! Krysrain — Shining Stage!",
+    hardQuote:"บทเพลงอันเปล่งประกายจะก้องไปทั่วสนาม! Fated One of Ever-changing, Krysrain Cadenza!",
+    normRide:[/Milyz|First_Step/i,/Yuika|Marylise/i,/Francette|Strega/i,/^Fated One of Ever-changing, Krysrain$/i],
+    hardRide:[/Milyz|First_Step/i,/Yuika|Marylise/i,/Francette|Strega/i,/^Fated One of Ever-changing, Krysrain$/i],
+    elementaria:true,
+    normCore:[[/^Fated One of Ever-changing, Krysrain$/i,3],[/Loving Pink, Francette/i,4],[/Cooling Heart, Yuika/i,4],[/One Night Witch, Strega/i,4],[/Mythisch of Ever-changing, Urtineas/i,3],[/Dreamilavand, Marylise/i,3]],
+    hardCore:[[/Krysrain Cadenza/i,4],[/^Fated One of Ever-changing, Krysrain$/i,3],[/Loving Pink, Francette/i,4],[/Cooling Heart, Yuika/i,4],[/Mythisch of Ever-changing, Urtineas/i,4],[/One Night Witch, Strega/i,4]]},
+  {id:"kyohma",faction:"divinez",name:"เคียวมะ คุโรซากิ (Destined One)",nation:"Dragon Empire",ace:"Destined One of Scales, Aelquilibra",hardAce:"Aelquilibra (Overcharge Burn Meta)",bgm:"4j-l6V6W9iM",theme:"dragon",
+    aceRe:/^Destined One of Scales, Aelquilibra$/i,hardAceRe:/^Destined One of Scales, Aelquilibra$/i,
+    quote:"ตราชั่งแห่งชะตากรรมเอียงมาทางฉันแล้ว... Destined One of Scales, Aelquilibra!",
+    hardQuote:"เปิดระบบ Overcharge เต็มพิกัด! ตราชั่งแห่งการพิพากษาจะเผาผลาญทุกดาเมจของนาย!",
+    normRide:[/Gewehral Dragon/i,/Raketenwerfer Dragon/i,/Gatling Kanone Dragon/i,/^Destined One of Scales, Aelquilibra$/i],
+    hardRide:[/Gewehral Dragon/i,/Raketenwerfer Dragon/i,/Gatling Kanone Dragon/i,/^Destined One of Scales, Aelquilibra$/i],
+    elementaria:true,
+    normCore:[[/^Destined One of Scales, Aelquilibra$/i,3],[/To Equilibrize the Scales of the World/i,3],[/Gatling Kanone Dragon/i,4],[/Raketenwerfer Dragon/i,4],[/Bogart/i,4],[/Ryuutou/i,3]],
+    hardCore:[[/^Destined One of Scales, Aelquilibra$/i,4],[/To Equilibrize the Scales of the World/i,4],[/Librate Battalion, Gatling Kanone Dragon/i,4],[/Librate Battalion, Raketenwerfer Dragon/i,4],[/Victirs/i,4],[/Farvid/i,4]]},
+  {id:"senka",faction:"divinez",name:"เซนกะ คานาเมะ (Destined One)",nation:"Brandt Gate",ace:"Destined One of Exceedance, Impauldio",hardAce:"Impauldio (AutoMOD Quadruple Drive)",bgm:"spe2fiA2UuU",theme:"brandt",
+    aceRe:/^Destined One of Exceedance, Impauldio$/i,hardAceRe:/^Destined One of Exceedance, Impauldio$/i,
+    quote:"วิเคราะห์เสร็จสิ้น! เตรียมรับมือระบบ AutoMOD ของ Impauldio ได้เลย!",
+    hardQuote:"ทะลุทุกขีดจำกัด! Impauldio Divine Skill — Quadruple Drive เดินเครื่องเต็มกำลัง!",
+    normRide:[/Falstather/i,/Inno Progrett/i,/Dras Evolia/i,/^Destined One of Exceedance, Impauldio$/i],
+    hardRide:[/Falstather/i,/Inno Progrett/i,/Dras Evolia/i,/^Destined One of Exceedance, Impauldio$/i],
+    elementaria:true,
+    normCore:[[/^Destined One of Exceedance, Impauldio$/i,3],[/Dras Evolia/i,4],[/Inno Progrett/i,4],[/Feuto Ristic/i,4],[/Bobalmine/i,4],[/Combine Rusher/i,3]],
+    hardCore:[[/^Destined One of Exceedance, Impauldio$/i,4],[/X-CeeDaNCe, Dras Evolia/i,4],[/X-CeeDaNCe, Inno Progrett/i,4],[/Feuto Ristic/i,4],[/Bobalmine/i,4],[/Combine Rusher/i,4]]},
+  {id:"yuna",faction:"divinez",name:"ยูนะ ไซอนจิ (Destined One)",nation:"Lyrical Monasterio",ace:"Destined One of Supremacy, Lisciafael",hardAce:"Lisciafael (Supremacy Restand Meta)",bgm:"U_pZfxZRZi0",theme:"lyrical",
+    aceRe:/^Destined One of Supremacy, Lisciafael$/i,hardAceRe:/^Destined One of Supremacy, Lisciafael$/i,
+    quote:"ความสมบูรณ์แบบคือตัวตนของฉัน! Destined One of Supremacy, Lisciafael!",
+    hardQuote:"มงกุฎแห่งความเหนือชั้นจะส่องแสงตลอดทั้งเกม! Lisciafael — โจมตีซ้ำไร้ความปรานี!",
+    normRide:[/Milyz/i,/Viilea|Yuika/i,/Lutikca|Francette/i,/^Destined One of Supremacy, Lisciafael$/i],
+    hardRide:[/Milyz/i,/Viilea|Yuika/i,/Lutikca|Francette/i,/^Destined One of Supremacy, Lisciafael$/i],
+    elementaria:true,
+    normCore:[[/^Destined One of Supremacy, Lisciafael$/i,3],[/Sweetest Sweets Supremacy!/i,3],[/Mature Lures, Lutikca/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]],
+    hardCore:[[/^Destined One of Supremacy, Lisciafael$/i,4],[/Sweetest Sweets Supremacy!/i,4],[/Moonflower Stealth Fiend, Lutikca/i,4],[/Moonflower Stealth Fiend, Viilea/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]]},
+  {id:"taizo_dz",faction:"divinez",name:"ไทโซ คิโยคุระ (Fated One)",nation:"Brandt Gate",ace:"Welstra \"Blitz Arms\"",hardAce:"Welstra \"Blitz Arms\" (Full Operate)",bgm:"spe2fiA2UuU",theme:"brandt",
+    aceRe:/Welstra "Blitz Arms"/i,hardAceRe:/Welstra "Blitz Arms"/i,
+    quote:"บริษัท Blitz Industry ขอต้อนรับ! จงชมศักยภาพของ Welstra \"Blitz Arms\"!",
+    hardQuote:"เดินเครื่องโรงงานสูงสุด! Divine Skill — ปฏิบัติการ Blitz Arms เต็มรูปแบบ!",
+    normRide:[/Falstather|Operate/i,/Fentlichta|Trolle/i,/Blitz Head Researcher, Uber/i,/Welstra "Blitz Arms"/i],
+    hardRide:[/Falstather|Operate/i,/Fentlichta|Trolle/i,/Blitz Head Researcher, Uber/i,/Welstra "Blitz Arms"/i],
+    elementaria:true,
+    normCore:[[/Welstra "Blitz Arms"/i,3],[/Blitz Operator, Trolle/i,4],[/Blitz Head Researcher, Uber/i,4],[/Blitz Publicist, Fentlichta/i,4],[/Extreme Satellite Weaponry, Euryanthe/i,3],[/Freischutz Maximum/i,3]],
+    hardCore:[[/Welstra "Blitz Arms"/i,4],[/Blitz Fleet, Uvestei Dragon/i,4],[/Blitz Fleet, Uber/i,4],[/Blitz Operator, Trolle/i,4],[/Extreme Satellite Weaponry, Euryanthe/i,4],[/Freischutz Maximum/i,4]]},
+  {id:"sybilt",faction:"calamity",name:"ชิบิลท์ (Sybilt — Divinez Calamity)",nation:"Dragon Empire",ace:"Varga Dragres \"Rakshasa\" (Possessed)",hardAce:"Varga Dragres \"Heavenwake\" (Calamity)",bgm:"RQadBPr6GJY",theme:"dragon",
+    aceRe:/Varga Dragres "Rakshasa"/i,hardAceRe:/Varga Dragres "Heavenwake"/i,
+    quote:"ชะตากรรมของเหล่า Fated และ Destined Ones จะถูกฉันกลืนกินทั้งหมด... อสุราสีชาดจงคำราม!",
+    hardQuote:"จงสั่นสะท้านต่อภัยพิบัติแห่ง Divinez! Varga Dragres \"Heavenwake\" — ปลุกสวรรค์ทำลายล้าง!!",
+    normRide:[/Vyrgilla|Sunrise Egg/i,/Rokusei|Blazembar/i,/Shuura|Boulder Axe/i,/Varga Dragres "Rakshasa"/i],
+    hardRide:[/Vyrgilla|Sunrise Egg/i,/Rokusei|Blazembar/i,/Shuura|Boulder Axe/i,/Varga Dragres "Heavenwake"/i],
+    trigs:[8,3,4,false],elementaria:true,
+    normCore:[[/Varga Dragres "Rakshasa"/i,4],[/^Fated One of Unparalleled, Varga Dragres$/i,3],[/Rokusei/i,4],[/Storm Slasher Dragon/i,4],[/Dragritter of Ashen Flower, Shuura/i,4],[/Boulder Axe Dragon/i,4]],
+    hardCore:[[/Varga Dragres "Heavenwake"/i,4],[/Varga Dragres "Rakshasa"/i,3],[/Dragritter of Ashen Flower, Shuura/i,4],[/Boulder Axe Dragon, "Fugen"/i,4],[/Blazembar Dragon, "Touen"/i,4],[/Rokusei/i,4],[/Storm Slasher Dragon/i,3]]}
  ].filter(b=>b.set?CARDS.some(c=>c.set===b.set):CARDS.some(c=>(b.hardAceRe||b.aceRe).test(c.name)));
  let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
@@ -20011,8 +20188,8 @@ function buildSetup(initMode){
    const b=BOSS_LIST[+(sb&&sb.value)||0]||BOSS_LIST[0];
    const isH=bossDiff==="hard";
    const aceC=bossAceCard(b,isH);
-   const roleTag=b.faction==="calamity"?(isH?"☠️ WORLD CALAMITY · HARD":"☠️ WORLD CALAMITY"):b.faction==="uniformers"?(isH?"☣️ UNIFORMERS · META HARD":"☣️ UNIFORMERS BOSS"):(isH?"🔥 BOSS HARD":"👑 ANIME BOSS");
-   vo.style.setProperty("--vc",b.faction==="calamity"?"#f43f5e":b.faction==="uniformers"?"#c084fc":(b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e"));
+   const roleTag=b.faction==="calamity"?(isH?"☠️ WORLD CALAMITY · HARD":"☠️ WORLD CALAMITY"):b.faction==="divinez"?(isH?"✦ DIVINEZ · META HARD":"✦ DIVINEZ BOSS"):b.faction==="uniformers"?(isH?"☣️ UNIFORMERS · META HARD":"☣️ UNIFORMERS BOSS"):(isH?"🔥 BOSS HARD":"👑 ANIME BOSS");
+   vo.style.setProperty("--vc",b.faction==="calamity"?"#f43f5e":b.faction==="divinez"?"#38bdf8":b.faction==="uniformers"?"#c084fc":(b.nation?`var(${NAT[b.nation]||"--n-other"})`:"#f43f5e"));
    vo.innerHTML=`<div class="vs-art">${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:`<span>BOSS</span>`}</div>
     <div class="vs-meta"><span class="vs-role">${roleTag}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
   }else if(m==="online_host"||m==="online_guest"){
@@ -20035,12 +20212,12 @@ function buildSetup(initMode){
   const mkOpt=(b,i)=>{
    const wKey=bossDiff==="hard"?b.id+"_hard":b.id;
    const aceTxt=bossDiff==="hard"?b.hardAce:b.ace;
-   const pfx=b.faction==="calamity"?"☠️ ":b.faction==="uniformers"?"☣️ ":"";
+   const pfx=b.faction==="calamity"?"☠️ ":b.faction==="divinez"?"✦ ":b.faction==="uniformers"?"☣️ ":"";
    return `<option value="${i}">${pfx}${esc(b.name)} (${esc(aceTxt)})${bw[wKey]?` · 🏆 ชนะแล้ว ×${bw[wKey]}`:""}</option>`;
   };
-  const animeOpts=[],unifOpts=[];
-  BOSS_LIST.forEach((b,i)=>{if(b.faction)unifOpts.push(mkOpt(b,i));else animeOpts.push(mkOpt(b,i))});
-  sb.innerHTML=`<optgroup label="👑 Anime Bosses (overDress / will+Dress)">${animeOpts.join("")}</optgroup><optgroup label="☣️ Uniformers & World Calamity (Meta Bosses)">${unifOpts.join("")}</optgroup>`;
+  const animeOpts=[],unifOpts=[],dzOpts=[];
+  BOSS_LIST.forEach((b,i)=>{if(b.faction==="divinez")dzOpts.push(mkOpt(b,i));else if(b.faction)unifOpts.push(mkOpt(b,i));else animeOpts.push(mkOpt(b,i))});
+  sb.innerHTML=(dzOpts.length?`<optgroup label="✦ Divinez Bosses (Fated & Destined Ones)">${dzOpts.join("")}</optgroup>`:"")+`<optgroup label="👑 Anime Bosses (overDress / will+Dress)">${animeOpts.join("")}</optgroup><optgroup label="☣️ Uniformers & World Calamity (Meta Bosses)">${unifOpts.join("")}</optgroup>`;
   sb.value=cur;
   paintBoss();
  };
@@ -20051,9 +20228,9 @@ function buildSetup(initMode){
   const isH=bossDiff==="hard";
   const wKey=isH?b.id+"_hard":b.id;
   const aceC=bossAceCard(b,isH);
-  const badge=b.faction==="calamity"?(isH?"☠️ [WORLD CALAMITY · HARD]":"☠️ [WORLD CALAMITY]"):b.faction==="uniformers"?(isH?"☣️ [UNIFORMERS · META HARD]":"☣️ [UNIFORMERS]"):(isH?"🔥 [HARD]":"👑");
+  const badge=b.faction==="calamity"?(isH?"☠️ [WORLD CALAMITY · HARD]":"☠️ [WORLD CALAMITY]"):b.faction==="divinez"?(isH?"✦ [DIVINEZ · HARD]":"✦ [DIVINEZ]"):b.faction==="uniformers"?(isH?"☣️ [UNIFORMERS · META HARD]":"☣️ [UNIFORMERS]"):(isH?"🔥 [HARD]":"👑");
   if(bc){
-   bc.className="boss-card"+(b.faction==="calamity"?" calam":b.faction==="uniformers"?" unif":"");
+   bc.className="boss-card"+(b.faction==="calamity"?" calam":b.faction==="divinez"?" divinez":b.faction==="uniformers"?" unif":"");
    bc.innerHTML=`${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:""}<div class="bc-info"><b>${badge} ${esc(b.name)} · ${esc(isH?b.hardAce:b.ace)}${bw[wKey]?` (ชนะแล้ว ×${bw[wKey]})`:""}</b><small>“${esc(isH?b.hardQuote:b.quote)}”</small></div>`;
   }
   paintVS();
@@ -20071,7 +20248,7 @@ function buildSetup(initMode){
   const base=b.set?makePreset(b.set):null;
   const [cT,fdT,hT,overInRide]=b.trigs||[8,3,4,false];
   const rideTarget=b.customRide?(b.customRide.length+(overInRide?1:0)):4;
-  const mainMax=50-rideTarget;
+  const mainMax=isDZ()?(overInRide?49:50):(50-rideTarget);
   const d={name:isHard?`${b.name} [HARD]`:b.name,main:{},ride:{},g:{},ace:null};
   const usedNames={};
   const nationOk=c=>c.nation===b.nation||!c.nation||c.nation==="-"||c.nation==="Cray Elemental"||c.nation==="Elemental"||c.nation==="Hydragrum";
@@ -20098,7 +20275,7 @@ function buildSetup(initMode){
    const rideSpec=isHard?b.hardRide:(b.normRide||b.hardRide);
    for(let g=0;g<=3;g++){
     const re=rideSpec&&rideSpec[g];
-    const pick=(re&&CARDS.find(c=>re.test(c.name)&&c.grade===g&&!c.isG&&nationOk(c)))||baseRides.find(c=>c.grade===g);
+    const pick=(re&&CARDS.find(c=>re.test(c.name)&&c.grade===g&&!c.isG&&nationOk(c)))||baseRides.find(c=>c.grade===g)||natCards.find(c=>c.grade===g&&!c.trig&&c.type==="Normal Unit");
     if(pick)add("ride",pick,1);
    }
   }
@@ -23058,6 +23235,21 @@ const VFX=(()=>{
      ctx.stroke();ctx.restore();
      if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#fb923c",170,3,0.48,false);spawnBurst(fx.x,fx.y,"crit",20,0.9)}
      ctx.restore();
+    }else if(fx.kind==="alden"){
+     const a=(p<0.14?p/0.14:(p>0.74?Math.max(0,(1-p)/0.26):1))*(fx.divine?0.76:0.62);
+     const rA=72+p*18;
+     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;
+     ctx.strokeStyle="#38bdf8";ctx.lineWidth=3.2;ctx.shadowColor="#fde047";ctx.shadowBlur=16;
+     ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(-p*1.1);
+     ctx.beginPath();
+     for(let k=0;k<=6;k++){const an=(k/6)*Math.PI*2-Math.PI/2;if(k===0)ctx.moveTo(Math.cos(an)*rA,Math.sin(an)*rA);else ctx.lineTo(Math.cos(an)*rA,Math.sin(an)*rA)}
+     ctx.stroke();ctx.restore();
+     ctx.strokeStyle="#fde047";ctx.lineWidth=2.6;
+     for(const dir of [-1,1]){
+      ctx.beginPath();ctx.moveTo(fx.x+dir*64,fx.y+36);ctx.lineTo(fx.x+dir*(92+p*48),fx.y-58-p*26);ctx.stroke();
+     }
+     if(!fx.burstDone&&p>=0.26){fx.burstDone=true;addRing(fx.x,fx.y,"#fde047",175,3.2,0.50,false);spawnBurst(fx.x,fx.y,"guard",fx.divine?26:16,0.95)}
+     ctx.restore();
     }
    }
    ctx.restore();
@@ -23419,7 +23611,8 @@ const VFX=(()=>{
  function lisciafaelCrown(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"lisciafael",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function zorgaTaboo(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"zorgadz",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
  function vyrgillaStar(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"vyrgilla",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.28:1.02,burstDone:false})}
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar};
+ function aldenShield(s,divine=false){ensure();const pt=_vcPt(s);customFX.push({kind:"alden",x:pt.x,y:pt.y,divine:!!divine,life:0,maxLife:divine?1.30:1.04,burstDone:false})}
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -23533,7 +23726,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v114";
+const APP_VER="v115";
 function forceReloadApp(){
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
