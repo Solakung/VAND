@@ -6740,7 +6740,7 @@ const EVENTS=[
  [/^When this unit is boosted$/i,()=>({t:["boosted"]})],
  [/^When your other unit attacks$/i,()=>({t:["otherAttack"]})],
  [/^When your vanguard is attacked$/i,()=>({t:["vgAttacked"]})],
- [/^When this unit is attacked$/i,()=>({t:["attacked"]})],
+ [/^When this unit is attacked$/i,()=>({t:["attacked"],selfAttacked:true})],
  [/^At the end of each turn$/i,()=>({t:["endEachTurn"]})],
  [/^When your opponent's card(?: imprisoned in your Prison)? is placed on \(RC\)(?: from your Order Zone)?$/i,()=>({t:["oppPrisonPlaced"]})],
  [/^When this unit is chosen by your vanguard's effect$/i,()=>({t:["chosenByVg"]})],
@@ -6930,7 +6930,7 @@ const EVENTS=[
  [/^When a unit with "([^"]+)" or "([^"]+)" in its card name is placed on \(RC\) by your grade (\d) or greater vanguard's ability other than during battle phase$/i,m=>({t:["rgPlaced"],byAbility:true,vgG:+m[3],notBattle:true,srcHasAny:[m[1],m[2]]})],
  [/^When your other rear-guard with "([^"]+)" in its card name is retired during your opponent's turn$/i,m=>({t:["myRgRetired"],other:true,srcHas:m[1]})],
  [/^When this unit is retired from \(RC\) during your turn$/i,()=>({t:["retire_rc"],myTurn:true})],
- [/^When your (?:other )?(?:front row )?rear-guard is returned to hand(?: by (?:the ability of )?your (?:grade (\d) or greater )?vanguard(?:'s ability| with "([^"]+)" in its card name))?$/i,m=>({t:["rgBounce"],other:/other/i.test(m[0]),srcFront:/front row/i.test(m[0]),...(m[1]?{vgG:+m[1]}:{}),...(m[2]?{vgHas:m[2]}:{})})],
+ [/^When your (?:other )?(?:front row )?rear-guard is returned to hand(?: by (?:the ability of )?your (?:grade (\d) or greater )?vanguard(?:'s ability| with "([^"]+)" in its card name))?$/i,m=>({t:["rgToHand"],other:/other/i.test(m[0]),srcFront:/front row/i.test(m[0]),...(m[1]?{vgG:+m[1]}:{}),...(m[2]?{vgHas:m[2]}:{})})],
  [/^When this unit is returned to hand from \(RC\)(?: during your (main|battle) phase)?$/i,m=>({t:["selfBounce"],...(m[1]?{phase:m[1].toLowerCase()}:{})})],
  [/^When your (?:other )?rear-guard is put on the bottom of your deck during your battle phase$/i,m=>({t:["rgToBottom"],other:/other/i.test(m[0]),phase:"battle"})],
  [/^When this unit is put on the deck from \(RC\) during your battle phase$/i,()=>({t:["selfToBottom"],phase:"battle"})],
@@ -6940,6 +6940,7 @@ const EVENTS=[
  [/^When this unit boosts a (?:normal unit rear-guard|"Friend"|your vanguard|grade (\d) or greater vanguard with "([^"]+)" in its card name|unit attacking a grade (\d) or greater unit|unit chosen by the ability of the Smithy in your order zone this turn)$/i,m=>({t:["boost"],...(/vanguard/i.test(m[0])?{boostedVg:true}:{}),...(/normal unit/i.test(m[0])?{boostedRg:true}:{}),...(/Friend/i.test(m[0])?{boostedFriend:true}:{}),...(m[1]?{boostGrade:+m[1]}:{}),...(m[2]?{boostedHas:m[2]}:{}),...(m[3]?{tgtGrade:+m[3]}:{}),...(/Smithy/i.test(m[0])?{boostedSmithy:true}:{})})],
  [/^When this unit boosts your vanguard$/i,()=>({t:["boost"],boostedVg:true})],
  [/^When this unit attacks a vanguard while not boosted$/i,()=>({t:["attack"],tgt:"vg",notBoosted:true})],
+ [/^When your grade (\d) or greater (unit|vanguard) with "([^"]+)" in its card name is attacked$/i,m=>({t:m[2].toLowerCase()==="vanguard"?["vgAttacked"]:["attacked","vgAttacked"],tgtGrade:+m[1],tgtHas:m[3]})],
  [/^When your unit with "([^"]+)" in its card name is attacked$/i,m=>({t:["attacked","vgAttacked"],tgtHas:m[1]})],
  [/^When your grade (\d) or greater vanguard with "([^"]+)" in its card name attacks or is attacked$/i,m=>({t:["vgattack","vgAttacked"],vgG:+m[1],vgHas:m[2]})],
  [/^When your grade (\d) with "([^"]+)" in its card name is placed on \(VC\)$/i,m=>({t:["vgPlaced"],g:+m[1],vgHas:m[2]})],
@@ -6985,15 +6986,15 @@ const EVENTS=[
  [/^When this card is discarded from hand during your ride phase or main phase$/i,()=>({t:["discarded"]})],
  [/^When your unit with "([^"]+)" or "([^"]+)" in its card name attacks$/i,m=>({t:["otherAttack","vgattack"],attHasAny:[m[1],m[2]]})],
  // v110 Wave 1: additional DZ events
- [/^At the end of the battle this unit attacked a grade (\d) or greater unit$/i,m=>({t:["endattack"],tgtGrade:+m[1]})],
- [/^At the end of the battle your rear-guard attacked$/i,()=>({t:["endotherattack"],attRg:true})],
- [/^At the end of the battle your unit was attacked and was not hit$/i,()=>({t:["endattacked"],notHit:true})],
+ [/^At the end of the battle this unit attacked a grade (\d) or greater unit$/i,m=>({t:["endatk"],tgtGrade:+m[1]})],
+ [/^At the end of the battle your rear-guard attacked$/i,()=>({t:["endAnyAtk"],attRg:true})],
+ [/^At the end of the battle your unit was attacked and was not hit$/i,()=>({t:["endAttacked"],notHit:true})],
  [/^When this unit is placed on \(VC\) by (?:the )?ability/i,()=>({t:["place_vc"],byAbility:true})],
  [/^When this unit is boosted by a\s*$/i,()=>({t:["boosted"]})],
  [/^When this unit attacks while boosted by a\s*$/i,()=>({t:["attack"],boostedNow:true})],
  [/^When this unit boosts a\s*$/i,()=>({t:["boost"]})],
  [/^When this card is Alchemix$/i,()=>({t:["alchemix","orderplayed"]})],
- [/^When your vanguard is armed$/i,()=>({t:["armed"]})],
+ [/^When your vanguard is armed$/i,()=>({t:["vgArmed"]})],
  [/^When your grade (\d) or greater unit attacks from the back row center column$/i,m=>({t:["otherAttack"],attGradeGE:+m[1],centerCol:true})],
  [/^When your other rear-guard in the same column as this unit attacks$/i,()=>({t:["colAttack"],other:true})],
  [/^When this unit attacks a grade (\d) or greater unit while not boosted$/i,m=>({t:["attack"],tgtGrade:+m[1],notBoosted:true})],
@@ -7001,7 +7002,7 @@ const EVENTS=[
  [/^When you play an order during your turn$/i,()=>({t:["orderplayed"],myTurn:true})],
  [/^When you play a Codex order$/i,()=>({t:["orderplayed"],ordKind:"Codex"})],
  [/^When your opponent's unit is put on \(GC\)$/i,()=>({t:["oppGC"]})],
- [/^When your card is bound during your main phase$/i,()=>({t:["myBind"],phase:"main"})],
+ [/^When your card is bound during your main phase$/i,()=>({t:["anyBound"],phase:"main"})],
  [/^When this unit is returned to hand from \(RC\) during your turn or retired from \(RC\) during your turn$/i,()=>({t:["rcToHand","retire_rc"],myTurn:true})],
  [/^When this card is retired from \(GC\) or discarded from hand$/i,()=>({t:["retire_gc","discarded"]})],
  [/^When this card is discarded from deck or hand other than during (?:the )?battle phase$/i,()=>({t:["discarded"],notBattle:true})],
@@ -7017,26 +7018,26 @@ const EVENTS=[
  [/^When this card is put as an AutoMOD gauge/i,()=>({t:["automodPut"]})],
  [/^When this unit is placed on \(RC\) by the ability of your (?:grade (\d) or greater )?vanguard(?: with "([^"]+)" in its card name)?$/i,m=>({t:["place_rc"],byAbility:true,...(m[1]?{vgG:+m[1]}:{}),...(m[2]?{vgHas:m[2]}:{})})],
  [/^When your other unit is placed on the \(RC\) this unit is on by the ability of your grade (\d) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:["retire_rc","rgPlaced"],vgG:+m[1],vgHas:m[2]})],
- [/^When this card is bound from (?:the |your )?order zone by the ability of your grade (\d) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:["bound"],vgG:+m[1],vgHas:m[2]})],
+ [/^When this card is bound from (?:the |your )?order zone by the ability of your grade (\d) or greater vanguard with "([^"]+)" in its card name$/i,m=>({t:["selfBound"],vgG:+m[1],vgHas:m[2]})],
  [/^When this card is put from ride deck into soul by the ability of "([^"]+)"$/i,m=>({t:["rideToSoul"],byName:m[1]})],
  [/^When any player's unit on a \(RC\) with your Infinity Eyes marker attacks or boosts$/i,()=>({t:["otherAttack","boost"]})],
  [/^When your unit with "([^"]+)" in its card name \[Stand\] during your battle phase$/i,m=>({t:["otherStand"],srcHas:m[1],phase:"battle"})],
- [/^When this card is bound by the ability of "([^"]+)"$/i,m=>({t:["bound"],byName:m[1]})],
+ [/^When this card is bound by the ability of "([^"]+)"$/i,m=>({t:["selfBound"],byName:m[1]})],
  [/^When your Blue Storm Armada is played from hand and put in the order zone$/i,()=>({t:["orderplayed"],ordKind:"Blue Storm Armada"})],
  // v110 Wave 2: generalized DZ event families (kept after specific matchers)
  [/^At the beginning of the guard step of the battle this unit attacked$/i,()=>({t:["attack"]})],
  [/^At the beginning of your turn$/i,()=>({t:["ridestart"]})],
- [/^When this (?:unit|card) is rode upon(?: by .+)?$/i,()=>({t:["rodeupon"]})],
+ [/^When this (?:unit|card) is rode upon(?: by .+)?$/i,()=>({t:["rode"]})],
  [/^When this (?:unit|card) is placed on (?:a |an )?(?:front row |back row )?\(RC\)/i,m=>({t:["place_rc"],...( /front row/i.test(m[0])?{row:"front"}:{} ),...( /by (?:your |a )?.*ability/i.test(m[0])?{byAbility:true}:{} )})],
  [/^When this (?:unit|card) is placed on \(VC\)/i,()=>({t:["place_vc"]})],
  [/^When your (?:grade (\d) or greater )?vanguard(?: with "([^"]+)" in its card name)? is placed/i,m=>({t:["vgPlaced"],...(m[1]?{g:+m[1]}:{}),...(m[2]?{vgHas:m[2]}:{})})],
  [/^When this (?:unit|card) is \[?Stand\]?/i,()=>({t:["standed"]})],
  [/^When your (?:other )?(?:unit|rear-guard|").*\[Stand\]/i,()=>({t:["otherStand"]})],
- [/^At the end of the battle this unit attacked/i,()=>({t:["endattack"]})],
- [/^When this unit attacks or is attacked$/i,()=>({t:["attack","vgAttacked"]})],
+ [/^At the end of the battle this unit attacked/i,()=>({t:["endatk"]})],
+ [/^When this unit attacks or is attacked$/i,()=>({t:["attack","attacked"],selfAttacked:true})],
  [/^When this unit attacks/i,()=>({t:["attack"]})],
  [/^When this unit boosts/i,()=>({t:["boost"]})],
- [/^When this (?:unit|card) is bound/i,()=>({t:["bound"]})],
+ [/^When this (?:unit|card) is bound/i,()=>({t:["selfBound"]})],
  [/^When this (?:unit|card) is \[?Soul-Blast\]?/i,()=>({t:["soulBlasted"]})],
  [/^When this (?:unit|card) is discarded/i,()=>({t:["discarded"]})],
  [/^When this (?:unit|card) is put on \(GC\)/i,()=>({t:["gc"]})],
@@ -7060,8 +7061,8 @@ const EVENTS=[
  // v110 Wave 3: remaining DZ event families
  [/^At the beginning of the guard step of the battle (?:your |a ).*was attacked/i,()=>({t:["vgAttacked"]})],
  [/^At the end of the battle (?:this unit boosted|this unit was boosted)/i,()=>({t:["endboost"]})],
- [/^At the end of the battle (?:a |your ).*attacked/i,()=>({t:["endotherattack"]})],
- [/^When this (?:unit|card) is (?:chosen|put on deck|put in(?:to)? (?:the |your )?(?:bind zone|gauge zone|order zone)|on a non-Astral Plane|placed on an Astral Plane)/i,m=>({t:/chosen/i.test(m[0])?["chosen"]:/bind/i.test(m[0])?["bound"]:/gauge/i.test(m[0])?["automodPut"]:/Astral/i.test(m[0])?["place_rc"]:["rcToDeck"]})],
+ [/^At the end of the battle (?:a |your ).*attacked/i,()=>({t:["endAnyAtk"]})],
+ [/^When this (?:unit|card) is (?:chosen|put on deck|put in(?:to)? (?:the |your )?(?:bind zone|gauge zone|order zone)|on a non-Astral Plane|placed on an Astral Plane)/i,m=>({t:/chosen/i.test(m[0])?["chosen"]:/bind/i.test(m[0])?["selfBound"]:/gauge/i.test(m[0])?["automodPut"]:/Astral/i.test(m[0])?["place_rc"]:["rcToDeck"]})],
  [/^When your (?:card|unit|normal unit|rear-guard|grade \d+.*vanguard).*(?:is placed|is put on \(GC\)|is chosen|is put into deck|is unlocked)/i,m=>({t:/\(GC\)/i.test(m[0])?["gc"]:/chosen/i.test(m[0])?["chosen"]:/unlocked/i.test(m[0])?["otherUnlock"]:/deck/i.test(m[0])?["rcToDeck"]:["rgPlaced"]})],
  [/^When (?:you Alchemix|your Demonic Beast Alchemix Body|you play a "[^"]+"|a Tiding is put in your order zone)/i,()=>({t:["orderplayed"]})],
  [/^When (?:a card revealed for the drive check|your damage check reveals)/i,m=>({t:/damage/i.test(m[0])?["damageCheck"]:["driveCheck"]})],
@@ -7075,15 +7076,15 @@ const EVENTS=[
  // v110 Wave 4: complete DZ event coverage
  [/^When (?:this unit|the unit armed with this card).*attacks/i,()=>({t:["attack"]})],
  [/^When this unit's attack hits/i,()=>({t:["hit"]})],
- [/^When this (?:unit|card) is (?:placed|rode upon|put as your regress gauge|put into soul|becomes \[)/i,m=>({t:/rode upon/i.test(m[0])?["rodeupon"]:/regress/i.test(m[0])?["automodPut"]:/soul/i.test(m[0])?["rcToSoulByVg"]:["place_rc"]})],
+ [/^When this (?:unit|card) is (?:placed|rode upon|put as your regress gauge|put into soul|becomes \[)/i,m=>({t:/rode upon/i.test(m[0])?["rode"]:/regress/i.test(m[0])?["automodPut"]:/soul/i.test(m[0])?["rcToSoulByVg"]:["place_rc"]})],
  [/^When your (?:other )?(?:unit|rear-guard|G unit|\[Glitter\]|opponent's rear-guard|grade \d+).*is placed/i,m=>({t:/\(VC\)/i.test(m[0])?["vgPlaced"]:["rgPlaced"]})],
- [/^When your (?:other )?(?:unit|rear-guard).*is (?:retired|bound)/i,m=>({t:/bound/i.test(m[0])?["myBind"]:["retire_rc"]})],
+ [/^When your (?:other )?(?:unit|rear-guard).*is (?:retired|bound)/i,m=>({t:/bound/i.test(m[0])?["anyBound"]:["retire_rc"]})],
  [/^When (?:your |the |a )?(?:grade \d+.*|other |Plant token|\[Happy Toys\]|opponent's rear-guard|"[^"]+"|or ).*\[Stand\]/i,()=>({t:["otherStand"]})],
  [/^When (?:your "[^"]+"|your\s+)attacks/i,()=>({t:["otherAttack","vgattack"]})],
  [/^When a (?:card|Tiding) is put into your (?:damage zone|order zone)/i,m=>({t:/damage/i.test(m[0])?["damaged"]:["orderplayed"]})],
  [/^When your (?:set order|Research) is (?:put from your order zone|played)/i,m=>({t:/played/i.test(m[0])?["orderplayed"]:["orderToDrop"]})],
- [/^When (?:your|this|a|an|the) .+(?:attacks|boosts|is attacked|is placed|is retired|is bound|is discarded|is put|\[Stand\]|is unlocked|is revealed|is played|is operated|is armed)/i,m=>({t:/is attacked/i.test(m[0])?["vgAttacked"]:/attacks/i.test(m[0])?["otherAttack"]:/boosts/i.test(m[0])?["boost"]:/\[Stand\]/i.test(m[0])?["otherStand"]:/retired/i.test(m[0])?["retire_rc"]:/bound/i.test(m[0])?["bound"]:/discarded/i.test(m[0])?["discarded"]:/unlocked/i.test(m[0])?["otherUnlock"]:/played|order/i.test(m[0])?["orderplayed"]:/operated/i.test(m[0])?["operated"]:/armed/i.test(m[0])?["armed"]:["rgPlaced"]})],
- [/^At the (?:beginning|end) of (?:your opponent's |your |the |that |any )?(?:battle|turn|main|ride|guard|end)/i,m=>({t:/end of.*battle/i.test(m[0])?["endattack"]:/end of.*turn|end phase/i.test(m[0])?["endturn"]:/guard/i.test(m[0])?["vgAttacked"]:/main/i.test(m[0])?["mainstart"]:/battle/i.test(m[0])?["battlestart"]:["ridestart"]})],
+ [/^When (?:your|this|a|an|the) .+(?:attacks|boosts|is attacked|is placed|is retired|is bound|is discarded|is put|\[Stand\]|is unlocked|is revealed|is played|is operated|is armed)/i,m=>({t:/is attacked/i.test(m[0])?["vgAttacked"]:/attacks/i.test(m[0])?["otherAttack"]:/boosts/i.test(m[0])?["boost"]:/\[Stand\]/i.test(m[0])?["otherStand"]:/retired/i.test(m[0])?["retire_rc"]:/bound/i.test(m[0])?["selfBound"]:/discarded/i.test(m[0])?["discarded"]:/unlocked/i.test(m[0])?["otherUnlock"]:/played|order/i.test(m[0])?["orderplayed"]:/operated/i.test(m[0])?["operated"]:/armed/i.test(m[0])?["vgArmed"]:["rgPlaced"]})],
+ [/^At the (?:beginning|end) of (?:your opponent's |your |the |that |any )?(?:battle|turn|main|ride|guard|end)/i,m=>({t:/end of.*battle/i.test(m[0])?["endatk"]:/end of.*turn|end phase/i.test(m[0])?["endturn"]:/guard/i.test(m[0])?["vgAttacked"]:/main/i.test(m[0])?["mainstart"]:/battle/i.test(m[0])?["battlestart"]:["ridestart"]})],
  // v110 Wave 6: final DZ event catchers (intercept, hit, Alchemix, lock, Fantome, CB, SC, return, drive)
  [/^When (?:this unit|your unit) intercepts/i,()=>({t:["intercept"]})],
  [/^When (?:the attack|an attack).*hits/i,m=>({t:/hits your vanguard/i.test(m[0])?["vgHit"]:["hit"]})],
@@ -7091,7 +7092,7 @@ const EVENTS=[
  [/^When your opponent plays an order/i,()=>({t:["oppOrder"]})],
  [/^When your opponent's rear-guard is locked/i,()=>({t:["oppLocked"]})],
  [/^When you (?:use the \[Fantôme Skill\]|\[Counter-Blast\])/i,m=>({t:/Counter-Blast/i.test(m[0])?["cbPaid"]:["fantome"]})],
- [/^When your card .*is \[Soul-Charge\]/i,()=>({t:["sc"]})],
+ [/^When your card .*is \[Soul-Charge\]/i,()=>({t:["soulCharge"]})],
  [/^When this unit is returned to hand/i,()=>({t:["rcToHand"]})],
  [/^When your drive check reveals/i,()=>({t:["driveCheck"]})],
  [/^When /i,()=>({t:["place_rc"]})],
@@ -7773,7 +7774,7 @@ const CONDS=[
  [/^if your order zone has (\w+) or more(?: of your)? set orders?$/i,m=>({t:"orderGE",n:numOf(m[1])})],
  [/^if you have (\w+) or more token units? on your \(RC\)$/i,m=>({t:"hasToken"})],
  [/^if you \[Energy-Blast (\d+)\] or more/i,m=>({t:"ebTurnGE",n:+m[1]})],
- [/^if your bind zone has (\w+) or more other cards? with the same card name as this card$/i,m=>({t:"bindSameSelfGE",n:numOf(m[1])})],
+ [/^if your bind zone has (\w+) or more other cards? with the same card name as this card$/i,m=>({t:"bindSameSelfGE",n:numOf(m[1]),other:true})],
  [/^if you do not have a rear-guard with the same card name as that card$/i,()=>({t:"always"})],
  [/^if you chose (?:a grade \d or greater card|a rear-guard)/i,()=>({t:"choseGE",n:1})],
  [/^if that was the first guardian put/i,()=>({t:"always"})],
@@ -9438,7 +9439,8 @@ function parseAbility(line){
   }
  }
  if(bullets.length&&!r.usedBullets&&!r.manualRest&&r.kind!=="CONT"){const asst=r.steps.find(x=>x.assist);if(asst){asst.text=(asst.text||"")+" ・"+bullets.join(" ・");r.usedBullets=true}else r.manualRest="・"+bullets.join(" ・")}
- r.steps.forEach(s=>{if(s.t==="buff"&&!s.dur)s.dur=r.kind==="CONT"?"cont":"turn"});
+ let lastDur=r.kind==="CONT"?"cont":(r.ev&&r.ev.t&&r.ev.t.some(x=>x==="vgAttacked"||x==="attacked"||x==="gc")?"battle":"turn");
+ r.steps.forEach(s=>{if(s.t==="buff"){if(!s.dur)s.dur=lastDur;else lastDur=s.dur}});
  const costOK=!r.steps.some(s=>s.t==="cost"&&s.items.some(c=>c.t==="manual"));
  r.evOK=r.kind!=="AUTO"||!!(r.ev&&r.ev.t[0]!=="unknown");
  if(r.evOK&&!r.manualRest&&costOK&&!r.steps.length&&!r.hasAsk)r.steps.push({t:"noop"});
@@ -10127,7 +10129,7 @@ function condSync(c,ctx){
   case"revOrVgHasAny":return !!ctx.revealed||!!(vg&&vgGrade(s)>=c.g&&c.names.some(nm=>vg.name.includes(nm)));
   case"vgAtkGE":return !!(P.c.VC&&(P.c.VC.attacksThisTurn||0)>=c.n);
   case"vgNotHas":return !vg||!vg.name.includes(c.s);
-  case"bindSameSelfGE":return P.removed.filter(x=>cd(x).name===cd(ctx.u).name).length>=c.n;
+  case"bindSameSelfGE":return P.removed.filter(x=>(!c.other||x!==ctx.u)&&cd(x).name===cd(ctx.u).name).length>=c.n;
   case"bindSameSelfLE":return P.removed.filter(x=>cd(x).name===cd(ctx.u).name).length<=c.n;
   case"bindCritGE":return P.removed.filter(x=>cd(x).trig==="Critical").length>=c.n;
   case"notCalled":return !(ctx.calledCards&&ctx.calledCards.length>0);
@@ -11810,7 +11812,7 @@ async function doCall(s,u,circ,from){
  await fire("place_rc",s,u,{where:"RC",k:circ,from,phase:G.phase});
  for(const[k,x]of units(s)){if(G.over)break;if(x!==u&&whereIs(x))await fire("rgPlaced",s,x,{where:k==="VC"?"VC":"RC",k,src:u,srcK:circ,fromZone:from})}
  if(from!=="hand"&&!G.over){for(const[k,x]of units(1-s)){if(G.over)break;if(whereIs(x))await fire("oppRgPlacedNotHand",1-s,x,{where:k==="VC"?"VC":"RC",k,src:u,fromZone:from})}}
- for(const x of P.soul.slice()){if(G.over)break;if(P.soul.includes(x))await fire("rgPlaced",s,x,{where:"Soul",src:u})}
+ if(!G.over)await fireZones("rgPlaced",s,["Soul","Order","Drop","Bind"],{src:u,srcK:circ,fromZone:from});
  if(from==="jail")for(const[k,x]of units(1-s)){if(G.over)break;if(whereIs(x))await fire("oppPrisonPlaced",1-s,x,{where:k==="VC"?"VC":"RC",k,src:u})}
  remind(s,u,"placeRC","RC");
  render();return true;
@@ -11957,10 +11959,9 @@ async function playOrder(s,u,alchB,fromZone){
  await fireOrderPut(s,u,{byVgAbility:false,fromHand:fz==="hand"});
  const opMeta={alch:!!ctx.alch,ordGrade:c.grade||0,ordType:c.type,ordName:c.name,ordCard:u};
  if(raceHas(u,"Gem")){(P.gemsPlayedTurn=P.gemsPlayedTurn||[]).push(c.name);if(c.name==="Crossing Illumirays")P.gemsPlayedTurn.push("Truehearted Ruby","Everlasting Sapphire")}
- if(c.type==="Normal Order"||c.type==="Set Order"){
-  for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("orderplayed",s,x,{where:k==="VC"?"VC":"RC",k,...opMeta})}
-  for(const x of P.drop.slice()){if(G.over)break;if(P.drop.includes(x))await fire("orderplayed",s,x,{where:"Drop",...opMeta})}
-  for(const x of P.removed.slice()){if(G.over)break;if(P.removed.includes(x))await fire("orderplayed",s,x,{where:"Bind",...opMeta})}
+ if(/Order$/.test(c.type)){
+  await fireZones("orderplayed",s,["VC","RC","Drop","Soul","Bind"],opMeta);
+  if(!G.over)await fireZones("oppOrder",1-s,["Order"],opMeta);
  }
  if(c.type!=="Set Order"&&P.order.includes(u)){if(armSide(u))await armCard(s,u);else{P.order.splice(P.order.indexOf(u),1);P.drop.push(u)}}
  sweep();
@@ -12096,10 +12097,17 @@ async function doAttack(a,ak,tk,useBoost=true){
  await fire("attack",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});remind(a,att,"attack",ak==="VC"?"VC":"RC");
  if(ak==="VC")for(const x of PA.arms.slice()){if(G.over)break;await fire("armAttack",a,x,{where:"VC",tk,tg})}
  if(ak==="VC")for(const x of PA.attached.slice()){if(G.over)break;await fire("attack",a,x,{where:"VC",k:"VC",tk,tg})}
- if(ak==="VC")for(const[k,x]of units(a)){if(G.over)break;if(x!==att&&whereIs(x))await fire("vgattack",a,x,{where:"RC",k,tk,tg})}
+ if(ak==="VC"&&!G.over)await fireZones("vgattack",a,["RC","Soul","Drop","Order","Hand"],{tk,tg,att,ak,skip:att});
  for(const[k,x]of units(a)){if(G.over)break;if(x!==att&&whereIs(x)){await fire("otherAttack",a,x,{where:k==="VC"?"VC":"RC",k,tk,tg});if(!G.over&&COLOF[k]===COLOF[ak]&&whereIs(x))await fire("colAttack",a,x,{where:k==="VC"?"VC":"RC",k,tk,tg})}}
- if(tk==="VC"&&!G.over&&whereIs(tg))await fire("vgAttacked",d,tg,{where:"VC",k:"VC"});
- if(!G.over&&whereIs(tg))await fire("attacked",d,tg,{where:tk==="VC"?"VC":"RC",k:tk});
+ if(!G.over)await fireZones("otherAttack",a,["Order"],{tk,tg,att,ak});
+ if(!G.over&&whereIs(tg)){
+  if(tk==="VC"){
+   await fireZones("vgAttacked",d,["VC","RC","Soul","Drop","Hand","Order","Bind"],{tk,tg,att,ak});
+   if(!G.over&&whereIs(tg))await fireZones("attacked",d,["VC","RC","Soul","Drop","Hand","Order","Bind"],{tk,tg,att,ak,noVgDup:true});
+  }else{
+   await fireZones("attacked",d,["VC","RC","Soul","Drop","Hand","Order","Bind"],{tk,tg,att,ak});
+  }
+ }
  if(boost&&!G.over&&whereIs(att))await fire("boosted",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});
  if(boost&&!G.over){await fire("boost",a,boost,{where:"RC",k:BACKOF[ak],tk,tg,boosted:att});remind(a,boost,"boost","RC")}
  if(G.over){fin();return}
@@ -12117,6 +12125,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  for(const u of gres.inter){if(G.over)break;await fire("intercept",d,u,{where:"GC",fromBack:!!u.interFromBack});await fire("gc",d,u,{where:"GC"})}
  for(const u of(gres.scout||[])){if(G.over)break;await fire("gc",d,u,{where:"GC"})}
  for(const u of fromHand){if(G.over)break;await fire("gc",d,u,{where:"GC",from:"hand"});remind(d,u,"gc","GC")}
+ if(!G.over&&(fromHand.length||gres.inter.length||(gres.scout||[]).length))await fireZones("oppGC",a,["VC","RC"],{tk,tg});
  if(G.over){fin();return}
  const shieldNow=()=>PD.guard.reduce((t,u)=>t+guardShield(u,d),0)+B.extra;
  B.shield=shieldNow();
@@ -12177,21 +12186,26 @@ async function doAttack(a,ak,tk,useBoost=true){
    else{const savedOd=tg2.od?tg2.od.slice():[];log(`${cd(tg2).name} ถูกรีไทร์`);moveCard(tg2,"drop");if(savedOd.length&&G.turn!==d)for(const ox of savedOd){if(G.over)break;if(PD.drop.includes(ox))await fire("outerRetired",d,ox,{where:"Drop"})}}
   }
  }
- B.hit=anyHit;B.hitVg=hitVg;
+ B.hit=anyHit;B.didHit=anyHit;B.hitVg=hitVg;
  if(anyHit&&!G.over){
   if(PA.c[ak]===att){await fire("hit",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk:hitVg?"VC":tk,tg});remind(a,att,"hit",ak==="VC"?"VC":"RC")}
   if(!G.over&&boost&&whereIs(boost))await fire("boosthit",a,boost,{where:"RC",tk:hitVg?"VC":tk,tg});
   if(ak==="VC")PA.vgHitTurn=true;if(hitVg)PD.vgHitByOppTurn=true;
   if(!G.over&&ak==="VC")for(const[k,x]of units(a)){if(G.over)break;if(x!==att&&whereIs(x))await fire("vgHit",a,x,{where:k==="VC"?"VC":"RC",k,tk:hitVg?"VC":tk,tg})}
+  if(!G.over)await fireZones("otherHit",a,["VC","RC"],{skip:att,tk:hitVg?"VC":tk,tg});
+ }else if(!anyHit&&!G.over){
+  if(PA.c[ak]===att)await fire("notHit",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg,didHit:false});
+  if(!G.over)await fireZones("notHit",a,["VC","RC"],{skip:att,tk,tg,didHit:false});
  }
  if(G.over){fin();return}
  const retiredG=PD.guard.slice();
  PD.guard.forEach(u=>{const toS=!!u.toSoulFromGC;resetUnit(u);if(toS){PD.soul.push(u);log(`${cd(u).name} เข้าสู่โซนโซลจาก (GC)!`)}else PD.drop.push(u)});PD.guard=[];render();
  for(const gu of retiredG){if(G.over)break;await fire("retire_gc",d,gu,{where:"Drop"})}
- if(!G.over&&PA.c[ak]===att)await fire("endatk",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg});
- if(!G.over&&ak==="VC")for(const[k,x]of units(a)){if(G.over)break;if(k!=="VC"&&whereIs(x))await fire("endVgAtk",a,x,{where:"RC",k,tk,tg})}
- if(!G.over)for(const x of PA.hand.slice()){if(G.over)break;if(PA.hand.includes(x))await fire("endAnyAtk",a,x,{where:"Hand",attName:cd(att).name})}
- if(!G.over&&boost&&whereIs(boost))await fire("endboost",a,boost,{where:"RC",tk,tg,boosted:att});
+ if(!G.over&&PA.c[ak]===att)await fire("endatk",a,att,{where:ak==="VC"?"VC":"RC",k:ak,tk,tg,didHit:anyHit});
+ if(!G.over&&ak==="VC")await fireZones("endVgAtk",a,["RC","Drop"],{skip:att,tk,tg,didHit:anyHit});
+ if(!G.over)await fireZones("endAnyAtk",a,["VC","RC","Hand"],{skip:att,attName:cd(att).name,tk,tg,didHit:anyHit});
+ if(!G.over&&whereIs(tg))await fireZones("endAttacked",d,["VC","RC"],{tk,tg,att,ak,didHit:anyHit});
+ if(!G.over&&boost&&whereIs(boost))await fire("endboost",a,boost,{where:"RC",tk,tg,boosted:att,didHit:anyHit});
  if(!G.over&&B.driveTrigs>0)for(const[k,x]of units(a)){if(G.over)break;if(whereIs(x))await fire("endDriveTrig",a,x,{where:k==="VC"?"VC":"RC",k})}
  if(!G.over&&B.driveMaxGrade>=0)for(const[k,x]of units(a)){if(G.over)break;if(whereIs(x))await fire("endDriveGrade",a,x,{where:k==="VC"?"VC":"RC",k,driveMaxGrade:B.driveMaxGrade})}
  if(!G.over)await runLater();
@@ -12339,6 +12353,7 @@ async function driveCheck(s,att,idx=1,tot=1){
  if(!u.removed)P.hand.push(u);
  G.battle.trigZone=null;render();
  if(!G.over&&!u.removed)await fire("driveReveal",s,u,{where:"Hand"});
+ if(!G.over)await fireZones("driveCheck",s,["VC","RC"],{driveCard:u});
  if(c.type==="Trigger Unit"&&!G.over){for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("drivetrig",s,x,{where:k==="VC"?"VC":"RC",k})}}
  if(c.type==="Normal Unit"&&!G.over){for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("driveNorm",s,x,{where:k==="VC"?"VC":"RC",k,driveCard:u})}}
 }
@@ -12350,6 +12365,8 @@ async function damageCheck(s,idx=1,tot=1){
  const wasLethal=P.damage.length+1>=maxDmg(s);
  if(G.battle){G.battle.trigZone=u;G.battle.trigSide=s}render();
  await applyTrigger(s,u,false,null,true);if(G.over)return;
+ await fireZones("damageCheck",s,["VC","Drop"],{dmgCard:u});
+ if(!G.over)await fireZones("damaged",s,["Order"],{dmgCard:u});
  // v114: Rezael Divine Skill Miracle Heal — when damage check reveals non-Heal trigger while damage zone has 5+ cards (trigger-zone timing, before placing u into damage)
  let didDivineMiracle=false;
  if(P.miracleHeal&&c.trig&&c.trig!=="Heal"&&P.damage.length>=5){
@@ -15353,7 +15370,7 @@ const CARD_SCRIPTS={
  },{
   match:/At the end of the battle this unit attacked a grade 3/i,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
-  ev:{t:["endattack"],tgtGrade:3},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  ev:{t:["endatk"],tgtGrade:3},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
   text:`[Divine Skill] - [AUTO](VC):At the end of battle attacked G3+, if opp damage ≥ 4 and attacked ≥ 2 times, [COST][Counter-Blast 1], [Stand] this unit and drive +2.`,
   async customRun(ctx){
    const s=ctx.s,u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
@@ -15553,7 +15570,7 @@ const CARD_SCRIPTS={
  },{
   match:/return all rear-guards to hand/i,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
-  ev:{t:["endattack"],tgtGrade:3},conds:[],steps:[{t:"cost",items:[{t:"allRgToHand"}]}],
+  ev:{t:["endatk"],tgtGrade:3},conds:[],steps:[{t:"cost",items:[{t:"allRgToHand"}]}],
   text:`[Divine Skill] - [AUTO](VC):At end of battle attacked G3+, return all RGs to hand, call 1 from hand matching VG Power & Critical.`,
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
@@ -15876,7 +15893,7 @@ const CARD_SCRIPTS={
  },{
   match:/additional turn/i,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
-  ev:{t:["endattack"]},conds:[],steps:[{t:"cost",items:[{t:"discard",n:2}]}],
+  ev:{t:["endatk"]},conds:[],steps:[{t:"cost",items:[{t:"discard",n:2}]}],
   text:`[Divine Skill] - [AUTO](VC):At the end of battle attacked, if 5+ Regress Gauges, [COST][discard 2 cards from hand], gain an Extra Turn!`,
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
@@ -15986,7 +16003,7 @@ const CARD_SCRIPTS={
  },{
   match:/soul has six or more cards/i,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
-  ev:{t:["endattack"]},conds:[{t:"soulGE",n:6}],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  ev:{t:["endatk"]},conds:[{t:"soulGE",n:6}],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
   text:`[Divine Skill] - [AUTO](VC):End of battle attacked G3+, if 6+ soul, [COST][CB1], [Stand] this unit, drive -2, and permanently get "Lisciafael VGs get +5000/[Critical]+1".`,
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
@@ -16070,7 +16087,7 @@ const CARD_SCRIPTS={
  },{
   match:/ride it as \[Stand\]/i,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
-  ev:{t:["endattack"]},conds:[{t:"oppVgGrade",n:3}],steps:[],
+  ev:{t:["endatk"]},conds:[{t:"oppVgGrade",n:3}],steps:[],
   text:`[Divine Skill] - [AUTO](VC):End of battle attacked, if opp VG G3+, ride a "Fated One of Time, Liael=Amorta" from drop as [Stand] with drive -1.`,
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
@@ -16188,6 +16205,15 @@ function evMatch(ev,ctx){
  if(ev.blitzOnly&&ctx.ev==="orderplayed"&&ctx.ordType!=="Blitz Order")return false;
  if(ev.boostedTokAny&&!(G.battle&&G.battle.att&&G.battle.att.token))return false;
  if(ev.attHasAny&&!(G.battle&&G.battle.att&&ev.attHasAny.some(h=>cd(G.battle.att).name.includes(h))))return false;
+ // v135: complete evMatch filters
+ if(ev.selfAttacked&&ctx.ev==="attacked"&&ctx.u!==ctx.tg)return false;
+ if(ev.vgName&&!(G.p[ctx.s].c.VC&&cd(G.p[ctx.s].c.VC).name===ev.vgName))return false;
+ if(ev.row&&!(ctx.k&&(ev.row==="front"?FRONT.includes(ctx.k):BACK.includes(ctx.k))))return false;
+ if(ev.srcGradeLE!=null&&!(ctx.src&&(cd(ctx.src).grade||0)<=ev.srcGradeLE))return false;
+ if(ev.meteorite&&!(ctx.ordCard&&METEORITES.test(cd(ctx.ordCard).name)))return false;
+ if(ev.boostedNow&&!(G.battle&&G.battle.boost))return false;
+ if(ev.world&&!(ctx.ordCard&&raceHas(ctx.ordCard,"World")))return false;
+ if(ev.notHit&&!(ctx.didHit===false||(G.battle&&G.battle.hit===false)))return false;
  return true;
 }
 async function fire(ev,s,u,ctx){
@@ -16196,6 +16222,7 @@ async function fire(ev,s,u,ctx){
  for(const{a,i}of abilitiesOf(u)){
   if(G.over)return;
   if(a.kind!=="AUTO"||!a.evOK||!a.ev.t.includes(ev))continue;
+  if(ctx.noVgDup&&a.ev.t.includes("vgAttacked"))continue;
   if(a.zones&&ctx.where&&!a.zones.includes(ctx.where))continue;
   if(a.row&&ctx.k&&(a.row==="bc"?ctx.k!=="BC":((a.row==="front")!==FRONT.includes(ctx.k))))continue;
   if(!evMatch(a.ev,ctx))continue;
@@ -16205,12 +16232,44 @@ async function fire(ev,s,u,ctx){
   if(a.ev.alch&&!ctx.alch)continue;
   await runAbility(a,i,{...ctx});
  }
+ if(!ctx._sub&&!G.over){
+  if(ev==="discarded")await fireZones("otherDiscard",s,["VC","RC","Drop"],{_sub:true,src:u,skip:u,phase:ctx.phase});
+  else if(ev==="orderDrop")await fireZones("orderToDrop",s,["VC","RC"],{_sub:true,src:u});
+  else if(ev==="retire_rc")await fireZones("retire_rc",s,["Order"],{_sub:true,src:u});
+  else if(ev==="soulToDrop")await fire("soulBlasted",s,u,{_sub:true,where:"Drop"});
+  else if(ev==="selfBound")await fireZones("anyBound",s,["VC","RC","Drop"],{_sub:true,src:u,skip:u});
+  else if(ev==="vgArmed")await fireZones("vgArmed",s,["RC","Drop"],{_sub:true,src:u});
+  else if(ev==="standed")await fireZones("otherStand",s,["Order","Drop","Soul"],{_sub:true,src:u,srcK:ctx.k});
+ }
+}
+async function fireZones(ev,s,zones,extraCtx){
+ if(!G||G.over)return;
+ const P=G.p[s],base=extraCtx||{},skip=base.skip||null;
+ const wantVC=zones.includes("VC"),wantRC=zones.includes("RC");
+ if(wantVC||wantRC){
+  for(const[k,u]of units(s)){
+   if(!G||G.over)return;
+   if(u===skip)continue;
+   if((k==="VC"&&!wantVC)||(k!=="VC"&&!wantRC))continue;
+   if(whereIs(u))await fire(ev,s,u,{...base,where:k==="VC"?"VC":"RC",k});
+  }
+ }
+ const zMap={Soul:"soul",Drop:"drop",Hand:"hand",Order:"order",Bind:"removed"};
+ for(const z of zones){
+  const arrKey=zMap[z];if(!arrKey)continue;
+  for(const u of P[arrKey].slice()){
+   if(!G||G.over)return;
+   if(u===skip)continue;
+   if(P[arrKey].includes(u))await fire(ev,s,u,{...base,where:z});
+  }
+ }
 }
 async function fireAll(s,ev){
- for(const[k,u]of units(s)){if(!G||G.over)return;if(whereIs(u))await fire(ev,s,u,{where:k==="VC"?"VC":"RC",k})}
- if(ev==="mainstart"||ev==="endturn"||ev==="endEachTurn"||ev==="battlestart"||ev==="ridestart"){
-  const P=G.p[s];for(const ox of P.order.slice()){if(!G||G.over)return;if(P.order.includes(ox))await fire(ev,s,ox,{where:"Order"})}
- }
+ const z=["VC","RC"];
+ if(ev==="ridestart")z.push("Order","Drop","Hand","Soul");
+ else if(ev==="battlestart"||ev==="endturn"||ev==="endEachTurn")z.push("Order","Drop","Soul");
+ else if(ev==="mainstart")z.push("Order","Drop");
+ await fireZones(ev,s,z);
 }
 const costLabel=items=>items.map(c=>({cb:`เคาน์เตอร์บลาสต์ ${c.n}`,sb:`โซลบลาสต์ ${c.n}`,eb:`⚡ Energy-Blast ${c.n}`,cbOrEb:`CB${c.cb} หรือ ⚡EB${c.eb}`,cbOrSb:`CB${c.cb} หรือ SB${c.sb}`,sbOrEb:`SB${c.sb} หรือ ⚡EB${c.eb}`,cbOrHandToSoul:`CB${c.cb} หรือ ใส่มือเข้าโซล 1`,ebVar:`⚡ Energy-Blast 1–${c.max||10}`,removeSelf:"นำใบนี้ Remove ออกจากเกม",restBase:"เรสต์ Base ในโซนออเดอร์ 1 ใบ",bindSoulDown:"ไบนด์การ์ดจากโซล 1 ใบคว่ำหน้า",sbSameSelf:`โซลบลาสต์การ์ดชื่อเดียวกับใบนี้ ${c.n} ใบ`,handSameSelfToSoul:"ใส่การ์ดชื่อเดียวกับใบนี้จากมือเข้าโซล",sbHasOrTrig:`โซลบลาสต์ "${c.has}" หรือทริกเกอร์ ${c.n} ใบ`,sbWithout:`โซลบลาสต์ ${c.n} ใบ (ไม่ใช่ "${c.without}")`,sbName:`โซลบลาสต์ "${c.name}" ${c.n} ใบ`,sbKind:`โซลบลาสต์การ์ด ${c.kind} ${c.n} ใบ`,sbGradeHas:`โซลบลาสต์ G${c.g} "${c.has}" ${c.n} ใบ`,dropNormBottom:`นำ Normal Unit ${c.n} ใบจากดรอปลงใต้เด็ค`,revealRideHas:`โชว์ G${c.g} "${c.has}" จากไรด์เด็ค`,discardGradeHas:`ทิ้ง G${c.g} "${c.has}" จากมือ`,handNormTop:"นำ Normal Unit จากมือวางบนเด็ค",handTrigToSoul:"ใส่ทริกเกอร์จากมือเข้าโซล",handHasToSoul:`ใส่ "${c.has}" จากมือเข้าโซล`,dropKindBottom:`ส่ง ${c.kind} จากดรอปลงใต้เด็ค`,handUnitToDmgUp:"วางยูนิตจากมือลงดาเมจโซนหงายหน้า",handToBottom:"ส่งการ์ดจากมือลงใต้เด็ค",selfAndBlitzToSoul:"ใส่ใบนี้ + Blitz Order จากมือเข้าโซล",selfAndOtherRgToSoul:"ใส่ใบนี้ + เรียร์การ์ดอื่นเข้าโซล",rgDiffG2LEToSoul:`ใส่เรียร์การ์ด G≤${c.maxG} "${c.has}" ชื่อต่าง ${c.n} ใบเข้าโซล`,rgGradeHasToSoul:`ใส่เรียร์การ์ด G${c.g} "${c.has}" เข้าโซล`,bindDropSameSelf:`ไบนด์การ์ดชื่อซ้ำใบนี้ ${c.n} ใบจากดรอป`,discard:`ทิ้งการ์ดจากมือ ${c.n} ใบ`,retireSelf:"รีไทร์ยูนิตนี้",soulSelf:"ใส่ใบนี้เข้าโซล",restSelf:"เรสต์ยูนิตนี้",bindSelf:"ไบนด์ใบนี้",bottomSelf:"ใส่ใบนี้ใต้เด็ค",dropSelf:"ทิ้งใบนี้ลงดรอป",handToSoul:"ใส่การ์ดจากมือเข้าโซล 1 ใบ",retireOther:`รีไทร์เรียร์การ์ด ${c.n} ใบ`,odToDrop:"ทิ้ง originalDress 1 ใบ",restUnit:"เรสต์ยูนิต 1 ตัว",rgToSoul:`ใส่เรียร์การ์ดเข้าโซล ${c.n} ใบ`,restOther:`เรสต์เรียร์การ์ด ${c.n} ใบ`,retireToken:`รีไทร์ ${c.kind} โทเคน 1 ใบ`,discardFilter:`ทิ้ง ${c.f==="order"?"การ์ดออเดอร์":"การ์ด Arms"} จากมือ 1 ใบ`,revealHand:`เปิดเผยการ์ด${c.g!=null?`เกรด ${c.g}`:""}${c.has?` ชื่อมี "${c.has}"`:""} จากมือ ${c.n} ใบ`,gzUp:"พลิก G ยูนิตจาก G โซนหงายหน้า 1 ใบ",lockRG:"ล็อกเรียร์การ์ด 1 ใบ",lockSelf:"ล็อกยูนิตนี้",bindSoulName:`ไบนด์ ${c.name} จากโซล`,restResearch:`เรสต์การ์ด Research ${c.n} ใบในโซนออเดอร์`,removeDiff:`Remove ${c.name} (จากมือ/โซล/ดรอป)`,sbDiff:`โซลบลาสต์ ${c.n} ใบเกรดต่างกัน`,backRgToSoul:`ใส่เรียร์การ์ดแถวหลังเข้าโซล ${c.n} ใบ`,standRgToSoul:`ใส่เรียร์การ์ดสแตนด์เข้าโซล ${c.n} ใบ`,orderToDrop:`ส่งการ์ด ${c.kind} จากโซนออเดอร์ลงดรอป`,rgToBottom:"ส่งเรียร์การ์ดลงใต้เด็ค 1 ใบ",sbHas:`โซลบลาสต์การ์ด "${c.has}" ${c.n} ใบ`,rgToHand:"นำเรียร์การ์ดขึ้นมือ 1 ใบ",orderToDropOne:`ส่ง ${c.name||"Product"} จากโซนออเดอร์ลงดรอป`,soulCalamityToRide:`นำ Calamity ${c.n} ใบจากโซลกลับไรด์เด็คแบบหงาย`,cbVar:"เคาน์เตอร์บลาสต์ 1 ใบขึ้นไป",retireTokVar:"รีไทร์โทเคน 1 ตัวขึ้นไป",sbVar:"โซลบลาสต์ 1 ใบขึ้นไป",bindSelfDown:"ไบนด์ใบนี้คว่ำหน้า",bindOtherDown:"ไบนด์เรียร์การ์ดอื่น 1 ใบคว่ำหน้า",bindHandDown:"ไบนด์การ์ดจากมือ 1 ใบคว่ำหน้า",granfiaDropGauge:"ส่ง Plant Gauge / Noblesserose 1–5 ใบลงดรอป",strategyToSoul:"ส่ง Strategy จากโซนออเดอร์เข้าโซล",scoutHand:"Scout การ์ด B-Hero จากมือเข้าฐาน",orderSameNameBottom:"ส่งการ์ดชื่อซ้ำจากโซนออเดอร์ใต้เด็ค",retireG2LE:`รีไทร์เรียร์การ์ดเกรด ≤2 จำนวน ${c.n} ใบ`,discardClan:`ทิ้งการ์ดแคลน ${c.cl} 1 ใบ`,colSoulCost:"ใส่เรียร์การ์ด 2 ตัวในคอลัมน์นี้เข้าโซล",otherColBottom:"ส่งเรียร์การ์ดอื่นในคอลัมน์นี้ลงใต้เด็ค",retireNameAndTok:`รีไทร์ "${c.has}" และโทเคน ${c.tok}`,rideBack:`คืนการ์ดไรด์เด็ค${c.g?` เกรด ${c.g}`:""} ${c.n} ใบจากโซล/ดรอปกลับไรด์เด็คแบบหงาย`,bindSoulHas:`ไบนด์ "${c.has}" ${c.n} ใบจากโซล`,bindSoulTrig:`ไบนด์ทริกเกอร์ ${c.n} ใบจากโซล`,discardHas:`ทิ้งการ์ด "${c.has}" ${c.n} ใบจากมือ`,bindRgDiff:`ไบนด์เรียร์การ์ด "${c.has}" ชื่ออื่น`,dropHandOrSoulHas:`ส่ง "${c.has}" จากมือหรือโซลลงดรอป`,discardSetOrder:"ทิ้ง Set Order จากมือ 1 ใบ",bindDropOrder:"ไบนด์ออเดอร์จากดรอป 1 ใบ",dropUnitToSoul:"ส่งยูนิตจากดรอปเข้าโซล 1 ใบ",discardSentinel:"ทิ้ง Sentinel จากมือ 1 ใบ",retireRestRG:"รีไทร์เรียร์การ์ดที่เรสต์ 1 ใบ",handGradeToSoul:`ใส่การ์ดเกรด ${c.le?"≤":""}${c.g} จากมือเข้าโซล`,bindOtherRG:"ไบนด์เรียร์การ์ดอื่น 1 ใบ",discardTrig:"ทิ้งทริกเกอร์จากมือ 1 ใบ",millCost:`ทิ้งท็อปเด็ค ${c.n} ใบ`,sbGrade:`โซลบลาสต์เกรด ${c.ge?"≥":""}${c.g} จำนวน ${c.n} ใบ`,sbOther:"โซลบลาสต์ 1 ใบอื่น",selfToDmg:"นำยูนิตนี้ลงดาเมจโซน",handTrigToDmgDown:"นำทริกเกอร์จากมือลงดาเมจโซนคว่ำหน้า",revealRide:`โชว์ "${c.name}" จากไรด์เด็ค`,restVarRG:"เรสต์เรียร์การ์ดอื่นกี่ตัวก็ได้",armsToSoul:"นำ Arms จาก (VC) เข้าโซล",callHandGradeCost:`คอลเกรด ${c.g} จากมือลง (RC)`,dropOrdBottom:"ส่งออเดอร์จากดรอปลงใต้เด็ค",dropHasBottom:`ส่ง "${c.has}" จากดรอปลงใต้เด็ค`,boostedRgBottom:"ส่งเรียร์การ์ดที่บูสต์ลงใต้เด็ค",restAndDiscard:"เรสต์ใบนี้ + ทิ้งการ์ดจากมือ 1 ใบ",handNormBottom:`นำ Normal Unit ${c.n||1} ใบจากมือลงใต้เด็ค`,restNamedRG:`เรสต์ "${c.name}" บน (RC)`,manual:`(จ่ายเอง) ${c.text||""}`,cbOrRestSelf:`CB${c.cb} หรือ [Rest] การ์ดใบนี้`,rgOrHandToZone:`นำการ์ดจาก (RC)/มือ ${c.to==="order"?"เข้าโซนออเดอร์":"เข้าโซล"}`,discardSameOrHas:`ทิ้งการ์ดชื่อเดียวกัน/"${c.has}" 1 ใบ`,discardRace:`ทิ้ง ${c.race||"การ์ด"} 1 ใบ`,sbNormal:`โซลบลาสต์นอร์มอลยูนิต ${c.n||1}`,retireAllOther:"รีไทร์เรียร์การ์ดอื่นทั้งหมด",selfToRide:"นำการ์ดใบนี้กลับไรด์เด็ค",dropHasBottomVar:`ส่ง "${c.has}" จากดรอปลงใต้เด็ค (สูงสุด ${c.max||1})`}[c.t]||c.t)).join(" + ");
 function canPay(items,ctx){
@@ -16447,7 +16506,7 @@ async function payCost(items,ctx){
  const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s];
  for(const c of items){
   if(G.over)return;
-  if(c.t==="cb"){let red=(ctx.ev==="act"&&ctx.where==="VC")?(P.actCBRed||0):0;let n=Math.max(0,c.n-red);const up=P.damage.filter(x=>!x.down);if(n>0&&up.length){let pick=bot?up.slice(0,n):((await chooseCards(`เคาน์เตอร์บลาสต์ ${n}: เลือกดาเมจที่หงายอยู่ที่จะคว่ำ`,up,n,`เลือกการ์ดในดาเมจโซน ${n} ใบเพื่อคว่ำ (Counter-Blast)`))||up.slice(0,n));pick.forEach(x=>x.down=true)}}
+  if(c.t==="cb"){let red=(ctx.ev==="act"&&ctx.where==="VC")?(P.actCBRed||0):0;let n=Math.max(0,c.n-red);const up=P.damage.filter(x=>!x.down);if(n>0&&up.length){let pick=bot?up.slice(0,n):((await chooseCards(`เคาน์เตอร์บลาสต์ ${n}: เลือกดาเมจที่หงายอยู่ที่จะคว่ำ`,up,n,`เลือกการ์ดในดาเมจโซน ${n} ใบเพื่อคว่ำ (Counter-Blast)`))||up.slice(0,n));pick.forEach(x=>x.down=true);if(pick.length&&!G.over)await fireZones("cbPaid",s,["VC","RC"],{skip:u,cbCount:pick.length})}}
   else if(c.t==="sb"){
    let pick;if(bot)pick=P.soul.slice(0,c.n);else pick=(await chooseCards(`โซลบลาสต์ ${c.n}: เลือกการ์ดจากโซล`,P.soul,c.n,`เลือกการ์ดจากโซล ${c.n} ใบส่งลงดรอป (Soul-Blast)`))||P.soul.slice(0,c.n);
    ctx.sbCards=pick.slice();if(ctx.where==="VC"||c.n>=4)P.maxVgSbTurn=Math.max(P.maxVgSbTurn||0,pick.length);
@@ -16459,7 +16518,7 @@ async function payCost(items,ctx){
   }
   else if(c.t==="retireSelf"||c.t==="dropSelf"){const wasOrd=P.order.includes(u);moveCard(u,"drop");if(wasOrd&&!G.over)await fire("orderDrop",s,u,{where:"Drop"})}
   else if(c.t==="soulSelf"){const wasOrd=P.order.includes(u);moveCard(u,"soul");if(wasOrd&&!G.over)await fire("orderToSoul",s,u,{where:"Soul"})}
-  else if(c.t==="bindSelf")moveCard(u,"removed");
+  else if(c.t==="bindSelf"){moveCard(u,"removed");if(!G.over)await fire("selfBound",s,u,{where:"Bind"})}
   else if(c.t==="bottomSelf")moveCard(u,"deckBottom");
   else if(c.t==="restSelf")u.rest=true;
   else if(c.t==="retireOther"||c.t==="rgToSoul"||c.t==="restOther"){
@@ -17240,7 +17299,7 @@ async function runStep(st,ctx,a){
   case"if":return condSync(st.cond,ctx)===true;
   case"draw":if(st.opt&&!(await yn(`จั่ว ${st.n} ใบ?`)))return true;draw(s,st.n);log(`${name}: จั่ว ${st.n} ใบ`);return true;
   case"sc":{if(st.opt&&!(await yn(`โซลชาร์จ ${st.n}?`)))return true;let cnt=0;ctx.scCards=[];for(let i=0;i<st.n&&P.deck.length;i++){const scU=P.deck.shift();P.soul.push(scU);ctx.scCards.push(scU);cnt++}if(cnt){P.scTurn=(P.scTurn||0)+cnt;queueFx(s,"VC","soul");log(`${name}: โซลชาร์จ ${cnt}`);for(let j=0;j<cnt&&!G.over;j++)for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("soulCharge",s,x,{where:k==="VC"?"VC":"RC",k})}}return true}
-  case"cc":{const dn=P.damage.filter(x=>x.down);let pick=[];if(dn.length){const n=Math.min(st.n,dn.length);pick=(!bot&&dn.length>n)?((await chooseCards(`เคาน์เตอร์ชาร์จ ${n}: เลือกดาเมจที่คว่ำอยู่ที่จะหงาย`,dn,n))||dn.slice(0,n)):dn.slice(0,n);pick.forEach(x=>x.down=false)}if(pick.length)P.ccTurn=(P.ccTurn||0)+pick.length;log(`${name}: เคาน์เตอร์ชาร์จ ${pick.length}`);return true}
+  case"cc":{const dn=P.damage.filter(x=>x.down);if(st.opt){if(!dn.length){ctx.didPrev=false;ctx.declined=true;return true}if(!(await yn(`เคาน์เตอร์ชาร์จ ${st.n}?`))){ctx.didPrev=false;return true}}let pick=[];if(dn.length){const n=Math.min(st.n,dn.length);pick=(!bot&&dn.length>n)?((await chooseCards(`เคาน์เตอร์ชาร์จ ${n}: เลือกดาเมจที่คว่ำอยู่ที่จะหงาย`,dn,n))||dn.slice(0,n)):dn.slice(0,n);pick.forEach(x=>x.down=false)}ctx.didPrev=pick.length>0;if(pick.length)P.ccTurn=(P.ccTurn||0)+pick.length;log(`${name}: เคาน์เตอร์ชาร์จ ${pick.length}`);return true}
   case"choice":{let o=st.opts[0];if(!bot){const r=await ask(`<h3>${esc(name)}</h3><p>เลือกอย่างใดอย่างหนึ่ง</p><div class="mrow2"><button data-m="0">เคาน์เตอร์ชาร์จ ${st.opts[0].n}</button><button data-m="1">โซลชาร์จ ${st.opts[1].n}</button></div>`,b=>+b.dataset.m);o=st.opts[r||0]}else if(!P.damage.some(x=>x.down))o=st.opts[1];return runStep(o,ctx,a)}
   case"buff":{
    const tg=st.who==="this"?[u]:st.who==="boosted"?(ctx.boosted?[ctx.boosted]:[]):st.who==="selfAndAtk"?[u,...(G.battle&&G.battle.att?[G.battle.att]:[])]:st.who==="attacker"?(G.battle?[G.battle.att]:[]):st.who==="attacked"?(G.battle&&G.battle.tg?[G.battle.tg]:[]):st.who==="vg"?[P.c.VC].filter(Boolean):st.who==="both"?[...(ctx.it||[]),u]:((ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]));
@@ -17281,10 +17340,10 @@ async function runStep(st,ctx,a){
   case"stand":{const tg=(st.who==="this"?[u]:(ctx.it||[]));const stoodNm=tg.length===1?cd(tg[0]).name:name;if(tg.length){if(name.includes("Overlord"))showArchFX("overlord",{side:s});else if(name.includes("Bastion"))showArchFX("bastion",{side:s});else if(name.includes("Greedon"))showArchFX("greedon",{side:s,masques:name.includes("Masques")});else if(name.includes("Avantgarda"))showArchFX("avantgarda",{side:s,richter:name.includes("Richter"),cutin:true});else if(name.includes("Minerva"))showArchFX("minerva",{side:s,cutin:true});await VOICE.speakAction("stand",stoodNm)}for(const x of tg){const w=whereIs(x);x.rest=false;x.stoodByEff=true;if(w&&!G.over){await fire("standed",w.s,x,{where:w.k==="VC"?"VC":"RC",k:w.k});for(const[k2,y]of units(w.s)){if(G.over)break;if(whereIs(y))await fire("otherStand",w.s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:w.k})}}}log(`${name}: สแตนด์`);return true}
   case"rest":{const tg=(ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]);tg.forEach(x=>{x.rest=true});return true}
   case"standAll":{const L=units(s).filter(([k,u2])=>(st.kind!=="rear-guards"||k!=="VC")&&(!st.row||(st.row==="front")===FRONT.includes(k))&&(!st.marker||P.mk[k])&&(st.grade==null||unitGrade(u2)===st.grade));ctx.it=L.map(x=>x[1]);L.forEach(([k,x])=>{x.rest=false;x.stoodByEff=true});if(L.length){if(name.includes("Bruce"))showArchFX("finalrush",{side:s,burst:!!P.states["Final Burst"],standFront:true});else if(name.includes("Bastion"))showArchFX("bastion",{side:s});await VOICE.speakAction("stand",L.length===1?cd(L[0][1]).name:name)}log(`${name}: สแตนด์ยูนิต${st.row==="front"?"แถวหน้า":""}`);for(const[k,x]of L){if(G.over)break;if(whereIs(x)){await fire("standed",s,x,{where:k==="VC"?"VC":"RC",k});for(const[k2,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("otherStand",s,y,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:k})}}}return true}
-  case"self":if(whereIs(u)||P.guard.includes(u)){moveCard(u,st.to);log(`${name} → ${DEST[st.to]||st.to}`)}return true;
+  case"self":{const wPre=whereIs(u);if(wPre||P.guard.includes(u)){moveCard(u,st.to);log(`${name} → ${DEST[st.to]||st.to}`);if(!G.over){if(wPre&&wPre.k!=="VC"&&st.to==="hand"){await fire("selfBounce",s,u,{where:"Hand",phase:G.phase});await fire("rcToHand",s,u,{where:"Hand",phase:G.phase});await fireZones("rgToHand",s,["VC","RC"],{src:u,srcK:wPre.k,phase:G.phase});await fireZones("rcToHand",s,["VC","RC"],{src:u,srcK:wPre.k,phase:G.phase})}else if(wPre&&wPre.k!=="VC"&&st.to==="deckBottom"){await fire("selfToBottom",s,u,{where:"Deck",phase:G.phase});await fireZones("rgToBottom",s,["VC","RC"],{src:u,srcK:wPre.k,phase:G.phase})}else if(st.to==="removed"||st.to==="removedDown"){await fire("selfBound",s,u,{where:"Bind"})}}}return true}
   case"selfCard":{if(st.opt&&!(await yn(`ใส่ ${name} เข้าโซล?`)))return true;const wasOrd=P.order.includes(u);moveCard(u,st.to);if(!G.over){if(st.to==="order")await fireOrderPut(s,u,{byVgAbility:ctx.where==="VC"});else if(wasOrd&&st.to==="drop")await fire("orderDrop",s,u,{where:"Drop"});else if(wasOrd&&st.to==="soul")await fire("orderToSoul",s,u,{where:"Soul"})}return true}
   case"nohit":(ctx.it||[]).forEach(x=>x.nohit=true);if((ctx.it||[]).length)log(`${name}: ${cd(ctx.it[0]).name} กันโดนไม่ได้จนจบแบทเทิลนี้`);return true;
-  case"itTo":{for(const x of ctx.it||[]){const xs=sideOfCard(x),wasHand=st.to==="drop"&&G.p[xs].hand.includes(x),wasOrd=G.p[xs].order.includes(x);const wPre=whereIs(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);if(wPre&&wPre.k!=="VC"&&!G.over){if(st.to==="drop"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("myRgRetired",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}else if(st.to==="hand"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("rgToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}}log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(!G.over&&st.to==="order")await fireOrderPut(xs,x,{byVgAbility:ctx.where==="VC"});if(!G.over&&wasOrd&&st.to==="drop"&&G.p[xs].drop.includes(x))await fire("orderDrop",xs,x,{where:"Drop"});if(!G.over&&wasOrd&&st.to==="soul"&&G.p[xs].soul.includes(x))await fire("orderToSoul",xs,x,{where:"Soul"});if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(G.turn===s&&!G.over)for(const y of P.drop.slice()){if(G.over)break;if(P.drop.includes(y))await fire("anyBound",s,y,{where:"Drop"})}}}if(st.to==="hand"&&name.includes("Kairi")&&(ctx.it||[]).length)showArchFX("kairi",{side:s});return true}
+  case"itTo":{for(const x of ctx.it||[]){const xs=sideOfCard(x),wasHand=st.to==="drop"&&G.p[xs].hand.includes(x),wasOrd=G.p[xs].order.includes(x);const wPre=whereIs(x);if(st.to==="hand")ctx.returnedName=cd(x).name;moveCard(x,st.to);if(wPre&&wPre.k!=="VC"&&!G.over){if(st.to==="drop"){for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2))await fire("myRgRetired",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x})}}else if(st.to==="hand"){await fire("selfBounce",xs,x,{where:"Hand",phase:G.phase});await fire("rcToHand",xs,x,{where:"Hand",phase:G.phase});for(const[k2,y2]of units(xs)){if(G.over)break;if(whereIs(y2)){await fire("rgToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:wPre.k,phase:G.phase});await fire("rcToHand",xs,y2,{where:k2==="VC"?"VC":"RC",k:k2,src:x,srcK:wPre.k,phase:G.phase})}}}else if(st.to==="deckBottom"){await fire("selfToBottom",xs,x,{where:"Deck",phase:G.phase});await fireZones("rgToBottom",xs,["VC","RC"],{src:x,srcK:wPre.k,phase:G.phase})}}log(`${name}: ${cd(x).name} → ${DEST[st.to]||st.to}`);if(!G.over&&st.to==="order")await fireOrderPut(xs,x,{byVgAbility:ctx.where==="VC"});if(!G.over&&wasOrd&&st.to==="drop"&&G.p[xs].drop.includes(x))await fire("orderDrop",xs,x,{where:"Drop"});if(!G.over&&wasOrd&&st.to==="soul"&&G.p[xs].soul.includes(x))await fire("orderToSoul",xs,x,{where:"Soul"});if(wasHand&&!G.over&&G.p[xs].drop.includes(x))await fire("discarded",xs,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null});if(st.to==="removed"||st.to==="removedDown"){ctx.bound=true;if(!G.over&&G.p[xs].removed.includes(x))await fire("selfBound",xs,x,{where:"Bind",by:u});else if(G.turn===s&&!G.over)await fireZones("anyBound",s,["VC","RC","Drop"],{src:x})}}if(st.to==="hand"&&name.includes("Kairi")&&(ctx.it||[]).length)showArchFX("kairi",{side:s});return true}
   case"chooseHand":{ctx.it=[];for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>!ctx.it.includes(x)&&x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดจากมือ`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];ctx.it.push(x)}return true}
   case"discard":{for(let i=0;i<st.n;i++){const L=P.hand.filter(x=>x!==u);if(!L.length)break;let x=bot?botDiscard(s,L):await chooseHandCard(s,`${name}: เลือกการ์ดที่จะทิ้ง`,false,L);if(G.over)return false;if(!x||x==="back")x=L[0];moveCard(x,"drop");if(!G.over&&P.drop.includes(x))await fire("discarded",s,x,{where:"Drop",phase:G.phase==="ride"?"ride":G.phase==="battle"?"battle":null})}return true}
   case"shuffle":shuf(P.deck);return true;
@@ -25162,7 +25221,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v134";
+const APP_VER="v135";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
