@@ -12973,7 +12973,7 @@ async function botMain(s){
  };
 
  // Helper: run [ACT] abilities safely with loop protection
- const runZoneActs=async(scope)=>{
+ const runZoneActs=async(scope,preCall=false)=>{
   if(scope==="vcAndZones"){
    if(P.c.VC&&!G.over){
     const u=P.c.VC;
@@ -12981,6 +12981,8 @@ async function botMain(s){
      if(a.kind!=="ACT"||!botAssistOk(a))continue;
      if(a.zones&&!a.zones.includes("VC"))continue;
      if(a.once&&u.used[i]===G.n)continue;
+     // Defer board-scaling VC [ACT]s (e.g. Krysrain 4/5 diff names) until AFTER calling RGs!
+     if(preCall&&units(s).length<4&&/different card names|four or more|five or more|for each of your rear-guards/i.test(a.text||""))continue;
      const rk=`${u.id}:${i}`,cnt=ranAct.get(rk)||0;
      if(cnt>=(a.hasCost?2:1))continue;
      if(!whereIs(u))break;
@@ -13025,12 +13027,13 @@ async function botMain(s){
   }
  };
 
- // Helper: call attackers & boosters + smart overcall of stuck weak front-row boosters!
+ // Helper: Front-Row-First deployment! Fill FL & FR before filling back row, slide boosters back before overcalling, and never starve attack waves!
  const callPass=async()=>{
   const killTurn=PD.damage.length>=4&&g>=3;
-  const keepMinHand=killTurn?(isHard?0:1):(P.damage.length>=4?2:(g>=3&&(!P.c.FL||!P.c.FR)?1:2));
   const keepPersona=g>=3&&P.c.VC&&cd(P.c.VC).persona;
-  for(let n=0;n<6&&!G.over;n++){
+  for(let n=0;n<7&&!G.over;n++){
+   const frontMissing=!P.c.FL||!P.c.FR;
+   const keepMinHand=killTurn?(isHard?0:1):(frontMissing&&g>=2?(P.damage.length>=5?2:1):(P.damage.length>=4?2:2));
    if(P.hand.length<=keepMinHand)break;
    let personaSkipped=false;
    const cs=P.hand.filter(u=>{
@@ -13039,27 +13042,69 @@ async function botMain(s){
     if(needsMarkerCall(u)&&!["FL","FR","BL","BR","BC"].some(k=>!P.c[k]&&mkCount(P,k)>0))return false;
     if(keepPersona&&!personaSkipped&&crossPersona(cd(P.c.VC),c)&&P.hand.filter(x=>crossPersona(cd(P.c.VC),cd(x))).length===1){personaSkipped=true;return false}
     return true;
-   }).sort((a,b)=>(needsMarkerCall(b)?1:0)-(needsMarkerCall(a)?1:0)||(cd(b).grade-cd(a).grade)||((cd(b).power||0)-(cd(a).power||0)));
+   }).sort((a,b)=>{
+    const ca=cd(a),cb=cd(b);
+    // When front row needs attackers, strictly prioritize non-boosters (G2/G3) first, then highest grade/power!
+    if(frontMissing){
+     const ab=ca.boost?1:0,bb=cb.boost?1:0;
+     if(ab!==bb)return ab-bb;
+    }
+    return (needsMarkerCall(b)?1:0)-(needsMarkerCall(a)?1:0)||(cb.grade-ca.grade)||((cb.power||0)-(ca.power||0));
+   });
    if(!cs.length)break;
    const u=cs[0],c=cd(u);
    const byMk=arr=>[...arr].sort((a,b)=>mkCount(P,b)-mkCount(P,a));
-   const boostOrder=byMk(["BC",...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BL","BR",...(g<=1?["FL","FR"]:[])]);
-   const atkOrder=byMk(["FL","FR","BL","BR","BC"]);
-   let slot=(c.boost?boostOrder:atkOrder).find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
-   // Smart Overcall: replace a weak booster (<=8k) stuck in Front Row with a real G2/G3 attacker (>=10k)!
-   if(!slot&&!c.boost&&(c.power||0)>=10000){
-    slot=["FL","FR"].find(k=>P.c[k]&&!P.c[k].locked&&cd(P.c[k]).boost&&unitPower(P.c[k])<=8000&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+   const hasNonBoostInHand=cs.some(x=>x!==u&&!cd(x).boost);
+   const isStrongG1=c.boost&&((c.power||0)>=10000||/\[CONT\]\(RC\).*\[Power\]\s*\+|\[AUTO\]\(RC\):When this unit attacks/i.test((c.body||[]).join(" ")));
+   let slot=null;
+   if(!c.boost){
+    // Real attacker (G2/G3): ALWAYS FL/FR first!
+    const atkOrder=byMk(["FL","FR","BL","BR","BC"]);
+    slot=atkOrder.find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+    // Smart Retreat + Call (or Overcall) if a weak booster is occupying FL/FR:
+    if(!slot&&(c.power||0)>=10000){
+     const wk=["FL","FR"].find(k=>P.c[k]&&!P.c[k].locked&&cd(P.c[k]).boost&&unitPower(P.c[k])<=8000&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+     if(wk){
+      const bk=BACKOF[wk];
+      if(bk&&!P.c[bk]){
+       // Slide the booster back to BL/BR first so we keep BOTH attacker + booster!
+       P.c[bk]=P.c[wk];P.c[wk]=null;log(`${SIDE[s]}ถอย ${cd(P.c[bk]).name} ไปแถวหลัง ${bk} เพื่อเปิดทางให้แนวหน้า!`);render();await pause(.2);
+      }
+      slot=wk;
+     }
+    }
+   }else if(frontMissing&&(!hasNonBoostInHand||isStrongG1)){
+    // Front row is STILL empty and no G2/G3 attackers remain (or this G1 hits >=10k-13k on RC like Soel/Cerrgaon!):
+    // Fill FL/FR FIRST (preferring the front circle that already has a booster behind it!) so bot attacks with 3 waves!
+    const fPref=byMk([
+     ...(P.c.BL&&!P.c.FL?["FL"]:[]),
+     ...(P.c.BR&&!P.c.FR?["FR"]:[]),
+     "FL","FR",
+     ...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BC","BL","BR"
+    ]);
+    slot=fPref.find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+   }else{
+    // Both front-row slots filled (or G2/G3 waiting for them): place booster behind active front-row attackers first, then BC!
+    const boostOrder=byMk([...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BC","BL","BR","FL","FR"]);
+    slot=boostOrder.find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
    }
    if(!slot)break;
-   await doCall(s,u,slot,"hand");await pause(.42);
+   await doCall(s,u,slot,"hand");await pause(.38);
   }
  };
 
  const swapCols=async()=>{
+  const oppVgPow=PD.c.VC?unitPower(PD.c.VC):8000;
   for(const col of["L","R"]){
    const fk="F"+col,bk="B"+col,fu=P.c[fk],bu=P.c[bk];
    if(fu&&bu&&!fu.locked&&!bu.locked&&cd(fu).boost&&!cd(bu).boost&&(unitPower(bu)>unitPower(fu))){
-    [P.c[fk],P.c[bk]]=[bu,fu];log(`${SIDE[s]}สลับแถวหน้า-หลัง ${fk} ↔ ${bk}`);render();await pause(.22);
+    [P.c[fk],P.c[bk]]=[bu,fu];log(`${SIDE[s]}สลับแถวหน้า-หลัง ${fk} ↔ ${bk}`);render();await pause(.2);
+   }else if(!fu&&bu&&!bu.locked){
+    // Promote idle back-row unit forward into empty front-row circle so we don't waste an attack wave!
+    const canHitOrPress=!cd(bu).boost||unitPower(bu)>=10000||unitPower(bu)>=oppVgPow||(G.n>=2&&(PD.damage.length>=3||!P.hand.some(x=>isUnit(x)&&!cd(x).trig&&!cd(x).sentinel&&!cd(x).boost&&(cd(x).grade||0)<=g)));
+    if(canHitOrPress){
+     P.c[fk]=bu;P.c[bk]=null;log(`${SIDE[s]}ดัน ${cd(bu).name} ขึ้นแถวหน้า ${fk}!`);render();await pause(.2);
+    }
    }
   }
  };
@@ -13098,10 +13143,10 @@ async function botMain(s){
  }
 
  // 5. Run VC / Order / Drop / Soul / Hand [ACT] FIRST so searches, draws, Divine Skills & tokens happen BEFORE calling!
- await runZoneActs("vcAndZones");
+ await runZoneActs("vcAndZones",true);
  if(G.over)return;
 
- // 6. First Call Pass + Column Swap + overDress / XoverDress
+ // 6. First Call Pass + Column Swap/Promotion + overDress / XoverDress
  await callPass();
  if(G.over)return;
  await swapCols();
@@ -13113,7 +13158,7 @@ async function botMain(s){
  await runZoneActs("vcAndZones");
  if(G.over)return;
 
- // 8. Play any newly searched/drawn Orders, deploy newly drawn/searched attackers, and final column swap!
+ // 8. Play any newly searched/drawn Orders, deploy newly drawn/searched attackers, and final column swap/promotion!
  await playOrders();
  if(G.over)return;
  await callPass();
@@ -13122,7 +13167,7 @@ async function botMain(s){
 }
 async function botBattle(s){
  const P=G.p[s],d=1-s,PD=G.p[d];await pause(.95);
- for(let step=0;step<18&&!G.over;step++){
+ for(let step=0;step<20&&!G.over;step++){
   const ready=CIRC.filter(k=>{
    const u=P.c[k];
    return u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(u));
@@ -13141,13 +13186,24 @@ async function botBattle(s){
   const hasVC=ready.includes("VC");
   const vc=P.c.VC?cd(P.c.VC):null;
   const vcNm=vc?vc.name:"";
-  // Archetypes where attacking with RGs BEFORE VG maximizes restand / bounce / retire-own-RG value!
-  const vgStandsOrClearsRGs=(/Griphogila/i.test(vcNm)&&P.ride.some(x=>cd(x).trig==="Over")&&!P.ride.some(x=>raceHas(x,"Calamity")&&x.faceUp))
+  const frontFull=!!(P.c.FL&&P.c.FR);
+  // Dynamic detection: does VC attack restand / call / spawn tokens / bounce / clear RGs? If so, swing front-row RGs FIRST for 4-5+ waves!
+  const vcHasMultiWaveSkill=!!(P.c.VC&&abilitiesOf(P.c.VC).some(({a})=>{
+   const evs=a.ev&&Array.isArray(a.ev.t)?a.ev.t:[];
+   if(a.kind!=="AUTO"||!evs.some(e=>e==="attack"||e==="endatk"))return false;
+   const tx=(a.text||"").toLowerCase();
+   return /\[stand\]|call [^.;]*\(rc\)|return [^.;]*to (?:your )?hand|retire [^.;]*rear-guard|token/.test(tx)
+    ||a.steps.some(st=>["stand","standAll","standCol","callFromZone","callIt","token","orfistMasquesTokens","orfistRegisTokens"].includes(st.t));
+  }));
+  const welstraFullCall=/Welstra/i.test(vcNm)&&frontFull&&P.order.some(x=>/Freischutz Maximum/i.test(cd(x).name));
+  const vgMultiWave=(/Griphogila/i.test(vcNm)&&P.ride.some(x=>cd(x).trig==="Over")&&!P.ride.some(x=>raceHas(x,"Calamity")&&x.faceUp))
    ||(/Bruce/i.test(vcNm)&&(P.states["Final Rush"]||P.states["Final Burst"]))
    ||(/Bastion/i.test(vcNm)&&rgs.some(k=>unitGrade(P.c[k])===3))
-   ||/Varga|Krysrain|Zorga|Kairi|Minerva|Nightrose|Harri|Shiranui|Liael|Overlord|Youthberk/i.test(vcNm);
-  // Archetypes where VG attack weakens opp VG / builds tokens / operates Products for ALL RG follow-ups!
-  const vgFirstArch=/Welstra|Drajeweled|Blangdmire|Levidras|Seraph|Baromagnes|Orfist|Rezael|Kheios/i.test(vcNm);
+   ||/Varga|Krysrain|Zorga|Kairi|Minerva|Nightrose|Harri|Shiranui|Liael|Overlord|Youthberk|Rezael|Orfist|Luard|Chronojet|Messiah|Magnolia/i.test(vcNm)
+   ||welstraFullCall
+   ||(vcHasMultiWaveSkill&&!/Drajeweled|Blangdmire|Levidras|Seraph|Baromagnes|Welstra/i.test(vcNm));
+  // Pure VG-first debuff/setup archetypes (when not waiting to overcall a full front row)
+  const vgFirstArch=/Drajeweled|Blangdmire|Levidras|Seraph|Baromagnes|Kheios/i.test(vcNm)||(/Welstra/i.test(vcNm)&&!welstraFullCall);
 
   let k=null;
   if(hasVC){
@@ -13155,7 +13211,8 @@ async function botBattle(s){
    const lethalVG=PD.damage.length+vcCrit>=maxDmg(d)&&vcCrit>=2;
    if(lethalVG){
     k="VC";
-   }else if(vgStandsOrClearsRGs&&rgs.length){
+   }else if(vgMultiWave&&rgs.length){
+    // Swing all usable front-row RGs BEFORE VC so VC can restand / revive / call / spawn tokens onto rested FL/FR for 4-5 waves!
     k=rgs.find(x=>estPowOf(x)>=vgPow)||rgs[0];
    }else if(vgFirstArch){
     k="VC";
@@ -13180,7 +13237,6 @@ async function botBattle(s){
     tk=oppRgs[0];
     if(b&&rawP>=unitPower(PD.c[tk])+5000)useB=false;
    }else if(k!=="VC"){
-    // Skip this RG only; keep checking remaining attackers if any
     break;
    }
   }else if(tk==="VC"&&b&&k!=="VC"){
@@ -16009,7 +16065,7 @@ const CARD_SCRIPTS={
    await payCost([{t:"allRgToHand"}],ctx);
    const hu=P.hand.filter(isUnit);
    if(hu.length){
-    const x=bot?hu[0]:await chooseHandCard(s,`${name}: เลือกยูนิตจากมือคอล (พลัง/คริเท่า VG)`,false,hu);
+    const x=bot?hu.slice().sort((a,b)=>botCardWantScore(s,b,"call")-botCardWantScore(s,a,"call"))[0]:await chooseHandCard(s,`${name}: เลือกยูนิตจากมือคอล (พลัง/คริเท่า VG)`,false,hu);
     if(x&&x!=="back"&&await callTo(s,x,"hand")){x.pw+=(unitPower(u)-unitPower(x));x.cr+=(unitCrit(u)-unitCrit(x));log(`✦ ${name}: คอล ${cd(x).name} พลัง ${unitPower(x).toLocaleString()} / ★${unitCrit(x)}!`)}
    }
    render();return true;
@@ -17531,12 +17587,69 @@ function candidates(st,ctx){
   return true;
  });
 }
-function botPick(st,ctx,L){
- const B=G.battle;
- if(st.opp)return L.slice().sort((a,b)=>unitPower(b[1])-unitPower(a[1]))[0][1];
- if(B&&B.d===ctx.s&&L.some(x=>x[1]===B.tg))return B.tg;
- if(B&&B.a===ctx.s&&L.some(x=>x[1]===B.att))return B.att;
+function botPick(st,ctx,L,nextSteps=[]){
+ const B=G.battle,s=ctx.s,P=G.p[s];
+ if(st.opp){
+  // Target opponent's strongest / most dangerous front-row RG first!
+  const oppSc=([k,u])=>{
+   const nm=cd(u).name;
+   return (FRONT.includes(k)?25000:0)+(u.od&&u.od.length?20000:0)+(/Trickstar|Maple|Soel|Cerrgaon/i.test(nm)?12000:0)+unitPower(u);
+  };
+  return L.slice().sort((a,b)=>oppSc(b)-oppSc(a))[0][1];
+ }
+ const wantStand=nextSteps.some(x=>x.t==="stand"||x.t==="standCol");
+ const wantLeave=nextSteps.some(x=>x.t==="retireIt"||x.t==="lockIt"||(x.t==="itTo"&&["hand","drop","soul","removed","removedDown","deckBottom","deckTop"].includes(x.to)));
+ const wantBuff=nextSteps.some(x=>x.t==="buff"||x.t==="drive"||x.t==="grant"||x.t==="grantKw");
+ const colPow=([k,u])=>unitPower(u)+(boosterOf(s,k)?unitPower(boosterOf(s,k)):0);
+ if(wantStand){
+  // Stand RESTED front-row attackers first (highest column power) — NEVER waste [Stand] on an already-standing unit!
+  const sc=([k,u])=>(u.rest?100000:0)+(FRONT.includes(k)||canBackAtk(u)?50000:0)+(k==="VC"?15000:0)+colPow([k,u]);
+  return L.slice().sort((a,b)=>sc(b)-sc(a))[0][1];
+ }
+ if(wantLeave){
+  // Leaving field (bounce / retire / soul / bind): in Battle Phase pick RESTED front-row RGs first to open lanes for Wave 4-5!
+  const isBounce=nextSteps.some(x=>x.t==="itTo"&&x.to==="hand");
+  const sc=([k,u])=>{
+   let v=0;
+   if(G.phase==="battle"){
+    if(k!=="VC"&&u.rest&&FRONT.includes(k))v+=100000;
+    else if(k!=="VC"&&u.rest)v+=50000;
+    else if(k!=="VC"&&!FRONT.includes(k))v+=15000;
+    v-=unitPower(u)/10;
+   }else{
+    if(isBounce&&/When this unit is placed on \(RC\)/i.test((cd(u).body||[]).join(" ")))v+=30000;
+    if(k!=="VC"&&!FRONT.includes(k))v+=10000;
+    v-=unitPower(u);
+   }
+   return v;
+  };
+  return L.slice().sort((a,b)=>sc(b)-sc(a))[0][1];
+ }
+ if(B&&B.d===s&&L.some(x=>x[1]===B.tg))return B.tg;
+ if(B&&B.a===s&&!(B.tg&&B.tg.nohit)&&L.some(x=>x[1]===B.att))return B.att;
+ if(wantBuff){
+  // Buff strongest STANDING front-row attacker first!
+  const sc=([k,u])=>(!u.rest?80000:0)+(FRONT.includes(k)||canBackAtk(u)?40000:0)+(k==="VC"?5000:0)+colPow([k,u]);
+  return L.slice().sort((a,b)=>sc(b)-sc(a))[0][1];
+ }
  const v=L.find(x=>x[0]==="VC");return v?v[1]:L.slice().sort((a,b)=>unitPower(b[1])-unitPower(a[1]))[0][1];
+}
+function botTokenSlot(s,kind){
+ const P=G.p[s];
+ const isAtkToken=kind==="Shadow Army"||G.phase==="battle";
+ const hasStandB=fk=>{const bk=BACKOF[fk];return!!(bk&&P.c[bk]&&!P.c[bk].rest&&!P.c[bk].locked&&hasKw(P.c[bk],"Boost"))};
+ if(isAtkToken){
+  const openF=["FL","FR"].filter(x=>!P.c[x]).sort((a,b)=>(hasStandB(b)?1:0)-(hasStandB(a)?1:0));
+  if(openF.length)return openF[0];
+  if(G.phase==="battle"){
+   const restF=["FL","FR"].filter(x=>P.c[x]&&P.c[x].rest&&!P.c[x].locked).sort((a,b)=>(hasStandB(b)?1:0)-(hasStandB(a)?1:0));
+   if(restF.length)return restF[0];
+  }
+  return ["BL","BR","BC"].find(x=>!P.c[x])||null;
+ }
+ // Plant token (5k Boost) in Main Phase: boost existing front-row attackers first, then BC, then fill open FL/FR!
+ const order=[...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BC","FL","FR","BL","BR"];
+ return order.find(x=>!P.c[x])||null;
 }
 function manualStep(name,text){
  if(!G||G.over||isOnline())return Promise.resolve();
@@ -17548,10 +17661,30 @@ function pickCircle(s,title,only){
 async function callTo(s,u,from,title,only){
  const bot=G.cfg.bots[s],P=G.p[s];let k;
  if(bot){
-  const order=(cd(u).boost?["BC","BL","BR","FL","FR"]:["FL","FR","BL","BR","BC"]).filter(x=>!only||only.includes(x));
-  k=order.find(x=>!P.c[x]);
-  if(!k&&G.phase==="battle"&&!/open \(RC\)/i.test(title||"")){
-   k=order.find(x=>FRONT.includes(x)&&P.c[x]&&P.c[x].rest&&!P.c[x].locked);
+  const allowed=x=>!only||only.includes(x);
+  const canOvercall=!/open \(RC\)/i.test(title||"");
+  const hasStandB=fk=>{const bk=BACKOF[fk];return!!(bk&&P.c[bk]&&!P.c[bk].rest&&!P.c[bk].locked&&hasKw(P.c[bk],"Boost"))};
+  if(G.phase==="battle"){
+   // BATTLE PHASE MULTI-ATTACK WAVE ENGINE: ALWAYS put fresh callers on Front Row (open FL/FR first, then overcall RESTED FL/FR!) before Back Row!
+   const openF=["FL","FR"].filter(x=>allowed(x)&&!P.c[x]).sort((a,b)=>(hasStandB(b)?1:0)-(hasStandB(a)?1:0)||(mkCount(P,b)-mkCount(P,a)));
+   if(openF.length)k=openF[0];
+   if(!k&&canOvercall){
+    const restF=["FL","FR"].filter(x=>allowed(x)&&P.c[x]&&P.c[x].rest&&!P.c[x].locked).sort((a,b)=>(hasStandB(b)?1:0)-(hasStandB(a)?1:0)||(unitPower(P.c[a])-unitPower(P.c[b])));
+    if(restF.length)k=restF[0];
+   }
+   if(!k)k=["BL","BR","BC"].filter(allowed).find(x=>!P.c[x]);
+   if(!k&&canOvercall)k=["BL","BR","BC"].filter(allowed).find(x=>P.c[x]&&P.c[x].rest&&!P.c[x].locked);
+  }else{
+   // MAIN / RIDE PHASE: Front-Row-First unless it's a pure weak booster and Front Row already has attackers or no back-row booster waiting!
+   const c=cd(u),txt=(c.body||[]).join(" ");
+   const isPureWeakBooster=!!c.boost&&(c.power||0)<=8000&&!/\[CONT\]\(RC\).*\[Power\]\s*\+|\[AUTO\]\(RC\):When this unit attacks/i.test(txt);
+   const pref=isPureWeakBooster
+    ?[...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),...(P.c.BL&&!P.c.FL?["FL"]:[]),...(P.c.BR&&!P.c.FR?["FR"]:[]),"BC","FL","FR","BL","BR"]
+    :["FL","FR","BL","BR","BC"];
+   const order=[...new Set(pref)].filter(allowed).sort((a,b)=>mkCount(P,b)-mkCount(P,a));
+   // Preserve Front-Row-First priority over marker tie-breaking unless card needs marker
+   const baseOrd=[...new Set(pref)].filter(allowed);
+   k=(needsMarkerCall(u)?order:baseOrd).find(x=>!P.c[x]&&(!needsMarkerCall(u)||mkCount(P,x)>0));
   }
  }
  else k=only&&only.length===1?only[0]:await pickCircle(s,title||`เลือกช่องที่จะคอล ${cd(u).name}`);
@@ -17781,9 +17914,11 @@ async function runStep(st,ctx,a){
   case"choose":{
    const L=candidates(st,ctx);ctx.it=[];
    if(!L.length){if(!bot)log(`${name}: ไม่มีเป้าหมายให้เลือก`);return true}
+   const stIdx=a&&a.steps?a.steps.indexOf(st):-1;
+   const nextSteps=stIdx>=0?a.steps.slice(stIdx+1,stIdx+4):[];
    for(let i=0;i<st.n;i++){
     const rest=L.filter(x=>!ctx.it.includes(x[1]));if(!rest.length)break;
-    let x;if(bot)x=botPick(st,ctx,rest);else x=await chooseUnit(s,`${name}: เลือก${st.opp?"ยูนิตของฝ่ายตรงข้าม":"ยูนิตของคุณ"}${st.n>1?` (${i+1}/${st.n})`:""}`,rest,st.upto);
+    let x;if(bot)x=botPick(st,ctx,rest,nextSteps);else x=await chooseUnit(s,`${name}: เลือก${st.opp?"ยูนิตของฝ่ายตรงข้าม":"ยูนิตของคุณ"}${st.n>1?` (${i+1}/${st.n})`:""}`,rest,st.upto);
     if(G.over)return false;if(!x){if(st.upto)break;x=rest[0][1]}
     ctx.it.push(x);
    }
@@ -17931,7 +18066,7 @@ async function runStep(st,ctx,a){
   case"scPerDmg":{const n=Math.floor(P.damage.length/(st.div||2))*(st.n||1);if(n>0)await runStep({t:"sc",n},ctx,a);return true}
   case"freezeOppFront":{for(const[k2,x]of units(1-s))if(k2!=="VC"&&FRONT.includes(k2))x.cantStand=true;log(`${name}: เรียร์การ์ดแถวหน้าของอีกฝ่ายทั้งหมดไม่สามารถสแตนด์ในเทิร์นหน้า!`);return true}
   case"chooseWorldHandDrop":{const L=[...P.hand,...P.drop].filter(x=>raceHas(x,"World"));if(!L.length){ctx.it=[];return true}const x=bot?L[0]:await chooseHandCard(s,`${name}: เลือกการ์ด World จากมือหรือดรอป`,false,L);ctx.it=x&&x!=="back"?[x]:[];return true}
-  case"orfistMasquesTokens":{const n=Math.max(1,ctx.varCount||ctx.orderDropCount||1);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
+  case"orfistMasquesTokens":{const n=Math.max(1,ctx.varCount||ctx.orderDropCount||1);for(let i=0;i<n;i++){const c=(bot?botTokenSlot(s,"Shadow Army"):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
   case"tokenSelfRC":{if(ctx.k&&ctx.k!=="VC"){if(P.c[ctx.k])moveCard(P.c[ctx.k],"drop");const tk=mkToken(st.kind||"Shadow Army");if(st.rest)tk.rest=true;P.c[ctx.k]=tk;showArchFX("shadow");log(`${name}: คอล ${st.kind} โทเคนที่ ${ctx.k}${st.rest?" (เรสต์)":""}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:ctx.k})}render()}return true}
   case"nohitGradeLE":{if(G.battle&&unitGrade(G.battle.att)<=(st.g||2)){G.battle.tg.nohit=true;log(`${name}: การโจมตีจากเกรด ${st.g||2} หรือต่ำกว่าจะไม่โดน!`)}return true}
   case"bothChooseRg":{const myL=units(s).filter(x=>x[0]!=="VC"),opL=units(1-s).filter(x=>x[0]!=="VC");ctx.it=[];if(myL.length){const x=bot?myL[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดของคุณ 1 ใบ`,myL);if(x)ctx.it.push(x)}if(opL.length){const y=G.cfg.bots[1-s]?opL[0][1]:await chooseUnit(1-s,`${name}: ฝ่ายตรงข้ามเลือกเรียร์การ์ด 1 ใบ`,opL);if(y)ctx.it.push(y)}return true}
@@ -17949,7 +18084,7 @@ async function runStep(st,ctx,a){
   case"revealRideHas":{const L=P.ride.filter(x=>(cd(x).grade||0)===st.g&&cd(x).name.includes(st.has));if(L.length){ctx.revealed=true;ctx.it=[L[0]];log(`${name}: โชว์ ${cd(L[0]).name} จากไรด์เด็ค!`)}else{ctx.revealed=false}return true}
   case"chooseRideTrig":{const L=P.ride.filter(x=>!!cd(x).trig);if(L.length){const x=L[0];ctx.it=[x];log(`${name}: เลือกทริกเกอร์ ${cd(x).name} จากไรด์เด็ค`)}return true}
   case"drawPerVar":{const n=Math.floor((ctx.varCount||ctx.orderDropCount||0)/(st.div||2));if(n>0){draw(s,n);log(`${name}: จั่ว ${n} ใบ`)}return true}
-  case"orfistRegisTokens":{const n=Math.floor(P.order.filter(x=>raceHas(x,"World")).length/2);for(let i=0;i<n;i++){const c=(bot?["BC","BL","BR","FL","FR"].find(x=>!P.c[x]):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
+  case"orfistRegisTokens":{const n=Math.floor(P.order.filter(x=>raceHas(x,"World")).length/2);for(let i=0;i<n;i++){const c=(bot?botTokenSlot(s,"Shadow Army"):await pickCircle(s,`${name}: เลือกช่องคอล Shadow Army โทเคน (${i+1}/${n})`));if(!c)break;if(P.c[c])moveCard(P.c[c],"drop");const tk=mkToken("Shadow Army");P.c[c]=tk;showArchFX("shadow");log(`${name}: คอล Shadow Army โทเคนที่ ${c}`);for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:c})}}render();return true}
   case"fullBlastTiers":{const hasN=nm=>P.soul.some(x=>cd(x).name.includes(nm));if(hasN("Zest")){u.cr+=1;log(`${name} (Zest): คริติคอล +1 จนจบเทิร์น!`);const w=whereIs(u);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,"CRIT +1","crit")}if(hasN("Gust")){u.dr+=1;log(`${name} (Gust): ไดรฟ์ +1 จนจบเทิร์น!`);const w=whereIs(u);if(w&&typeof showPopNum==="function")showPopNum(w.s,w.k,"DRIVE +1","crit")}if(hasN("Tempest")){const L=units(1-s).filter(([,x])=>x!==G.p[1-s].c.VC&&!x.locked&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));if(L.length){const tg=bot?L[0][1]:await chooseUnit(s,`${name} (Tempest): เลือกเรียร์การ์ดอีกฝ่ายไว้ใต้เด็ค`,L);if(tg){moveCard(tg,"deckBottom");log(`${name} (Tempest): นำ ${cd(tg).name} ไว้ใต้เด็ค!`)}}}render();return true}
   case"cantRideTurn":{P.cantRide=true;return true}
   case"moveSelfToGC":{const w=whereIs(u);if(w&&G.battle){G.p[w.s].c[w.k]=null;u.rest=true;G.p[w.s].guard.push(u);ctx.it=[u];log(`${name}: ย้ายตัวเองลง (GC) ช่วยป้องกัน!`);render()}return true}
@@ -18049,7 +18184,10 @@ async function runStep(st,ctx,a){
    if(!L.length){ctx.declined=true;if(!bot)log(`${name}: ไม่มีการ์ดที่ตรงเงื่อนไขใน${ZN[st.zone]}`);return true}
    for(let i=0;i<st.n&&L.length;i++){
     let x;
-    if(bot)x=L.slice().sort((p,q)=>(cd(q).power||0)-(cd(p).power||0))[0];
+    if(bot){
+     const wantD=st.t==="callFromZone"?"call":"hand";
+     x=L.slice().sort((p,q)=>botCardWantScore(s,q,wantD)-botCardWantScore(s,p,wantD))[0];
+    }
     else x=await ask(`<h3>${esc(name)}: ${st.t==="callFromZone"?"เลือกคอล":"เลือกการ์ด"}จาก${ZN[st.zone]}${st.n>1?` (${i+1}/${st.n})`:""}</h3>${st.desc?`<p class="note">เงื่อนไข: ${esc(st.desc)}</p>`:""}<div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?'<div class="mbtn"><button data-m="none">พอแล้ว / ไม่เลือก</button></div>':''}`,b=>b.dataset.m==="none"?"none":L.find(y=>y.id===+b.dataset.id));
     if(G.over||!x||x==="none")break;
     ctx.it.push(x);
@@ -18068,7 +18206,7 @@ async function runStep(st,ctx,a){
   case"chooseDropGradeLE":{
    let L=P.drop.filter(x=>isUnit(x)&&(cd(x).grade||0)<=st.g);ctx.it=[];
    if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ดเกรด ≤ ${st.g} ในดรอป`);return true}
-   let x=bot?L[0]:await ask(`<h3>${esc(name)}: เลือกการ์ดเกรด ≤ ${st.g} จากดรอป</h3><div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>`,b=>L.find(y=>y.id===+b.dataset.id));
+   let x=bot?L.slice().sort((p,q)=>botCardWantScore(s,q,"call")-botCardWantScore(s,p,"call"))[0]:await ask(`<h3>${esc(name)}: เลือกการ์ดเกรด ≤ ${st.g} จากดรอป</h3><div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>`,b=>L.find(y=>y.id===+b.dataset.id));
    if(x)ctx.it=[x];return true}
   case"bindSBCrit":{
    const crits=(ctx.sbCards||[]).filter(x=>cd(x).trig==="Critical");
@@ -18489,7 +18627,7 @@ async function runStep(st,ctx,a){
   case"token":{
    ctx.it=[];
    for(let i=0;i<st.n&&!G.over;i++){
-    let k;if(bot)k=["BC","BL","BR","FL","FR"].find(x=>!P.c[x]);else k=await pickCircle(s,`วาง ${st.kind} โทเคน (${i+1}/${st.n})${st.upto?" หรือกดยกเลิก":""}`);
+    let k;if(bot)k=botTokenSlot(s,st.kind);else k=await pickCircle(s,`วาง ${st.kind} โทเคน (${i+1}/${st.n})${st.upto?" หรือกดยกเลิก":""}`);
     if(!k)break;const old=P.c[k];if(old)moveCard(old,"drop");const tk=mkToken(st.kind);if(st.rest)tk.rest=true;P.c[k]=tk;ctx.it.push(tk);if(st.kind==="Plant")showArchFX("plant");else if(st.kind==="Shadow Army")showArchFX("shadow");log(`${name}: วาง ${st.kind} โทเคนที่ ${k}`);render();
     for(const ox of P.order.slice()){if(G.over)break;if(P.order.includes(ox))await fire("rgPlaced",s,ox,{where:"Order",src:tk,srcK:k})}
    }
@@ -25702,7 +25840,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v138";
+const APP_VER="v139";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
