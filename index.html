@@ -5276,8 +5276,10 @@ function norm(r){
  const no0=String(r.card_no||"").replace(/EN$/,"");
  const CLAN_FIX={"D-PR/250":"<Gear Chronicle>","D-PR/252":"<Genesis>","D-PR/308":"<Narukami>","D-PR/310":"<Gold Paladin>"};
  const body=[];
+ const isTrigUnit=r.type==="Trigger Unit";
  for(let l of (r.body_lines||[])){
   if(l==="-"||l==="Standard")continue;
+  if(!isTrigUnit&&/^(Critical|Draw|Stand|Heal|Front|Over)\s+Trigger\s*\+[\d,]+$/i.test(l.trim()))continue;
   l=l.replace(/\u00a0/g," ").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/（/g,"(").replace(/）/g,")").replace(/‐/g,"-")
    .replace(/^自@/,"[AUTO]")
    .replace(/, \[Counter-Blast (\d+)\],/,", [COST][Counter-Blast $1],")
@@ -5289,18 +5291,20 @@ function norm(r){
   else body.push(l);
  }
  let trig=null;
- for(const l of body.slice(0,3)){const m=l.match(/^(Critical|Draw|Stand|Heal|Front|Over)\s+Trigger/i);if(m){trig=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();break}}
- if(!trig&&r.type==="Trigger Unit"){for(const l of body.slice(0,3)){const m=l.match(TRIG);if(m){trig=m[1];break}}}
+ if(isTrigUnit){
+  for(const l of body.slice(0,3)){const m=l.match(/^(Critical|Draw|Stand|Heal|Front|Over)\s+Trigger/i);if(m){trig=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();break}}
+  if(!trig){for(const l of body.slice(0,3)){const m=l.match(TRIG);if(m){trig=m[1];break}}}
+ }
  const text=body.join("\n");
  const m=r.card_no.match(/^(.+)\/(\d+)EN$/);
  const gr=num(r.grade);
- const isUnitType=r.type==="Normal Unit"||r.type==="Trigger Unit";
+ const isUnitType=r.type==="Normal Unit"||isTrigUnit;
  let cType=r.type||"?";
  if(cType==="Normal Order"&&body.some(l=>/^\[(?:AUTO|ACT|CONT)\]\[?Order Zone\]?(?:\[[^\]]*\])?:/i.test(l)||/After a set order is played/i.test(l)))cType="Set Order";
  const nat=nul(r.nation);
  return {no:r.card_no.replace(/EN$/,""),set:m?m[1]:"?",n:m?+m[2]:0,name:r.name||r.card_no,type:cType,
-  nation:nat,race:nul(r.race)||(nat==="Hydragrum"?"Hydragrum":nat==="Calamity"?"Calamity":null),grade:gr,power:num(r.power),crit:num(r.critical),shield:num(r.shield),rarity:r.rarity||"",
-  trig,tpow:(()=>{for(const l of body.slice(0,3)){if(/^(Critical|Draw|Stand|Heal|Front|Over)\b/.test(l)){const m=l.match(/\+([\d,]+)/);if(m)return parseInt(m[1].replace(/,/g,""),10)}}return 0})(),
+  nation:nat,race:nul(r.race)||(nat==="Hydragrum"?"Hydragrum":nat==="Calamity"?"Calamity":null),grade:gr,power:/Order$|Crest$/i.test(cType)?null:num(r.power),crit:num(r.critical),shield:num(r.shield),rarity:r.rarity||"",
+  trig,tpow:isTrigUnit?(()=>{for(const l of body.slice(0,3)){if(/^(Critical|Draw|Stand|Heal|Front|Over)\b/.test(l)){const m=l.match(/\+([\d,]+)/);if(m)return parseInt(m[1].replace(/,/g,""),10)}}return 0})():0,
   boost:body.slice(0,2).some(l=>/^(?:Boost\b|ブースト)/.test(l))||(isUnitType&&gr!=null&&gr<=1),
   intercept:body.slice(0,2).some(l=>/^(?:Intercept\b|インターセプト)/.test(l))||(r.type==="Normal Unit"&&gr===2),
   persona:body.slice(0,3).some(l=>/Persona Ride|Twin Drive!!|ペルソナライド/.test(l))||(r.type==="Normal Unit"&&gr===3&&!body.slice(0,2).some(l=>/^Twin Drive\b/.test(l))&&!/cannot be ridden/i.test(text)),
@@ -6432,6 +6436,7 @@ async function loadHostedImgParts(forceAll=false){
   setTimeout(()=>{el.hidden=true},2200);
  }else if(el){el.hidden=true}
 }
+const DZ_DB_VER=2;
 let _dzLoading=false,_dzImgRunning=false,_dzImgAbort=false;
 async function ensureDZCardsLoaded(silent=false){
  if(RAW_DZ.length)return true;
@@ -6439,13 +6444,21 @@ async function ensureDZCardsLoaded(silent=false){
  _dzLoading=true;
  try{
   let dz=await idbGet("cards-dz");
-  if(!dz||!dz.length){
-   if(!location.protocol.startsWith("http")){_dzLoading=false;return false}
-   if(!silent)flash("⚡ กำลังโหลดฐานข้อมูลการ์ดภาค DZ (2,633 ใบ)…");
-   const res=await fetch("./cards-dz.json?v="+Date.now(),{cache:"no-store"});
-   if(!res.ok){_dzLoading=false;return false}
-   dz=await res.json();
-   if(Array.isArray(dz)&&dz.length)await idbSet("cards-dz",dz);
+  const dzVer=await idbGet("cards-dz-ver");
+  const needFetch=!dz||!dz.length||(dzVer!==DZ_DB_VER&&location.protocol.startsWith("http"));
+  if(needFetch){
+   if(!location.protocol.startsWith("http")){
+    if(Array.isArray(dz)&&dz.length){RAW_DZ=dz;_dzLoading=false;return true}
+    _dzLoading=false;return false;
+   }
+   try{
+    if(!silent)flash(dz&&dz.length?"⚡ กำลังอัปเดตฐานข้อมูลการ์ดภาค DZ…":"⚡ กำลังโหลดฐานข้อมูลการ์ดภาค DZ (2,633 ใบ)…");
+    const res=await fetch("./cards-dz.json?v="+DZ_DB_VER+"_"+Date.now(),{cache:"no-store"});
+    if(res.ok){
+     const fresh=await res.json();
+     if(Array.isArray(fresh)&&fresh.length){dz=fresh;await idbSet("cards-dz",dz);await idbSet("cards-dz-ver",DZ_DB_VER)}
+    }
+   }catch(fe){if(!dz||!dz.length)throw fe}
   }
   if(Array.isArray(dz)&&dz.length){
    RAW_DZ=dz;
@@ -25149,7 +25162,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v133";
+const APP_VER="v134";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
