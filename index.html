@@ -15461,7 +15461,7 @@ const CARD_SCRIPTS={
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
    if(!P.soul.some(x=>cd(x).name==="Fated One of Miracles, Rezael")||!canPay([{t:"sb",n:1}],ctx))return false;
-   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ 奇跡降臨!","ไม่ใช้")))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ DIVINE SKILL!","ไม่ใช้")))return false;
    await payCost([{t:"sb",n:1}],ctx);
    const cs=P.drop.filter(x=>cd(x).trig==="Critical");
    cs.forEach(x=>moveCard(x,"deckBottom"));if(cs.length)shuf(P.deck);
@@ -15759,7 +15759,7 @@ const CARD_SCRIPTS={
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
    const hasRez=P.soul.some(x=>cd(x).name==="Fated One of Miracles, Rezael")||P.drop.some(x=>cd(x).name==="Fated One of Miracles, Rezael");
    if(!hasRez||!canPay([{t:"sb",n:1}],ctx))return false;
-   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล/ดรอป (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ 奇跡降臨!","ไม่ใช้")))return false;
+   if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Rezael ในโซล/ดรอป (SB1): คืน Critical ทั้งหมดเข้าเด็ค, drive +1 และรับปาฏิหาริย์ฮีล (ขนนกสีขาว)?","✦ DIVINE SKILL!","ไม่ใช้")))return false;
    await payCost([{t:"sb",n:1}],ctx);
    const cs=P.drop.filter(x=>cd(x).trig==="Critical");
    cs.forEach(x=>moveCard(x,"deckBottom"));if(cs.length)shuf(P.deck);
@@ -25149,7 +25149,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v132";
+const APP_VER="v133";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
