@@ -17039,26 +17039,27 @@ function parseLookSpec(stText,fullText,nCards,ctx){
  else if(/rest\s+into\s+(?:your\s+)?drop|discard\s+the\s+rest/i.test(restPart)){restDest="drop"}
  else if(/rest\s+into\s+(?:your\s+|the\s+)?soul/i.test(restPart)){restDest="soul"}
  else if(/rest\s+on\s+the\s+top/i.test(restPart)){restDest="top"}
- else if(/bottom of (?:your )?deck/i.test(raw)&&!/top or bottom/i.test(raw)){restDest="bottom"}
+ else if(/bottom of (?:your |the )?deck/i.test(raw)&&!/top or bottom/i.test(raw)){restDest="bottom"}
  // 2. Strict allowed pick destinations (ONLY what card text specifies!)
+ const pickSrc=/perform all of the following/i.test(pickPart)?full:pickPart;
  const pickDests=[];
  const addD=d=>{if(!pickDests.includes(d))pickDests.push(d)};
- if(/(?:put|add)\s+[^.]*?\s+(?:in)?to\s+(?:your\s+)?hand/i.test(pickPart))addD("hand");
- if(/call\s+[^.]*?\s+to\s+(?:an open |a )?(?:front row |back row )?\(RC\)/i.test(pickPart))addD("call");
- if(/put\s+[^.]*?\s+into\s+(?:your\s+|the\s+)?soul/i.test(pickPart))addD("soul");
- if(/(?:put\s+[^.]*?\s+into\s+(?:your\s+)?drop|discard\s+(?:it|them|that card|a card|up to|one|two))/i.test(pickPart))addD("drop");
- if(/put\s+[^.]*?\s+(?:in|into)\s+(?:your\s+|the\s+)?(?:order zone|memory)/i.test(pickPart))addD("order");
- if(/\bbind\s+(?:it|them|that card|a card|up to|one|two)/i.test(pickPart))addD(/face down/i.test(pickPart)?"bindDown":"bind");
- if(/top\s+or\s+bottom\s+of\s+(?:your\s+)?deck/i.test(pickPart)){addD("top");addD("bottom")}
+ if(/(?:put|add)\s+(?:[^.]*?\s+)?(?:in)?to\s+(?:your\s+)?hand/i.test(pickSrc))addD("hand");
+ if(/(?:call|put)\s+[^.]*?\s+(?:to|on)\s+(?:an\s+)?(?:open\s+|a\s+)?(?:front row |back row )?\((?:RC|GC)\)/i.test(pickSrc))addD("call");
+ if(/put\s+(?:[^.]*?\s+)?into\s+(?:your\s+|the\s+)?soul/i.test(pickSrc))addD("soul");
+ if(/(?:put\s+(?:[^.]*?\s+)?into\s+(?:your\s+)?drop|discard\s+(?:it|them|that card|a card|up to|one|two))/i.test(pickSrc))addD("drop");
+ if(/put\s+[^.]*?\s+(?:(?:in|into)\s+(?:your\s+|the\s+)?(?:order zone|memory)|as your AutoMOD gauge)/i.test(pickSrc))addD("order");
+ if(/\bbind\s+(?:it|them|that card|a card|up to|one|two)/i.test(pickSrc))addD(/face down/i.test(pickSrc)?"bindDown":"bind");
+ if(/top\s+or\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickSrc)){addD("top");addD("bottom")}
  else{
-  if(/on\s+the\s+top\s+of\s+(?:your\s+)?deck/i.test(pickPart))addD("top");
-  if(/on\s+the\s+bottom\s+of\s+(?:your\s+)?deck/i.test(pickPart))addD("bottom");
+  if(/on\s+the\s+top\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickSrc))addD("top");
+  if(/on\s+the\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickSrc))addD("bottom");
  }
  if(restDest==="top"&&/if you did not (?:call|put|choose)[^.]*into (?:your |the )?soul/i.test(raw))restDest="soul";
  if(restDest==="top"&&/if you did not (?:call|put|choose)[^.]*into (?:your )?drop/i.test(raw))restDest="drop";
  // 3. Strict maxPick & minPick
  let maxPick=0,optional=false;
- if(/any number/i.test(pickPart)||/top\s+or\s+bottom\s+of\s+(?:your\s+)?deck/i.test(pickPart)){
+ if(/any number/i.test(pickPart)||/top\s+or\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickPart)){
   maxPick=nCards;optional=true;
  }else{
   const ms=[...pickPart.matchAll(/(?:choose|reveal|call|put|discard|bind)\s+(up to\s+)?(one|two|three|four|five|a|an|\d+)\b/gi)];
@@ -17083,13 +17084,13 @@ async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
  const allow=[];
  const addA=k=>{if(!allow.includes(k))allow.push(k)};
  if(/(?:put|add)\s+[^.]*?\s+(?:in)?to\s+(?:your\s+)?hand/i.test(tx))addA("hand");
- if(/call\s+[^.]*?\s+to\s+(?:an open |a )?(?:front row |back row )?\(RC\)/i.test(tx))addA(/as \[?Locked\]?|face down/i.test(tx)?"callLock":"call");
+ if(/(?:call|put)\s+[^.]*?\s+(?:to|on)\s+(?:an\s+)?(?:open\s+|a\s+)?(?:front row |back row )?\(RC\)/i.test(tx))addA(/as \[?Locked\]?|face down/i.test(tx)?"callLock":"call");
  if(/put\s+[^.]*?\s+into\s+(?:your\s+|the\s+)?soul/i.test(tx))addA("soul");
  if(/(?:put\s+[^.]*?\s+into\s+(?:your\s+)?drop|discard\s+(?:it|them|that card))/i.test(tx))addA("drop");
  if(/put\s+[^.]*?\s+(?:in|into)\s+(?:your\s+|the\s+)?(?:order zone|memory)/i.test(tx))addA("order");
  if(/\bbind\s+/i.test(tx))addA(/face down/i.test(tx)?"removedDown":"removed");
- if(/on\s+the\s+top\s+of\s+(?:your\s+)?deck/i.test(tx))addA("deckTop");
- if(/on\s+the\s+bottom\s+of\s+(?:your\s+)?deck/i.test(tx))addA("deckBottom");
+ if(/on\s+the\s+top\s+of\s+(?:your\s+|the\s+)?deck/i.test(tx))addA("deckTop");
+ if(/on\s+the\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(tx))addA("deckBottom");
  if(/\bride\s+/i.test(tx))addA(/\[Rest\]/i.test(tx)?"rideRest":"ride");
  if(/\bscout\b/i.test(tx))addA("scouted");
  if(/\bimprison\b|into your prison/i.test(tx))addA("jail");
@@ -25041,7 +25042,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v129";
+const APP_VER="v130";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
