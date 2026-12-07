@@ -10490,7 +10490,17 @@ function netPushG2H(msg){
 function netSetModal(open,htmlStr=""){
  if(!NET.roomRef||NET.role!=="host")return;
  NET.modalSeq++;
- NET.roomRef.child("modal").set({open:!!open,html:open?htmlStr:"",seq:NET.modalSeq}).catch(()=>{});
+ let safeHtml="";
+ if(open&&htmlStr){
+  // Rewrite Host-local blob: image URLs to portable data-netno so Guest resolves crisp local HD images!
+  const urlToNo=new Map();
+  for(const[no,u]of Object.entries(IMG))if(u)urlToNo.set(u,no);
+  safeHtml=htmlStr.replace(/<img\b([^>]*?)src="(blob:[^"]+)"([^>]*)>/gi,(m,pre,u,post)=>{
+   const no=urlToNo.get(u);
+   return no?`<img${pre}data-netno="${esc(no)}" src=""${post}>`:`<img${pre}src=""${post}>`;
+  });
+ }
+ NET.roomRef.child("modal").set({open:!!open,html:safeHtml,seq:NET.modalSeq}).catch(()=>{});
 }
 function netPushFX(fx){
  if(!NET.roomRef||NET.role!=="host")return;
@@ -10498,10 +10508,11 @@ function netPushFX(fx){
 }
 function serializeForGuest(){
  if(!G)return null;
- const maskP=(P,hideHand)=>({
+ const maskP=(P,hideSecret)=>({
   ...P,
-  hand:hideHand?P.hand.map(u=>({id:u.id,no:"__BACK__",rest:false,pw:0,cr:0,bpw:0,bcr:0,bsh:0,dr:0,od:[],kw:{},granted:[]})):P.hand,
-  deck:P.deck.map(u=>({id:u.id,no:"__BACK__"}))
+  hand:hideSecret?P.hand.map(u=>({id:u.id,no:"__BACK__",rest:false,pw:0,cr:0,bpw:0,bcr:0,bsh:0,dr:0,od:[],kw:{},granted:[]})):P.hand,
+  deck:P.deck.map(u=>({id:u.id,no:"__BACK__"})),
+  removed:hideSecret?(P.removed||[]).map(u=>u.faceDown?{id:u.id,no:"__BACK__",faceDown:true}:u):(P.removed||[])
  });
  const B=G.battle?{
   a:G.battle.a,d:G.battle.d,ak:G.battle.ak,tk:G.battle.tk,
@@ -10512,6 +10523,8 @@ function serializeForGuest(){
  }:null;
  return JSON.parse(JSON.stringify({
   p:[maskP(G.p[0],true),maskP(G.p[1],false)],
+  isDZ:!!G.isDZ,
+  guestDeckTrigs:typeof _countTrigs==="function"?_countTrigs(G.p[1].deck):null,
   turn:G.turn,n:G.n,phase:G.phase,first:G.first,
   feed:(G.feed||[]).slice(-8),log:(G.log||[]).slice(-60),
   battle:B,over:G.over,stats:G.stats,sideNames:[SIDE[0],SIDE[1]],
@@ -10531,9 +10544,10 @@ function netSyncState(){
 function guestApplyState(st){
  if(!st)return;
  if(!G||!isGuest()){
-  G={cfg:{bots:[false,false],dummy:false,delay:450,mat:true,online:{role:"guest",side:1}},p:st.p,turn:st.turn,n:st.n,phase:st.phase,first:st.first,log:st.log||[],feed:st.feed||[],rem:[],stats:st.stats,over:st.over||null,busy:false,sel:null,mode:st.mode||null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false,netCanAct:!!st.netCanAct};
+  G={cfg:{bots:[false,false],dummy:false,delay:450,mat:true,online:{role:"guest",side:1}},isDZ:!!st.isDZ,guestDeckTrigs:st.guestDeckTrigs||null,p:st.p,turn:st.turn,n:st.n,phase:st.phase,first:st.first,log:st.log||[],feed:st.feed||[],rem:[],stats:st.stats,over:st.over||null,busy:false,sel:null,mode:st.mode||null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false,netCanAct:!!st.netCanAct};
   showGame();
  }else{
+  G.isDZ=!!st.isDZ;G.guestDeckTrigs=st.guestDeckTrigs||null;
   G.p=st.p;G.turn=st.turn;G.n=st.n;G.phase=st.phase;G.first=st.first;
   G.log=st.log||[];G.feed=st.feed||[];G.stats=st.stats;G.over=st.over||null;
   G.mode=st.mode||null;G.netCanAct=!!st.netCanAct;G.rem=[];G.manual=null;
@@ -10543,26 +10557,50 @@ function guestApplyState(st){
   const findU=id=>{if(!id)return null;const f=findCard(id);return f?f.u:null};
   G.battle={...st.battle,att:findU(st.battle.attId),tg:findU(st.battle.tgId),boost:findU(st.battle.boostId)};
  }else G.battle=null;
+ // Lazy-decode any visible card images not yet in Guest's LRU RAM cache
+ const miss=[];
+ for(const P of (G.p||[])){
+  if(!P)continue;
+  for(const k of CIRC){const u=P.c&&P.c[k];if(u&&u.no&&u.no!=="__BACK__"&&!String(u.no).startsWith("TK/")&&!IMG[u.no]&&hasImg(u.no))miss.push(u.no)}
+  for(const z of["hand","drop","damage","soul","order","ride","removed","exile","gz","arms","guard","jail","scouted"]){
+   for(const u of (P[z]||[]))if(u&&u.no&&u.no!=="__BACK__"&&!String(u.no).startsWith("TK/")&&!IMG[u.no]&&hasImg(u.no))miss.push(u.no);
+  }
+ }
+ if(miss.length)ensureImgs(miss,true).then(n=>{if(n&&G&&!G.quit)render()});
  render();
 }
-function guestOpenModal(htmlStr){
+function guestOpenModal(htmlStr,seq){
  const m=$("#pmodal");if(!m)return;
  m.hidden=false;delete m.dataset.sheet;m.innerHTML=`<div class="mbox">${htmlStr}</div>`;
+ // Hydrate card images inside modal from Guest's own local HD cache!
+ const needNos=[];
+ m.querySelectorAll("img[data-netno]").forEach(im=>{
+  const no=im.dataset.netno;
+  if(IMG[no])im.src=IMG[no];
+  else if(hasImg(no))needNos.push(no);
+ });
+ if(needNos.length){
+  ensureImgs(needNos,false).then(n=>{
+   if(!n||m.hidden)return;
+   m.querySelectorAll("img[data-netno]").forEach(im=>{const no=im.dataset.netno;if(IMG[no])im.src=IMG[no]});
+  });
+ }
  m.onclick=e=>{
-  const b=e.target.closest("[data-m]");if(!b)return;
+  const b=e.target.closest("[data-m]");if(!b||b.disabled)return;
   if(b.dataset.m==="zoomc"){openZoom(b.dataset.no);return}
   if(b.dataset.m==="peekboard"){m.hidden=true;const rb=$("#gdResume");if(rb){rb.hidden=false;rb.onclick=()=>{rb.hidden=true;m.hidden=false}}return}
   const all=[...m.querySelectorAll("[data-m]")];
   const idx=all.indexOf(b);
-  netPushG2H({t:"modal_click",idx});
+  netPushG2H({t:"modal_click",idx,seq:seq||0});
  };
  renderAct();
 }
 function hostHandleGuestMsg(msg){
  if(!msg||!G)return;
  if(msg.t==="modal_click"&&NET.remoteModal&&NET.shadow){
+  if(msg.seq!=null&&msg.seq!==NET.modalSeq)return;
   const all=[...NET.shadow.querySelectorAll("[data-m]")];
-  const b=all[msg.idx];if(!b)return;
+  const b=all[msg.idx];if(!b||b.disabled)return;
   const r=NET.remoteModal.onClick(b,NET.shadow);
   if(r!==undefined){
    const close=NET.remoteModal.close;NET.remoteModal=null;NET.shadow=null;
@@ -10584,6 +10622,29 @@ function hostHandleGuestMsg(msg){
   if(G.turn===1&&!G.busy){
    const fakeEl={dataset:msg.data||{}};
    act(msg.a,fakeEl,1);
+  }
+  return;
+ }
+ if(msg.t==="egdraw"){
+  const P=G.p[1];
+  if(G.isDZ&&G.turn===1&&G.phase==="main"&&!G.busy&&!G.over&&P.energyDrawUsed!==G.n&&(P.energy||0)>=7&&P.deck.length>0){
+   if(energyBlast(1,7)){P.energyDrawUsed=G.n;draw(1,1);log(`⚡ ${SIDE[1]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render()}
+  }
+  return;
+ }
+ if(msg.t==="crest_act"){
+  const P=G.p[1],info=P.crest&&CRESTS[P.crest];
+  if(info&&info.runAct&&G.turn===1&&!G.busy&&!G.over&&info.canAct&&info.canAct(1)){
+   G.busy=true;(async()=>{try{await info.runAct(1)}finally{if(G){G.busy=false;render()}}})();
+  }
+  return;
+ }
+ if(msg.t==="rematch"){
+  if(G.over&&G.cfg){
+   const m=$("#pmodal");if(m){m.hidden=true;delete m.dataset.over;m.innerHTML="";m.onclick=null}
+   netSetModal(false,"");
+   const oldCfg=G.cfg;G.quit=true;
+   startGame({...oldCfg,d0:clone(oldCfg.orig0||oldCfg.d0),d1:clone(oldCfg.orig1||oldCfg.d1)});
   }
   return;
  }
@@ -17996,7 +18057,7 @@ async function runStep(st,ctx,a){
       return{shuf:spec.mustShuf};
      }
     });
-    paintScry($("#pmodal"));
+    if(NET.shadow){paintScry(NET.shadow);netSetModal(true,NET.shadow.innerHTML)}else paintScry($("#pmodal"));
     const res=await actP;if(!res||G.over)return true;
    }
    ctx.lookedCards=cards.slice();
@@ -20887,7 +20948,7 @@ function viewCrest(s){
   <div class="crest-ab">${info.th.map((t,idx)=>`<div><b>${esc(t)}</b><div class="en">${esc(info.en[idx]||"")}</div></div>`).join("")}</div>
   <div class="mbtn">${info.runAct&&s===me?`<button class="big" data-m="cact" ${canUse?"":"disabled"}>${info.actLabel}${used?" (ใช้แล้วเทิร์นนี้)":""}</button>`:""}<button data-m="close">ปิด</button></div>
  </div>`,(k,b,done)=>{
-  if(k==="cact"){done();G.busy=true;(async()=>{try{await info.runAct(s)}finally{if(G){G.busy=false;render()}}})()}
+  if(k==="cact"&&canUse){done();if(isGuest()){netPushG2H({t:"crest_act"});return}G.busy=true;(async()=>{try{await info.runAct(s)}finally{if(G){G.busy=false;render()}}})()}
  });
 }
 function viewEnergyGen(s){
@@ -20906,6 +20967,7 @@ function viewEnergyGen(s){
  </div>`,(k,b,done)=>{
   if(k==="egdraw"&&canDraw){
    done();
+   if(isGuest()){netPushG2H({t:"egdraw"});return}
    if(energyBlast(s,7)){P.energyDrawUsed=G.n;draw(s,1);log(`⚡ ${SIDE[s]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render()}
   }
  });
@@ -21468,6 +21530,7 @@ function buildSetup(initMode){
   document.querySelectorAll("#stModeGrid .mode-btn").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   $("#stOpWrap").hidden=on||isB;$("#bossWrap").hidden=!isB;$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!isG;
   $("#stFirstWrap").hidden=isG;$("#stSpdWrap").hidden=isG;$("#netCodeShow").hidden=true;
+  $("#stGo").disabled=false;
   $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"⚔️ STAND UP! เริ่มดวล";
   $("#stErr").textContent="";
   if(on){
@@ -21515,7 +21578,7 @@ function buildSetup(initMode){
      const roomRef=db.ref("vgdlab_rooms/"+code);
      const hostTs=Date.now();
      NET.roomRef=roomRef;NET.role="host";NET.code=code;NET.mySide=0;NET.joined=false;
-     await roomRef.set({meta:{hostName:nick,status:"waiting",createdAt:hostTs},hostAlive:hostTs});
+     await roomRef.set({meta:{hostName:nick,format:GAME_MODE,status:"waiting",createdAt:hostTs},hostAlive:hostTs});
      netSaveSession(code,"host",nick);
      // Resilient presence: mark hostAlive offline on transient blip instead of wiping the whole room immediately
      netListen(db.ref(".info/connected"),"value",snap=>{
@@ -21529,7 +21592,7 @@ function buildSetup(initMode){
      });
      bindChat(roomRef,hostTs,0);
      $("#netCodeTxt").textContent=code;$("#netCodeShow").hidden=false;
-     $("#netStatus").textContent="🟢 ห้องพร้อมแล้ว! ส่งรหัส "+code+" ให้เพื่อนเพื่อเข้าดวล";
+     $("#netStatus").textContent=`🟢 ห้องพร้อมแล้ว (${GAME_MODE} Standard)! ส่งรหัส ${code} ให้เพื่อนเพื่อเข้าดวล`;
      $("#netCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("#netCopy").textContent="✓ คัดลอกแล้ว"}catch(e){}};
      netListen(roomRef.child("guestAlive"),"value",snap=>{
       if(!NET.joined)return;
@@ -21560,6 +21623,11 @@ function buildSetup(initMode){
      const metaSnap=await roomRef.child("meta").once("value");
      if(!metaSnap.exists()){$("#stErr").textContent="ไม่พบห้อง "+code+" (ตรวจสอบรหัสอีกครั้ง)";$("#stGo").disabled=false;return}
      const metaVal=metaSnap.val()||{};
+     if(metaVal.format&&metaVal.format!==GAME_MODE){
+      $("#stErr").textContent=`ห้อง ${code} เล่นภาค ${metaVal.format} Standard (คุณอยู่ภาค ${GAME_MODE}) — กรุณาสลับฟอร์แมตให้ตรงกันก่อนเข้าห้อง`;
+      $("#netStatus").textContent=`⚠️ ฟอร์แมตไม่ตรงกัน: โฮสต์เปิดห้องภาค ${metaVal.format} Standard`;
+      $("#stGo").disabled=false;return;
+     }
      const joinTs=Date.now();
      NET.roomRef=roomRef;NET.role="guest";NET.code=code;NET.mySide=1;
      netSaveSession(code,"guest",nick);
@@ -21600,15 +21668,17 @@ function buildSetup(initMode){
      });
      netListen(roomRef.child("modal"),"value",snap=>{
       const mv=snap.val();if(!mv)return;
-      if(mv.open&&mv.html)guestOpenModal(mv.html);
+      if(mv.open&&mv.html)guestOpenModal(mv.html,mv.seq);
       else{const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}const rb=$("#gdResume");if(rb)rb.hidden=true;renderAct()}
      });
      netListen(roomRef.child("fx"),"child_added",snap=>{
       const fx=snap.val();if(!fx||(fx.ts&&fx.ts<joinTs-1000))return;
+      const withArt=(no,fn)=>{if(no&&!IMG[no]&&hasImg(no))ensureImg(no,false).then(fn);else fn()};
       if(fx.kind==="cutin")showCutin(fx.a,fx.b,fx.c,true);
+      else if(fx.kind==="summon"&&fx.no)withArt(fx.no,()=>{const cu=U(fx.no);showSummonCutin0(cu,fx.tag||"RIDE!",true)});
       else if(fx.kind==="banner")showPhaseBanner(fx.a,fx.b,true);
-      else if(fx.kind==="reveal"&&fx.u)revealCheck(fx.s,fx.u,fx.rkind,fx.idx,fx.tot,fx.prev||[],true);
-      else if(fx.kind==="over_cutin"){const cu=U(fx.no);showOverCutin(cu,true)}
+      else if(fx.kind==="reveal"&&fx.u)withArt(fx.u.no,()=>revealCheck(fx.s,fx.u,fx.rkind,fx.idx,fx.tot,fx.prev||[],true));
+      else if(fx.kind==="over_cutin"&&fx.no)withArt(fx.no,()=>{const cu=U(fx.no);showOverCutin(cu,true)});
       else if(fx.kind==="arch")showArchFX(fx.type,fx.opts||{},true);
      });
      if(!isRejoin)await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
@@ -21946,8 +22016,15 @@ function showOver(){
   if(id!=="ovRematch"&&id!=="ovBack")return;
   m.hidden=true;delete m.dataset.over;m.innerHTML="";m.onclick=null;
   clearFlame();
-  if(id==="ovRematch"){const cfg=G.cfg;G.quit=true;startGame(cfg)}
-  else{G.quit=true;$("#play").hidden=true}
+  if(id==="ovRematch"){
+   if(isGuest()){netPushG2H({t:"rematch"});flash("🔄 ส่งคำขอแก้มือถึงโฮสต์แล้ว กำลังเริ่มเกมใหม่…");return}
+   if(isHost())netSetModal(false,"");
+   const cfg=G.cfg;G.quit=true;
+   startGame({...cfg,d0:clone(cfg.orig0||cfg.d0),d1:clone(cfg.orig1||cfg.d1)});
+  }else{
+   G.quit=true;if(isOnline()){netClearSession();netClose()}
+   $("#play").hidden=true;
+  }
  };
 }
 
@@ -22382,7 +22459,7 @@ function updateTrigTracker(){
  const meS=isOnline()?mySide():0,oppS=1-meS;
  const PM=G.p[meS],PO=G.p[oppS];
  const dkN=PM.deck.length;
- const rem=_countTrigs(PM.deck);
+ const rem=(isGuest()&&G.guestDeckTrigs)?G.guestDeckTrigs:_countTrigs(PM.deck);
  const p1=dkN>0?(rem.tot/dkN)*100:0;
  const p2=dkN>1?(1-((dkN-rem.tot)/dkN)*((dkN-rem.tot-1)/(dkN-1)))*100:p1;
  const pCrit=dkN>0?(rem.Critical/dkN)*100:0;
@@ -25042,7 +25119,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v130";
+const APP_VER="v131";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
