@@ -4691,6 +4691,13 @@ input:focus,select:focus{
 .st-adv[open] summary::after{transform:rotate(180deg)}
 .st-adv-grid{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:560px){.st-adv-grid{grid-template-columns:1fr}}
+/* v132: Opt-in Lite Mode for older/low-RAM phones (default OFF = Full Ultra Quality!) */
+body.lite #vfxCanvas,body.lite #flameLayer,body.lite #drajLayer,body.lite #revolLayer,body.lite #griphLayer,body.lite #archFx{display:none!important}
+body.lite .cell .eff-under{display:none!important}
+body.lite .cell.eff-buff .ch{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 8px color-mix(in srgb,var(--eff-nc,#38bdf8) 55%,transparent)!important;animation:none!important}
+body.lite .cell.aura-30k .ch,body.lite .cell.aura-50k .ch,body.lite .cell.aura-over .ch,body.lite .cell.can-atk .ch{animation:none!important}
+body.lite .lb-halo,body.lite .lb-hero-amb,body.lite .tg-rings{display:none!important}
+body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,body.lite .lb-sqbtn,body.lite .lb-rail-ic{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -4962,6 +4969,7 @@ input:focus,select:focus{
    <div id="pgearMenu" hidden>
     <button id="pskin" title="อัปโหลดรูป Playmat / หลังการ์ดเอง">🖼️ สกินสนาม / หลังการ์ด</button>
     <button id="ptheme" title="เปลี่ยนธีมสีสนาม">🎨 เปลี่ยนธีมสีสนาม</button>
+    <button id="plite" title="ลดเอฟเฟกต์และ RAM สำหรับมือถือรุ่นเก่า (ค่าเริ่มต้น: ปิด / ภาพจัดเต็ม)">🍃 โหมดเครื่องเบา: ปิด</button>
     <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">🔄 สับเด็คเริ่มใหม่</button>
     <button id="pconcede" title="ยอมแพ้ในแมตช์นี้และบันทึกสถิติ">🏳️ ยอมแพ้ (บันทึกผล)</button>
     <button id="pquit" title="ยกเลิกเกมนี้กลับหน้าเตรียมดวล">🚪 ออกไปหน้าเตรียมดวล</button>
@@ -5073,6 +5081,19 @@ const imgKeys=new Set();
 const IMG_LRU=new Map();
 const IMG_PINS=new Set();
 const IMG_MAX=320;
+let LITE_MODE=lsGet("vg.lite",false)===true;
+function applyLiteMode(on,announce=false){
+ LITE_MODE=!!on;
+ lsSet("vg.lite",LITE_MODE);
+ document.body.classList.toggle("lite",LITE_MODE);
+ const b=$("#plite");
+ if(b)b.textContent=LITE_MODE?"🍃 โหมดเครื่องเบา: เปิด (ประหยัดเครื่อง)":"🍃 โหมดเครื่องเบา: ปิด (ภาพจัดเต็ม)";
+ if(LITE_MODE){
+  try{if(typeof stopLobbyOP==="function")stopLobbyOP()}catch(_){}
+  _evictImgLRU();
+ }
+ if(announce)flash(LITE_MODE?"🍃 เปิดโหมดเครื่องเบาแล้ว (ลดเอฟเฟกต์ + ประหยัด RAM)":"✨ ปิดโหมดเครื่องเบาแล้ว (กราฟิกจัดเต็ม!)");
+}
 const _imgInflight=new Map();
 const hasImg=no=>!!(no&&(IMG[no]||imgKeys.has(no)));
 function _cacheImgUrl(no,blob,pin=false){
@@ -5089,11 +5110,12 @@ function _touchImgLRU(no){
  if(IMG_LRU.has(no)){const u=IMG_LRU.get(no);IMG_LRU.delete(no);IMG_LRU.set(no,u)}
 }
 function _evictImgLRU(){
- if(IMG_LRU.size<=IMG_MAX)return;
+ const lim=LITE_MODE?120:IMG_MAX;
+ if(IMG_LRU.size<=lim)return;
  const live=new Set();
  try{for(const im of document.images)if(im.src&&im.src.startsWith("blob:"))live.add(im.src)}catch(_){}
  for(const [k,u] of IMG_LRU){
-  if(IMG_LRU.size<=IMG_MAX)break;
+  if(IMG_LRU.size<=lim)break;
   if(IMG_PINS.has(k)||live.has(u))continue;
   IMG_LRU.delete(k);delete IMG[k];delete imgBlobs[k];
   try{URL.revokeObjectURL(u)}catch(_){}
@@ -5891,6 +5913,10 @@ function openLobbyProfile(){
    <input id="lbNickIn" value="${esc(nick)}" maxlength="24" style="padding:9px 11px;border-radius:8px;background:#0b1120;border:1px solid #334155;color:#fff;font-size:14px">
   </label>
   <p class="note">สถิติรวมทุกเด็ค: <b>${allW} ชนะ / ${allL} แพ้</b> · จำนวนเด็คที่บันทึกไว้: <b>${S.decks.length}</b> · เวอร์ชัน <b>${esc(typeof APP_VER!=="undefined"?APP_VER:"")}</b></p>
+  <button type="button" data-act="lite" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid ${LITE_MODE?"#34d399":"rgba(148,163,184,.28)"};color:#f8fafc;font-size:12.5px">
+   <span>🍃 โหมดเครื่องเบา (สำหรับมือถือเก่า · ลดเอฟเฟกต์ & RAM)</span>
+   <b style="color:${LITE_MODE?"#34d399":"#94a3b8"}">${LITE_MODE?"เปิดอยู่":"ปิด (จัดเต็ม)"}</b>
+  </button>
   <div class="mbtn">
    <button type="button" data-act="close">ยกเลิก</button>
    <button type="button" data-act="save" class="big">บันทึกชื่อ</button>
@@ -5898,6 +5924,7 @@ function openLobbyProfile(){
  </div>`;
  m.onclick=e=>{
   if(e.target===m||e.target.closest("[data-act=close]")){m.hidden=true;m.innerHTML="";return}
+  if(e.target.closest("[data-act=lite]")){applyLiteMode(!LITE_MODE,true);openLobbyProfile();return}
   if(e.target.closest("[data-act=save]")){
    const v=($("#lbNickIn").value||"").trim()||"Fighter";
    lsSet("vg.nick",v);renderLobby();m.hidden=true;m.innerHTML="";flash("บันทึกชื่อผู้เล่นแล้ว: "+v);
@@ -22396,6 +22423,8 @@ function bindPlay(){
  $("#fMat1").onchange=e=>{if(e.target.files[0])saveSkin("mat1",e.target.files[0]);e.target.value=""};
  $("#fSleeve").onchange=e=>{if(e.target.files[0])saveSkin("sleeve",e.target.files[0]);e.target.value=""};
  $("#ptheme").onclick=()=>{closeGear();const idx=(MAT_THEMES.findIndex(x=>x[0]===curTheme)+1)%MAT_THEMES.length;applyTheme(MAT_THEMES[idx][0]);showPhaseBanner(MAT_THEMES[idx][0]==="digital"?"DIGITAL FIGHT SPACE":MAT_THEMES[idx][0].toUpperCase(),MAT_THEMES[idx][1]);log(`เปลี่ยนธีมสนามเป็น: ${MAT_THEMES[idx][1]}`);render()};
+ if($("#plite"))$("#plite").onclick=()=>{applyLiteMode(!LITE_MODE,true);closeGear();if(G&&!G.quit)render()};
+ applyLiteMode(LITE_MODE,false);
  $("#psfx").onclick=()=>{sfxOn=!sfxOn;lsSet("vg.sfx",sfxOn);syncSfxBtn();if(sfxOn)SFX.turn()};
 $("#pspeed").onclick=()=>{botFast=!botFast;const b=$("#pspeed");b.classList.toggle("on",botFast);b.textContent=botFast?"⚡ 2x":"⚡ 1x"};
 $("#pboard").addEventListener("pointerdown",e=>{if(G&&G.cfg.bots[G.turn]&&!e.target.closest(".ch,button"))holdFast=true});
@@ -22602,6 +22631,7 @@ const VFX=(()=>{
   }
  }
  function ensure(){
+  if(typeof LITE_MODE!=="undefined"&&LITE_MODE){if(raf){cancelAnimationFrame(raf);raf=0}return false}
   if(!cv)cv=$("#vfxCanvas");
   if(!cv)return false;
   if(!ctx)ctx=cv.getContext("2d");
@@ -25119,7 +25149,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v131";
+const APP_VER="v132";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
