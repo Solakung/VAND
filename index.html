@@ -4076,7 +4076,7 @@ input:focus,select:focus{
 
 /* Bottom Docked Navigation Bar */
 .lb-bnav{
- display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
  width:100%;max-width:100%;box-sizing:border-box;
  background:rgba(10,13,20,.96);
  border-top:1px solid rgba(255,255,255,.14);
@@ -4681,6 +4681,16 @@ input:focus,select:focus{
 .ar-hud-badges .stglow.moon{background:linear-gradient(90deg,#3b82f6,#a5b4fc,#38bdf8);color:#061224;text-shadow:none}
 .ar-hud-badges .stglow.divr{background:linear-gradient(90deg,#f59e0b,#fde047,#38bdf8);color:#0f172a;text-shadow:none}
 .tile img,.ch .cimg,#zin img.pic,.lb-hero-card img,.vs-art img,.ar-cinfo-hd img,.li-thumb{image-rendering:-webkit-optimize-contrast}
+/* v128: Clean UX — fix hidden #stMode override, hide duel-only toolbar buttons in Fight Setup, compact advanced settings */
+.sbox [hidden],#stMode[hidden]{display:none!important}
+#play.in-setup #pspeed,#play.in-setup #pundo,#play.in-setup .pbar-chat-wrap,#play.in-setup #ptrigBtn,#play.in-setup #plogBtn,#play.in-setup .pbar-menu-wrap{display:none!important}
+.st-adv{grid-column:1/-1;border:1px solid rgba(148,163,184,.2);border-radius:10px;background:rgba(15,23,42,.52);padding:8px 10px}
+.st-adv summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#cbd5e1;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.st-adv summary::-webkit-details-marker{display:none}
+.st-adv summary::after{content:"▾";font-size:13px;color:#94a3b8;transition:transform .16s}
+.st-adv[open] summary::after{transform:rotate(180deg)}
+.st-adv-grid{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.st-adv-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -4859,14 +4869,6 @@ input:focus,select:focus{
      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.3 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.1A3.5 3.5 0 0 0 21 10.5C21 6.4 17 3 12 3z"/></svg>
      <span>ธีมสนาม</span>
     </button>
-    <button type="button" id="lbNavSkin">
-     <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
-     <span>ปรับแต่ง</span>
-    </button>
-    <button type="button" id="lbNavProf">
-     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
-     <span>โปรไฟล์</span>
-    </button>
    </nav>
   </div>
  </div>
@@ -4879,14 +4881,14 @@ input:focus,select:focus{
   <button id="testHandBtn" title="สุ่มจั่วมือ 5 ใบ + ลองมัลลิแกนในหน้าจัดเด็ค">🃏 เทสต์มือ</button>
   <button id="voiceBtn" title="ห้องอัดเสียงพากย์ & เสียงญี่ปุ่น (ชาย/หญิง)">🎙️ เสียงพากย์</button>
   <button id="playBtn" class="big">เล่น ▶</button>
-  <button id="imgBtn">รูปการ์ด ▾</button>
-  <button id="reload">เปลี่ยนไฟล์การ์ด</button>
+  <button id="imgBtn" title="จัดการรูปการ์ด แพ็กข้อมูล และไฟล์การ์ด">ข้อมูล ▾</button>
   <div id="imgMenu" hidden>
    <button id="imImg">นำเข้ารูปต้นฉบับ (ย่อให้อัตโนมัติ)</button>
    <button id="exAll">ส่งออกแพ็กเดียว (การ์ด + รูป)</button>
    <button id="imPack">นำเข้าแพ็ก (.vgpack / .vgimg)</button>
    <button id="exPack">ส่งออกเฉพาะรูป (.vgimg)</button>
    <button id="imSync">🔄 โหลดรูปที่หายใหม่</button>
+   <button id="reload">📂 เปลี่ยนไฟล์การ์ด (.json)</button>
    <button id="imClear">ลบรูปทั้งหมด</button>
    <span id="imInfo"></span>
   </div>
@@ -4961,8 +4963,8 @@ input:focus,select:focus{
     <button id="pskin" title="อัปโหลดรูป Playmat / หลังการ์ดเอง">🖼️ สกินสนาม / หลังการ์ด</button>
     <button id="ptheme" title="เปลี่ยนธีมสีสนาม">🎨 เปลี่ยนธีมสีสนาม</button>
     <button id="prestart" title="สับเด็คเริ่มใหม่ทันที">🔄 สับเด็คเริ่มใหม่</button>
-    <button id="pconcede" title="ยอมแพ้ในแมตช์นี้">🏳️ ยอมแพ้ (Concede)</button>
-    <button id="pquit" title="เลิกเกมนี้กลับหน้าตั้งค่า">🚪 เลิกเกม</button>
+    <button id="pconcede" title="ยอมแพ้ในแมตช์นี้และบันทึกสถิติ">🏳️ ยอมแพ้ (บันทึกผล)</button>
+    <button id="pquit" title="ยกเลิกเกมนี้กลับหน้าเตรียมดวล">🚪 ออกไปหน้าเตรียมดวล</button>
    </div>
   </div>
  </div>
@@ -20779,6 +20781,7 @@ function openPlay(initMode){
  if(!CARDS.length){flash("ต้องโหลดข้อมูลการ์ดก่อน");return}
  const live=!!(G&&!G.over&&!G.quit);
  $("#play").hidden=false;$("#psetup").hidden=live;$("#pgame").hidden=!live;
+ $("#play").classList.toggle("in-setup",!live);
  if(!live){buildSetup(initMode);BGM.play(BGM_NATION._default,"base")}else render();
 }
 function buildSetup(initMode){
@@ -20835,10 +20838,15 @@ function buildSetup(initMode){
    <div id="netStatus" class="net-status">เชื่อมต่อผ่าน Firebase Realtime Database — สกิลรันอัตโนมัติ (ปิดเครื่องมือสกิล + ตรวจกฎเด็คออนไลน์)</div>
   </div>
   <label id="stFirstWrap">ใครเล่นก่อน<select id="stFirst"><option value="rand" selected>สุ่ม (โยนเหรียญ)</option><option value="0">คุณ</option><option value="1">อีกฝั่ง</option></select></label>
-  <label>ธีมสนาม (Dear Days Style)<select id="stTheme">${MAT_THEMES.map(([k,l])=>`<option value="${k}" ${k===curTheme?"selected":""}>${l}</option>`).join("")}</select></label>
-  <label>หน้าตาสนาม<select id="stMat"><option value="1">สนามทางการ (Dear Days Playmat)</option><option value="0">แบบเรียบ (Compact)</option></select></label>
-  <label id="stSpdWrap">ความเร็วเกม<select id="stSpd"><option value="900">ช้า (ดูทัน)</option><option value="450" selected>ปกติ</option><option value="120">เร็วมาก</option></select></label>
-  <label id="stBgmWrap" class="span2">🎵 เพลงประจำเด็คของคุณ (วางลิงก์ YouTube ได้ · เว้นว่าง = ใช้เพลงอัตโนมัติ)<input id="stBgm" placeholder="เช่น https://youtu.be/... (บันทึกผูกกับเด็คนี้)"></label>
+  <details class="st-adv">
+   <summary>⚙️ ตั้งค่าเพิ่มเติม (ธีมสนาม · ความเร็ว · เพลงเด็ค)</summary>
+   <div class="st-adv-grid">
+    <label>ธีมสนาม (Dear Days Style)<select id="stTheme">${MAT_THEMES.map(([k,l])=>`<option value="${k}" ${k===curTheme?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label>หน้าตาสนาม<select id="stMat"><option value="1">สนามทางการ (Dear Days Playmat)</option><option value="0">แบบเรียบ (Compact)</option></select></label>
+    <label id="stSpdWrap">ความเร็วเกม<select id="stSpd"><option value="900">ช้า (ดูทัน)</option><option value="450" selected>ปกติ</option><option value="120">เร็วมาก</option></select></label>
+    <label id="stBgmWrap" class="span2">🎵 เพลงประจำเด็คของคุณ (วางลิงก์ YouTube ได้ · เว้นว่าง = อัตโนมัติ)<input id="stBgm" placeholder="เช่น https://youtu.be/... (บันทึกผูกกับเด็คนี้)"></label>
+   </div>
+  </details>
  </div>
  <div class="mbtn"><button id="stBack">← กลับหน้าจัดเด็ค</button><button id="stGo" class="big">⚔️ STAND UP! เริ่มดวล</button></div><p id="stErr" class="err"></p></div>`;
  const deckAce=dk=>{
@@ -21481,10 +21489,10 @@ function buildSetup(initMode){
   const d1c=clone(opDeck);if(bossObj){d1c.bgm=bossObj.bgm;d1c.name=bossObj.name}
   const cfg={d0:d0c,d1:d1c,orig0:clone(my.deck),orig1:clone(opDeck),myDeckIdx,boss:bossObj,bots:mode==="hotseat"?[false,false]:[false,true],dummy:mode==="dummy",first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1"};
   try{await startGame(cfg)}
-  catch(e){$("#stErr").textContent=e.message;console.error(e);$("#psetup").hidden=false;$("#pgame").hidden=true}
+  catch(e){$("#stErr").textContent=e.message;console.error(e);$("#psetup").hidden=false;$("#pgame").hidden=true;$("#play").classList.add("in-setup")}
  };
 }
-function showGame(){try{VFX.ensure()}catch(e){}$("#psetup").hidden=true;$("#pgame").hidden=false;$("#play").hidden=false;const m=$("#pmodal");m.hidden=true;m.innerHTML="";delete m.dataset.over}
+function showGame(){try{VFX.ensure()}catch(e){}$("#psetup").hidden=true;$("#pgame").hidden=false;$("#play").hidden=false;$("#play").classList.remove("in-setup");const m=$("#pmodal");m.hidden=true;m.innerHTML="";delete m.dataset.over}
 function myMove(){if(!G||G.over||G.busy||G.manual||G.mode||!$("#pmodal").hidden)return false;if(isOnline())return G.turn===mySide()&&(isGuest()?!!G.netCanAct:(!!G.next&&!NET.remoteModal));return!G.cfg.bots[G.turn]&&!!G.next}
 function hlCell(s,k){
  if(!G||G.over||!$("#pmodal").hidden)return false;
@@ -22145,17 +22153,17 @@ function bindPlay(){
  const pcon=$("#pconcede");
  if(pcon)pcon.onclick=()=>{
   if(!G||G.over){closeGear();return}
-  if(!cc){cc=1;pcon.textContent="⚠️ กดอีกครั้งเพื่อยอมแพ้";setTimeout(()=>{cc=0;pcon.textContent="🏳️ ยอมแพ้ (Concede)"},2600);return}
-  cc=0;pcon.textContent="🏳️ ยอมแพ้ (Concede)";closeGear();
+  if(!cc){cc=1;pcon.textContent="⚠️ กดอีกครั้งเพื่อยอมแพ้";setTimeout(()=>{cc=0;pcon.textContent="🏳️ ยอมแพ้ (บันทึกผล)"},2600);return}
+  cc=0;pcon.textContent="🏳️ ยอมแพ้ (บันทึกผล)";closeGear();
   if(isGuest()){netPushG2H({t:"concede"});return}
   const meS=isOnline()?mySide():0;
   if(NET.remoteModal){try{NET.remoteModal.close(null)}catch(_){}}
   end(1-meS,`${SIDE[meS]}ขอยอมแพ้ (Concede)`);
  };
  $("#pquit").onclick=()=>{
-  if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="⚠️ กดอีกครั้งเพื่อเลิกเกมนี้";setTimeout(()=>{q=0;$("#pquit").textContent="🚪 เลิกเกม"},2500);return}
-   q=0;$("#pquit").textContent="🚪 เลิกเกม";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
-  cleanPlayOverlays();netClearSession();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;buildSetup()};
+  if(G&&!G.over){if(!q){q=1;$("#pquit").textContent="⚠️ กดอีกครั้งเพื่อกลับหน้าเตรียมดวล";setTimeout(()=>{q=0;$("#pquit").textContent="🚪 ออกไปหน้าเตรียมดวล"},2500);return}
+   q=0;$("#pquit").textContent="🚪 ออกไปหน้าเตรียมดวล";const g=G;g.quit=true;g.over={winner:1,why:"เลิกเกม"};const c=g.cancel,n=g.next;g.cancel=null;g.next=null;g.mode=null;g.manual=null;if(c)c();if(n)n()}
+  cleanPlayOverlays();netClearSession();netClose();$("#psetup").hidden=false;$("#pgame").hidden=true;$("#play").classList.add("in-setup");buildSetup()};
  $("#pclose").onclick=()=>{cleanPlayOverlays();BGM.stop();$("#play").hidden=true};
  $("#pbgm").onclick=()=>BGM.toggle();BGM.ui();
  $("#pvoice").onclick=()=>VOICE.open();
@@ -24891,7 +24899,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v127";
+const APP_VER="v128";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
