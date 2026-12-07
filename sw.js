@@ -2,7 +2,7 @@
  * - Network-First for index.html, cards.json, cards-dz.json, manifest.json (auto-updates when online, 100% offline fallback)
  * - Skips .vgimg/.vgpack (persisted directly in IndexedDB) and cross-origin traffic (YouTube/Firebase)
  */
-const CACHE_NAME = "vand-core-v135";
+const CACHE_NAME = "vand-core-v136";
 const CORE_ASSETS = [
   "./",
   "./index.html",

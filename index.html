@@ -5339,7 +5339,7 @@ function setCards(raw){
  RAW_D=raw;
  rebuildCardPool();
 }
-const find=no=>{no=no.replace(/EN$/,"").toUpperCase().replace(/^D-CP/,"D-BT");return BY[no]};
+const find=no=>{no=no.replace(/EN$/,"");if(BY[no])return BY[no];const u=no.toUpperCase().replace(/^D-CP/,"D-BT");return BY[u]||CARDS.find(c=>c.no.toUpperCase()===u)};
 
 /* ---------- decks ---------- */
 let S=lsGet("vg.state",null)||{cur:0,decks:[{name:"เด็คแรก",main:{},ride:{},g:{},ace:null}]};
@@ -18008,7 +18008,7 @@ async function runStep(st,ctx,a){
   case"chooseProduct":{const L=P.order.filter(x=>raceHas(x,"Product"));ctx.it=[];if(!L.length){if(!bot)log(`${name}: ไม่มี Product ในโซนออเดอร์`);return false}
    let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือก Product ที่จะใช้งาน`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
   case"operate":{const x=(ctx.it||[])[0];if(!x)return true;P.operated=true;SFX.ride();showCutin("OPERATE!",cd(x).name,"operate");showArchFX("welstra",{side:s,prod:cd(x).name});log(`${SIDE[s]}ใช้งาน (Operate) ${cd(x).name}`);
-   await fire("operated",s,x,{where:"Order"});for(const[k,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("youOperate",s,y,{where:k==="VC"?"VC":"RC",k,opName:cd(x).name})}return true}
+   await fire("operated",s,x,{where:"Order"});if(!G.over)await fireZones("operated",s,["Drop"],{opName:cd(x).name});for(const[k,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("youOperate",s,y,{where:k==="VC"?"VC":"RC",k,opName:cd(x).name})}return true}
   case"chooseArms":{const L=st.zones.flatMap(z=>P[z]).filter(x=>!!armSide(x));ctx.it=[];if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ด Arms ให้เลือก`);return false}
    let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือกการ์ด Arms`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
   case"armIt":{for(const x of ctx.it||[])await armCard(s,x);return true}
@@ -25221,7 +25221,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v135";
+const APP_VER="v136";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
