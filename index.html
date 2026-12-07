@@ -11749,8 +11749,23 @@ function stridePay(s,g){ // returns the cards that would be discarded, or null
  const P=G.p[s],c=strideCost(g);
  if(P.freeStrideTurn)return[];
  if(c.has){const x=P.hand.find(u=>(cd(u).grade||0)===c.grade&&cd(u).name.includes(c.has));return x?[x]:null}
- const L=P.hand.slice().sort((a,b)=>strideGrade(b)-strideGrade(a));const out=[];let t=0;
- for(const u of L){if(t>=3)break;if(strideGrade(u)>0){out.push(u);t+=strideGrade(u)}}
+ const vc=P.c.VC?cd(P.c.VC):null;
+ const score=u=>{
+  const sg=strideGrade(u);if(sg<=0)return 999;
+  const cu=cd(u),gr=cu.grade||0,txt=(cu.body||[]).join(" ");
+  let sc=0;
+  if(sg>gr)sc-=30; // stride fodder (e.g. G1 that discards as G3)
+  if(/when this card is discarded/i.test(txt))sc-=20;
+  if(sg>=3)sc-=10; // single-card stride pay preferred over 2-card pay
+  if(cu.sentinel)sc+=25;
+  if(vc&&crossPersona(vc,cu))sc+=22;
+  if(cu.trig==="Over")sc+=28;
+  else if(cu.trig==="Heal")sc+=10;
+  return sc;
+ };
+ const L=P.hand.filter(u=>strideGrade(u)>0).sort((a,b)=>score(a)-score(b)||strideGrade(b)-strideGrade(a));
+ const out=[];let t=0;
+ for(const u of L){if(t>=3)break;out.push(u);t+=strideGrade(u)}
  return t>=3?out:null;
 }
 function canStride(s){const P=G.p[s];if(!P.c.VC||cd(P.c.VC).isG)return false;return(vgGrade(s)>=3&&vgGrade(1-s)>=3)||P.vg3}
@@ -12223,23 +12238,44 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  if(oppNull)log(`Evil Eye ของ${SIDE[1-s]}: ตัดการบวกพลังจากทริกเกอร์ ${t}!`);
  const times=(G.battle&&G.battle.doubleTrig&&fromDrive)?2:1;
  if(G.stats){G.stats.trig[s]++;if(t==="Critical")G.stats.crit[s]++;else if(t==="Heal")G.stats.heal[s]++;else if(t==="Over")G.stats.over[s]++}
- const pick=async(title)=>{
+ const pick=async(title,kind="pow")=>{
   const us=units(s);if(!us.length)return null;
   if(bot){
    if(!fromDrive)return P.c.VC;
    const standAtk=us.filter(([k,x])=>!x.rest&&k!=="VC"&&(FRONT.includes(k)||canBackAtk(x)));
-   if(standAtk.length){
-    standAtk.sort((p,q)=>(unitPower(q[1])+(boosterOf(s,q[0])?unitPower(boosterOf(s,q[0])):0))-(unitPower(p[1])+(boosterOf(s,p[0])?unitPower(boosterOf(s,p[0])):0)));
-    return standAtk[0][1];
+   standAtk.sort((p,q)=>(unitPower(q[1])+(boosterOf(s,q[0])?unitPower(boosterOf(s,q[0])):0))-(unitPower(p[1])+(boosterOf(s,p[0])?unitPower(boosterOf(s,p[0])):0)));
+   const atkAlive=!!(atk&&us.some(x=>x[1]===atk));
+   const B=G.battle,inAtk=!!(B&&B.att===atk&&atkAlive&&B.tg);
+   const pgBlocked=!!(inAtk&&B.tg.nohit);
+   const defNow=inAtk?(unitPower(B.tg)+(B.shield||0)):0;
+   const atkNow=inAtk?atkPower():0;
+   if(kind==="pow"){
+    // Break through opponent's non-PG guard immediately if +pw turns a miss into a hit!
+    if(inAtk&&!pgBlocked&&pw>0&&atkNow<=defNow&&atkNow+pw>defNow)return atk;
+    if(standAtk.length)return standAtk[0][1];
+    return atkAlive?atk:us[0][1];
    }
-   return atk&&us.find(x=>x[1]===atk)?atk:us[0][1];
+   if(kind==="crit"){
+    const willHit=inAtk&&!pgBlocked&&(atkNow>defNow||(pw>0&&atkNow<=defNow&&atkNow+pw>defNow));
+    const oppDmg=G.p[1-s].damage.length,oppMax=maxDmg(1-s);
+    if(willHit&&B.tk==="VC"){
+     // Lethal on VG or unguarded high-pressure VG or no standing RGs left -> stack Crit on attacker!
+     if(oppDmg+unitCrit(atk)+1>=oppMax)return atk;
+     if(!standAtk.length)return atk;
+     if(!B.shield&&oppDmg+unitCrit(atk)+1>=oppMax-1)return atk;
+    }
+    if(standAtk.length)return standAtk[0][1];
+    return atkAlive?atk:us[0][1];
+   }
+   if(standAtk.length)return standAtk[0][1];
+   return atkAlive?atk:us[0][1];
   }
   if(us.length===1)return us[0][1];
   return(await chooseUnit(s,title,us))||P.c.VC;
  };
  const tKey=t.toLowerCase();const vMap={Critical:"crit",Front:"front",Draw:"draw",Heal:"heal",Over:"over"};if(!revealed&&vMap[t])await VOICE.playWait(vMap[t]);try{VFX.triggerFX(t,s,"VC")}catch(e){}if(t==="Over"){showOverCutin(u)}else if(!revealed){SFX.trigger();showCutin(`${t.toUpperCase()} TRIGGER!`,`${c.name}${pw?` · +${pw.toLocaleString()}`:""}`,CI_STYLE[tKey]?tKey:"crit")}
  log(`ทริกเกอร์! ${c.name} (${t}${pw?` +${pw}`:""})`);render();
- if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`);if(x){x.cr+=1;render();await VOICE.speakTriggerAssign("crit",cd(x).name,1);await pause(.32)}}}
+ if(t==="Critical"&&fromDrive){for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ Critical (${ti+1}/${times}): เลือกยูนิตที่ได้คริติคอล +1`,"crit");if(x){x.cr+=1;render();await VOICE.speakTriggerAssign("crit",cd(x).name,1);await pause(.32)}}}
  if(t==="Draw"){draw(s,times);log(`${SIDE[s]}จั่ว ${times} ใบ${times>1?" (ทริกเกอร์ 2 เท่า)":""}`)}
  if(t==="Heal"){
   if(dmgCount(s)>=dmgCount(1-s)&&P.damage.length){
@@ -12250,7 +12286,7 @@ async function applyTrigger(s,u,fromDrive,atk,revealed=false){
  }
  if(t==="Over"){u.removed=true;P.exile.push(u);queueFx(s,"VC","remove");draw(s,1);log(`Over: การ์ดถูก Remove ออกจากเกม จั่ว 1 ใบ`)}
  if(t==="Front"){for(const[k,x]of units(s))if(FRONT.includes(k)){x.pw+=pw;x.trigModTurn=true}log(`ยูนิตแถวหน้าทั้งหมด +${pw}`);render();if(pw>0){await VOICE.speakTriggerAssign("front","",pw);await pause(.28)}}
- else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`);if(x){x.pw+=pw;x.trigModTurn=true;log(`${cd(x).name} +${pw}`);render();if(pw>0){await VOICE.speakTriggerAssign(t==="Over"?"over":"power",cd(x).name,pw);await pause(.32)}}}}
+ else{for(let ti=0;ti<times;ti++){const x=await pick(`ทริกเกอร์ ${t} (${ti+1}/${times}): เลือกยูนิตที่ได้พลัง +${pw}`,"pow");if(x){x.pw+=pw;x.trigModTurn=true;log(`${cd(x).name} +${pw}`);render();if(pw>0){await VOICE.speakTriggerAssign(t==="Over"?"over":"power",cd(x).name,pw);await pause(.32)}}}}
  if(t==="Over"&&fromDrive&&!G.over){
   const ae=c.body.find(l=>/^Additional Effect/i.test(l))||"";
   if(/Olbaria/i.test(c.name)){const x=await pick("Over Additional (Olbaria): เลือกยูนิตที่ได้พลัง +100,000,000");if(x){x.pw+=100000000;log(`Over Additional (Olbaria): ${cd(x).name} +100,000,000!`);render();await VOICE.speakTriggerAssign("over",cd(x).name,100000000)}}
@@ -12613,17 +12649,246 @@ function humanGuard(d,a,tk){
  return p;
 }
 
-/* ----- Smart Bot AI 2.0 (v103: curve mulligan, discard synergy, Dragontree/Order/Drop ACTs, archetype battle order, exact optimal guard) ----- */
+/* ----- Smart Bot AI 3.0 (v138: search/look/pick AI, smart Soul-Blast, on-attack buff & AUTO-GC shield calc, DZ battle ordering, kill-turn commitment, tournament guarding) ----- */
+function botIsHard(s){return !!(G.cfg&&G.cfg.boss&&G.cfg.boss.hard&&s===1)}
+function botAssistOk(a){return !!(a&&a.auto&&!a.steps.some(x=>x.assist&&!["look","lookOpenRC","search","pick"].includes(x.t)))}
+function botCardWantScore(s,u,dest="hand"){
+ const P=G.p[s],c=cd(u),g=vgGrade(s),vc=P.c.VC?cd(P.c.VC):null;
+ const rideG3=P.ride.find(x=>(cd(x).grade||0)>=3);
+ const personaNm=(g>=3&&vc&&vc.persona)?vc.name:(rideG3?cd(rideG3).name:"");
+ const txt=(c.body||[]).join(" ");
+ const cg=c.grade==null?0:c.grade,pw=c.power||0;
+ if(dest==="deckTop"){
+  if(c.trig==="Over")return 95;
+  if(c.trig==="Critical")return 80;
+  if(c.trig==="Heal")return 72;
+  if(c.trig==="Front")return 68;
+  if(c.trig==="Draw")return 60;
+  if(personaNm&&c.name===personaNm)return 35;
+  if(c.sentinel)return 30;
+  return 10+cg;
+ }
+ if(dest==="deckBottom"){
+  // Recycling into deck: strongly prefer putting Triggers back in deck!
+  if(c.trig==="Over")return 90;
+  if(c.trig==="Heal")return 75;
+  if(c.trig==="Critical")return 70;
+  if(c.trig)return 55;
+  if(c.sentinel)return 35;
+  return 10-cg;
+ }
+ if(dest==="order"){
+  let sc=c.type==="Set Order"?45:15;
+  if(!P.order.some(x=>cd(x).name===c.name))sc+=18;
+  sc+=cg*4;
+  if(/Operate|Product|World|Research|Prison|Song/i.test(txt+" "+(c.race||"")))sc+=10;
+  return sc;
+ }
+ if(dest==="call"){
+  if(!isUnit(u))return -100;
+  let sc=25+pw/1000+cg*3;
+  if(cg>g)sc-=30;
+  if(c.sentinel)sc-=35;
+  if(c.trig)sc-=28;
+  if(personaNm&&c.name===personaNm&&!P.hand.some(x=>cd(x).name===personaNm))sc-=18;
+  if(needsMarkerCall(u)&&["FL","FR","BL","BR","BC"].some(k=>!P.c[k]&&mkCount(P,k)>0))sc+=14;
+  if(/\[AUTO\]\(RC\):When this unit (?:is placed|attacks)/i.test(txt))sc+=10;
+  return sc;
+ }
+ if(dest==="soul"){
+  let sc=12+cg*2;
+  if(vc&&cg>=3&&vc.name.split(/[, ]+/).some(w=>w.length>=5&&c.name.includes(w)))sc+=40;
+  if(/\[(?:AUTO|ACT|CONT)\]\(Soul\)/i.test(txt))sc+=32;
+  if(c.trig)sc-=15;
+  if(c.sentinel)sc-=20;
+  return sc;
+ }
+ if(dest==="drop"||dest==="bind"||dest==="bindDown"){
+  let sc=15+cg*2;
+  if(dest==="drop"&&/\[(?:AUTO|ACT|CONT)\]\(Drop\)/i.test(txt))sc+=30;
+  if(dest!=="drop"&&/\[(?:AUTO|ACT|CONT)\]\(Bind/i.test(txt))sc+=30;
+  if(c.type==="Normal Order"&&vc&&/Zorga/i.test(vc.name))sc+=28;
+  if(c.trig)sc-=30;
+  if(c.sentinel)sc-=35;
+  if(personaNm&&c.name===personaNm)sc-=25;
+  return sc;
+ }
+ if(dest==="ride"||dest==="rideRest"){
+  let sc=20+cg*12+pw/1000;
+  if(vc&&crossPersona(vc,c))sc+=40;
+  if(c.name.includes("Masques"))sc+=30;
+  if(c.trig)sc-=40;
+  return sc;
+ }
+ // Default: dest === "hand"
+ let sc=12+cg*2+pw/2500;
+ if(personaNm&&c.name===personaNm&&!P.hand.some(x=>cd(x).name===personaNm))sc+=45;
+ else if(personaNm&&c.name===personaNm)sc+=22;
+ if(c.sentinel)sc+=34;
+ if((c.name.includes("Masques")&&(!vc||!vc.name.includes("Masques")))||/Griphogila Vartex|Rezael Vita|Draconis/i.test(c.name))sc+=38;
+ if(c.type==="Set Order"||c.type==="Normal Order"||c.type==="Blitz Order"){
+  sc+=26;
+  if(/Regalis Piece/i.test(txt))sc+=14;
+  if(c.type==="Set Order"&&!P.order.some(x=>cd(x).name===c.name))sc+=10;
+ }
+ if(/when this card is discarded from hand during your (?:ride phase|turn)/i.test(txt)&&g<3)sc+=22;
+ if(c.trig==="Over")sc+=24;
+ else if(c.trig==="Heal")sc+=10;
+ else if(c.trig)sc-=6;
+ if(isUnit(u)&&cg>g+1)sc-=8;
+ return sc;
+}
+function botPickSoul(s,list,n){
+ if(!list||list.length<=n)return (list||[]).slice(0,n);
+ const P=G.p[s],vc=P.c.VC?cd(P.c.VC):null,vcNm=vc?vc.name:"";
+ const vcWords=vcNm.split(/[^A-Za-z0-9]+/).filter(w=>w.length>=5&&!/^(Fated|Destined|Divine|Dragon|Knight|Princess|Monster|Beast|Stealth|Angel|Demon|Master|Ruler|Great|Sovereign)$/i.test(w));
+ const keepScore=u=>{
+  const c=cd(u),txt=(c.body||[]).join(" "),g=c.grade==null?0:c.grade;
+  let sc=0;
+  // Preserve namesake G3s in soul (Rezael Vita, Blangdmire, Levidras, Varga, Liael, Welstra, Masques, etc.)
+  if(g>=3&&vcWords.some(w=>c.name.includes(w)))sc+=45;
+  if(vc&&vc.body.some(l=>l.includes(`"${c.name}"`)))sc+=50;
+  // Preserve [AUTO]/[ACT]/[CONT](Soul) & (RC)/Soul cards (e.g. Soel, Margars, Nycia)
+  if(/\[(?:AUTO|ACT|CONT)\](?:\([^)]*\))?\/?Soul|\([^)]*Soul\)/i.test(txt))sc+=32;
+  if(c.type==="Set Order"||c.type==="Normal Order")sc+=8;
+  // Prefer Soul-Blasting G0 starter & vanilla triggers & ride-line G1/G2 first
+  if(g===0&&!c.trig)sc-=18;
+  else if(c.trig)sc-=8;
+  else sc+=g*4;
+  return sc;
+ };
+ return [...list].sort((a,b)=>keepScore(a)-keepScore(b)).slice(0,n);
+}
+function botEstAtkBuff(s,k,isBoost=false){
+ try{
+  const P=G.p[s],u=P.c[k];if(!u)return 0;
+  const wh=k==="VC"?"VC":"RC";
+  const hasB=!isBoost&&!!boosterOf(s,k);
+  const evs=isBoost?["boost"]:(hasB?["attack","boosted"]:["attack"]);
+  let tot=0;
+  for(const{a,i}of abilitiesOf(u)){
+   const evList=a.ev&&Array.isArray(a.ev.t)?a.ev.t:(typeof a.ev==="string"?[a.ev]:[]);
+   if(a.kind!=="AUTO"||!evList.some(e=>evs.includes(e)))continue;
+   if(!botAssistOk(a))continue;
+   if(a.once&&u.used&&u.used[i]===G.n)continue;
+   if(a.zones&&!a.zones.includes(wh))continue;
+   const ctx={s,u,where:wh,k,ev:evList[0],tk:"VC",tg:G.p[1-s]?G.p[1-s].c.VC:null};
+   if(a.conds&&a.conds.some(cn=>condSync(cn,ctx)!==true))continue;
+   let gain=0;
+   for(const st of a.steps){
+    if(st.t==="if"){if(condSync(st.cond||st.c,ctx)!==true)break}
+    else if(st.t==="cost"){if(!canPay(st.items,ctx))break}
+    else if(st.t==="buff"&&(st.who==="this"||st.who==="selfAndAtk"||st.who==="attacker"||(isBoost&&st.who==="boosted"))){
+     const mul=st.per?Math.floor(metricVal(st.per.metric,ctx)/st.per.div):1;
+     for(const[stat,n0]of(st.stats||[]))if(stat==="power"&&n0*mul>0)gain+=n0*mul;
+    }else if(st.t==="buffAll"){
+     const mKey=typeof st.per==="string"?st.per:(st.per&&st.per.metric);
+     const mul=mKey?metricVal(mKey,ctx):1,val=(st.n!=null?st.n:(st.p||0))*mul;
+     if(val>0&&(!st.row||st.row==="front"===FRONT.includes(k)))gain+=val;
+    }
+   }
+   tot+=gain;
+  }
+  return Math.min(tot,50000);
+ }catch(_){return 0}
+}
+function botEstShield(u,d,kind="h"){
+ let sh=guardShield(u,d);
+ try{
+  const PD=G.p[d];
+  const wantEvs=kind==="i"?["gc","intercept"]:["gc"];
+  for(const{a}of abilitiesOf(u)){
+   const evList=a.ev&&Array.isArray(a.ev.t)?a.ev.t:(typeof a.ev==="string"?[a.ev]:[]);
+   if(a.kind!=="AUTO"||!evList.some(e=>wantEvs.includes(e)))continue;
+   if(a.zones&&!a.zones.includes("GC"))continue;
+   const ctx={s:d,u,where:"GC",k:null,ev:evList[0],from:kind==="h"?"hand":null};
+   if(a.conds&&a.conds.some(cn=>condSync(cn,ctx)!==true))continue;
+   let bonus=0;
+   for(const st of a.steps){
+    if(st.t==="if"){if(condSync(st.cond||st.c,ctx)!==true)break}
+    else if(st.t==="cost"){
+     const discNeed=(st.items||[]).filter(x=>x.t==="discard"||x.t==="handToSoul").reduce((t,x)=>t+(x.n||1),0);
+     if(discNeed>0&&PD.hand.filter(x=>x!==u).length<discNeed)break;
+     if(!canPay(st.items,ctx))break;
+    }else if(st.t==="buff"&&(st.who==="this"||!st.who)){
+     const mul=st.per?Math.floor(metricVal(st.per.metric,ctx)/st.per.div):1;
+     for(const[stat,n0]of(st.stats||[]))if(stat==="shield")bonus+=n0*mul;
+    }
+   }
+   if(bonus>0)sh+=bonus;
+  }
+ }catch(_){}
+ return Math.max(0,sh);
+}
+async function botExecSearchPick(s,st,ctx,srcZone,candList,opts={}){
+ const P=G.p[s],name=ctx.u?cd(ctx.u).name:"สกิล",tx=st.text||"";
+ const mCnt=tx.match(/(?:search [^,]+? for |choose )(?:up to )?(a|an|one|two|three|four|five)/i);
+ const maxN=mCnt?numOf(mCnt[1]):1;
+ const diffNames=/different card names/i.test(tx);
+ const dropNoSame=/if your drop does not have a card with the same card name as that card/i.test(tx);
+ const dests=[];
+ if(/\bride\b[^.;]*\b(?:it|them|that card|the revealed card)/i.test(tx))dests.push(/\[Rest\]/i.test(tx)?"rideRest":"ride");
+ if(/put[^.;]*into (?:your |the )?order zone/i.test(tx))dests.push("order");
+ if(/(?:put[^.;]*into (?:your )?hand|add[^.;]*to (?:your )?hand)/i.test(tx))dests.push("hand");
+ if(/call[^.;]*to (?:an open |a )?(?:front row |back row )?\(RC\)/i.test(tx))dests.push("call");
+ if(/put[^.;]*into (?:your |the )?soul/i.test(tx))dests.push("soul");
+ if(/\bbind\b/i.test(tx))dests.push(/face down/i.test(tx)?"bindDown":"bind");
+ if(/(?:put[^.;]*into (?:your )?drop|discard (?:it|them|that card|the revealed card))/i.test(tx))dests.push("drop");
+ if(/bottom of (?:your )?deck/i.test(tx))dests.push("deckBottom");
+ if(/top of (?:your )?deck/i.test(tx))dests.push("deckTop");
+ if(!dests.length)dests.push(srcZone==="deck"?"hand":"hand");
+ const hasOpenRC=["FL","FR","BL","BR","BC"].some(k=>!P.c[k]);
+ const bestDestFor=x=>{
+  const c=cd(x);
+  const legal=dests.filter(dk=>(dk!=="call"||(isUnit(x)&&(hasOpenRC||G.phase==="battle")))&&(dk!=="order"||!isUnit(x)||c.type==="Set Order")&&((dk!=="ride"&&dk!=="rideRest")||isUnit(x)));
+  if(!legal.length)return dests.find(dk=>dk!=="call"&&dk!=="ride"&&dk!=="rideRest")||null;
+  if(legal.length===1)return legal[0];
+  if(c.type==="Set Order"&&legal.includes("order"))return"order";
+  if((c.sentinel||c.trig==="Over")&&legal.includes("hand"))return"hand";
+  return [...legal].sort((a,b)=>botCardWantScore(s,x,b)-botCardWantScore(s,x,a))[0];
+ };
+ const pool=candList.filter(x=>!dropNoSame||!P.drop.some(d=>cd(d).name===cd(x).name));
+ const scored=pool.map(x=>{const dk=bestDestFor(x);return{x,dk,sc:dk?botCardWantScore(s,x,dk):-999}}).filter(o=>o.dk).sort((a,b)=>b.sc-a.sc);
+ const chosen=[],seenNames=new Set();
+ for(const item of scored){
+  if(chosen.length>=maxN)break;
+  const nm=cd(item.x).name;
+  if(diffNames&&seenNames.has(nm))continue;
+  // Don't forcibly send a Sentinel/Over/Persona into drop/bind if optional ("up to")
+  if(/up to/i.test(tx)&&(item.dk==="drop"||item.dk==="bind"||item.dk==="bindDown")&&item.sc<0)continue;
+  seenNames.add(nm);chosen.push(item);
+ }
+ const dLbl={drop:"ลงดรอป",hand:"ขึ้นมือ",soul:"เข้าโซล",call:"คอลลง (RC)",order:"เข้าโซนออเดอร์",bind:"ไบนด์",bindDown:"ไบนด์คว่ำหน้า",ride:"ไรด์",rideRest:"ไรด์ (เรสต์)",deckBottom:"ใต้เด็ค",deckTop:"บนเด็ค"};
+ if(chosen.length){
+  const moved=[];
+  for(const{x,dk}of chosen){
+   if(G.over)break;
+   const srcZ=["deck","drop","hand","soul","removed","damage","order"].find(z=>P[z]&&P[z].includes(x))||srcZone||"deck";
+   if(dk==="call"){const ok=await callTo(s,x,srcZ,tx);if(ok){moved.push(x);(ctx.calledCards=ctx.calledCards||[]).push(x)}}
+   else if(dk==="ride"||dk==="rideRest"){await doRide(s,x,srcZ,null,{superior:true,rest:dk==="rideRest"});ctx.didRide=true;moved.push(x)}
+   else if(dk==="order"){moveCard(x,"order");moved.push(x);await fireOrderPut(s,x,{byVgAbility:ctx.where==="VC"})}
+   else if(dk==="bind"){moveCard(x,"removed");moved.push(x);(ctx.boundCards=ctx.boundCards||[]).push(x)}
+   else if(dk==="bindDown"){moveCard(x,"removedDown");moved.push(x);(ctx.boundCards=ctx.boundCards||[]).push(x)}
+   else{moveCard(x,dk);moved.push(x)}
+   log(`${name}: ${srcZone==="deck"?"ค้นหา":"เลือก"} ${cd(x).name} → ${dLbl[dk]||dk}`);
+  }
+  ctx.it=moved;ctx.revealed=moved.length>0;ctx.declined=moved.length===0;
+  if(moved.length){ctx.lastPicked=moved[moved.length-1];(ctx.pickedCards=ctx.pickedCards||[]).push(...moved)}
+ }else{ctx.it=[];ctx.revealed=false;ctx.declined=true}
+ if(opts.shuffle){shuf(P.deck);log(`${name}: สับเด็ค`)}
+ render();
+}
 function botMulligan(s){
  const P=G.p[s],h=P.hand,keep={},ids=[];
  const rideG3=P.ride.find(x=>(cd(x).grade||0)>=3);
  const rideG3Nm=rideG3?cd(rideG3).name:"";
- let keptSent=false,keptPersona=false,keptOrder=false,keptKey=false;
+ let keptSent=false,keptPersona=false,keptOrder=false,keptKey=false,keptFodder=false;
  [...h].sort((a,b)=>(cd(a).grade??9)-(cd(b).grade??9)).forEach(u=>{
-  const c=cd(u),g=c.grade==null?9:c.grade;
+  const c=cd(u),g=c.grade==null?9:c.grade,txt=(c.body||[]).join(" ");
   if(c.sentinel&&!keptSent){keptSent=true;return}
-  if((c.type==="Set Order"||c.name==="Masque of Hydragrum"||c.name==="Best Harvest"||c.name==="Corrosive Smoke Signals")&&!keptOrder){keptOrder=true;return}
-  if((c.name.includes("Masques")||/Griphogila Vartex/i.test(c.name))&&!keptKey){keptKey=true;return}
+  if(/when this card is discarded from hand during your (?:ride phase|turn)/i.test(txt)&&!keptFodder){keptFodder=true;return}
+  if((c.type==="Set Order"||c.name==="Masque of Hydragrum"||c.name==="Best Harvest"||c.name==="Corrosive Smoke Signals"||/Regalis Piece/i.test(txt))&&!keptOrder){keptOrder=true;return}
+  if((c.name.includes("Masques")||/Griphogila Vartex|Rezael Vita|Draconis/i.test(c.name))&&!keptKey){keptKey=true;return}
   if(rideG3Nm&&c.name===rideG3Nm&&c.persona&&!keptPersona){keptPersona=true;return}
   if(c.trig){ids.push(u.id);return}
   keep[g]=(keep[g]||0)+1;
@@ -12639,19 +12904,21 @@ function botDiscard(s,list){
  return[...h].sort((a,b)=>{
   const val=u=>{
    const c=cd(u),txt=(c.body||[]).join(" ");
-   // Prefer discarding ride-deck discard-fodder cards first!
-   if(/when this card is discarded from hand during your ride phase/i.test(txt))return -20;
+   // Prefer discarding ALL discard-fodder cards first (ride phase or during your turn)!
+   if(/when this card is discarded from hand during your (?:ride phase|turn|ride phase or main phase)/i.test(txt))return -25;
+   if(/when this card is discarded from hand/i.test(txt)&&!c.sentinel)return -18;
    let sc=0;
-   if(c.sentinel)sc+=18;
-   if(personaNm&&c.name===personaNm)sc+=15;
-   if((c.name.includes("Masques")&&(!vc||!vc.name.includes("Masques")))||/Griphogila Vartex/i.test(c.name))sc+=14;
+   if(c.sentinel)sc+=20;
+   if(personaNm&&c.name===personaNm)sc+=17;
+   if((c.name.includes("Masques")&&(!vc||!vc.name.includes("Masques")))||/Griphogila Vartex|Rezael Vita|Draconis/i.test(c.name))sc+=15;
+   if(/Regalis Piece/i.test(txt))sc+=14;
    if(c.name==="Best Harvest")sc+=10;
-   if(c.type==="Set Order")sc+=7;
-   if(c.type==="Blitz Order")sc+=6;
-   if(c.trig==="Heal")sc+=8;
-   else if(c.trig==="Over")sc+=16;
+   if(c.type==="Set Order")sc+=8;
+   if(c.type==="Blitz Order")sc+=7;
+   if(c.trig==="Heal")sc+=9;
+   else if(c.trig==="Over")sc+=18;
    else if(c.trig)sc+=4;
-   if(isUnit(u)&&(c.grade||0)>g+1)sc-=4;
+   if(isUnit(u)&&(c.grade||0)>g+1)sc-=5;
    sc+=(c.shield||0)/4000;
    return sc;
   };
@@ -12678,34 +12945,126 @@ async function botRide(s){
  if(h.length){await doRide(s,h[0],"hand");await pause(.55)}
 }
 async function botMain(s){
- const P=G.p[s];await pause(1.0);
+ const P=G.p[s],PD=G.p[1-s];await pause(.9);
  const g=vgGrade(s);
- const vgName=P.c.VC?cd(P.c.VC).name:"";
- const keepMinHand=P.damage.length>=4?3:2;
+ const isHard=botIsHard(s);
+ const ranAct=new Map(); // guard against infinite repeatable ACT loops
 
- // Helper: run playable orders (supports maxOrders > 1!)
+ // Helper: run playable orders (including search/look/pick Orders & Regalis Pieces!)
  const playOrders=async()=>{
   let guardLoop=0;
-  while(guardLoop++<3&&!G.over){
+  while(guardLoop++<4&&!G.over){
    let played=false;
    for(const u of P.hand.slice()){
     if(G.over)return;
     const c=cd(u);if(isUnit(u)||c.type==="Blitz Order"||!canPlayOrder(s,u))continue;
     const oa=orderAbility(c);
-    if(c.type==="Set Order"||(oa&&oa.auto&&!oa.steps.some(x=>x.assist))){
+    if(c.type==="Set Order"||botAssistOk(oa)){
      let B=null;
      if(c.type==="Normal Order"){
       const opts=alchOptions(s,u);
-      B=opts.find(o=>{const ob=orderAbility(cd(o));if(!ob||!ob.auto||ob.steps.some(x=>x.assist))return false;const m=mergeOrders(oa,ob);const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u,where:"Order"})})||null;
+      B=opts.find(o=>{const ob=orderAbility(cd(o));if(!botAssistOk(ob))return false;const m=mergeOrders(oa,ob);const cs=m.steps[0]&&m.steps[0].t==="cost"?applyAlchDiscount(P,m.steps[0].items):[];return !cs.length||canPay(cs,{s,u,where:"Order"})})||null;
      }
-     await playOrder(s,u,B);await pause(.45);played=true;break;
+     await playOrder(s,u,B);await pause(.4);played=true;break;
     }
    }
    if(!played)break;
   }
  };
 
- // 1. Play Set / Normal Orders early (builds World / Prison / Research / Markers / Products before calling!)
+ // Helper: run [ACT] abilities safely with loop protection
+ const runZoneActs=async(scope)=>{
+  if(scope==="vcAndZones"){
+   if(P.c.VC&&!G.over){
+    const u=P.c.VC;
+    for(const{a,i}of abilitiesOf(u)){
+     if(a.kind!=="ACT"||!botAssistOk(a))continue;
+     if(a.zones&&!a.zones.includes("VC"))continue;
+     if(a.once&&u.used[i]===G.n)continue;
+     const rk=`${u.id}:${i}`,cnt=ranAct.get(rk)||0;
+     if(cnt>=(a.hasCost?2:1))continue;
+     if(!whereIs(u))break;
+     ranAct.set(rk,cnt+1);
+     const did=await runAbility(a,i,{s,u,where:"VC",k:"VC",ev:"act"});
+     if(did)await pause(.32);
+    }
+   }
+   for(const[arr,wh]of[[P.order,"Order"],[P.removed,"Bind"],[P.drop,"Drop"],[P.soul,"Soul"],[P.hand,"Hand"]]){
+    for(const u of arr.slice()){
+     if(G.over)return;
+     if(cd(u).name==="Masque of Hydragrum")continue;
+     for(const{a,i}of abilitiesOf(u)){
+      if(a.kind!=="ACT"||!botAssistOk(a))continue;
+      if(!a.zones||!a.zones.includes(wh))continue;
+      if(a.once&&u.used[i]===G.n)continue;
+      if(cd(u).name==="Forge"&&P.forgeActTurn)continue;
+      const rk=`${u.id}:${i}`,cnt=ranAct.get(rk)||0;
+      if(cnt>=(a.hasCost?2:1))continue;
+      if(!arr.includes(u))break;
+      ranAct.set(rk,cnt+1);
+      const did=await runAbility(a,i,{s,u,where:wh,k:null,ev:"act"});
+      if(did)await pause(.32);
+     }
+    }
+   }
+  }else if(scope==="rc"){
+   for(const[k,u]of units(s).filter(x=>x[0]!=="VC")){
+    if(G.over)return;
+    for(const{a,i}of abilitiesOf(u)){
+     if(a.kind!=="ACT"||!botAssistOk(a))continue;
+     if(a.zones&&!a.zones.includes("RC"))continue;
+     if(a.once&&u.used[i]===G.n)continue;
+     const rk=`${u.id}:${i}`,cnt=ranAct.get(rk)||0;
+     if(cnt>=(a.hasCost?2:1))continue;
+     if(!whereIs(u))break;
+     ranAct.set(rk,cnt+1);
+     const did=await runAbility(a,i,{s,u,where:"RC",k,ev:"act"});
+     if(did)await pause(.32);
+    }
+   }
+  }
+ };
+
+ // Helper: call attackers & boosters + smart overcall of stuck weak front-row boosters!
+ const callPass=async()=>{
+  const killTurn=PD.damage.length>=4&&g>=3;
+  const keepMinHand=killTurn?(isHard?0:1):(P.damage.length>=4?2:(g>=3&&(!P.c.FL||!P.c.FR)?1:2));
+  const keepPersona=g>=3&&P.c.VC&&cd(P.c.VC).persona;
+  for(let n=0;n<6&&!G.over;n++){
+   if(P.hand.length<=keepMinHand)break;
+   let personaSkipped=false;
+   const cs=P.hand.filter(u=>{
+    const c=cd(u);
+    if(!isUnit(u)||c.trig||c.sentinel||c.grade==null||c.grade<1||c.grade>g)return false;
+    if(needsMarkerCall(u)&&!["FL","FR","BL","BR","BC"].some(k=>!P.c[k]&&mkCount(P,k)>0))return false;
+    if(keepPersona&&!personaSkipped&&crossPersona(cd(P.c.VC),c)&&P.hand.filter(x=>crossPersona(cd(P.c.VC),cd(x))).length===1){personaSkipped=true;return false}
+    return true;
+   }).sort((a,b)=>(needsMarkerCall(b)?1:0)-(needsMarkerCall(a)?1:0)||(cd(b).grade-cd(a).grade)||((cd(b).power||0)-(cd(a).power||0)));
+   if(!cs.length)break;
+   const u=cs[0],c=cd(u);
+   const byMk=arr=>[...arr].sort((a,b)=>mkCount(P,b)-mkCount(P,a));
+   const boostOrder=byMk(["BC",...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BL","BR",...(g<=1?["FL","FR"]:[])]);
+   const atkOrder=byMk(["FL","FR","BL","BR","BC"]);
+   let slot=(c.boost?boostOrder:atkOrder).find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+   // Smart Overcall: replace a weak booster (<=8k) stuck in Front Row with a real G2/G3 attacker (>=10k)!
+   if(!slot&&!c.boost&&(c.power||0)>=10000){
+    slot=["FL","FR"].find(k=>P.c[k]&&!P.c[k].locked&&cd(P.c[k]).boost&&unitPower(P.c[k])<=8000&&(!needsMarkerCall(u)||mkCount(P,k)>0));
+   }
+   if(!slot)break;
+   await doCall(s,u,slot,"hand");await pause(.42);
+  }
+ };
+
+ const swapCols=async()=>{
+  for(const col of["L","R"]){
+   const fk="F"+col,bk="B"+col,fu=P.c[fk],bu=P.c[bk];
+   if(fu&&bu&&!fu.locked&&!bu.locked&&cd(fu).boost&&!cd(bu).boost&&(unitPower(bu)>unitPower(fu))){
+    [P.c[fk],P.c[bk]]=[bu,fu];log(`${SIDE[s]}สลับแถวหน้า-หลัง ${fk} ↔ ${bk}`);render();await pause(.22);
+   }
+  }
+ };
+
+ // 1. Play Set / Normal Orders early (builds World / Prison / Research / Products / Regalis before calling!)
  await playOrders();
  if(G.over)return;
 
@@ -12718,147 +13077,124 @@ async function botMain(s){
  {const hydra=P.drop.find(x=>cd(x).name==="Masque of Hydragrum");
   const vg=P.c.VC;
   if(hydra&&vg&&(cd(vg).grade||0)===3&&!cd(vg).name.includes("Masques")&&P.hand.some(x=>(cd(x).grade||0)===3&&cd(x).name.includes("Masques"))){
-   const ab=abilitiesOf(hydra).find(x=>x.a.kind==="ACT");if(ab){await runAbility(ab.a,ab.i,{s,u:hydra,where:"Drop",k:null,ev:"act"});await pause(.45)}
+   const ab=abilitiesOf(hydra).find(x=>x.a.kind==="ACT");if(ab){await runAbility(ab.a,ab.i,{s,u:hydra,where:"Drop",k:null,ev:"act"});await pause(.4)}
   }}
- // 4. Crest ACT (e.g. Chronojet / Messiah) & Energy Generator EB7 Draw & Soul/Drop special Orders
- if(P.crest&&CRESTS[P.crest]&&CRESTS[P.crest].canAct(s)){await CRESTS[P.crest].runAct(s);await pause(.4)}
+ // 4. Crest ACT & Energy Generator EB7 Draw & Soul/Drop special Orders
+ if(P.crest&&CRESTS[P.crest]&&CRESTS[P.crest].canAct(s)){await CRESTS[P.crest].runAct(s);await pause(.35)}
  if(G.isDZ&&P.hasEnergyGen&&P.energy>=7&&P.energyDrawUsed!==G.n&&P.hand.length<=6&&P.deck.length>=4){
   let reserveEB=0;
-  for(const[,ux]of [...units(s),...P.hand.map(x=>["Hand",x])]){
+  for(const[,ux]of[...units(s),...P.hand.map(x=>["Hand",x])]){
    const txt=(cd(ux).body||[]).join(" ");
    const em=txt.match(/Energy-Blast\s*(\d+)/i);
    if(em)reserveEB=Math.max(reserveEB,Math.min(5,+em[1]||0));
   }
   if(P.energy>=10||P.energy-reserveEB>=7){
-   if(energyBlast(s,7)){P.energyDrawUsed=G.n;draw(s,1);log(`⚡ ${SIDE[s]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render();await pause(.4)}
+   if(energyBlast(s,7)){P.energyDrawUsed=G.n;draw(s,1);log(`⚡ ${SIDE[s]}ใช้สกิล Energy Generator (EB7): จั่วการ์ด 1 ใบ!`);render();await pause(.35)}
   }
  }
  for(const[fz,nm]of[["soul","Hurry and Join, Loyal Servants"],["drop","Eternal Thunderbolt"]]){
   const ord=P[fz].find(x=>cd(x).name===nm&&canPlayOrder(s,x));
-  if(ord){await playOrder(s,ord,null,fz);await pause(.45)}
+  if(ord){await playOrder(s,ord,null,fz);await pause(.4)}
  }
 
- // 5. Call attackers & boosters smartly (Dragontree marker priority + preserve Persona Ride & PG!)
- let keepPersona=g>=3&&P.c.VC&&cd(P.c.VC).persona;
- for(let n=0;n<6&&!G.over;n++){
-  if(P.hand.length<=keepMinHand)break;
-  let personaSkipped=false;
-  const cs=P.hand.filter(u=>{
-   const c=cd(u);
-   if(!isUnit(u)||c.trig||c.sentinel||c.grade==null||c.grade<1||c.grade>g)return false;
-   if(needsMarkerCall(u)&&!["FL","FR","BL","BR","BC"].some(k=>!P.c[k]&&mkCount(P,k)>0))return false;
-   if(keepPersona&&!personaSkipped&&crossPersona(cd(P.c.VC),c)&&P.hand.filter(x=>crossPersona(cd(P.c.VC),cd(x))).length===1){personaSkipped=true;return false}
-   return true;
-  }).sort((a,b)=>(needsMarkerCall(b)?1:0)-(needsMarkerCall(a)?1:0)||(cd(b).grade-cd(a).grade)||((cd(b).power||0)-(cd(a).power||0)));
-  if(!cs.length)break;
-  const u=cs[0],c=cd(u);
-  const byMk=arr=>[...arr].sort((a,b)=>mkCount(P,b)-mkCount(P,a));
-  const boostOrder=byMk(["BC",...(P.c.FL?["BL"]:[]),...(P.c.FR?["BR"]:[]),"BL","BR","FL","FR"]);
-  const atkOrder=byMk(["FL","FR","BL","BR","BC"]);
-  const slot=(c.boost?boostOrder:atkOrder).find(k=>!P.c[k]&&(!needsMarkerCall(u)||mkCount(P,k)>0));
-  if(!slot)break;
-  await doCall(s,u,slot,"hand");await pause(.48);
- }
+ // 5. Run VC / Order / Drop / Soul / Hand [ACT] FIRST so searches, draws, Divine Skills & tokens happen BEFORE calling!
+ await runZoneActs("vcAndZones");
+ if(G.over)return;
 
- // 6. Auto-pair columns: swap Front/Back if a Booster is in Front Row and a non-booster Attacker is behind it!
- for(const col of ["L","R"]){
-  const fk="F"+col,bk="B"+col,fu=P.c[fk],bu=P.c[bk];
-  if(fu&&bu&&!fu.locked&&!bu.locked&&cd(fu).boost&&!cd(bu).boost&&(unitPower(bu)>unitPower(fu))){
-   [P.c[fk],P.c[bk]]=[bu,fu];log(`${SIDE[s]}สลับแถวหน้า-หลัง ${fk} ↔ ${bk}`);render();await pause(.25);
-  }
- }
+ // 6. First Call Pass + Column Swap + overDress / XoverDress
+ await callPass();
+ if(G.over)return;
+ await swapCols();
+ for(const u of P.hand.slice()){if(G.over)return;const dt=dressTargets(s,u);if(dt.length){const t=dt[0].targets;await doOverDress(s,u,t,whereIs(t[0]).k);await pause(.45)}}
 
- // 7. overDress / XoverDress from Hand
- for(const u of P.hand.slice()){if(G.over)return;const dt=dressTargets(s,u);if(dt.length){const t=dt[0].targets;await doOverDress(s,u,t,whereIs(t[0]).k);await pause(.5)}}
+ // 7. Run RC [ACT] + follow-up VC/Zone ACTs (e.g. skills unlocked after calling RGs)
+ await runZoneActs("rc");
+ if(G.over)return;
+ await runZoneActs("vcAndZones");
+ if(G.over)return;
 
- // 8. Activated [ACT] abilities: Field (VC first, then RCs), Order, Bind, Drop, Soul, Hand!
- const fieldSorted=units(s).sort((a,b)=>(a[0]==="VC"?-1:b[0]==="VC"?1:0));
- for(const[k,u]of fieldSorted){
-  if(G.over)return;
-  for(const{a,i}of abilitiesOf(u)){
-   if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;
-   if(a.zones&&!a.zones.includes(k==="VC"?"VC":"RC"))continue;
-   if(u.used[i]===G.n)continue;
-   if(!whereIs(u))break;
-   await runAbility(a,i,{s,u,where:k==="VC"?"VC":"RC",k,ev:"act"});await pause(.35);
-  }
- }
- for(const[arr,wh]of[[P.order,"Order"],[P.removed,"Bind"],[P.drop,"Drop"],[P.soul,"Soul"],[P.hand,"Hand"]]){
-  for(const u of arr.slice()){
-   if(G.over)return;
-   if(cd(u).name==="Masque of Hydragrum")continue;
-   for(const{a,i}of abilitiesOf(u)){
-    if(a.kind!=="ACT"||!a.auto||a.steps.some(x=>x.assist))continue;
-    if(!a.zones||!a.zones.includes(wh))continue;
-    if(u.used[i]===G.n)continue;
-    if(cd(u).name==="Forge"&&P.forgeActTurn)continue;
-    if(!arr.includes(u))break;
-    await runAbility(a,i,{s,u,where:wh,k:null,ev:"act"});await pause(.35);
-   }
-  }
- }
- // Play any newly drawn/searched Order if still allowed
+ // 8. Play any newly searched/drawn Orders, deploy newly drawn/searched attackers, and final column swap!
  await playOrders();
+ if(G.over)return;
+ await callPass();
+ if(G.over)return;
+ await swapCols();
 }
 async function botBattle(s){
- const P=G.p[s],d=1-s,PD=G.p[d];await pause(1.05);
- for(let step=0;step<16&&!G.over;step++){
+ const P=G.p[s],d=1-s,PD=G.p[d];await pause(.95);
+ for(let step=0;step<18&&!G.over;step++){
   const ready=CIRC.filter(k=>{
    const u=P.c[k];
    return u&&!u.rest&&!u.locked&&!u.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(u));
   });
   if(!ready.length)break;
   const vgPow=PD.c.VC?unitPower(PD.c.VC):0;
-  const powOf=k=>{const u=P.c[k],b=boosterOf(s,k);return unitPower(u)+(b?unitPower(b):0)};
-  const rgs=ready.filter(k=>k!=="VC").sort((p,q)=>powOf(p)-powOf(q));
+  const estPowOf=k=>{
+   const u=P.c[k],b=boosterOf(s,k);
+   return unitPower(u)+botEstAtkBuff(s,k,false)+(b?unitPower(b)+botEstAtkBuff(s,BACKOF[k],true):0);
+  };
+  const canHitAny=k=>{
+   const p=estPowOf(k);
+   return p>=vgPow||["FL","FR"].some(y=>PD.c[y]&&!PD.c[y].locked&&p>=unitPower(PD.c[y]));
+  };
+  const rgs=ready.filter(k=>k!=="VC"&&canHitAny(k)).sort((p,q)=>estPowOf(p)-estPowOf(q));
   const hasVC=ready.includes("VC");
   const vc=P.c.VC?cd(P.c.VC):null;
   const vcNm=vc?vc.name:"";
-  // Detect archetypes where attacking with RGs BEFORE VG maximizes re-stand value (Griphogila OT, Bruce Final Rush, Bastion, etc.)
-  const vgStandsRGs=(/Griphogila/i.test(vcNm)&&P.ride.some(x=>cd(x).trig==="Over")&&!P.ride.some(x=>raceHas(x,"Calamity")&&x.faceUp))
+  // Archetypes where attacking with RGs BEFORE VG maximizes restand / bounce / retire-own-RG value!
+  const vgStandsOrClearsRGs=(/Griphogila/i.test(vcNm)&&P.ride.some(x=>cd(x).trig==="Over")&&!P.ride.some(x=>raceHas(x,"Calamity")&&x.faceUp))
    ||(/Bruce/i.test(vcNm)&&(P.states["Final Rush"]||P.states["Final Burst"]))
-   ||(/Bastion/i.test(vcNm)&&rgs.some(k=>unitGrade(P.c[k])===3));
+   ||(/Bastion/i.test(vcNm)&&rgs.some(k=>unitGrade(P.c[k])===3))
+   ||/Varga|Krysrain|Zorga|Kairi|Minerva|Nightrose|Harri|Shiranui|Liael|Overlord|Youthberk/i.test(vcNm);
+  // Archetypes where VG attack weakens opp VG / builds tokens / operates Products for ALL RG follow-ups!
+  const vgFirstArch=/Welstra|Drajeweled|Blangdmire|Levidras|Seraph|Baromagnes|Orfist|Rezael|Kheios/i.test(vcNm);
+
   let k=null;
   if(hasVC){
    const vcCrit=unitCrit(P.c.VC);
    const lethalVG=PD.damage.length+vcCrit>=maxDmg(d)&&vcCrit>=2;
-   if(vgStandsRGs&&rgs.length&&!lethalVG){
-    // Swing restandable RGs first before VG stands them back up!
-    const cand=rgs.find(x=>powOf(x)>=vgPow)||rgs[0];
-    k=powOf(cand)>=vgPow||["FL","FR"].some(x=>PD.c[x]&&!PD.c[x].locked&&powOf(cand)>=unitPower(PD.c[x]))?cand:"VC";
-   }else if(rgs.length>=2&&!lethalVG){
+   if(lethalVG){
+    k="VC";
+   }else if(vgStandsOrClearsRGs&&rgs.length){
+    k=rgs.find(x=>estPowOf(x)>=vgPow)||rgs[0];
+   }else if(vgFirstArch){
+    k="VC";
+   }else if(rgs.length>=2){
     // Poke with weaker RG first, then VG (so triggers pump the strongest standing RG!), then strongest RG last
-    const weak=rgs[0],wp=powOf(weak);
-    const canHitAny=wp>=vgPow||["FL","FR"].some(x=>PD.c[x]&&!PD.c[x].locked&&wp>=unitPower(PD.c[x]));
-    k=canHitAny?weak:"VC";
-   }else k="VC";
+    k=rgs[0];
+   }else{
+    k="VC";
+   }
   }else{
-   k=rgs.find(x=>{const p=powOf(x);return p>=vgPow||["FL","FR"].some(y=>PD.c[y]&&!PD.c[y].locked&&p>=unitPower(PD.c[y]))})||null;
+   k=rgs[0]||null;
   }
   if(!k)break;
-  const u=P.c[k],b=boosterOf(s,k),rawP=unitPower(u),ap=rawP+(b?unitPower(b):0);
+  const u=P.c[k],b=boosterOf(s,k);
+  const rawP=unitPower(u)+botEstAtkBuff(s,k,false);
+  const ap=rawP+(b?unitPower(b)+botEstAtkBuff(s,BACKOF[k],true):0);
   let tk="VC",useB=!!b;
-  const keyOppRG=x=>{const nm=cd(PD.c[x]).name;return(PD.c[x].od&&PD.c[x].od.length?3:0)+(/Trickstar|Maple/i.test(nm)?2:0)+(unitPower(PD.c[x])/10000)};
+  const keyOppRG=x=>{const nm=cd(PD.c[x]).name;return(PD.c[x].od&&PD.c[x].od.length?3:0)+(/Trickstar|Maple|Rezael|Varga|Krysrain/i.test(nm)?2:0)+(unitPower(PD.c[x])/10000)};
   if(ap<vgPow){
    const oppRgs=["FL","FR"].filter(x=>PD.c[x]&&!PD.c[x].locked&&unitPower(PD.c[x])<=ap).sort((x,y)=>keyOppRG(y)-keyOppRG(x));
    if(oppRgs.length){
     tk=oppRgs[0];
     if(b&&rawP>=unitPower(PD.c[tk])+5000)useB=false;
    }else if(k!=="VC"){
+    // Skip this RG only; keep checking remaining attackers if any
     break;
    }
   }else if(tk==="VC"&&b&&k!=="VC"){
-   // Conserve boost if raw power is in the exact same 5k shield tier as boosted power? No — only skip boost if boosting doesn't add any extra shield stage against non-VG
    const rawStage=Math.ceil((rawP-vgPow+1)/5000),bStage=Math.ceil((ap-vgPow+1)/5000);
    if(rawP>=vgPow&&bStage<=rawStage)useB=false;
   }
-  await doAttack(s,k,tk,useB);await pause(.42);
+  await doAttack(s,k,tk,useB);await pause(.38);
  }
 }
 function botGuard(d,a,tk,need){
  const PD=G.p[d],B=G.battle,res={hand:[],inter:[],scout:[],extra:0,blitz:null};
  if(G.cfg.dummy&&d===1)return res;
  if(need<0)return res;
+ const isHard=botIsHard(d);
  const noHG=!!(B&&B.noHandGuard);
  const gMin=(B&&B.guardMin)||0;
  const minGr=(B&&B.autoHitGradeLT)||0;
@@ -12877,20 +13213,21 @@ function botGuard(d,a,tk,need){
   if(c.persona&&c.name===vgName)return 10;
   if(c.trig==="Over")return 11;
   if(c.trig==="Heal")return 6;
-  if(c.trig)return 3;
+  if(c.trig)return 2.8;
   return 4.5;
  };
+ // Evaluate REAL shield values including payable [AUTO](GC) shield buffs (Brumsta, Kiartina, Obifold, etc.)!
  const pool=[
-  ...inter.map(u=>({u,kind:"i",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"i")})),
-  ...scoutG.map(u=>({u,kind:"sc",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"sc")})),
-  ...cards.filter(u=>!cd(u).sentinel).map(u=>({u,kind:"h",sh:guardShield(u,d),gr:unitGrade(u)||0,v:cardVal(u,"h")}))
+  ...inter.map(u=>({u,kind:"i",sh:botEstShield(u,d,"i"),gr:unitGrade(u)||0,v:cardVal(u,"i")})),
+  ...scoutG.map(u=>({u,kind:"sc",sh:botEstShield(u,d,"sc"),gr:unitGrade(u)||0,v:cardVal(u,"sc")})),
+  ...cards.filter(u=>!cd(u).sentinel).map(u=>({u,kind:"h",sh:botEstShield(u,d,"h"),gr:unitGrade(u)||0,v:cardVal(u,"h")}))
  ].filter(p=>p.sh>0).sort((x,y)=>(x.v-y.v)||(y.sh-x.sh));
  const pickFor=target=>solveGuardCombo(pool,target,gMin,{minShield:minSh,minGrade:minGr});
 
- // Smart RG Protection: save high-value RG (Trickstar / overDress stack / Maple) if 1 cheap card saves it & safe on dmg
+ // Smart RG Protection: save high-value RG if 1 cheap card saves it & safe on dmg
  if(tk!=="VC"){
   const tg=PD.c[tk],tgn=tg?cd(tg).name:"";
-  const valRG=tg&&((tg.od&&tg.od.length)||/Trickstar|Maple/i.test(tgn));
+  const valRG=tg&&((tg.od&&tg.od.length)||/Trickstar|Maple/i.test(tgn)||unitPower(tg)>=15000);
   if(valRG&&dmg<=3&&PD.hand.length>=4){
    const pRG=pickFor(need+1);
    if(pRG.ok&&pRG.sel.length===1&&pRG.sel[0].v<=4.5){
@@ -12901,7 +13238,7 @@ function botGuard(d,a,tk,need){
  }
 
  const lethal=dmg+crit>=md;
- const danger=lethal||(dmg+crit>=md-1&&isVG)||(crit>=2&&dmg>=md-2);
+ const danger=lethal||dmg>=md-2||(dmg+crit>=md-1&&isVG)||(crit>=2&&dmg>=md-3);
  const sent=(!noHG&&PD.hand.length>=Math.max(2,gMin)&&cards.length>=Math.max(1,gMin))?cards.find(u=>cd(u).sentinel):null;
  const sentPack=()=>{
   if(!sent)return null;
@@ -12927,36 +13264,56 @@ function botGuard(d,a,tk,need){
  const sp=sentPack();
 
  // 1. Use PG Blitz Order (Elementaria Sanctitude) on lethal / high-pressure VG swings!
- if(pgBlitz&&(lethal||(danger&&(need>=20000||crit>=2)))){res.blitz=pgBlitz.u;return res}
- // 2. Use Shield Blitz Order efficiently (alone or paired with 1 card)
+ if(pgBlitz&&(lethal||(danger&&(need>=15000||crit>=2)))){res.blitz=pgBlitz.u;return res}
+ // 2. Use Shield Blitz Order efficiently (alone or paired with 1-2 cards)
  if(shBlitz&&(!needCB||lethal||danger)){
+  const remNo=isVG&&drive>=1?need+drive*10000+1-shBlitz.sh:need+1-shBlitz.sh;
   const rem2=need+10001-shBlitz.sh,rem1=need+1-shBlitz.sh;
+  if(isVG&&drive>=2&&remNo<=0){res.blitz=shBlitz.u;return res}
   if(isVG&&drive>=2&&rem2<=0){res.blitz=shBlitz.u;return res}
   if(rem1<=0){res.blitz=shBlitz.u;return res}
   if(lethal||danger){
+   const bpNo=isVG&&drive>=1?pickFor(remNo):{ok:false,sel:[]};
    const bp2=isVG&&drive>=2?pickFor(rem2):{ok:false,sel:[]};
    const bp1=pickFor(rem1);
-   if(bp2.ok&&bp2.sel.length<=1){res.blitz=shBlitz.u;chosen=bp2.sel}
-   else if(bp1.ok&&bp1.sel.length<=1){res.blitz=shBlitz.u;chosen=bp1.sel}
+   if(lethal&&bpNo.ok&&bpNo.sel.length<=2){res.blitz=shBlitz.u;chosen=bpNo.sel}
+   else if(bp2.ok&&bp2.sel.length<=2){res.blitz=shBlitz.u;chosen=bp2.sel}
+   else if(bp1.ok&&bp1.sel.length<=2){res.blitz=shBlitz.u;chosen=bp1.sel}
   }
  }
  if(!chosen){
   if(lethal){
-   if(sp&&(need>=20000||crit>=2||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=sp;return res}
-   if(pNo.ok&&pNo.sel.length<=Math.max(2,gMin))chosen=pNo.sel;
-   else if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
-   else if(p1.ok)chosen=p1.sel;
+   // Never die with guard in hand! Prefer PG on big/multi-crit/high-card-cost swings, else No-Pass -> 2-to-Pass -> PG -> 1-to-Pass
+   if(sp&&(need>=15000||crit>=2||(isVG&&drive>=2&&(!pNo.ok||pNo.sel.length>=3))||!p2.ok||(p1.ok&&p1.sel.length>=3))){res.hand=sp;return res}
+   if(pNo.ok&&pNo.sel.length<=Math.max(4,gMin))chosen=pNo.sel;
+   else if(p2.ok&&p2.sel.length<=Math.max(4,gMin))chosen=p2.sel;
    else if(sp){res.hand=sp;return res}
+   else if(p1.ok)chosen=p1.sel;
   }else if(danger){
-   if(sp&&(need>=25000||crit>=2)){res.hand=sp;return res}
+   // High danger (4+ dmg, or 2-crit at 3+ dmg): actively PG big swings or guard 2-to-pass with up to 3-4 cards!
+   if(sp&&((need>=15000&&(isVG||crit>=2))||need>=20000||crit>=2)){res.hand=sp;return res}
+   const maxD=(PD.hand.length>=6||isHard)?3:2;
+   if(pNo.ok&&pNo.sel.length<=Math.max(2,gMin))chosen=pNo.sel;
+   else if(p2.ok&&p2.sel.length<=Math.max(maxD,gMin))chosen=p2.sel;
+   else if(p1.ok&&p1.sel.length<=Math.max(isVG&&PD.hand.length>=5?3:2,gMin))chosen=p1.sel;
+  }else if(crit>=2){
+   // Always respect early 2-crit pressure!
    if(p2.ok&&p2.sel.length<=Math.max(2,gMin))chosen=p2.sel;
    else if(p1.ok&&p1.sel.length<=Math.max(2,gMin))chosen=p1.sel;
+   else if(sp&&dmg>=2){res.hand=sp;return res}
   }else if(needCB){
-   if(dmg>=2&&p1.ok&&p1.sel.length===1&&p1.sel[0].kind==="i")chosen=p1.sel;
-  }else if(dmg>=3&&p1.ok&&p1.sel.length<=Math.max(1,gMin)&&PD.hand.length>=3){
-   chosen=p1.sel;
-  }else if(dmg>=2&&p1.ok&&p1.sel.length===1&&(p1.sel[0].kind==="i"||p1.sel[0].kind==="sc")){
-   chosen=p1.sel;
+   // Need CB: still take free intercepts/scouts if at 2 dmg
+   if(dmg>=2&&p1.ok&&p1.sel.length===1&&(p1.sel[0].kind==="i"||p1.sel[0].kind==="sc"))chosen=p1.sel;
+  }else if(dmg>=3){
+   // Mid-game 3 damage: guard 2-to-pass cleanly when rich, or 1-to-pass up to 2 cards so opponent can't push to 5 for free!
+   if(isVG&&p2.ok&&p2.sel.length<=Math.max(2,gMin)&&(PD.hand.length>=6||isHard))chosen=p2.sel;
+   else if(p1.ok&&p1.sel.length<=Math.max(PD.hand.length>=4?2:1,gMin)&&PD.hand.length>=3)chosen=p1.sel;
+  }else if(dmg>=2){
+   // 2 damage tempo guard: stop early rush with 1 cheap card (or intercept/scout) when hand is healthy
+   if(p1.ok&&p1.sel.length===1&&(p1.sel[0].kind==="i"||p1.sel[0].kind==="sc"||(p1.sel[0].v<=4.5&&PD.hand.length>=(isHard?4:5))))chosen=p1.sel;
+  }else{
+   // 0-1 damage: block free intercepts or cheap 1-card trigger guard when hand is very full
+   if(p1.ok&&p1.sel.length===1&&(p1.sel[0].kind==="i"||(p1.sel[0].v<=3&&PD.hand.length>=(isHard?5:6))))chosen=p1.sel;
   }
  }
  if(chosen)for(const p of chosen){if(p.kind==="i")res.inter.push(p.u);else if(p.kind==="sc")res.scout.push(p.u);else res.hand.push(p.u)}
@@ -16581,7 +16938,7 @@ async function payCost(items,ctx){
   if(G.over)return;
   if(c.t==="cb"){let red=(ctx.ev==="act"&&ctx.where==="VC")?(P.actCBRed||0):0;let n=Math.max(0,c.n-red);const up=P.damage.filter(x=>!x.down);if(n>0&&up.length){let pick=bot?up.slice(0,n):((await chooseCards(`เคาน์เตอร์บลาสต์ ${n}: เลือกดาเมจที่หงายอยู่ที่จะคว่ำ`,up,n,`เลือกการ์ดในดาเมจโซน ${n} ใบเพื่อคว่ำ (Counter-Blast)`))||up.slice(0,n));pick.forEach(x=>x.down=true);if(pick.length&&!G.over)await fireZones("cbPaid",s,["VC","RC"],{skip:u,cbCount:pick.length})}}
   else if(c.t==="sb"){
-   let pick;if(bot)pick=P.soul.slice(0,c.n);else pick=(await chooseCards(`โซลบลาสต์ ${c.n}: เลือกการ์ดจากโซล`,P.soul,c.n,`เลือกการ์ดจากโซล ${c.n} ใบส่งลงดรอป (Soul-Blast)`))||P.soul.slice(0,c.n);
+   let pick;if(bot)pick=botPickSoul(s,P.soul,c.n);else pick=(await chooseCards(`โซลบลาสต์ ${c.n}: เลือกการ์ดจากโซล`,P.soul,c.n,`เลือกการ์ดจากโซล ${c.n} ใบส่งลงดรอป (Soul-Blast)`))||P.soul.slice(0,c.n);
    ctx.sbCards=pick.slice();if(ctx.where==="VC"||c.n>=4)P.maxVgSbTurn=Math.max(P.maxVgSbTurn||0,pick.length);
    for(const x of pick){const wasTrig=!!cd(x).trig;moveCard(x,"drop");if(!G.over)await fire("soulToDrop",s,x,{where:"Drop"});if(wasTrig&&!G.over&&whereIs(u))await fire("sbTrigSelf",s,u,{where:ctx.where,k:ctx.k})}
    if(!G.over&&pick.length>=2){for(const[k2,u2]of units(s)){if(G.over)break;if(whereIs(u2))await fire("sbVgBatch",s,u2,{where:k2==="VC"?"VC":"RC",k:k2,sbCount:pick.length,sbCards:ctx.sbCards})}}
@@ -16610,7 +16967,7 @@ async function payCost(items,ctx){
   else if(c.t==="dropUnitToSoul"){const L=P.drop.filter(isUnit);let x=bot?L[0]:(L.length>1?await chooseHandCard(s,"คอสต์: ส่งยูนิตจากดรอปเข้าโซล",false,L):L[0]);if(x&&x!=="back")moveCard(x,"soul")}
   else if(c.t==="rgGradeToSoul"){for(let i=0;i<c.n;i++){const L=units(s).filter(([k,x])=>k!=="VC"&&(cd(x).grade||0)===c.g);if(!L.length)break;let x=bot?L[0][1]:await chooseUnit(s,`คอสต์: ใส่เรียร์การ์ดเกรด ${c.g} เข้าโซล (${i+1}/${c.n})`,L);if(!x)x=L[0][1];moveCard(x,"soul")}}
   else if(c.t==="dropGradeToSoul"){const L=P.drop.filter(x=>(cd(x).grade||0)>=c.g);let x=bot?L[0]:(L.length>1?await chooseHandCard(s,`คอสต์: ส่งเกรด ≥${c.g} จากดรอปเข้าโซล`,false,L):L[0]);if(x&&x!=="back")moveCard(x,"soul")}
-  else if(c.t==="bindSoulVar"){let pick=bot?[P.soul[0]]:((await chooseCards("คอสต์: ไบนด์การ์ดจากโซล (1 ใบขึ้นไป)",P.soul,P.soul.length,"เลือกการ์ดจากโซลที่จะไบนด์",{varMode:true,min:1,max:P.soul.length}))||[P.soul[0]]);pick.forEach(x=>moveCard(x,"removed"));ctx.varCount=pick.length}
+  else if(c.t==="bindSoulVar"){let pick=bot?botPickSoul(s,P.soul,Math.min(2,P.soul.length)):((await chooseCards("คอสต์: ไบนด์การ์ดจากโซล (1 ใบขึ้นไป)",P.soul,P.soul.length,"เลือกการ์ดจากโซลที่จะไบนด์",{varMode:true,min:1,max:P.soul.length}))||[P.soul[0]]);pick.forEach(x=>moveCard(x,"removed"));ctx.varCount=pick.length}
   else if(c.t==="restNamedDiff"){const seen=new Set();for(const[,x]of units(s)){if(seen.size>=c.n)break;if(x!==P.c.VC&&!x.rest&&cd(x).name.includes(c.has)&&!seen.has(cd(x).name)){x.rest=true;seen.add(cd(x).name)}}}
   else if(c.t==="rgHasToSoul"){const L=units(s).filter(([k,x])=>k!=="VC"&&cd(x).name.includes(c.has));if(L.length){let x=bot?L[0][1]:await chooseUnit(s,`คอสต์: ใส่เรียร์การ์ด "${c.has}" เข้าโซล`,L);if(!x)x=L[0][1];moveCard(x,"soul")}}
   else if(c.t==="dropNonHealOverBottom"){const L=P.drop.filter(x=>cd(x).trig!=="Heal"&&cd(x).trig!=="Over");let x=bot?L[0]:(L.length>1?await chooseHandCard(s,"คอสต์: ส่งการ์ดจากดรอป (ไม่ใช่ Heal/Over) ลงใต้เด็ค",false,L):L[0]);if(x&&x!=="back")moveCard(x,"deckBottom")}
@@ -17190,7 +17547,13 @@ function pickCircle(s,title,only){
 }
 async function callTo(s,u,from,title,only){
  const bot=G.cfg.bots[s],P=G.p[s];let k;
- if(bot)k=(cd(u).boost?["BC","BL","BR","FL","FR"]:["FL","FR","BL","BR","BC"]).filter(x=>!only||only.includes(x)).find(x=>!P.c[x]);
+ if(bot){
+  const order=(cd(u).boost?["BC","BL","BR","FL","FR"]:["FL","FR","BL","BR","BC"]).filter(x=>!only||only.includes(x));
+  k=order.find(x=>!P.c[x]);
+  if(!k&&G.phase==="battle"&&!/open \(RC\)/i.test(title||"")){
+   k=order.find(x=>FRONT.includes(x)&&P.c[x]&&P.c[x].rest&&!P.c[x].locked);
+  }
+ }
  else k=only&&only.length===1?only[0]:await pickCircle(s,title||`เลือกช่องที่จะคอล ${cd(u).name}`);
  if(!k||G.over)return false;
  return doCall(s,u,k,from);
@@ -18144,14 +18507,43 @@ async function runStep(st,ctx,a){
    const plan=new Map(cards.map(x=>[x.id,restKey]));
    const topOrd=restKey==="top"?cards.map(x=>x.id):[];
    if(bot){
-    // Bot executes look legally according to spec
-    if(spec.pickDests.length&&!spec.isTopBotOnly&&spec.maxPick>0){
-     const elig=cards.filter(x=>eligIds.has(x.id)).sort((p,q)=>(cd(q).grade||0)-(cd(p).grade||0));
+    // Smart Bot AI 3.0: stack triggers on top for top/bottom scry, and pick highest-value cards legally!
+    if(spec.isTopBotOnly){
+     const canTop=spec.pickDests.includes("top")||restKey==="top";
+     const canBot=spec.pickDests.includes("bottom")||restKey==="bottom";
+     const ranked=[...cards].sort((p,q)=>botCardWantScore(s,q,"deckTop")-botCardWantScore(s,p,"deckTop"));
+     topOrd.length=0;
+     for(const x of ranked){
+      const sc=botCardWantScore(s,x,"deckTop");
+      if(canTop&&(sc>=50||!canBot)){plan.set(x.id,"top");topOrd.push(x.id)}
+      else if(canBot){plan.set(x.id,"bottom")}
+      else{plan.set(x.id,restKey);if(restKey==="top")topOrd.push(x.id)}
+     }
+    }else if(spec.pickDests.length&&spec.maxPick>0){
+     const diffNames=/different card names/i.test(st.text||"");
+     const destUsed={};
+     const seenNames=new Set();
+     const bestDest=x=>{
+      const legal=spec.pickDests.filter(k=>(k!=="call"||isUnit(x))&&(k!=="order"||!isUnit(x)||cd(x).type==="Set Order")&&((destUsed[k]||0)<(spec.perDestMax||99)));
+      if(!legal.length)return null;
+      return [...legal].sort((a,b)=>botCardWantScore(s,x,b)-botCardWantScore(s,x,a))[0];
+     };
+     const elig=cards.filter(x=>eligIds.has(x.id))
+      .map(x=>{const d=bestDest(x);return{x,d,sc:d?botCardWantScore(s,x,d):-999}})
+      .filter(o=>o.d)
+      .sort((p,q)=>q.sc-p.sc);
      let used=0;
-     for(const x of elig){
+     for(const o of elig){
       if(used>=spec.maxPick)break;
-      const d=spec.pickDests.find(k=>k!=="call"||isUnit(x));
-      if(d){plan.set(x.id,d);used++}
+      const d=bestDest(o.x);if(!d)continue;
+      const nm=cd(o.x).name;
+      if(diffNames&&seenNames.has(nm))continue;
+      if(used>=effMin&&(d==="drop"||d==="bind"||d==="bindDown")&&o.sc<0)continue;
+      plan.set(o.x.id,d);destUsed[d]=(destUsed[d]||0)+1;seenNames.add(nm);used++;
+     }
+     if(restKey==="top"){
+      const rem=cards.filter(x=>plan.get(x.id)==="top").sort((p,q)=>botCardWantScore(s,q,"deckTop")-botCardWantScore(s,p,"deckTop"));
+      topOrd.length=0;rem.forEach(x=>topOrd.push(x.id));
      }
     }
    }else{
@@ -18274,6 +18666,10 @@ async function runStep(st,ctx,a){
    const all=()=>[...P.deck,...(st.drop?P.drop:[]),...(st.hand?P.hand:[])].sort((x,y)=>(cd(x).grade??9)-(cd(y).grade??9)||cd(x).name.localeCompare(cd(y).name));
    const sf=buildSearchFilter(st.text,s,u,ctx);
    const hit=()=>all().filter(sf.fn);
+   if(bot){
+    await botExecSearchPick(s,st,ctx,"deck",sf.hasFilter?hit():all(),{shuffle:true});
+    return true;
+   }
    const tx=st.text||"";
    const mCnt=tx.match(/(?:search [^,]+? for |choose )(?:up to )?(a|an|one|two|three|four)/i);
    const maxN=mCnt?numOf(mCnt[1]):1;
@@ -18290,12 +18686,7 @@ async function runStep(st,ctx,a){
     const dLbl={drop:"ลงดรอป",hand:"ขึ้นมือ",soul:"เข้าโซล",call:"คอลลง (RC)",order:"เข้าโซนออเดอร์",bind:"ไบนด์",bindDown:"ไบนด์คว่ำหน้า",ride:"ไรด์",rideRest:"ไรด์ (เรสต์)"}[autoDest];
     const dropNoSame=/if your drop does not have a card with the same card name as that card/i.test(tx);
     const cand=(sf.hasFilter?hit():all()).filter(x=>!dropNoSame||!P.drop.some(d=>cd(d).name===cd(x).name));
-    let picked=[];
-    if(bot){
-     picked=cand.slice(0,maxN);
-    }else{
-     picked=cand.length?await chooseCards(`${name}: ค้นหาการ์ดส่ง${dLbl} (สูงสุด ${maxN} ใบ)`,cand,maxN,tx,{min:0,max:maxN,varMode:true}):[];
-    }
+    const picked=cand.length?await chooseCards(`${name}: ค้นหาการ์ดส่ง${dLbl} (สูงสุด ${maxN} ใบ)`,cand,maxN,tx,{min:0,max:maxN,varMode:true}):[];
     if(picked&&picked.length){
      for(const x of picked){
       const srcZ=["deck","drop","hand","soul","removed"].find(z=>P[z].includes(x))||"deck";
@@ -18313,10 +18704,9 @@ async function runStep(st,ctx,a){
     }else{ctx.it=[];ctx.revealed=false;ctx.declined=true}
     shuf(P.deck);log(`${name}: สับเด็ค`);render();return true;
    }
-   if(bot)return true;
    await assistLoop(s,`${name}: ค้นหาในเด็ค${st.drop?" / ดรอป":""}${st.hand?" / มือ":""}`,st.text,sf.hasFilter?hit:all,"deck",ctx,sf.hasFilter?{getAll:all,filterDesc:sf.desc}:{});
    shuf(P.deck);log(`${name}: ค้นเด็คแล้วสับเด็ค`);return true}
-  case"pick":{if(bot)return true;const sf=buildSearchFilter(st.text,s,u,ctx);const all=()=>P[st.zone].slice();await assistLoop(s,`${name}: เลือกจาก${ZN[st.zone]}`,st.text,sf.hasFilter?()=>all().filter(sf.fn):all,st.zone,ctx,sf.hasFilter?{getAll:all,filterDesc:sf.desc}:{});return true}
+  case"pick":{const sf=buildSearchFilter(st.text,s,u,ctx);const all=()=>P[st.zone].slice();if(bot){await botExecSearchPick(s,st,ctx,st.zone,sf.hasFilter?all().filter(sf.fn):all(),{shuffle:false});return true}await assistLoop(s,`${name}: เลือกจาก${ZN[st.zone]}`,st.text,sf.hasFilter?()=>all().filter(sf.fn):all,st.zone,ctx,sf.hasFilter?{getAll:all,filterDesc:sf.desc}:{});return true}
   // v109 step handlers
   case"bindTop":{
    if(P.deck.length){const x=P.deck.shift();resetUnit(x);x.faceDown=false;P.removed.push(x);ctx.boundCard=x;(ctx.boundCards=ctx.boundCards||[]).push(x);log(`${name}: ไบนด์ใบบนสุดของเด็ค (${cd(x).name} · G${cd(x).grade??"-"})`);render();await fire("selfBound",s,x,{where:"Bind"})}
@@ -18782,7 +19172,7 @@ async function doDominateAttack(domSide,domUnit,targetUnit,opts={}){
  return didHit;
 }
 const OPT_RT=new Set(["stand","buff","drive","token","grant","grantKw","self","nohit","noIntercept","itTo","standAll","buffAll","backAttack","lockIt","unlockIt","retireIt","ec"]);
-async function runAbility(a,i,ctx){const prevSrc=G.abdSrc,prevSide=G.abdSide;G.abd=(G.abd||0)+1;if(ctx&&ctx.where==="VC")G.abdSrc="VC";if(ctx&&ctx.s!=null)G.abdSide=ctx.s;try{return await runAbility0(a,i,ctx)}finally{if(G){G.abd=Math.max(0,(G.abd||1)-1);G.abdSrc=prevSrc;G.abdSide=prevSide}}}
+async function runAbility(a,i,ctx){if((G.abd||0)>12)return false;const prevSrc=G.abdSrc,prevSide=G.abdSide;G.abd=(G.abd||0)+1;if(ctx&&ctx.where==="VC")G.abdSrc="VC";if(ctx&&ctx.s!=null)G.abdSide=ctx.s;try{return await runAbility0(a,i,ctx)}finally{if(G){G.abd=Math.max(0,(G.abd||1)-1);G.abdSrc=prevSrc;G.abdSide=prevSide}}}
 async function runAbility0(a,i,ctx){
  const s=ctx.s,u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;let gated=false;ctx.abIdx=i;
  const isDiv=!!(a.divine||(u&&i>=0&&i<100&&isDivineLine(u,baseLines(u)[i])));
@@ -18802,7 +19192,7 @@ async function runAbility0(a,i,ctx){
   if(didC&&bot)await pause(.5);
   render();return didC;
  }
- if(bot&&(!a.auto||a.steps.some(x=>x.assist)))return false;
+ if(bot&&!botAssistOk(a))return false;
  ctx.it=[];let did=false;
  const first=a.steps[0];
  if(!bot&&first&&first.t!=="cost"&&!a.auto&&!ctx.noAsk){ /* partly manual and free: tell the player it triggered */ }
@@ -25312,7 +25702,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v137";
+const APP_VER="v138";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
