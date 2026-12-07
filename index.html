@@ -8714,9 +8714,9 @@ function parseStep0(c,opt,s){
  if(/^your opponent cannot call grade 1 or greater cards from (?:their )?hand to \(GC\)$/i.test(s))return{t:"noG1Guard"};
  if((m=s.match(/^(?:it|this unit|that unit) gets? ((?:\[(?:Power|Shield|Critical)\] ?[+-] ?\d+(?:\/| and | & )?)+)(?: until (?:the )?end of (turn|that battle))? instead of ?(?:\[(?:Power|Shield|Critical)\] ?)?\+(\d+)(?: until (?:the )?end of (turn|that battle))?$/i))){
   const stats=[];let x;STAT.lastIndex=0;while((x=STAT.exec(m[1])))stats.push([x[1].toLowerCase(),(x[2]==="-"?-1:1)*+x[3]]);
-  if(stats.length&&stats[0][0]==="power")stats[0][1]-=+m[3];
+  if(stats.length&&(stats[0][0]==="power"||stats[0][0]==="shield"))stats[0][1]-=+m[3];
   const dur=m[2]||m[4];
-  return{t:"buff",who:/^this unit/i.test(s)?"this":"it",stats,per:null,dur:dur?(/turn/i.test(dur)?"turn":"battle"):"turn"};
+  return{t:"buff",who:/^this unit/i.test(s)?"this":"it",stats,per:null,dur:dur?(/turn/i.test(dur)?"turn":"battle"):null};
  }
  if((m=s.match(/^increase or decrease its drive to (\d+)(?: until end of turn)?$/i)))return{t:"driveTo",n:+m[1]};
  if(/^call it to \(RC\) or discard it$/i.test(s))return{t:"callOrDiscard"};
@@ -10806,7 +10806,7 @@ const BGM_DECKS=[
  {re:/Bruce|Diabolos/i,id:"VCO143uRj-4",title:"Silent Bark (Bruce)"},
  {re:/Bastion/i,id:"spe2fiA2UuU",title:"Caution (Bastion)"},
  {re:/Magnolia/i,id:"K_03EO1KgAY",title:"Make a Splash! (Magnolia)"},
- {re:/Lianorn/i,id:"U_pZfxZRZi0",title:"Vidhelvasti (Lianorn)"},
+ {re:/Lianorn/i,id:"U_pZfxZRZi0",title:"Future will come (Lianorn)"},
  {re:/Zorga/i,id:"6GaFpmqaKl0",title:"Into the Cemetery (Zorga)"},
  // v117: Official Divinez (DZ) Character Insert Songs (S1/S2 + DELUXE Album, all oEmbed-verified)
  {re:/Rezael.*(?:Vita|Veritas)/i,id:"aHDPSx6xU-Q",title:"Noisllietar (Akina · Rezael Vita / Veritas)"},
@@ -10814,9 +10814,11 @@ const BGM_DECKS=[
  {re:/Varga.*(?:Rakshasa|Heavenwake)/i,id:"6CupXQpGaDc",title:"FATAL Finale (Sybilt · Varga Rakshasa)"},
  {re:/Varga/i,id:"42O2ehTbGOE",title:"MONONOFU Overture (Nao · Varga Dragres)"},
  {re:/Blangdmire/i,id:"n3YACQ-L8Co",title:"The Apocalypse (Suo · Blangdmire)"},
- {re:/Liael/i,id:"lTVeIFRxJGw",title:"Sreneugid (Erika & Hikari · Liael)"},
- {re:/Levidras/i,id:"CdaHwCwbBSQ",title:"Sua Tu (Kuon · Levidras)"},
- {re:/Aelquilibra|Impauldio|Lisciafael|Alden|Welstra/i,id:"mJRrXXkUl2s",title:"Cevi (Destined Ones / Blitz Arms)"},
+ {re:/Liael.*Odium/i,id:"mJRrXXkUl2s",title:"cevl (Hikari · Liael=Odium)"},
+ {re:/Liael/i,id:"lTVeIFRxJGw",title:"sreneugid (Erika · Liael=Amorta)"},
+ {re:/Levidras/i,id:"CdaHwCwbBSQ",title:"Soa tu (Kuon · Levidras)"},
+ {re:/Welstra/i,id:"U9GBBSI_ssE",title:"Trump Card (Taizo · Welstra Blitz Arms)"},
+ {re:/Aelquilibra|Impauldio|Lisciafael|Alden/i,id:"UzHqDnQvSxQ",title:"Fate (Destined Ones · Divinez S2)"},
  {re:/Veissrugr/i,id:"bvsrPwdv46U",title:"Lunatic Keeper (Kagetsu · Veissrugr)"},
  {re:/Artisaria/i,id:"WE6DbF8UPL4",title:"ti ti / mivundss (Suzune · Artisaria)"},
  {re:/Nannaclir/i,id:"4ZSIcmJ0zc4",title:"Skybound (Ruka · Nannaclir)"},
@@ -11911,6 +11913,7 @@ async function fireOrderPut(s,u,opts){
  opts=opts||{};
  const P=G.p[s];
  if(!G||G.over||!P.order.includes(u))return;
+ u.putOrderTurn=G.n;
  await fire("orderput",s,u,{where:"Order",byVgAbility:!!opts.byVgAbility,fromHand:!!opts.fromHand});
  if(!G.over&&cd(u).type==="Set Order"){
   for(const[k,x]of units(s)){if(G.over)break;if(whereIs(x))await fire("setOrderPut",s,x,{where:k==="VC"?"VC":"RC",k,fromHand:!!opts.fromHand})}
@@ -14258,10 +14261,11 @@ const CARD_SCRIPTS={
     }
     if(O.c.VC){O.c.VC.pw-=5000;log(`${name}: แวนการ์ดอีกฝ่ายพลัง -5000 จนจบเทิร์น`)}
     render();
-    const items=[{t:"cb",n:1},{t:"rgToHand",n:1}];
+    const cbRed=(u.opCBRedTurn===G.n||P.opCBRedTurn===G.n)?1:0;
+    const items=[...(cbRed?[{t:"rgToHand",n:1}]:[{t:"cb",n:1},{t:"rgToHand",n:1}])];
     const openRC=["FL","FR","BL","BC","BR"].filter(k=>!P.c[k]);
     if(canPay(items,ctx)&&P.order.includes(u)&&(openRC.length||units(s).some(([k])=>k!=="VC"))){
-     if(bot||await askYN(name,"จ่าย [CB1 & นำเรียร์การ์ด 1 ใบขึ้นมือ] คอล Freischutz Maximum ลงช่องว่าง (RC) เป็นยูนิตพลัง 23000 (จบเทิร์นกลับเข้าโซนออเดอร์)?","คอลลง (RC)","ไม่คอล")){
+     if(bot||await askYN(name,`จ่าย [${cbRed?"นำเรียร์การ์ด 1 ใบขึ้นมือ (ลด CB1)":"CB1 & นำเรียร์การ์ด 1 ใบขึ้นมือ"}] คอล Freischutz Maximum ลงช่องว่าง (RC) เป็นยูนิตพลัง 23000 (จบเทิร์นกลับเข้าโซนออเดอร์)?`,"คอลลง (RC)","ไม่คอล")){
       await payCost(items,ctx);
       const open2=["FL","FR","BL","BC","BR"].filter(k=>!P.c[k]);
       if(open2.length&&P.order.includes(u)){
@@ -14275,6 +14279,75 @@ const CARD_SCRIPTS={
        }
       }
      }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // DZ-BT01/007: Fated One of Guiding Star, Welstra "Blitz Arms" (Divine Skill)
+ "DZ-BT01/007":[
+  {
+   match:/choose up to two Product cards with different card names/i,divine:true,
+   kind:"ACT",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+   ev:null,conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+   text:`[Divine Skill] - [ACT](VC):[COST][Counter-Blast 1], choose up to two Product cards with different card names from your hand, and put them into the order zone. If you put two cards, choose a Product from your order zone, and operate it.`,
+   async customRun(ctx){
+    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+    if(!canPay([{t:"cb",n:1}],ctx))return false;
+    const prods=P.hand.filter(x=>raceHas(x,"Product"));
+    if(!prods.length)return false;
+    if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (CB1): นำ Product จากมือสูงสุด 2 ใบชื่อต่างกันลงโซนออเดอร์ (ถ้าลงครบ 2 ใบ Operate ทันที 1 ใบ)!","✦ DIVINE SKILL!","ไม่ใช้")))return false;
+    await payCost([{t:"cb",n:1}],ctx);
+    const chosen=[];
+    let pool=P.hand.filter(x=>raceHas(x,"Product"));
+    for(let i=0;i<2&&pool.length&&!G.over;i++){
+     let pick;
+     if(bot)pick=pool[0];
+     else pick=await ask(`<h3>${esc(name)}: เลือก Product จากมือชื่อต่างกัน (${i+1}/2)</h3><div class="mrow">${pool.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div><div class="mbtn"><button data-m="none">${chosen.length?"พอแล้ว":"ไม่เลือก"}</button></div>`,b=>b.dataset.m==="none"?"none":pool.find(y=>y.id===+b.dataset.id));
+     if(G.over||!pick||pick==="none")break;
+     chosen.push(pick);
+     pool=pool.filter(y=>y!==pick&&cd(y).name!==cd(pick).name);
+    }
+    for(const x of chosen){
+     if(G.over)break;
+     if(P.hand.includes(x)){moveCard(x,"order");log(`${name}: วาง ${cd(x).name} ลงโซนออเดอร์`);await fireOrderPut(s,x,{byVgAbility:true,fromHand:true})}
+    }
+    if(chosen.length>=2&&!G.over){
+     const ops=P.order.filter(x=>raceHas(x,"Product"));
+     if(ops.length){
+      const op=bot?(ops.find(x=>cd(x).name.includes("Lubetzal"))||ops.find(x=>cd(x).name.includes("Freischutz"))||ops[0]):(ops.length>1?await chooseHandCard(s,`${name}: เลือก Product ในโซนออเดอร์ที่จะ Operate`,false,ops):ops[0]);
+      if(op&&op!=="back"&&!G.over)await runStep({t:"operate"},{...ctx,it:[op]},{text:""});
+     }
+    }
+    render();return true;
+   }
+  }
+ ],
+ // DZ-BT01/062: Extreme Satellite Weaponry, Euryanthe (Operate)
+ "DZ-BT01/062":[
+  {
+   match:/When this card is operated during your battle phase/i,
+   kind:"AUTO",zones:["Order"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+   ev:{t:["operated"]},conds:[],steps:[],
+   text:`Operate - [AUTO](Order Zone):When this card is operated during your battle phase by the ability of a vanguard with "Welstra" in its card name with [Divine Skill], if this card was not put into your order zone this turn, choose one of your opponent's rear-guards, retire it, choose one of your opponent's vanguard, until end of turn, it gets [Power] -10000, and if your opponent's damage zone has four or less cards, deal one damage.`,
+   async customRun(ctx){
+    const s=ctx.s,u=ctx.u,P=G.p[s],O=G.p[1-s],bot=G.cfg.bots[s],name=cd(u).name;
+    if(G.phase!=="battle")return false;
+    if(u.putOrderTurn===G.n){log(`${name}: เพิ่งเข้าโซนออเดอร์เทิร์นนี้ — สกิล Operate ยังไม่ทำงาน`);return false}
+    const src=ctx.opSrc||P.c.VC;
+    if(ctx.opWhere!=="VC"||!src||!cd(src).name.includes("Welstra")||!cd(src).body.some(l=>/Divine Skill/i.test(l))){
+     log(`${name}: ต้องถูก Operate ในแบทเทิลเฟสด้วยสกิลของแวนการ์ด "Welstra" ที่มี [Divine Skill] เท่านั้น`);return false;
+    }
+    const oppRgs=units(1-s).filter(([k,x])=>k!=="VC"&&!isRetireProtected(x,s)&&!cd(x).body.some(l=>/cannot be chosen by your opponent's card effects/i.test(l)));
+    if(oppRgs.length){
+     const x=bot?oppRgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดอีกฝ่าย 1 ใบเพื่อรีไทร์`,oppRgs,false);
+     if(x&&!G.over){moveCard(x,"drop");P.oppRet=(P.oppRet||0)+1;log(`${name}: รีไทร์ ${cd(x).name}`)}
+    }
+    if(O.c.VC){O.c.VC.pw-=10000;log(`${name}: แวนการ์ดอีกฝ่ายพลัง -10000 จนจบเทิร์น!`)}
+    render();
+    if(O.damage.length<=4&&!G.over){
+     log(`🛰️ ${name}: ดาเมจอีกฝ่าย ≤ 4 → ยิง 1 ดาเมจตรงๆ!`);
+     await damageCheck(1-s);
     }
     render();return true;
    }
@@ -17125,9 +17198,9 @@ async function callTo(s,u,from,title,only){
 const DEST={hand:"ขึ้นมือ",call:"คอลลงสนาม",callLock:"คอลแบบล็อก (คว่ำ)",ride:"ไรด์ลง (VC) [Stand]",rideRest:"ไรด์ลง (VC) [Rest]",scouted:"Scout เข้าฐาน",soul:"เข้าโซล",drop:"ลงดรอป",deckTop:"บนเด็ค",deckBottom:"ใต้เด็ค",removed:"ไบนด์",removedDown:"ไบนด์คว่ำหน้า",exile:"Remove ออกจากเกม",order:"เข้าโซนออเดอร์"};
 
 function buildSearchFilter(text,s,u,ctx){
- const P=G.p[s],t=text.replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
- const segs=[...t.matchAll(/(?:search your [^\.,]+? for|choose|reveal(?=\s+(?:up to )?(?:one|two|three|four|a|an|any)\b)) ([\s\S]*?)(?:,| and (?:reveal|put|call|discard|bind|shuffle)|$)/gi)].map(m=>m[1]);
- const branches=(segs.length?segs:[t]).flatMap(cl=>cl.split(/\bor up to (?:one|two|three|a) \b/i));
+ const P=G.p[s],t=text.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/,\s*,/g,",");
+ const segs=[...t.matchAll(/(?:search your [^\.,]+? for|choose|reveal(?=\s+(?:up to )?(?:one|two|three|four|a|an|any)\b)) ([\s\S]*?)(?:,(?!\s*(?:or|and)\s+(?:up to\s+)?(?:one|two|three|four|a|an|Product|card|unit|set order|normal|blitz|grade|"|<))| from among them| and (?:reveal|put|call|discard|bind|shuffle)|$)/gi)].map(m=>m[1]);
+ const branches=(segs.length?segs:[t]).flatMap(cl=>cl.split(/(?:,\s*)?\b(?:or|and)\s+(?:up to (?:one|two|three|four|a|an)\s+)?(?=(?:card|unit|normal|trigger|set|blitz|order|grade|Product|World|Meteorite|Arms|Prison|Research|Calamity|Prayer|Base|Strategy|Monster|Gem|Song|"|<))/i));
  const mkBranch=seg=>{
   const fns=[],tags=[];
   if(/same grade as the sum of the grades/i.test(seg)&&ctx&&ctx.varGradeSum!=null){
@@ -17136,8 +17209,12 @@ function buildSearchFilter(text,s,u,ctx){
    const tg=ctx.bottomGrade+1;fns.push(x=>(cd(x).grade||0)===tg);tags.push("G"+tg);
   }else if(/grade equal to your vanguard's grade \+1 or greater/i.test(seg)){
    const tg=vgGrade(s)+1;fns.push(x=>(cd(x).grade||0)>=tg);tags.push(`G${tg}+`);
+  }else if(/grade (?:equal to or less|less than or equal) to your opponent's vanguard/i.test(seg)){
+   const tg=vgGrade(1-s);fns.push(x=>(cd(x).grade??99)<=tg);tags.push(`G≤${tg} (แวนอีกฝ่าย)`);
+  }else if(/grade (?:equal to or greater|greater than or equal) to your opponent's vanguard/i.test(seg)){
+   const tg=vgGrade(1-s);fns.push(x=>(cd(x).grade??-1)>=tg);tags.push(`G≥${tg} (แวนอีกฝ่าย)`);
   }else if(/grade (?:equal to or less|less than or equal) to your vanguard/i.test(seg)){
-   const tg=vgGrade(s);fns.push(x=>(cd(x).grade||0)<=tg);tags.push(`G≤${tg}`);
+   const tg=vgGrade(s);fns.push(x=>(cd(x).grade??99)<=tg);tags.push(`G≤${tg}`);
   }else{
    let gm;
    if((gm=seg.match(/\bgrade (\d) or (\d)\b/i))){const g1=+gm[1],g2=+gm[2];fns.push(x=>{const g=cd(x).grade;return g===g1||g===g2});tags.push(`G${g1}/G${g2}`)}
@@ -17160,6 +17237,10 @@ function buildSearchFilter(text,s,u,ctx){
   if(/different card name from this (?:card|unit)/i.test(seg)){
    const ex=new Set([u&&cd(u).name,u&&u.aliasName].filter(Boolean));
    fns.push(x=>!ex.has(cd(x).name));tags.push("ชื่อต่างจากใบนี้");
+  }
+  if(/different card names? from (?:each other and from )?cards in your order zone/i.test(seg)){
+   const ex=new Set(P.order.map(o=>cd(o).name));
+   fns.push(x=>!ex.has(cd(x).name));tags.push("ชื่อต่างจากโซนออเดอร์");
   }
   if(/same card name as your vanguard/i.test(seg)){fns.push(x=>P.c.VC&&cd(x).name===cd(P.c.VC).name);tags.push("ชื่อเหมือน VG")}
   if(/same card name as this (?:card|unit)/i.test(seg)){fns.push(x=>cd(x).name===cd(u).name);tags.push(`"${cd(u).name}"`)}
@@ -17257,15 +17338,22 @@ async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
  let maxN=1;
  if(/any number/i.test(tx))maxN=30;
  else{
-  const mc=tx.match(/(?:search [^,]+? for |choose )(?:up to )?(one|two|three|four|five|a|an|\d+)\b/i);
-  if(mc)maxN=numOf(mc[1]);
+  const ms=[...tx.matchAll(/(?:search [^,]+? for |choose |and )(?:up to )?(one|two|three|four|five|a|an|\d+)\b(?=\s+(?:card|unit|normal|trigger|set|blitz|order|grade|Product|World|Meteorite|Arms|Prison|Research|Calamity|Prayer|Base|Strategy|Monster|Gem|Song|"|<))/gi)];
+  if(ms.length>1)maxN=ms.reduce((a,m)=>a+numOf(m[1]),0);
+  else{
+   const mc=tx.match(/(?:search [^,]+? for |choose )(?:up to )?(one|two|three|four|five|a|an|\d+)\b/i);
+   if(mc)maxN=numOf(mc[1]);
+  }
  }
+ const diffNames=/different card names/i.test(tx);
+ const pickedNames=new Set();
  let pickedCnt=0;
  for(let guard=0;guard<maxN&&!G.over;guard++){
-  const L=getCards();
+  const L0=getCards();
+  const L=diffNames?L0.filter(u=>!pickedNames.has(cd(u).name)):L0;
   const cardsHtml=L.map(u=>{
    const ok=opts.matchFn?opts.matchFn(u):true;
-   let h=mcard(u,opts.matchFn?(ok?"✓ ตรงเงื่อนไข":"ไม่ตรงเงื่อนไข"):"").replace('data-m="tg"','data-m="p"');
+   let h=mcard(u,opts.matchFn?(ok?"✓ ตรงเงื่อนไข":"ไม่ตรงเงื่อนไข"):"").replace('data-m="tg"',ok?'data-m="p"':'disabled');
    if(opts.matchFn)h=h.replace('class="mc"',`class="mc ${ok?"match":"dim"}"`);
    return h;
   }).join("");
@@ -17274,6 +17362,7 @@ async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
   const pick=await ask(`<h3>${esc(title)}</h3><p class="atext">${esc(text)}</p><p class="note">${opts.filterDesc?`ตัวกรองเงื่อนไข: <b>${esc(opts.filterDesc)}</b> (พบ ${L.length} ใบ)`:`พบ ${L.length} ใบ`} · เลือกแล้ว ${pickedCnt}/${maxN===30?"ไม่จำกัด":maxN}${destHint}</p><div class="mrow">${cardsHtml||emptyMsg}</div><div class="mbtn"><button data-m="done" class="big">${pickedCnt?"ยืนยัน / เสร็จแล้ว":"ไม่เลือก / ปิด"}</button></div>`,
    b=>b.dataset.m==="done"?"done":L.find(u=>u.id===+b.dataset.id));
   if(!pick||pick==="done"||G.over)return;
+  if(opts.matchFn&&!opts.matchFn(pick))continue;
   const candDests=(allow.length?allow:Object.keys(DEST)).filter(k=>(k!=="call"&&k!=="callLock"&&k!=="ride"&&k!=="rideRest")||isUnit(pick));
   if(!candDests.length)continue;
   let dest=candDests.length===1?candDests[0]:await ask(`<h3>${esc(cd(pick).name)}</h3><p class="atext">${esc(text)}</p><p class="note">เลือกปลายทางตามสกิล</p><div class="mrow2">${candDests.map(k=>`<button data-m="${k}">${DEST[k]}</button>`).join("")}<button data-m="zoomc" data-no="${pick.no}">ดูการ์ด</button><button data-m="back">ย้อนกลับ</button></div>`,b=>b.dataset.m);
@@ -17281,6 +17370,7 @@ async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
   if(dest==="call"||dest==="callLock"){const P=G.p[s];const z=["deck","drop","soul","hand","removed","damage","jail"].find(z=>P[z].includes(pick))||zone;const ok=await callTo(s,pick,z);if(ok){if(dest==="callLock")lockCard(pick);if(ctx_ref){ctx_ref.it=[pick];ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick);(ctx_ref.calledCards=ctx_ref.calledCards||[]).push(pick)}}}
   else if(dest==="ride"||dest==="rideRest"){const P=G.p[s];const z=["deck","drop","soul","hand","removed","damage","jail"].find(z=>P[z].includes(pick))||zone;await doRide(s,pick,z,null,{superior:true,rest:dest==="rideRest"});if(ctx_ref){ctx_ref.it=[P.c.VC];ctx_ref.didRide=true;ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick)}}
   else{moveCard(pick,dest);log(`${cd(pick).name} → ${DEST[dest]}`);if(ctx_ref){ctx_ref.revealed=true;ctx_ref.lastPicked=pick;(ctx_ref.pickedCards=ctx_ref.pickedCards||[]).push(pick);if(dest==="removed"||dest==="removedDown")(ctx_ref.boundCards=ctx_ref.boundCards||[]).push(pick);else(ctx_ref.putCards=ctx_ref.putCards||[]).push(pick)}if(dest==="scouted"&&!G.over)await fire("scouted",s,pick,{where:"Order"})}
+  pickedNames.add(cd(pick).name);
   pickedCnt++;
   render();
  }
@@ -17302,7 +17392,7 @@ async function runStep(st,ctx,a){
   case"cc":{const dn=P.damage.filter(x=>x.down);if(st.opt){if(!dn.length){ctx.didPrev=false;ctx.declined=true;return true}if(!(await yn(`เคาน์เตอร์ชาร์จ ${st.n}?`))){ctx.didPrev=false;return true}}let pick=[];if(dn.length){const n=Math.min(st.n,dn.length);pick=(!bot&&dn.length>n)?((await chooseCards(`เคาน์เตอร์ชาร์จ ${n}: เลือกดาเมจที่คว่ำอยู่ที่จะหงาย`,dn,n))||dn.slice(0,n)):dn.slice(0,n);pick.forEach(x=>x.down=false)}ctx.didPrev=pick.length>0;if(pick.length)P.ccTurn=(P.ccTurn||0)+pick.length;log(`${name}: เคาน์เตอร์ชาร์จ ${pick.length}`);return true}
   case"choice":{let o=st.opts[0];if(!bot){const r=await ask(`<h3>${esc(name)}</h3><p>เลือกอย่างใดอย่างหนึ่ง</p><div class="mrow2"><button data-m="0">เคาน์เตอร์ชาร์จ ${st.opts[0].n}</button><button data-m="1">โซลชาร์จ ${st.opts[1].n}</button></div>`,b=>+b.dataset.m);o=st.opts[r||0]}else if(!P.damage.some(x=>x.down))o=st.opts[1];return runStep(o,ctx,a)}
   case"buff":{
-   const tg=st.who==="this"?[u]:st.who==="boosted"?(ctx.boosted?[ctx.boosted]:[]):st.who==="selfAndAtk"?[u,...(G.battle&&G.battle.att?[G.battle.att]:[])]:st.who==="attacker"?(G.battle?[G.battle.att]:[]):st.who==="attacked"?(G.battle&&G.battle.tg?[G.battle.tg]:[]):st.who==="vg"?[P.c.VC].filter(Boolean):st.who==="both"?[...(ctx.it||[]),u]:((ctx.it&&ctx.it.length)?ctx.it:(ctx.src?[ctx.src]:[]));
+   const tg=st.who==="this"?[u]:st.who==="boosted"?(ctx.boosted?[ctx.boosted]:[]):st.who==="selfAndAtk"?[u,...(G.battle&&G.battle.att?[G.battle.att]:[])]:st.who==="attacker"?(G.battle?[G.battle.att]:[]):st.who==="attacked"?(G.battle&&G.battle.tg?[G.battle.tg]:[]):st.who==="vg"?[P.c.VC].filter(Boolean):st.who==="both"?[...(ctx.it||[]),u]:((ctx.it&&ctx.it.length)?ctx.it:((ctx.ev==="vgAttacked"||ctx.ev==="attacked")&&(ctx.tg||(G.battle&&G.battle.tg))?[ctx.tg||G.battle.tg]:(ctx.src?[ctx.src]:[])));
    const mul=st.per?Math.floor(metricVal(st.per.metric,ctx)/st.per.div):1;
    const srcNat=(u&&cd(u)&&NAT[cd(u).nation])?cd(u).nation:null;
    let pTot=0,cTot=0;
@@ -17599,7 +17689,8 @@ async function runStep(st,ctx,a){
     if(bot)x=L.slice().sort((p,q)=>(cd(q).power||0)-(cd(p).power||0))[0];
     else x=await ask(`<h3>${esc(name)}: ${st.t==="callFromZone"?"เลือกคอล":"เลือกการ์ด"}จาก${ZN[st.zone]}${st.n>1?` (${i+1}/${st.n})`:""}</h3>${st.desc?`<p class="note">เงื่อนไข: ${esc(st.desc)}</p>`:""}<div class="mrow">${L.map(y=>mcard(y).replace('data-m="tg"','data-m="pick"')).join("")}</div>${st.upto?'<div class="mbtn"><button data-m="none">พอแล้ว / ไม่เลือก</button></div>':''}`,b=>b.dataset.m==="none"?"none":L.find(y=>y.id===+b.dataset.id));
     if(G.over||!x||x==="none")break;
-    ctx.it.push(x);L=L.filter(y=>y!==x);
+    ctx.it.push(x);
+    L=L.filter(y=>y!==x&&(!/different card names/i.test(st.desc||"")||cd(y).name!==cd(x).name));
    }
    ctx.declined=ctx.it.length===0;
    if(st.t==="callFromZone"){
@@ -18007,8 +18098,8 @@ async function runStep(st,ctx,a){
    if(G.over||!x||x==="none")return false;ctx.it=[x];return true}
   case"chooseProduct":{const L=P.order.filter(x=>raceHas(x,"Product"));ctx.it=[];if(!L.length){if(!bot)log(`${name}: ไม่มี Product ในโซนออเดอร์`);return false}
    let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือก Product ที่จะใช้งาน`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
-  case"operate":{const x=(ctx.it||[])[0];if(!x)return true;P.operated=true;SFX.ride();showCutin("OPERATE!",cd(x).name,"operate");showArchFX("welstra",{side:s,prod:cd(x).name});log(`${SIDE[s]}ใช้งาน (Operate) ${cd(x).name}`);
-   await fire("operated",s,x,{where:"Order"});if(!G.over)await fireZones("operated",s,["Drop"],{opName:cd(x).name});for(const[k,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("youOperate",s,y,{where:k==="VC"?"VC":"RC",k,opName:cd(x).name})}return true}
+  case"operate":{const x=(ctx.it||[])[0];if(!x)return true;P.operated=true;if(a&&a.steps&&a.steps.some(z=>z.t==="reduceVgAutoCB"))x.opCBRedTurn=G.n;SFX.ride();showCutin("OPERATE!",cd(x).name,"operate");showArchFX("welstra",{side:s,prod:cd(x).name});log(`${SIDE[s]}ใช้งาน (Operate) ${cd(x).name}`);
+   await fire("operated",s,x,{where:"Order",opSrc:u,opWhere:ctx.where});if(!G.over)await fireZones("operated",s,["Drop"],{opName:cd(x).name,opSrc:u});for(const[k,y]of units(s)){if(G.over)break;if(whereIs(y))await fire("youOperate",s,y,{where:k==="VC"?"VC":"RC",k,opName:cd(x).name})}return true}
   case"chooseArms":{const L=st.zones.flatMap(z=>P[z]).filter(x=>!!armSide(x));ctx.it=[];if(!L.length){if(!bot)log(`${name}: ไม่มีการ์ด Arms ให้เลือก`);return false}
    let x=L[0];if(!bot&&L.length>1)x=(await chooseHandCard(s,`${name}: เลือกการ์ด Arms`,false,L))||L[0];if(x==="back")x=L[0];ctx.it=[x];return true}
   case"armIt":{for(const x of ctx.it||[])await armCard(s,x);return true}
@@ -21385,7 +21476,7 @@ function buildSetup(initMode){
     elementaria:true,
     normCore:[[/^Destined One of Supremacy, Lisciafael$/i,3],[/Sweetest Sweets Supremacy!/i,3],[/Mature Lures, Lutikca/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]],
     hardCore:[[/^Destined One of Supremacy, Lisciafael$/i,4],[/Sweetest Sweets Supremacy!/i,4],[/Moonflower Stealth Fiend, Lutikca/i,4],[/Moonflower Stealth Fiend, Viilea/i,4],[/Cooling Heart, Yuika/i,4],[/Loving Pink, Francette/i,4]]},
-  {id:"taizo_dz",faction:"divinez",name:"ไทโซ คิโยคุระ (Fated One)",nation:"Brandt Gate",ace:"Welstra \"Blitz Arms\"",hardAce:"Welstra \"Blitz Arms\" (Full Operate)",bgm:"mJRrXXkUl2s",theme:"brandt",
+  {id:"taizo_dz",faction:"divinez",name:"ไทโซ คิโยคุระ (Fated One)",nation:"Brandt Gate",ace:"Welstra \"Blitz Arms\"",hardAce:"Welstra \"Blitz Arms\" (Full Operate)",bgm:"U9GBBSI_ssE",theme:"brandt",
     aceRe:/Welstra "Blitz Arms"/i,hardAceRe:/Welstra "Blitz Arms"/i,
     quote:"บริษัท Blitz Industry ขอต้อนรับ! จงชมศักยภาพของ Welstra \"Blitz Arms\"!",
     hardQuote:"เดินเครื่องโรงงานสูงสุด! Divine Skill — ปฏิบัติการ Blitz Arms เต็มรูปแบบ!",
@@ -25221,7 +25312,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v136";
+const APP_VER="v137";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
