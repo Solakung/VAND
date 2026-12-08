@@ -9793,8 +9793,10 @@ function end(w,why){
  try{
   const meS=isOnline()?mySide():0;
   if(typeof VFX!=="undefined"){
-   if(VFX.finalBlow)VFX.finalBlow(1-w,!!(G.battle&&G.battle.att&&unitCrit(G.battle.att)>=2));
-   if(w===meS&&VFX.victoryConfetti)setTimeout(()=>{try{VFX.victoryConfetti()}catch(_){}},320);
+   const isCritFin=!!(G.battle&&G.battle.att&&unitCrit(G.battle.att)>=2);
+   if(VFX.finalBlow)VFX.finalBlow(1-w,isCritFin);
+   if(w===meS&&!isSpectator()&&VFX.victoryConfetti)setTimeout(()=>{try{VFX.victoryConfetti()}catch(_){}},320);
+   if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"finalBlow",args:[1-w,isCritFin],win:w});
   }
   if(!G.cfg.dummy&&!isSpectator()&&G.cfg.myDeckIdx!=null&&S.decks[G.cfg.myDeckIdx]){
    const dk=S.decks[G.cfg.myDeckIdx];
@@ -10925,6 +10927,7 @@ function showEmoteBubble(side,txt,senderName=""){
  setTimeout(()=>{try{d.remove()}catch(_){}},2450);
 }
 function netSendEmote(emoteId){
+ if(isSpectator()){flash("👀 โหมดคนดูไม่สามารถส่งข้อความในห้องได้");return}
  const em=QUICK_EMOTES.find(x=>x.id===emoteId);if(!em||!G||G.over)return;
  const now=Date.now();if(now-_lastEmoteTs<700)return;
  _lastEmoteTs=now;
@@ -11900,7 +11903,7 @@ async function doRide(s,u,from,disc,opts){
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=oldAlias?[oc.name,oldAlias]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
  const vRide=VOICE.speakAction(persona?"persona":(opts.by==="revol"?"revol":"ride"),c.name);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s)}catch(_){}showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(/Griphogila/i.test(c.name)){SFX.calamity?SFX.calamity("ride"):SFX.epic();showArchFX("dragontree",{side:s,mode:"ride",vartex:/Vartex/i.test(c.name)});showSummonCutin(u,/Vartex/i.test(c.name)?"VARTEX — WORLD CALAMITY!":"DRAGONTREE CALAMITY RIDE!")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s);if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"personaBurst",args:[s]})}catch(_){}showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(/Griphogila/i.test(c.name)){SFX.calamity?SFX.calamity("ride"):SFX.epic();showArchFX("dragontree",{side:s,mode:"ride",vartex:/Vartex/i.test(c.name)});showSummonCutin(u,/Vartex/i.test(c.name)?"VARTEX — WORLD CALAMITY!":"DRAGONTREE CALAMITY RIDE!")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  if((c.grade||0)>=3&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"ride",persona});
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":/Griphogila/i.test(c.name)?"masques":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await Promise.all([pause(.5),vRide]);
@@ -12292,7 +12295,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(!att||!tg||att.rest||att.locked||tg.locked||G.busy)return;
  G.busy=true;G.sel=null;
  const boost=useBoost?boosterOf(a,ak):null;
- att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats){G.stats.atk[a]++;if(!G.stats.maxWaves)G.stats.maxWaves=[0,0];if(PA.battles>G.stats.maxWaves[a])G.stats.maxWaves[a]=PA.battles}if(PA.battles>=4){try{if(typeof VFX!=="undefined"&&VFX.waveCombo)VFX.waveCombo(a,PA.battles)}catch(_){}}
+ att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats){G.stats.atk[a]++;if(!G.stats.maxWaves)G.stats.maxWaves=[0,0];if(PA.battles>G.stats.maxWaves[a])G.stats.maxWaves[a]=PA.battles}if(PA.battles>=4){try{if(typeof VFX!=="undefined"&&VFX.waveCombo)VFX.waveCombo(a,PA.battles);if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"waveCombo",args:[a,PA.battles]})}catch(_){}}
  if(tk==="VC")PD.vgAttackedTurn=true;const B=G.battle={a,d,ak,tk,att,boost,tg,shield:0,trigZone:null,hit:null,noInt:false,guardMin:0,noHandGuard:false,noG1Guard:false,rgDriveThis:false,driveTrigs:0,driveMaxGrade:-1,driveGrades:[],later:[]};
  if(!att.noContTurn){
   const an=cd(att).name;
@@ -18320,7 +18323,7 @@ async function runStep(st,ctx,a){
   case"buffItPerDiffOrder":{const diff=new Set([...P.drop,...P.removed].filter(x=>!isUnit(x)).map(x=>cd(x).name)).size;const add=Math.floor(diff/(st.div||2))*(st.n||5000);if(add>0&&ctx.it)for(const x of ctx.it){x.pw+=add;log(`${name}: ${cd(x).name} +${add}`)}render();return true}
   case"getCrest":{P.crest=st.s;log(`${SIDE[s]}ได้รับ Crest: ${st.s}! (แถวหน้า +5000 ต่อ G ยูนิตที่หงายใน G โซน)`);return true}
   case"copyRodeName":{if(P.rodeFromName&&ctx.u){ctx.u.aliasName=P.rodeFromName;log(`${name}: นับชื่อเหมือน "${P.rodeFromName}" จนจบเทิร์น`)}return true}
-  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;const vPr=VOICE.speakAction("persona",P.c.VC?cd(P.c.VC).name:name);SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s)}catch(_){}showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);await vPr;for(const[k2,x2]of units(s)){if(G.over)break;if(whereIs(x2))await fire("personaRide",s,x2,{where:k2==="VC"?"VC":"RC",k:k2})}return true}
+  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;const vPr=VOICE.speakAction("persona",P.c.VC?cd(P.c.VC).name:name);SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s);if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"personaBurst",args:[s]})}catch(_){}showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);await vPr;for(const[k2,x2]of units(s)){if(G.over)break;if(whereIs(x2))await fire("personaRide",s,x2,{where:k2==="VC"?"VC":"RC",k:k2})}return true}
   case"lookResearch":{
    const n=P.order.filter(x=>raceHas(x,"Research")).length;
    if(!n||!P.deck.length){if(!bot)log(`${name}: ไม่มี Research ในโซนออเดอร์`);return true}
@@ -19728,7 +19731,7 @@ function fireDivinePresentation(s,u){
  const jp=hit?hit[2]:"ディヴァインスキル…|発動っ！！";
  const fxType=hit?hit[3]:"rezael";
  SFX.epic();
- try{if(typeof VFX!=="undefined"&&VFX.divineShockwave)VFX.divineShockwave(s,u)}catch(_){}
+ try{if(typeof VFX!=="undefined"&&VFX.divineShockwave)VFX.divineShockwave(s,u);if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"divineShockwave",args:[s,u?u.no:null]})}catch(_){}
  showCutin(title,name,"divine");
  try{showArchFX(fxType,{side:s,divine:true,vita:/Vita/i.test(name),rakshasa:/Rakshasa/i.test(name),empireo:/Empireo/i.test(name),odium:/Odium/i.test(name),cutin:false})}catch(_){}
  try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa(jp,{miracle:/Rezael/i.test(name)})}catch(_){}
@@ -22691,6 +22694,17 @@ function buildSetup(initMode){
       else if(fx.kind==="reveal"&&fx.u)withArt(fx.u.no,()=>revealCheck(fx.s,fx.u,fx.rkind,fx.idx,fx.tot,fx.prev||[],true));
       else if(fx.kind==="over_cutin"&&fx.no)withArt(fx.no,()=>{const cu=U(fx.no);showOverCutin(cu,true)});
       else if(fx.kind==="arch")showArchFX(fx.type,fx.opts||{},true);
+      else if(fx.kind==="vfx2"&&typeof VFX!=="undefined"){
+       try{
+        const a=Array.isArray(fx.args)?fx.args:[];
+        if(fx.fn==="finalBlow"&&VFX.finalBlow){
+         VFX.finalBlow(a[0],!!a[1]);
+         if(!isSpec&&fx.win===1&&VFX.victoryConfetti)setTimeout(()=>{try{VFX.victoryConfetti()}catch(_){}},320);
+        }else if(fx.fn==="waveCombo"&&VFX.waveCombo)VFX.waveCombo(a[0],a[1]);
+        else if(fx.fn==="personaBurst"&&VFX.personaBurst)VFX.personaBurst(a[0]);
+        else if(fx.fn==="divineShockwave"&&VFX.divineShockwave)VFX.divineShockwave(a[0],a[1]?U(a[1]):null);
+       }catch(_){}
+      }
      });
      if(!isSpec&&!isRejoin)await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
     }
