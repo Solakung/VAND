@@ -4698,6 +4698,29 @@ body.lite .cell.eff-buff .ch{box-shadow:0 0 0 1.5px var(--eff-nc,#38bdf8),0 0 8p
 body.lite .cell.aura-30k .ch,body.lite .cell.aura-50k .ch,body.lite .cell.aura-over .ch,body.lite .cell.can-atk .ch{animation:none!important}
 body.lite .lb-halo,body.lite .lb-hero-amb,body.lite .tg-rings{display:none!important}
 body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,body.lite .lb-sqbtn,body.lite .lb-rail-ic{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* =====================  v140: GRAND EVOLUTION (HISTORY, RUSH, SLEEVES, AIM HUD)  ===================== */
+.hist-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
+.hist-kpi{padding:8px 6px;border-radius:10px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.2);text-align:center}
+.hist-kpi b{display:block;font-size:16px;color:#fde047;font-variant-numeric:tabular-nums}
+.hist-kpi small{font-size:10.5px;color:#94a3b8}
+.hist-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding-right:2px}
+.hist-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.76);border:1px solid rgba(148,163,184,.18);border-left:3.5px solid #4ade80}
+.hist-row.loss{border-left-color:#f87171}
+.hist-res{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(74,222,128,.16);color:#4ade80;min-width:44px;text-align:center}
+.hist-row.loss .hist-res{background:rgba(248,113,113,.16);color:#f87171}
+.hist-meta{flex:1;min-width:0}
+.hist-meta b{display:block;font-size:12.5px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta small{display:block;font-size:11px;color:#94a3b8;margin-top:2px}
+.sleeve-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+.sleeve-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;border-radius:10px;background:rgba(15,23,42,.8);border:1.5px solid rgba(148,163,184,.22);color:#e2e8f0;cursor:pointer;font-size:11px;transition:.16s}
+.sleeve-opt:hover{border-color:#38bdf8;transform:translateY(-1px)}
+.sleeve-opt.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.6)}
+.sleeve-prev{width:46px;height:64px;border-radius:6px;border:1.5px solid rgba(255,255,255,.28);background-size:cover;background-position:center;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.rush-banner{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(234,88,12,.22));border:1px solid rgba(251,191,36,.55);color:#fde047;font-size:11px;font-weight:800;letter-spacing:.3px}
+.ar-aim-pill rect{fill:rgba(8,14,26,.92);stroke:#38bdf8;stroke-width:1.4;rx:8}
+.ar-aim-pill.lethal rect{stroke:#fde047;fill:rgba(45,12,18,.94)}
+.ar-aim-pill text{fill:#f8fafc;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;text-anchor:middle}
+@media(max-width:600px){.hist-sum{grid-template-columns:repeat(2,1fr)}.sleeve-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -4828,6 +4851,18 @@ body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,bod
       <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
      </span>
      <span class="lb-rail-lbl">เสียงพากย์</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbRushBtn" title="ทัวร์นาเมนต์ DELUXE 3 รอบติด (Boss Rush)">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+     </span>
+     <span class="lb-rail-lbl">DELUXE</span>
+    </button>
+    <button type="button" class="lb-rail-btn" id="lbHistBtn" title="ดูประวัติการดวล 30 นัดล่าสุด & สถิติ">
+     <span class="lb-rail-ic">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+     </span>
+     <span class="lb-rail-lbl">ประวัติ</span>
     </button>
     <button type="button" class="lb-rail-btn" id="lbSkinBtn" title="อัปโหลด Playmat & ลายหลังการ์ด">
      <span class="lb-rail-ic">
@@ -5981,7 +6016,9 @@ function renderDeck(){
  $("#histlbl").innerHTML=["G0","G1","G2","G3","G4+"].map(x=>`<span>${x}</span>`).join("");
  const da=$("#deckAnalytics");
  if(da){
-  let mTot=0,shSum=0,cbCnt=0,sbCnt=0,ebCnt=0,ordCnt=0,trCnt=0,pgCnt=0;
+  let mTot=0,shSum=0,cbCnt=0,sbCnt=0,ebCnt=0,ordCnt=0,trCnt=0,pgCnt=0,aceCnt=0;
+  const rideG3=Object.keys(dk.ride||{}).map(no=>BY[no]).find(c=>c&&c.grade===3);
+  const aceNm=rideG3?rideG3.name:(dk.ace&&BY[dk.ace]?BY[dk.ace].name:null);
   for(const[no,k]of Object.entries(dk.main||{})){
    const c=BY[no];if(!c)continue;
    mTot+=k;
@@ -5993,9 +6030,18 @@ function renderDeck(){
    if(/Order/i.test(c.type||""))ordCnt+=k;
    if(c.trig)trCnt+=k;
    if(c.sentinel)pgCnt+=k;
+   if(aceNm&&c.name===aceNm)aceCnt+=k;
   }
+  // Exact Hypergeometric P(draw >= 1 of K copies in opening 5 cards from N-card deck)
+  const openOdd=(N,K,n=5)=>{
+   if(!N||K<=0)return 0;
+   if(K>N-n)return 100;
+   let miss=1;for(let i=0;i<n;i++)miss*=(N-K-i)/(N-i);
+   return Math.round((1-miss)*100);
+  };
   const avgSh=mTot?Math.round(shSum/mTot):0;
-  da.innerHTML=mTot?`<span class="da-b sh" title="ค่าเฉลี่ย Shield ต่อใบในเด็คหลัก">🛡 เฉลี่ย ${avgSh.toLocaleString()}</span><span class="da-b cb" title="จำนวนการ์ดที่ใช้ Counter-Blast">🔴 CB ${cbCnt}</span><span class="da-b sb" title="จำนวนการ์ดที่ใช้ Soul-Blast">🟣 SB ${sbCnt}</span>${isDZ()||ebCnt?`<span class="da-b eb" title="จำนวนการ์ดที่ใช้ Energy-Blast">⚡ EB ${ebCnt}</span>`:""}<span class="da-b" title="ทริกเกอร์ / Sentinel / ออเดอร์">✨ Tr ${trCnt} · PG ${pgCnt}${ordCnt?` · Ord ${ordCnt}`:""}</span>`:`<span class="da-b">เพิ่มการ์ดในเด็คหลักเพื่อดูค่าวิเคราะห์</span>`;
+  const oddsHtml=mTot>=10?`<span class="da-b" style="border-color:rgba(250,204,21,.35);color:#fde047" title="โอกาสจั่วติดในมือเปิด 5 ใบแรก (Hypergeometric)">🎯 เปิดมือ: PG ${openOdd(mTot,pgCnt)}%${aceCnt?` · Persona ${openOdd(mTot,aceCnt)}%`:""}${ordCnt?` · Ord ${openOdd(mTot,ordCnt)}%`:""}</span>`:"";
+  da.innerHTML=mTot?`<span class="da-b sh" title="ค่าเฉลี่ย Shield ต่อใบในเด็คหลัก">🛡 เฉลี่ย ${avgSh.toLocaleString()}</span><span class="da-b cb" title="จำนวนการ์ดที่ใช้ Counter-Blast">🔴 CB ${cbCnt}</span><span class="da-b sb" title="จำนวนการ์ดที่ใช้ Soul-Blast">🟣 SB ${sbCnt}</span>${isDZ()||ebCnt?`<span class="da-b eb" title="จำนวนการ์ดที่ใช้ Energy-Blast">⚡ EB ${ebCnt}</span>`:""}<span class="da-b" title="ทริกเกอร์ / Sentinel / ออเดอร์">✨ Tr ${trCnt} · PG ${pgCnt}${ordCnt?` · Ord ${ordCnt}`:""}</span>${oddsHtml}`:`<span class="da-b">เพิ่มการ์ดในเด็คหลักเพื่อดูค่าวิเคราะห์</span>`;
  }
  $("#aceBtn").textContent=dk.ace?"Ace: "+((BY[dk.ace]||{}).name||dk.ace).slice(0,18):"Ace: ไม่ได้ตั้ง";
  $("#bcount").textContent=`(${total("main")})`;
@@ -6181,6 +6227,8 @@ if($("#lbCardsBtn"))$("#lbCardsBtn").onclick=()=>openLabView("cards");
 if($("#lbStatusPill"))$("#lbStatusPill").onclick=()=>openLabView("cards");
 $("#lbPlay").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay(lbMode)};
 $("#lbBossBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("boss")};
+if($("#lbRushBtn"))$("#lbRushBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("rush")};
+if($("#lbHistBtn"))$("#lbHistBtn").onclick=()=>openHistoryModal();
 if($("#lbOnlineBtn"))$("#lbOnlineBtn").onclick=()=>{closeLobby(true);stopLobbyOP();openPlay("online_host")};
 $("#lbVoiceBtn").onclick=()=>{if(typeof VOICE!=="undefined")VOICE.open()};
 $("#lbTestBtn").onclick=()=>{$("#testHandBtn").click()};
@@ -9601,20 +9649,169 @@ function energyBlast(s,n){
 const dmgCount=s=>G.p[s].damage.length;
 const maxDmg=s=>(G&&G.p[s].c.VC&&cd(G.p[s].c.VC).name.includes("Greedon"))?7:6;
 function winCheck(){for(const s of[0,1]){const md=maxDmg(s);if(G.p[s].damage.length>=md){end(1-s,`${SIDE[s]}มีดาเมจครบ ${md}`);return true}}return !!G.over}
+function recordMatchHistory(w,why){
+ try{
+  if(!G||G.cfg.dummy||isSpectator())return;
+  const meS=isOnline()?mySide():0;
+  const st=G.stats||{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0],maxWaves:[0,0]};
+  const myDeckName=(G.cfg.d0&&G.cfg.d0.name)||(G.cfg.myDeckIdx!=null&&S.decks[G.cfg.myDeckIdx]?S.decks[G.cfg.myDeckIdx].name:"เด็คของฉัน");
+  const myAce=G.p[meS]&&G.p[meS].c&&G.p[meS].c.VC?G.p[meS].c.VC.no:null;
+  const hist=lsGet("vg.history",[]);
+  hist.unshift({
+   ts:Date.now(),
+   win:w===meS,
+   mode:G.cfg.rush?"rush":(G.cfg.boss?"boss":(isOnline()?"online":"ai")),
+   isHard:!!(G.cfg.boss&&G.cfg.boss.hard),
+   rushRound:G.cfg.rush?G.cfg.rush.round:0,
+   myDeck:myDeckName,
+   oppName:SIDE[1-meS]||"คู่ต่อสู้",
+   aceNo:myAce,
+   turns:G.n||1,
+   myDmg:G.p[meS]?G.p[meS].damage.length:0,
+   oppDmg:G.p[1-meS]?G.p[1-meS].damage.length:0,
+   maxAtk:(st.maxAtk&&st.maxAtk[meS])||0,
+   maxWaves:(st.maxWaves&&st.maxWaves[meS])||0,
+   trigs:(st.trig&&st.trig[meS])||0,
+   guards:(st.guard&&st.guard[meS])||0,
+   why:why||""
+  });
+  if(hist.length>30)hist.length=30;
+  lsSet("vg.history",hist);
+ }catch(_){}
+}
+function openHistoryModal(){
+ const m=$("#dlModal");if(!m)return;
+ const hist=lsGet("vg.history",[]);
+ const wins=hist.filter(x=>x.win).length,tot=hist.length;
+ const wr=tot?Math.round(wins*100/tot):0;
+ let curS=0,bestS=0;
+ for(let i=hist.length-1;i>=0;i--){if(hist[i].win){curS++;bestS=Math.max(bestS,curS)}else curS=0}
+ const rushW=(lsGet("vg.rushWins",0)||0)+(lsGet("vg.rushHardWins",0)||0);
+ const rushH=lsGet("vg.rushHardWins",0)||0;
+ const rows=hist.length?hist.map(x=>{
+  const dt=new Date(x.ts);const tStr=`${dt.getDate()}/${dt.getMonth()+1} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+  const tag=x.mode==="rush"?`🏆 DELUXE R${x.rushRound}/3${x.isHard?" HARD":""}`:x.mode==="boss"?`👑 BOSS${x.isHard?" HARD":""}`:x.mode==="online"?"🌐 ONLINE":"🤖 AI";
+  return `<div class="hist-row ${x.win?"win":"loss"}">
+   <span class="hist-res">${x.win?"WIN":"LOSE"}</span>
+   <div class="hist-meta">
+    <b>${esc(x.myDeck)} <span style="color:#94a3b8;font-weight:500">vs</span> ${esc(x.oppName)}</b>
+    <small>${tag} · ${x.turns} เทิร์น · ดาเมจ ${x.myDmg}-${x.oppDmg}${x.maxWaves?` · สูงสุด ${x.maxWaves} เวฟ`:""}${x.maxAtk?` · Max ${Math.round(x.maxAtk/1000)}k`:""} · ${tStr}</small>
+   </div>
+  </div>`;
+ }).join(""):`<div class="empty" style="padding:18px">ยังไม่มีประวัติการดวล — ลองสู้บอทหรือท้าบอสสักเกมดูสิ!</div>`;
+ m.hidden=false;
+ m.innerHTML=`<div class="mbox" style="max-width:560px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+   <h3>📜 ประวัติการดวล & สถิติ (30 นัดล่าสุด)</h3>
+   <button data-hm="close">✕ ปิด</button>
+  </div>
+  <div class="hist-sum">
+   <div class="hist-kpi"><b>${wins}W / ${tot-wins}L</b><small>ชนะ / แพ้</small></div>
+   <div class="hist-kpi"><b>${wr}%</b><small>อัตราชนะ</small></div>
+   <div class="hist-kpi"><b>🔥 ${bestS}</b><small>Win Streak สูงสุด</small></div>
+   <div class="hist-kpi"><b>🏆 ${rushW}</b><small>แชมป์ DELUXE${rushH?` (👑${rushH})`:""}</small></div>
+  </div>
+  <div class="hist-list">${rows}</div>
+  <div class="mbtn" style="justify-content:space-between">
+   ${hist.length?`<button data-hm="clear" style="color:#fca5a5">🗑 ล้างประวัติ</button>`:`<span></span>`}
+   <button data-hm="close" class="big">ปิด</button>
+  </div>
+ </div>`;
+ m.onclick=e=>{
+  if(e.target===m){m.hidden=true;m.innerHTML="";return}
+  const b=e.target.closest("[data-hm]");if(!b)return;
+  if(b.dataset.hm==="clear"){lsSet("vg.history",[]);openHistoryModal();flash("ล้างประวัติการดวลแล้ว");return}
+  m.hidden=true;m.innerHTML="";
+ };
+}
+function exportBattleCardPNG(){
+ try{
+  if(!G||!G.over)return;
+  const W=840,H=470;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const c=cv.getContext("2d");
+  const meS=isOnline()?mySide():0;
+  const isWin=G.over.winner===meS;
+  const st=G.stats||{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0],maxWaves:[0,0]};
+  // Dark cosmic background
+  const bg=c.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,isWin?"#0a1628":"#1c0a14");
+  bg.addColorStop(0.5,"#090e1c");
+  bg.addColorStop(1,isWin?"#162238":"#280d18");
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  // Accent glow
+  const rad=c.createRadialGradient(W*0.5,80,10,W*0.5,80,380);
+  rad.addColorStop(0,isWin?"rgba(250,204,21,0.28)":"rgba(248,113,113,0.28)");
+  rad.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=rad;c.fillRect(0,0,W,H);
+  // Border frame
+  c.strokeStyle=isWin?"#fbbf24":"#f87171";c.lineWidth=4;c.strokeRect(14,14,W-28,H-28);
+  c.strokeStyle="rgba(148,163,184,0.28)";c.lineWidth=1.5;c.strokeRect(22,22,W-44,H-44);
+  // Header
+  c.fillStyle="#94a3b8";c.font="700 13px system-ui,sans-serif";c.textAlign="center";
+  c.fillText(`VANGUARD D-LAB · ${typeof APP_VER!=="undefined"?APP_VER:""} · ${G.isDZ?"DIVINEZ STANDARD":"D STANDARD"}`,W/2,52);
+  c.fillStyle=isWin?"#fde047":"#fca5a5";c.font="900 42px system-ui,sans-serif";
+  c.fillText(isWin?"🏆 VICTORY!":"💀 DEFEAT",W/2,102);
+  c.fillStyle="#e2e8f0";c.font="700 18px system-ui,sans-serif";
+  const myNm=(G.cfg.d0&&G.cfg.d0.name)||SIDE[meS];
+  c.fillText(`${myNm}   VS   ${SIDE[1-meS]}`,W/2,136);
+  c.fillStyle="#94a3b8";c.font="600 14px system-ui,sans-serif";
+  const subTag=G.cfg.rush?`🏆 DELUXE RUSH รอบ ${G.cfg.rush.round}/3 · `:(G.cfg.boss?`👑 BOSS ${G.cfg.boss.hard?"HARD":"NORMAL"} · `:"");
+  c.fillText(`${subTag}${G.over.why} · จบในเทิร์นที่ ${G.n}`,W/2,164);
+  // Stat boxes
+  const boxes=[
+   ["ดาเมจสุดท้าย",`${G.p[meS].damage.length} - ${G.p[1-meS].damage.length}`,"#38bdf8"],
+   ["เวฟสูงสุด/เทิร์น",`${(st.maxWaves&&st.maxWaves[meS])||0} เวฟ`,"#fb923c"],
+   ["พลังตีสูงสุด",st.maxAtk&&st.maxAtk[meS]?st.maxAtk[meS].toLocaleString():"—","#fde047"],
+   ["ทริกเกอร์ออก",`${st.trig[meS]} (Cr ${st.crit[meS]} / Hl ${st.heal[meS]} / OT ${st.over[meS]})`,"#c084fc"],
+   ["จำนวนครั้งที่ตี",`${st.atk[meS]} ครั้ง`,"#f87171"],
+   ["การ์ดป้องกัน",`${st.guard[meS]} ใบ`,"#4ade80"]
+  ];
+  const bw=246,bh=92,gx=22,gy=18,sx=(W-(bw*3+gx*2))/2,sy=196;
+  boxes.forEach(([lbl,val,col],idx)=>{
+   const r=Math.floor(idx/3),cl=idx%3,x=sx+cl*(bw+gx),y=sy+r*(bh+gy);
+   c.fillStyle="rgba(15,23,42,0.88)";c.fillRect(x,y,bw,bh);
+   c.strokeStyle="rgba(148,163,184,0.28)";c.lineWidth=1.5;c.strokeRect(x,y,bw,bh);
+   c.fillStyle=col;c.fillRect(x,y,bw,4);
+   c.fillStyle="#94a3b8";c.font="600 13px system-ui,sans-serif";c.textAlign="center";
+   c.fillText(lbl,x+bw/2,y+30);
+   c.fillStyle="#f8fafc";c.font="800 20px system-ui,sans-serif";
+   c.fillText(val,x+bw/2,y+66);
+  });
+  c.fillStyle="#64748b";c.font="600 12px system-ui,sans-serif";c.textAlign="center";
+  c.fillText("Saved from Vanguard D-Lab · " + new Date().toLocaleString("th-TH"),W/2,H-30);
+  const a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download=`vanguard-result-${Date.now()}.png`;
+  a.click();
+  flash("📸 บันทึกการ์ดสรุปแมตช์ (.png) แล้ว!");
+ }catch(e){console.error(e);flash("สร้างภาพสรุปผลไม่สำเร็จ")}
+}
 function end(w,why){
  if(G.over)return;
  G.over={winner:w,why};BGM.stop();log(`จบเกม: ${SIDE[w]}ชนะ (${why})`);
  try{
   const meS=isOnline()?mySide():0;
-  if(!G.cfg.dummy&&G.cfg.myDeckIdx!=null&&S.decks[G.cfg.myDeckIdx]){
+  if(typeof VFX!=="undefined"){
+   if(VFX.finalBlow)VFX.finalBlow(1-w,!!(G.battle&&G.battle.att&&unitCrit(G.battle.att)>=2));
+   if(w===meS&&VFX.victoryConfetti)setTimeout(()=>{try{VFX.victoryConfetti()}catch(_){}},320);
+  }
+  if(!G.cfg.dummy&&!isSpectator()&&G.cfg.myDeckIdx!=null&&S.decks[G.cfg.myDeckIdx]){
    const dk=S.decks[G.cfg.myDeckIdx];
    if(!dk.stats)dk.stats={w:0,l:0};
    if(w===meS)dk.stats.w++;else dk.stats.l++;
    save();renderDeck();renderLobby();
   }
-  if(G.cfg.boss&&w===0){
-   const bw=lsGet("vg.bossWins",{});const wk=G.cfg.boss.winKey||G.cfg.boss.id;bw[wk]=(bw[wk]||0)+1;lsSet("vg.bossWins",bw);renderLobby();
+  if(G.cfg.boss&&w===0&&!isSpectator()){
+   const bw=lsGet("vg.bossWins",{});const wk=G.cfg.boss.winKey||G.cfg.boss.id;bw[wk]=(bw[wk]||0)+1;lsSet("vg.bossWins",bw);
+   if(G.cfg.rush&&G.cfg.rush.round>=G.cfg.rush.total){
+    const rk=G.cfg.rush.hard?"vg.rushHardWins":"vg.rushWins";
+    lsSet(rk,(lsGet(rk,0)||0)+1);
+    log(`🏆 คว้าแชมป์ DELUXE CHAMPIONSHIP (${G.cfg.rush.hard?"👑 HARD":"Normal"}) สำเร็จ!!`);
+   }
+   renderLobby();
   }
+  recordMatchHistory(w,why);
  }catch(_){}
  const c=G.cancel,n=G.next;G.cancel=null;G.next=null;G.mode=null;G.manual=null;if(c)c();if(n)n();render();
 }
@@ -10495,6 +10692,7 @@ const FB_CFG={
 const NET={db:null,roomRef:null,offs:[],role:null,code:null,mySide:0,askSide:0,remoteModal:null,shadow:null,modalSeq:0,joined:false};
 const isOnline=()=>!!(G&&G.cfg&&G.cfg.online);
 const isGuest=()=>!!(G&&G.cfg&&G.cfg.online&&G.cfg.online.role==="guest");
+const isSpectator=()=>!!(G&&G.cfg&&G.cfg.online&&G.cfg.online.role==="spectator");
 const mySide=()=>isOnline()?G.cfg.online.side:0;
 
 function loadScript(src){
@@ -10576,7 +10774,7 @@ function serializeForGuest(){
 }
 let _syncTimer=0;
 function netSyncState(){
- if(!isOnline()||isGuest()||!NET.roomRef)return;
+ if(!isOnline()||isGuest()||isSpectator()||!NET.roomRef)return;
  clearTimeout(_syncTimer);
  _syncTimer=setTimeout(()=>{
   const st=serializeForGuest();
@@ -10585,14 +10783,18 @@ function netSyncState(){
 }
 function guestApplyState(st){
  if(!st)return;
- if(!G||!isGuest()){
-  G={cfg:{bots:[false,false],dummy:false,delay:450,mat:true,online:{role:"guest",side:1}},isDZ:!!st.isDZ,guestDeckTrigs:st.guestDeckTrigs||null,p:st.p,turn:st.turn,n:st.n,phase:st.phase,first:st.first,log:st.log||[],feed:st.feed||[],rem:[],stats:st.stats,over:st.over||null,busy:false,sel:null,mode:st.mode||null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false,netCanAct:!!st.netCanAct};
+ const spec=NET.role==="spectator";
+ if(spec&&st.p){
+  for(const P of st.p){if(P&&Array.isArray(P.hand))P.hand=P.hand.map(x=>({...x,no:"__BACK__"}))}
+ }
+ if(!G||!(isGuest()||isSpectator())){
+  G={cfg:{bots:[false,false],dummy:false,delay:450,mat:true,online:{role:spec?"spectator":"guest",side:spec?0:1}},isDZ:!!st.isDZ,guestDeckTrigs:spec?null:(st.guestDeckTrigs||null),p:st.p,turn:st.turn,n:st.n,phase:st.phase,first:st.first,log:st.log||[],feed:st.feed||[],rem:[],stats:st.stats,over:st.over||null,busy:false,sel:null,mode:spec?null:(st.mode||null),next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false,netCanAct:spec?false:!!st.netCanAct};
   showGame();
  }else{
-  G.isDZ=!!st.isDZ;G.guestDeckTrigs=st.guestDeckTrigs||null;
+  G.isDZ=!!st.isDZ;G.guestDeckTrigs=spec?null:(st.guestDeckTrigs||null);
   G.p=st.p;G.turn=st.turn;G.n=st.n;G.phase=st.phase;G.first=st.first;
   G.log=st.log||[];G.feed=st.feed||[];G.stats=st.stats;G.over=st.over||null;
-  G.mode=st.mode||null;G.netCanAct=!!st.netCanAct;G.rem=[];G.manual=null;
+  G.mode=spec?null:(st.mode||null);G.netCanAct=spec?false:!!st.netCanAct;G.rem=[];G.manual=null;
  }
  if(st.sideNames){SIDE[0]=st.sideNames[0];SIDE[1]=st.sideNames[1]}
  if(st.battle){
@@ -11500,7 +11702,7 @@ async function startGame0(cfg){
  SIDE[0]=cfg.online?(cfg.online.name0||"Host"):(cfg.bots[1]?"คุณ":"ผู้เล่น 1");SIDE[1]=cfg.online?(cfg.online.name1||"Guest"):(cfg.boss?`👑 ${cfg.boss.name}`:(cfg.bots[1]?(cfg.dummy?"เป้านิ่ง":"บอต"):"ผู้เล่น 2"));
  const duelNos=[..._deckNos(cfg.d0),..._deckNos(cfg.d1),"DZ-TD01/005","DZ-SD01/005"];
  setImgPins(duelNos);await ensureImgs(duelNos,true);
- const me=G={cfg,isDZ:isDZ(),p:[mkPlayer(cfg.d0),mkPlayer(cfg.d1)],turn:0,n:0,phase:"setup",log:[],feed:[],rem:[],stats:{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0]},over:null,busy:false,sel:null,mode:null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false};
+ const me=G={cfg,isDZ:isDZ(),p:[mkPlayer(cfg.d0),mkPlayer(cfg.d1)],turn:0,n:0,phase:"setup",log:[],feed:[],rem:[],stats:{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0],maxWaves:[0,0]},over:null,busy:false,sel:null,mode:null,next:null,cancel:null,battle:null,manual:null,useBoost:true,snap:null,rewind:false};
  showGame();render();
  let first=cfg.first;
  if(first==="rand"){const cf=await coinFlipPrompt();if(G!==me||G.over)return;first=cf!=null?cf:(Math.random()<.5?0:1)}
@@ -11698,7 +11900,7 @@ async function doRide(s,u,from,disc,opts){
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=oldAlias?[oc.name,oldAlias]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
  pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
  const vRide=VOICE.speakAction(persona?"persona":(opts.by==="revol"?"revol":"ride"),c.name);
- if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(/Griphogila/i.test(c.name)){SFX.calamity?SFX.calamity("ride"):SFX.epic();showArchFX("dragontree",{side:s,mode:"ride",vartex:/Vartex/i.test(c.name)});showSummonCutin(u,/Vartex/i.test(c.name)?"VARTEX — WORLD CALAMITY!":"DRAGONTREE CALAMITY RIDE!")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
+ if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s)}catch(_){}showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(/Griphogila/i.test(c.name)){SFX.calamity?SFX.calamity("ride"):SFX.epic();showArchFX("dragontree",{side:s,mode:"ride",vartex:/Vartex/i.test(c.name)});showSummonCutin(u,/Vartex/i.test(c.name)?"VARTEX — WORLD CALAMITY!":"DRAGONTREE CALAMITY RIDE!")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  if((c.grade||0)>=3&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"ride",persona});
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":/Griphogila/i.test(c.name)?"masques":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await Promise.all([pause(.5),vRide]);
@@ -12090,7 +12292,7 @@ async function doAttack(a,ak,tk,useBoost=true){
  if(!att||!tg||att.rest||att.locked||tg.locked||G.busy)return;
  G.busy=true;G.sel=null;
  const boost=useBoost?boosterOf(a,ak):null;
- att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats)G.stats.atk[a]++;
+ att.rest=true;att.attacksThisTurn=(att.attacksThisTurn||0)+1;if(boost){boost.rest=true;PA.boostCountTurn=(PA.boostCountTurn||0)+1}PA.battles=(PA.battles||0)+1;if(G.stats){G.stats.atk[a]++;if(!G.stats.maxWaves)G.stats.maxWaves=[0,0];if(PA.battles>G.stats.maxWaves[a])G.stats.maxWaves[a]=PA.battles}if(PA.battles>=4){try{if(typeof VFX!=="undefined"&&VFX.waveCombo)VFX.waveCombo(a,PA.battles)}catch(_){}}
  if(tk==="VC")PD.vgAttackedTurn=true;const B=G.battle={a,d,ak,tk,att,boost,tg,shield:0,trigZone:null,hit:null,noInt:false,guardMin:0,noHandGuard:false,noG1Guard:false,rgDriveThis:false,driveTrigs:0,driveMaxGrade:-1,driveGrades:[],later:[]};
  if(!att.noContTurn){
   const an=cd(att).name;
@@ -16018,6 +16220,7 @@ const CARD_SCRIPTS={
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
    if(P.removed.filter(x=>x.faceDown).length<8)return false;
+   if(bot&&G.p[1-s].damage.length<3&&P.damage.length<4)return false;
    if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (ไบนด์คว่ำ ≥ 8): Crit +1, ห้ามใช้ Sentinel และลบล้างสกิล VG อีกฝ่าย!","✦ DIVINE SKILL!","ไม่ใช้")))return false;
    u.cr+=1;
    if(G.battle)G.battle.noSentGuard=true;
@@ -16145,6 +16348,7 @@ const CARD_SCRIPTS={
    const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
    if(!P.soul.some(x=>cd(x).name==="Fated One of Zero, Blangdmire"))return false;
    if(P.removed.filter(x=>x.faceDown).length<8)return false;
+   if(bot&&G.p[1-s].damage.length<3&&P.damage.length<4)return false;
    if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill จาก Blangdmire ในโซล (ไบนด์คว่ำ ≥ 8): Crit +1, ห้ามใช้ Sentinel และลบล้างสกิล VG อีกฝ่าย!","✦ DIVINE SKILL!","ไม่ใช้")))return false;
    u.cr+=1;if(G.battle)G.battle.noSentGuard=true;
    const ov=G.p[1-s].c.VC;if(ov)ov.noContTurn=true;
@@ -16371,7 +16575,7 @@ const CARD_SCRIPTS={
    if(!canPay([{t:"sb",n:1}],ctx)||!P.hand.length)return false;
    if(!bot&&!(await askYN(name,"ใช้สกิล Liael=Odium (SB1): วางการ์ดจากมือ 1 ใบเป็น Regress Gauge และรับ Triple Drive (+1 drive)?","ใช้สกิล","ไม่ใช้")))return false;
    await payCost([{t:"sb",n:1}],ctx);
-   const x=bot?P.hand[0]:await chooseHandCard(s,`${name}: เลือกการ์ด 1 ใบเป็น Regress Gauge`,false,P.hand);
+   const x=bot?botDiscard(s,P.hand):await chooseHandCard(s,`${name}: เลือกการ์ด 1 ใบเป็น Regress Gauge`,false,P.hand);
    if(!x||x==="back")return false;
    moveCard(x,"attached");P.regress=P.regress||[];P.regress.push(x);u.dr+=1;
    log(`⏳ ${name}: วาง ${cd(x).name} เป็น Regress Gauge (รวม ${P.regress.length}) และได้รับ Triple Drive!`);render();return true;
@@ -16384,6 +16588,7 @@ const CARD_SCRIPTS={
   async customRun(ctx){
    const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
    if((P.regress?P.regress.length:0)<5||!canPay([{t:"discard",n:2}],ctx))return false;
+   if(bot&&G.p[1-s].damage.length<3&&P.damage.length<4&&!(P.c.FL&&P.c.FR))return false;
    if(!bot&&!(await askYN(`✦ DIVINE SKILL: ${name}`,"เปิดใช้งาน Divine Skill (ทิ้งมือ 2 ใบ): รับเทิร์นเพิ่มเติม 1 เทิร์น (Extra Turn)!","✦ EXTRA TURN!","ไม่ใช้")))return false;
    await payCost([{t:"discard",n:2}],ctx);
    G.extraTurnFor=s;
@@ -18115,7 +18320,7 @@ async function runStep(st,ctx,a){
   case"buffItPerDiffOrder":{const diff=new Set([...P.drop,...P.removed].filter(x=>!isUnit(x)).map(x=>cd(x).name)).size;const add=Math.floor(diff/(st.div||2))*(st.n||5000);if(add>0&&ctx.it)for(const x of ctx.it){x.pw+=add;log(`${name}: ${cd(x).name} +${add}`)}render();return true}
   case"getCrest":{P.crest=st.s;log(`${SIDE[s]}ได้รับ Crest: ${st.s}! (แถวหน้า +5000 ต่อ G ยูนิตที่หงายใน G โซน)`);return true}
   case"copyRodeName":{if(P.rodeFromName&&ctx.u){ctx.u.aliasName=P.rodeFromName;log(`${name}: นับชื่อเหมือน "${P.rodeFromName}" จนจบเทิร์น`)}return true}
-  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;const vPr=VOICE.speakAction("persona",P.c.VC?cd(P.c.VC).name:name);SFX.epic();showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);await vPr;for(const[k2,x2]of units(s)){if(G.over)break;if(whereIs(x2))await fire("personaRide",s,x2,{where:k2==="VC"?"VC":"RC",k:k2})}return true}
+  case"personaRide":{const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&P.c.VC&&cd(P.c.VC).name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;const vPr=VOICE.speakAction("persona",P.c.VC?cd(P.c.VC).name:name);SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s)}catch(_){}showCutin("PERSONA RIDE!",`${name} · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,"persona");log(`${name}: เปิดใช้งาน Persona Ride (x${P.personaCount})! จั่ว ${oathV?2:1} ใบ และแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`);await vPr;for(const[k2,x2]of units(s)){if(G.over)break;if(whereIs(x2))await fire("personaRide",s,x2,{where:k2==="VC"?"VC":"RC",k:k2})}return true}
   case"lookResearch":{
    const n=P.order.filter(x=>raceHas(x,"Research")).length;
    if(!n||!P.deck.length){if(!bot)log(`${name}: ไม่มี Research ในโซนออเดอร์`);return true}
@@ -19523,6 +19728,7 @@ function fireDivinePresentation(s,u){
  const jp=hit?hit[2]:"ディヴァインスキル…|発動っ！！";
  const fxType=hit?hit[3]:"rezael";
  SFX.epic();
+ try{if(typeof VFX!=="undefined"&&VFX.divineShockwave)VFX.divineShockwave(s,u)}catch(_){}
  showCutin(title,name,"divine");
  try{showArchFX(fxType,{side:s,divine:true,vita:/Vita/i.test(name),rakshasa:/Rakshasa/i.test(name),empireo:/Empireo/i.test(name),odium:/Odium/i.test(name),cutin:false})}catch(_){}
  try{if(typeof VOICE!=="undefined"&&VOICE.speakChantJa)VOICE.speakChantJa(jp,{miracle:/Rezael/i.test(name)})}catch(_){}
@@ -21449,9 +21655,31 @@ async function saveSkin(key,file){
   applySkins();
  }catch(e){console.error(e)}
 }
+const SLEEVE_PRESETS=[
+ {id:"cray_blue",name:"Cray Cyber Blue",req:null,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#07142b"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="7" y="7" width="106" height="156" rx="5" fill="none" stroke="#7dd3fc" stroke-width="2"/><circle cx="60" cy="85" r="34" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/><polygon points="60,42 96,105 24,105" fill="none" stroke="#e0f2fe" stroke-width="2"/><circle cx="60" cy="85" r="10" fill="#38bdf8"/></svg>`},
+ {id:"crimson_dragon",name:"Crimson Blaze",req:null,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b060a"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="7" y="7" width="106" height="156" rx="5" fill="none" stroke="#fb923c" stroke-width="2"/><polygon points="60,26 102,85 60,144 18,85" fill="none" stroke="#fde047" stroke-width="2.4"/><circle cx="60" cy="85" r="22" fill="none" stroke="#f97316" stroke-width="3"/><circle cx="60" cy="85" r="8" fill="#fef08a"/></svg>`},
+ {id:"void_abyss",name:"Zero Void Purple",req:null,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><radialGradient id="g" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#6b21a8"/><stop offset="65%" stop-color="#1e0938"/><stop offset="100%" stop-color="#05020a"/></radialGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="7" y="7" width="106" height="156" rx="5" fill="none" stroke="#c084fc" stroke-width="2"/><circle cx="60" cy="85" r="36" fill="none" stroke="#a855f7" stroke-width="2.5"/><circle cx="60" cy="85" r="19" fill="#05020a" stroke="#e879f9" stroke-width="2.5"/></svg>`},
+ {id:"moongate",name:"🌙 Moon Gate Silver",req:null,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="7" y="7" width="106" height="156" rx="5" fill="none" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="78" r="30" fill="#e2e8f0"/><circle cx="72" cy="72" r="26" fill="#0f172a"/><circle cx="60" cy="78" r="38" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4"/></svg>`},
+ {id:"divinez_gold",name:"✦ Divinez Sanctuary",req:"boss3",reqLbl:"ชนะบอส 3 ตัว",svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#422006"/></linearGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="6" y="6" width="108" height="158" rx="6" fill="none" stroke="#fde047" stroke-width="2.5"/><polygon points="60,28 100,108 20,108" fill="none" stroke="#fef08a" stroke-width="2"/><polygon points="60,142 20,62 100,62" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="60" cy="85" r="14" fill="#fde047"/></svg>`},
+ {id:"deluxe_champ",name:"🏆 DELUXE Champion",req:"rush1",reqLbl:"แชมป์ DELUXE 1 ครั้ง",svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#1c1917"/></linearGradient></defs><rect width="120" height="170" rx="8" fill="url(#g)"/><rect x="6" y="6" width="108" height="158" rx="6" fill="none" stroke="#fef08a" stroke-width="3"/><polygon points="30,105 38,60 60,78 82,60 90,105" fill="#fde047" stroke="#ffffff" stroke-width="2"/><rect x="30" y="109" width="60" height="10" rx="3" fill="#f59e0b"/></svg>`}
+];
+function sleeveDataUrl(svg){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
 function openSkinMenu(){
+ const bw=lsGet("vg.bossWins",{}),bossCleared=Object.keys(bw).length;
+ const rushCleared=(lsGet("vg.rushWins",0)||0)+(lsGet("vg.rushHardWins",0)||0);
+ const isUnlocked=p=>!p.req||(p.req==="boss3"&&bossCleared>=3)||(p.req==="rush1"&&rushCleared>=1);
+ const presetHtml=`<div style="margin:6px 0 4px;font-size:12px;font-weight:700;color:#fde047">✨ ซองการ์ดสำเร็จรูป (ปลดล็อกเพิ่มจากการชนะบอส / DELUXE)</div>
+  <div class="sleeve-grid">${SLEEVE_PRESETS.map(p=>{
+   const ok=isUnlocked(p),url=sleeveDataUrl(p.svg);
+   return `<button type="button" class="sleeve-opt ${ok?"":"locked"}" data-m="${ok?"preset:"+p.id:"locked:"+p.reqLbl}">
+    <span class="sleeve-prev" style="background-image:url('${url}')"></span>
+    <span>${esc(p.name)}${ok?"":" 🔒"}</span>
+    ${!ok?`<small style="font-size:9.5px;color:#94a3b8">${esc(p.reqLbl)}</small>`:""}
+   </button>`;
+  }).join("")}</div>`;
  const html=`<h3>🖼️ ปรับแต่งสนาม & หลังการ์ด (Playmat / Sleeve)</h3>
-  <p class="note">อัปโหลดรูปแผ่นรองเล่น (Playmat) หรือลายซองใส่การ์ด (Sleeve) ของคุณเอง รูปจะถูกย่อและเก็บไว้ในเครื่องอัตโนมัติ</p>
+  <p class="note">เลือกซองการ์ดสำเร็จรูป หรืออัปโหลดรูป Playmat / ลายซองใส่การ์ดของคุณเอง รูปจะถูกย่อและเก็บไว้ในเครื่องอัตโนมัติ</p>
+  ${presetHtml}
   <div class="mrow2">
    <button data-m="mat0" class="big">อัปโหลด Playmat ฝั่งคุณ</button>
    <button data-m="mat1">อัปโหลด Playmat ฝั่งตรงข้าม</button>
@@ -21464,6 +21692,19 @@ function openSkinMenu(){
   </div>
   <div class="mbtn"><button data-m="close">ปิด</button></div>`;
  const handle=async(k,done)=>{
+  if(k.startsWith("locked:")){flash("🔒 เงื่อนไขปลดล็อก: "+k.slice(7));return}
+  if(k.startsWith("preset:")){
+   const p=SLEEVE_PRESETS.find(x=>x.id===k.slice(7));
+   if(p){
+    try{
+     const blob=new Blob([p.svg],{type:"image/svg+xml"});
+     const db=await idb();await new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(blob,"skin:sleeve");t.oncomplete=r;t.onerror=r});
+     if(SKINS.sleeve)try{URL.revokeObjectURL(SKINS.sleeve)}catch(_){}
+     SKINS.sleeve=URL.createObjectURL(blob);applySkins();done();flash(`✨ เปลี่ยนหลังการ์ดเป็น "${p.name}" แล้ว!`);
+    }catch(e){console.error(e);flash("บันทึกหลังการ์ดไม่สำเร็จ")}
+   }
+   return;
+  }
   if(k==="mat0"){done();$("#fMat0").click()}
   else if(k==="mat1"){done();$("#fMat1").click()}
   else if(k==="sleeve"){done();$("#fSleeve").click()}
@@ -21724,17 +21965,21 @@ function buildSetup(initMode){
  <select id="stMode" hidden>
   <option value="bot">🤖 เล่นกับบอต (Smart AI)</option>
   <option value="boss">👑 ท้าดวลบอสอนิเมะ (Boss Challenge)</option>
+  <option value="rush">🏆 DELUXE Championship (Boss Rush 3 รอบติด)</option>
   <option value="dummy">🎯 ซ้อมคอมโบคนเดียว (เป้านิ่ง)</option>
   <option value="online_host">🌐 สร้างห้องออนไลน์ (Host)</option>
   <option value="online_guest">🔗 เข้าร่วมห้องออนไลน์ (Guest)</option>
+  <option value="online_spec">👀 โหมดคนดูออนไลน์ (Spectator)</option>
   <option value="hotseat">👥 คุมเองทั้ง 2 ฝั่ง (จอเดียว)</option>
  </select>
  <div class="mode-grid" id="stModeGrid">
-  <button type="button" class="mode-btn on" data-mode="bot"><span class="m-ic">🤖</span><span class="m-tx"><b>สู้บอต AI</b><small>Smart AI ภาค D</small></span></button>
+  <button type="button" class="mode-btn on" data-mode="bot"><span class="m-ic">🤖</span><span class="m-tx"><b>สู้บอต AI</b><small>Smart AI 3.1</small></span></button>
   <button type="button" class="mode-btn" data-mode="boss"><span class="m-ic">👑</span><span class="m-tx"><b>ท้าดวลบอส</b><small>ตัวละครอนิเมะ Normal/Hard</small></span></button>
+  <button type="button" class="mode-btn" data-mode="rush"><span class="m-ic">🏆</span><span class="m-tx"><b>DELUXE 3 รอบ</b><small>ทัวร์นาเมนต์ Boss Rush</small></span></button>
   <button type="button" class="mode-btn" data-mode="dummy"><span class="m-ic">🎯</span><span class="m-tx"><b>ซ้อมคอมโบ</b><small>เป้านิ่ง ฝึกจัดบอร์ด</small></span></button>
   <button type="button" class="mode-btn" data-mode="online_host"><span class="m-ic">🌐</span><span class="m-tx"><b>สร้างห้องออนไลน์</b><small>ส่งรหัส 4 หลักให้เพื่อน</small></span></button>
   <button type="button" class="mode-btn" data-mode="online_guest"><span class="m-ic">🔗</span><span class="m-tx"><b>เข้าห้องออนไลน์</b><small>กรอกรหัสจากเพื่อน</small></span></button>
+  <button type="button" class="mode-btn" data-mode="online_spec"><span class="m-ic">👀</span><span class="m-tx"><b>ดูการดวล (คนดู)</b><small>ส่องห้องเพื่อนแบบสด</small></span></button>
   <button type="button" class="mode-btn" data-mode="hotseat"><span class="m-ic">👥</span><span class="m-tx"><b>เล่น 2 คน</b><small>คุมเองทั้ง 2 ฝั่ง</small></span></button>
  </div>
  <div class="setup-grid">
@@ -22048,7 +22293,43 @@ function buildSetup(initMode){
     hardRide:[/Stagnipper|Estacion/i,/Florus|Foxil/i,/Weaselain|Noctoran/i,/One Who Guides Towards Paradise, Nannaclir/i],
     elementaria:true,
     normCore:[[/One Who Guides Towards Paradise, Nannaclir/i,3],[/Leaves Feather Dragon/i,4],[/Weaselain/i,4],[/Noctoran/i,4],[/Cead Mile Failte/i,3],[/Bellnoir/i,4]],
-    hardCore:[[/One Who Guides Towards Paradise, Nannaclir/i,4],[/Leaves Feather Dragon/i,4],[/Weaselain/i,4],[/Phildeia/i,4],[/Noctoran/i,4],[/Cead Mile Failte/i,4],[/Bellnoir/i,4]]}
+    hardCore:[[/One Who Guides Towards Paradise, Nannaclir/i,4],[/Leaves Feather Dragon/i,4],[/Weaselain/i,4],[/Phildeia/i,4],[/Noctoran/i,4],[/Cead Mile Failte/i,4],[/Bellnoir/i,4]]},
+  {id:"michiru_dz",faction:"divinez",name:"มิจิรุ ฮาซามะ (DELUXE)",nation:"Dark States",ace:"Demonic Jewel Dragon Emperor, Drajeweled Magnus",hardAce:"Drajeweled Magnus (5-Grade Zero Crush)",bgm:"bvsrPwdv46U",theme:"dark",
+    aceRe:/Drajeweled Magnus/i,hardAceRe:/Drajeweled Magnus/i,
+    quote:"พลังของเธอจะลดลงเหลือ 0... จงลิ้มรสคมเขี้ยวของจักรพรรดิมังกรอัญมณี Drajeweled Magnus!",
+    hardQuote:"อัญมณีทั้ง 5 เกรดรวมเป็นหนึ่ง! เตรียมรับแรงปะทะที่ไร้ทางป้องกันได้เลย — Drajeweled Magnus!!",
+    normRide:[/Jewelias Dracokid/i,/Jewel Core Dragon/i,/Jewelneel/i,/Demonic Jewel Dragon Emperor, Drajeweled Magnus/i],
+    hardRide:[/Jewelias Dracokid/i,/Jewel Core Dragon/i,/Jewelneel/i,/Demonic Jewel Dragon Emperor, Drajeweled Magnus/i],
+    elementaria:true,
+    normCore:[[/Demonic Jewel Dragon Emperor, Drajeweled Magnus/i,3],[/Rockargour/i,4],[/Lithosargour/i,4],[/Noctursio/i,4],[/Almethys/i,4],[/Zargon/i,3]],
+    hardCore:[[/Demonic Jewel Dragon Emperor, Drajeweled Magnus/i,4],[/Rockargour/i,4],[/Lithosargour/i,4],[/Noctursio/i,4],[/Almethys/i,4],[/Zargon/i,4],[/Drajeweled Ignis/i,2]]},
+  {id:"raika_dz",faction:"divinez",name:"ไรกะ โคชิบะ (DELUXE)",nation:"Keter Sanctuary",ace:'Youthberk "RevolForm: Full Blast"',hardAce:'Youthberk "Full Blast" (Triple RevolDress Meta)',bgm:"U9GBBSI_ssE",theme:"keter",
+    aceRe:/Youthberk "RevolForm: Full Blast"/i,hardAceRe:/Youthberk "RevolForm: Full Blast"/i,
+    quote:"เพื่อพิสูจน์แวนการ์ดของฉัน... RevolDress! ทะยานสู่จุดสูงสุดไปกับ Youthberk!",
+    hardQuote:"รวมพลัง Zest, Gust และ Tempest เป็นหนึ่งเดียว — RevolForm: Full Blast!!",
+    normRide:[/Youth Following in Footsteps, Youth/i,/Determined to Break Away, Youth/i,/Knight of Ardent Light, Youth/i,/Youthberk "Skyfall Arms"/i],
+    hardRide:[/Youth Following in Footsteps, Youth/i,/Determined to Break Away, Youth/i,/Knight of Ardent Light, Youth/i,/Youthberk "Skyfall Arms: Rebuild"|Youthberk "Skyfall Arms"/i],
+    elementaria:true,
+    normCore:[[/Youthberk "RevolForm: Full Blast"/i,3],[/Youthberk "RevolForm: Tempest"/i,3],[/Youthberk "RevolForm: Gust"/i,2],[/Youthberk "RevolForm: Zest"/i,2],[/Sequana/i,4],[/Corino/i,4],[/Schneizal/i,4]],
+    hardCore:[[/Youthberk "RevolForm: Full Blast"/i,4],[/Youthberk "RevolForm: Exist"/i,2],[/Youthberk "RevolForm: Tempest"/i,3],[/Youthberk "RevolForm: Gust"/i,3],[/Youthberk "RevolForm: Zest"/i,2],[/Sequana/i,4],[/Corino/i,4],[/Schneizal/i,4]]},
+  {id:"mirei_dz",faction:"divinez",name:"มิเรย์ มินาเอะ (DELUXE)",nation:"Dragon Empire",ace:"Sealed Blaze of Arbitration, Bavsargra Aksayya",hardAce:"Bavsargra Aksayya (Dual Arms Blaze Meta)",bgm:"42O2ehTbGOE",theme:"dragon",
+    aceRe:/Bavsargra Aksayya/i,hardAceRe:/Bavsargra Aksayya/i,
+    quote:"เปลวเพลิงแห่งการปิดผนึกจะชี้ทางให้ฉันเอง... สวมใส่อาวุธคู่ Bavsargra Aksayya!",
+    hardQuote:"ดาบและโล่แห่งเพลิงนิรันดร์ จงแผดเผาสนามรบนี้ให้หมดสิ้น — Bavsargra Aksayya!!",
+    normRide:[/Sealed Blaze Dragon, Arhinsa/i,/Sealed Blaze Dragon, Namorkahr/i,/Sealed Blaze Dragon, Halibadra/i,/Sealed Blaze of Arbitration, Bavsargra Aksayya/i],
+    hardRide:[/Sealed Blaze Dragon, Arhinsa/i,/Sealed Blaze Dragon, Namorkahr/i,/Sealed Blaze Dragon, Halibadra/i,/Sealed Blaze of Arbitration, Bavsargra Aksayya/i],
+    elementaria:true,
+    normCore:[[/Sealed Blaze of Arbitration, Bavsargra Aksayya/i,3],[/Trickmoon/i,4],[/Vairlord/i,4],[/Sealed Blaze Sword/i,4],[/Sealed Blaze Shield/i,4],[/Sealed Blaze Dragon, Dvistiya|Sikshanya/i,4]],
+    hardCore:[[/Sealed Blaze of Arbitration, Bavsargra Aksayya/i,4],[/Trickmoon/i,4],[/Vairlord/i,4],[/Sealed Blaze Sword/i,4],[/Sealed Blaze Shield/i,4],[/Sealed Blaze Spear|Sealed Blaze Axe|Sealed Blaze Gun/i,4],[/Sealed Blaze Dragon, Dvistiya|Yatara/i,4]]},
+  {id:"heartluru_dz",faction:"divinez",name:"ฮาร์ตลูรู (DZ Meta)",nation:"Dark States",ace:"Sugary and Scary Land, Heartluru",hardAce:"Heartluru (Happy Toys Rush Meta)",bgm:"Eo1RQQCYdvc",theme:"dark",
+    aceRe:/Sugary and Scary Land, Heartluru/i,hardAceRe:/Sugary and Scary Land, Heartluru/i,
+    quote:"ยินดีต้อนรับสู่สวนสนุกของเล่นสุดป่วน! เหล่า Happy Toys ลุยกันเลย~!",
+    hardQuote:"เปิดม่านปาร์ตี้ Happy Toys เต็มพิกัด! ระวังจะรับมือคลื่นโจมตีไม่ไหวนะ — Heartluru!!",
+    normRide:[/Cute Teddy Bear, Titi/i,/Fashion Doll, Ruby Rouge/i,/Coaster Shark/i,/Sugary and Scary Land, Heartluru/i],
+    hardRide:[/Cute Teddy Bear, Titi/i,/Fashion Doll, Ruby Rouge/i,/Coaster Shark/i,/Sugary and Scary Land, Heartluru/i],
+    elementaria:true,
+    normCore:[[/Sugary and Scary Land, Heartluru/i,3],[/Toys Monster, Blavyloss/i,4],[/Giant Fluffy/i,4],[/Block Horse/i,4],[/Toys Are Made for Children/i,4],[/Nutcrumbs/i,4]],
+    hardCore:[[/Sugary and Scary Land, Heartluru/i,4],[/Toys Monster, Blavyloss/i,4],[/Giant Fluffy/i,4],[/Block Horse/i,4],[/Toys Are Made for Children/i,4],[/Nutcrumbs/i,4],[/Sparkly Bunny/i,4]]}
  ].filter(b=>b.set?CARDS.some(c=>c.set===b.set):CARDS.some(c=>(b.hardAceRe||b.aceRe).test(c.name)));
  let bossDiff="normal";
  const bw=lsGet("vg.bossWins",{});
@@ -22067,7 +22348,12 @@ function buildSetup(initMode){
   if(myAce&&!IMG[myAce.no]&&hasImg(myAce.no))ensureImg(myAce.no,false).then(u=>{if(u)paintVS()});
   vm.innerHTML=`<div class="vs-art">${myAce&&IMG[myAce.no]?`<img src="${IMG[myAce.no]}" alt="">`:`<span>${esc(myAce?myAce.name.slice(0,18):"DECK")}</span>`}</div>
    <div class="vs-meta"><span class="vs-role">YOU · ${cntOf(myObj.deck)+Object.keys(myObj.deck.ride||{}).length} ใบ</span><b>${esc(myObj.name)}</b><small>${esc(myAce?myAce.name:"ยังไม่มีแวนการ์ด")}</small></div>`;
-  if(m==="boss"&&BOSS_LIST.length){
+  if(m==="rush"){
+   const isH=bossDiff==="hard";
+   vo.style.setProperty("--vc",isH?"#f97316":"#fbbf24");
+   vo.innerHTML=`<div class="vs-art"><span>🏆</span></div>
+    <div class="vs-meta"><span class="vs-role">${isH?"👑 DELUXE HARD · 3 ROUNDS":"🏆 DELUXE CHAMPIONSHIP · 3 ROUNDS"}</span><b>3 บอสอนิเมะสุ่มต่อเนื่อง!</b><small>รอบคัดเลือก → รอบรอง → รอบชิงแชมป์</small></div>`;
+  }else if(m==="boss"&&BOSS_LIST.length){
    const b=BOSS_LIST[+(sb&&sb.value)||0]||BOSS_LIST[0];
    const isH=bossDiff==="hard";
    const aceC=bossAceCard(b,isH);
@@ -22076,10 +22362,10 @@ function buildSetup(initMode){
    vo.innerHTML=`<div class="vs-art">${aceC&&IMG[aceC.no]?`<img src="${IMG[aceC.no]}" alt="">`:`<span>BOSS</span>`}</div>
     <div class="vs-meta"><span class="vs-role">${roleTag}</span><b>${esc(b.name)}</b><small>${esc(isH?b.hardAce:b.ace)}</small></div>`;
    if(aceC&&!IMG[aceC.no]&&hasImg(aceC.no))ensureImg(aceC.no,false).then(u=>{if(u)paintBoss()});
-  }else if(m==="online_host"||m==="online_guest"){
+  }else if(m==="online_host"||m==="online_guest"||m==="online_spec"){
    vo.style.setProperty("--vc","#38bdf8");
-   vo.innerHTML=`<div class="vs-art"><span>🌐</span></div>
-    <div class="vs-meta"><span class="vs-role">ONLINE DUEL</span><b>${m==="online_host"?"รอเพื่อนเข้าห้อง…":"เชื่อมต่อห้อง Host"}</b><small>Firebase Realtime Sync</small></div>`;
+   vo.innerHTML=`<div class="vs-art"><span>${m==="online_spec"?"👀":"🌐"}</span></div>
+    <div class="vs-meta"><span class="vs-role">${m==="online_spec"?"SPECTATOR MODE":"ONLINE DUEL"}</span><b>${m==="online_host"?"รอเพื่อนเข้าห้อง…":m==="online_spec"?"ส่องการดวลสดแบบคนดู":"เชื่อมต่อห้อง Host"}</b><small>${m==="online_spec"?"ปิดมือทั้ง 2 ฝั่ง · ชมสกิล & เอฟเฟกต์สด":"Firebase Realtime Sync"}</small></div>`;
   }else{
    const opObj=ds.find(d=>d.k===$("#stOp").value)||ds[0];
    const opAce=deckAce(opObj&&opObj.deck);
@@ -22244,19 +22530,22 @@ function buildSetup(initMode){
   return v;
  };
  const syncModeUI=()=>{
-  const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",on=isH||isG,isB=m==="boss";
+  const m=$("#stMode").value,isH=m==="online_host",isG=m==="online_guest",isSp=m==="online_spec",on=isH||isG||isSp,isB=m==="boss",isR=m==="rush";
   document.querySelectorAll("#stModeGrid .mode-btn").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
-  $("#stOpWrap").hidden=on||isB;$("#bossWrap").hidden=!isB;$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!isG;
-  $("#stFirstWrap").hidden=isG;$("#stSpdWrap").hidden=isG;$("#netCodeShow").hidden=true;
+  $("#stOpWrap").hidden=on||isB||isR;$("#bossWrap").hidden=!(isB||isR);$("#netPanel").hidden=!on;$("#netJoinWrap").hidden=!(isG||isSp);
+  if($("#stBoss"))$("#stBoss").closest("label").hidden=isR;
+  if($("#bossCard"))$("#bossCard").hidden=isR;
+  if($("#netLegal"))$("#netLegal").hidden=isSp;
+  $("#stFirstWrap").hidden=isG||isSp;$("#stSpdWrap").hidden=isG||isSp;$("#netCodeShow").hidden=true;
   $("#stGo").disabled=false;
-  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isB?"⚔️ ท้าดวลบอส!":"⚔️ STAND UP! เริ่มดวล";
+  $("#stGo").textContent=isH?"🌐 สร้างห้อง":isG?"🔗 เข้าร่วมห้อง":isSp?"👀 เข้าดูการดวล":isR?"🏆 เริ่มแข่ง DELUXE (3 รอบ!)":isB?"⚔️ ท้าดวลบอส!":"⚔️ STAND UP! เริ่มดวล";
   $("#stErr").textContent="";
   if(on){
-   paintNetLegal();
+   if(!isSp)paintNetLegal();
    const prev=netLoadSession();
-   if(isG&&prev&&prev.code&&!$("#netCodeIn").value){
+   if((isG||isSp)&&prev&&prev.code&&!$("#netCodeIn").value){
     $("#netCodeIn").value=prev.code;
-    $("#netStatus").textContent=`🔄 พบรหัสห้องล่าสุด (${prev.code}) — กด "เข้าร่วมห้อง" เพื่อเชื่อมต่อกลับเข้าเกมเดิมได้ทันที`;
+    $("#netStatus").textContent=isSp?`👀 ใส่รหัสห้อง 4 หลักเพื่อเข้าชมการดวลสดแบบคนดู`:`🔄 พบรหัสห้องล่าสุด (${prev.code}) — กด "เข้าร่วมห้อง" เพื่อเชื่อมต่อกลับเข้าเกมเดิมได้ทันที`;
    }
   }
   paintVS();
@@ -22272,12 +22561,14 @@ function buildSetup(initMode){
   const clone=d=>({main:{...d.main},ride:{...(d.ride||{})},g:{...(d.g||{})}});
   $("#stErr").textContent="";
   const mode=$("#stMode").value;
-  if(cntOf(my.deck)<10){$("#stErr").textContent="เด็คของคุณต้องมีการ์ดอย่างน้อย 10 ใบ";return}
+  if(mode!=="online_spec"&&cntOf(my.deck)<10){$("#stErr").textContent="เด็คของคุณต้องมีการ์ดอย่างน้อย 10 ใบ";return}
   applyTheme($("#stTheme").value);
-  if(mode==="online_host"||mode==="online_guest"){
-   const legal=paintNetLegal();
-   if(!legal.ok){$("#stErr").textContent="เด็คยังไม่ผ่านกฎออนไลน์: "+legal.errs[0];return}
-   const nick=($("#netName").value||"").trim()||(mode==="online_host"?"Host":"Guest");
+  if(mode==="online_host"||mode==="online_guest"||mode==="online_spec"){
+   if(mode!=="online_spec"){
+    const legal=paintNetLegal();
+    if(!legal.ok){$("#stErr").textContent="เด็คยังไม่ผ่านกฎออนไลน์: "+legal.errs[0];return}
+   }
+   const nick=($("#netName").value||"").trim()||(mode==="online_host"?"Host":mode==="online_spec"?"Spectator":"Guest");
    lsSet("vg.nick",nick);
    netClose();
    $("#stGo").disabled=true;
@@ -22347,48 +22638,50 @@ function buildSetup(initMode){
       $("#stGo").disabled=false;return;
      }
      const joinTs=Date.now();
-     NET.roomRef=roomRef;NET.role="guest";NET.code=code;NET.mySide=1;
-     netSaveSession(code,"guest",nick);
+     const isSpec=mode==="online_spec";
+     NET.roomRef=roomRef;NET.role=isSpec?"spectator":"guest";NET.code=code;NET.mySide=isSpec?0:1;
+     if(!isSpec)netSaveSession(code,"guest",nick);
      netListen(db.ref(".info/connected"),"value",snap=>{
       if(snap.val()===true&&NET.roomRef===roomRef){
-       const ga=roomRef.child("guestAlive");
-       try{ga.onDisconnect().remove();ga.set(Date.now())}catch(_){}
-       netSetBadge("🟢 ROOM "+code,true);
+       if(!isSpec){const ga=roomRef.child("guestAlive");try{ga.onDisconnect().remove();ga.set(Date.now())}catch(_){}}
+       netSetBadge((isSpec?"👀 SPECTATOR · ROOM ":"🟢 ROOM ")+code,true);
       }else if(snap.val()===false){
        netSetBadge("🟡 กำลังเชื่อมกลับ…",false);
       }
      });
      netListen(roomRef.child("hostAlive"),"value",snap=>{
-      if(NET.role!=="guest")return;
+      if(NET.role!=="guest"&&NET.role!=="spectator")return;
       if(!snap.val()){
        netSetBadge("🟡 โฮสต์หลุดชั่วคราว…",false);
        if(G&&!G.over){G.netWait="🟡 โฮสต์หลุดชั่วคราว กำลังรอเชื่อมต่อกลับ…";render()}
       }else{
-       netSetBadge("🟢 ROOM "+code,true);
+       netSetBadge((isSpec?"👀 SPECTATOR · ROOM ":"🟢 ROOM ")+code,true);
        if(G&&G.netWait){G.netWait="";render()}
       }
      });
      netListen(roomRef.child("meta"),"value",snap=>{
-      if(!snap.val()&&NET.role==="guest"){
+      if(!snap.val()&&(NET.role==="guest"||NET.role==="spectator")){
        netSetBadge("🔴 โฮสต์ปิดห้องแล้ว",false);
-       netClearSession();
+       if(!isSpec)netClearSession();
        const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}
        if(G&&!G.over){G.netWait="🔴 โฮสต์ปิดห้องแล้ว";log("⚠️ โฮสต์ปิดห้องแล้ว");render()}
       }
      });
-     bindChat(roomRef,joinTs,1);
+     bindChat(roomRef,joinTs,isSpec?-1:1);
      const isRejoin=metaVal.status==="playing";
-     $("#netStatus").textContent=isRejoin?`🔄 กำลังกลับเข้าห้อง ${code} (ดึงสถานะสนามล่าสุด)...`:`🟢 พบห้อง ${code}! กำลังส่งเด็คและเริ่มเกม...`;
-     netSetBadge("🟢 ROOM "+code,true);
+     $("#netStatus").textContent=isSpec?`👀 เชื่อมต่อห้อง ${code} ในโหมดคนดูแล้ว! กำลังรับชมภาพสนามสด…`:(isRejoin?`🔄 กำลังกลับเข้าห้อง ${code} (ดึงสถานะสนามล่าสุด)...`:`🟢 พบห้อง ${code}! กำลังส่งเด็คและเริ่มเกม...`);
+     netSetBadge((isSpec?"👀 SPECTATOR · ROOM ":"🟢 ROOM ")+code,true);
      netListen(roomRef.child("state"),"value",snap=>{
       const raw=snap.val();if(!raw)return;
       try{guestApplyState(typeof raw==="string"?JSON.parse(raw):raw)}catch(e){console.error(e)}
      });
-     netListen(roomRef.child("modal"),"value",snap=>{
-      const mv=snap.val();if(!mv)return;
-      if(mv.open&&mv.html)guestOpenModal(mv.html,mv.seq);
-      else{const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}const rb=$("#gdResume");if(rb)rb.hidden=true;renderAct()}
-     });
+     if(!isSpec){
+      netListen(roomRef.child("modal"),"value",snap=>{
+       const mv=snap.val();if(!mv)return;
+       if(mv.open&&mv.html)guestOpenModal(mv.html,mv.seq);
+       else{const m=$("#pmodal");if(m){m.hidden=true;m.innerHTML="";m.onclick=null}const rb=$("#gdResume");if(rb)rb.hidden=true;renderAct()}
+      });
+     }
      netListen(roomRef.child("fx"),"child_added",snap=>{
       const fx=snap.val();if(!fx||(fx.ts&&fx.ts<joinTs-1000))return;
       const withArt=(no,fn)=>{if(no&&!IMG[no]&&hasImg(no))ensureImg(no,false).then(fn);else fn()};
@@ -22399,14 +22692,28 @@ function buildSetup(initMode){
       else if(fx.kind==="over_cutin"&&fx.no)withArt(fx.no,()=>{const cu=U(fx.no);showOverCutin(cu,true)});
       else if(fx.kind==="arch")showArchFX(fx.type,fx.opts||{},true);
      });
-     if(!isRejoin)await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
+     if(!isSpec&&!isRejoin)await roomRef.child("join").set({name:nick,deck:clone(my.deck),ts:joinTs});
     }
    }catch(e){$("#stErr").textContent="เชื่อมต่อ Firebase ไม่สำเร็จ: "+e.message;$("#stGo").disabled=false}
    return;
   }
   const myDeckIdx=my.k.startsWith("d")?+my.k.slice(1):null;
-  let opDeck=op?op.deck:null,bossObj=null;
-  if(mode==="boss"){
+  let opDeck=op?op.deck:null,bossObj=null,rushObj=null;
+  if(mode==="rush"){
+   const isH=bossDiff==="hard";
+   const prefPool=isDZ()?BOSS_LIST.filter(b=>b.faction==="divinez"||b.faction==="calamity"):BOSS_LIST;
+   const pool=(prefPool.length>=3?prefPool:BOSS_LIST).slice();
+   shuf(pool);
+   const queue=pool.slice(0,Math.min(3,pool.length));
+   const b=queue[0];
+   if(!b){$("#stErr").textContent="ไม่พบรายชื่อบอสสำหรับ DELUXE Rush";return}
+   const pd=makeBossDeck(b,isH);
+   if(!pd){$("#stErr").textContent="โหลดเด็คบอสรอบ 1 ไม่สำเร็จ";return}
+   opDeck=pd;
+   bossObj={...b,hard:isH,winKey:isH?b.id+"_hard":b.id,quote:isH?b.hardQuote:b.quote,name:`[R1/3] ${isH?b.name+" [HARD]":b.name}`};
+   rushObj={round:1,total:queue.length,hard:isH,queue,buildDeck:makeBossDeck};
+   if(b.theme)applyTheme(b.theme);
+  }else if(mode==="boss"){
    const b=BOSS_LIST[+($("#stBoss").value||0)]||BOSS_LIST[0];
    if(!b){$("#stErr").textContent="ไม่พบข้อมูลเด็คบอส";return}
    const isH=bossDiff==="hard";
@@ -22418,13 +22725,13 @@ function buildSetup(initMode){
   if(!opDeck||cntOf(opDeck)<10){$("#stErr").textContent="เด็คอีกฝั่งต้องมีการ์ดอย่างน้อย 10 ใบ";return}
   const d0c=clone(my.deck);d0c.bgm=my.deck.bgm||"";d0c.name=my.name;
   const d1c=clone(opDeck);if(bossObj){d1c.bgm=bossObj.bgm;d1c.name=bossObj.name}
-  const cfg={d0:d0c,d1:d1c,orig0:clone(my.deck),orig1:clone(opDeck),myDeckIdx,boss:bossObj,bots:mode==="hotseat"?[false,false]:[false,true],dummy:mode==="dummy",first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1"};
+  const cfg={d0:d0c,d1:d1c,orig0:clone(my.deck),orig1:clone(opDeck),myDeckIdx,boss:bossObj,rush:rushObj,bots:mode==="hotseat"?[false,false]:[false,true],dummy:mode==="dummy",first:$("#stFirst").value==="rand"?"rand":+$("#stFirst").value,delay:+$("#stSpd").value,mat:$("#stMat").value==="1"};
   try{await startGame(cfg)}
   catch(e){$("#stErr").textContent=e.message;console.error(e);$("#psetup").hidden=false;$("#pgame").hidden=true;$("#play").classList.add("in-setup")}
  };
 }
 function showGame(){try{VFX.ensure()}catch(e){}$("#psetup").hidden=true;$("#pgame").hidden=false;$("#play").hidden=false;$("#play").classList.remove("in-setup");const m=$("#pmodal");m.hidden=true;m.innerHTML="";delete m.dataset.over}
-function myMove(){if(!G||G.over||G.busy||G.manual||G.mode||!$("#pmodal").hidden)return false;if(isOnline())return G.turn===mySide()&&(isGuest()?!!G.netCanAct:(!!G.next&&!NET.remoteModal));return!G.cfg.bots[G.turn]&&!!G.next}
+function myMove(){if(!G||G.over||G.busy||G.manual||G.mode||!$("#pmodal").hidden||isSpectator())return false;if(isOnline())return G.turn===mySide()&&(isGuest()?!!G.netCanAct:(!!G.next&&!NET.remoteModal));return!G.cfg.bots[G.turn]&&!!G.next}
 function hlCell(s,k){
  if(!G||G.over||!$("#pmodal").hidden)return false;
  if(G.mode&&G.mode.t==="pickc")return s===(G.mode.s??actSide())&&k!=="VC"&&(!G.mode.only||G.mode.only.includes(k));
@@ -22647,7 +22954,7 @@ function render(){
  flushFx();
  drawArrows();
  if(typeof updateTrigTracker==="function")updateTrigTracker();
- if(isOnline()&&!isGuest())netSyncState();
+ if(isOnline()&&!isGuest()&&!isSpectator())netSyncState();
  if(G.over)showOver();
 }
 function cellCenter(s,k){
@@ -22685,6 +22992,22 @@ function drawArrows(aimTarget){
    if(p1&&p2){
     const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
     out+=`<path class="ar-aim-path" d="M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}" marker-end="url(#arHeadCyan)"/>`;
+    // Live Dear Days 2 Style Attack Power & Shield Stage Preview Pill!
+    const tgU=G.p[aimTarget.s]&&G.p[aimTarget.s].c[aimTarget.k];
+    if(tgU){
+     const bU=G.useBoost?boosterOf(f.s,f.k):null;
+     const ap=unitPower(f.u)+(bU?unitPower(bU):0);
+     const dp=unitPower(tgU);
+     const cr=unitCrit(f.u);
+     const diff=ap-dp;
+     const shNeed=diff>=0?(Math.floor(diff/5000)+1)*5000:0;
+     const isLethal=aimTarget.k==="VC"&&(G.p[aimTarget.s].damage.length+cr>=maxDmg(aimTarget.s));
+     const txt=diff>=0
+      ?`⚔ ${Math.round(ap/1000)}k${cr>1?" ★"+cr:""} → กัน ${Math.round(shNeed/1000)}k${f.k==="VC"&&aimTarget.k==="VC"?` (2P: ${Math.round((shNeed+10000)/1000)}k)`:""}`
+      :`⚔ ${Math.round(ap/1000)}k < 🛡 ${Math.round(dp/1000)}k (ตีไม่เข้า)`;
+     const pw=Math.max(150,txt.length*6.6+20);
+     out+=`<g class="ar-aim-pill ${isLethal?"lethal":""}"><rect x="${(mx-pw/2).toFixed(1)}" y="${(my-13).toFixed(1)}" width="${pw.toFixed(1)}" height="24"/><text x="${mx.toFixed(1)}" y="${(my+3).toFixed(1)}">${esc(txt)}</text></g>`;
+    }
    }
   }
  }
@@ -22702,19 +23025,24 @@ $("#pboard").addEventListener("pointerleave",()=>{if(G&&!G.battle)drawArrows(nul
 function showOver(){
  const m=$("#pmodal");if(m.dataset.over)return;m.hidden=false;m.dataset.over=1;
  const w=G.over.winner,isWin=w===0||!G.cfg.bots[1];
- const st=G.stats||{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0]};
- const ma=st.maxAtk||[0,0];
+ const st=G.stats||{atk:[0,0],trig:[0,0],crit:[0,0],heal:[0,0],over:[0,0],persona:[0,0],guard:[0,0],maxAtk:[0,0],maxWaves:[0,0]};
+ const ma=st.maxAtk||[0,0],mw=st.maxWaves||[0,0];
+ const rush=G.cfg.rush;
+ const hasNextRush=!!(rush&&w===0&&rush.round<rush.total);
+ const wonFullRush=!!(rush&&w===0&&rush.round>=rush.total);
  const c1=isWin?"#fde047":"#f87171",gl=isWin?"rgba(251,191,36,.45)":"rgba(239,68,68,.45)";
- const title=G.cfg.bots[1]?(w===0?"🏆 VICTORY!":"💀 DEFEAT"):`🏆 ${SIDE[w]} ชนะ!`;
- const bossBadge=(G.cfg.boss&&w===0)?`<div style="margin:-4px 0 8px;font-size:12px;color:#fde047;font-weight:700">🏆 บันทึกชัยชนะเหนือ ${esc(G.cfg.boss.name)} (${G.cfg.boss.hard?"👑 HARD":"✓ Normal"}) แล้ว!</div>`:"";
+ const title=wonFullRush?"👑 DELUXE CHAMPION!!":(G.cfg.bots[1]?(w===0?"🏆 VICTORY!":"💀 DEFEAT"):`🏆 ${SIDE[w]} ชนะ!`);
+ const bossBadge=wonFullRush
+  ?`<div style="margin:-4px 0 8px;font-size:12.5px;color:#fde047;font-weight:800">🏆 คว้าแชมป์ DELUXE 3 รอบติด (${rush.hard?"👑 HARD":"Normal"})! ปลดล็อกซองการ์ด 🏆 DELUXE Champion แล้ว!</div>`
+  :(G.cfg.boss&&w===0?`<div style="margin:-4px 0 8px;font-size:12px;color:#fde047;font-weight:700">🏆 บันทึกชัยชนะเหนือ ${esc(G.cfg.boss.name)} (${G.cfg.boss.hard?"👑 HARD":"✓ Normal"}) แล้ว!</div>`:"");
  m.innerHTML=`<div class="mbox ov-box" style="--ov-c:${c1};--ov-gl:${gl}">
   <h2 class="ov-title">${title}</h2>
-  <p class="ov-sub">${esc(G.over.why)} · จบในเทิร์นที่ ${G.n}</p>${bossBadge}
+  <p class="ov-sub">${esc(G.over.why)} · จบในเทิร์นที่ ${G.n}${rush?` · DELUXE รอบ ${rush.round}/${rush.total}`:""}</p>${bossBadge}
   <table class="ov-tbl">
    <thead><tr><th>สถิติแมตช์</th><th>${esc(SIDE[0])}</th><th>${esc(SIDE[1])}</th></tr></thead>
    <tbody>
     <tr><td>ดาเมจสุดท้าย</td><td>${G.p[0].damage.length} / ${maxDmg(0)}</td><td>${G.p[1].damage.length} / ${maxDmg(1)}</td></tr>
-    <tr><td>จำนวนครั้งที่โจมตี</td><td>${st.atk[0]}</td><td>${st.atk[1]}</td></tr>
+    <tr><td>จำนวนครั้งที่โจมตี / เวฟสูงสุด</td><td>${st.atk[0]} ครั้ง <small style="color:#fb923c">(Max ${mw[0]||0} เวฟ)</small></td><td>${st.atk[1]} ครั้ง <small style="color:#fb923c">(Max ${mw[1]||0} เวฟ)</small></td></tr>
     <tr><td>พลังโจมตีสูงสุด</td><td>${ma[0]?ma[0].toLocaleString():"—"}</td><td>${ma[1]?ma[1].toLocaleString():"—"}</td></tr>
     <tr><td>ทริกเกอร์ออกรวม</td><td>${st.trig[0]} <small style="color:var(--mute)">(Cr ${st.crit[0]} / Hl ${st.heal[0]} / OT ${st.over[0]})</small></td><td>${st.trig[1]} <small style="color:var(--mute)">(Cr ${st.crit[1]} / Hl ${st.heal[1]} / OT ${st.over[1]})</small></td></tr>
     <tr><td>Persona Ride</td><td>${st.persona[0]}</td><td>${st.persona[1]}</td></tr>
@@ -22722,23 +23050,34 @@ function showOver(){
     <tr><td>การ์ดที่ใช้ป้องกัน</td><td>${st.guard[0]} ใบ</td><td>${st.guard[1]} ใบ</td></tr>
    </tbody>
   </table>
-  <div class="mbtn" style="justify-content:center">
+  <div class="mbtn" style="justify-content:center;flex-wrap:wrap">
    <button id="ovPeek">👁 ดูสนามต่อ</button>
+   <button id="ovPng">📸 เซฟการ์ดผล (.png)</button>
    <button id="ovBack">← กลับหน้าเด็ค</button>
-   <button id="ovRematch" class="big">🔄 แก้มือทันที</button>
+   ${hasNextRush?`<button id="ovNextRush" class="big">⚔️ ลุยรอบ ${rush.round+1}/${rush.total} ▶</button>`:(!isSpectator()?`<button id="ovRematch" class="big">🔄 แก้มือทันที</button>`:"")}
   </div>
  </div>`;
  m.onclick=e=>{
   const id=e.target.id;
   if(id==="ovPeek"){m.hidden=true;m.innerHTML="";m.onclick=null;return}
-  if(id!=="ovRematch"&&id!=="ovBack")return;
+  if(id==="ovPng"){exportBattleCardPNG();return}
+  if(id!=="ovRematch"&&id!=="ovBack"&&id!=="ovNextRush")return;
   m.hidden=true;delete m.dataset.over;m.innerHTML="";m.onclick=null;
   clearFlame();
-  if(id==="ovRematch"){
+  const cloneD=d=>({main:{...(d.main||{})},ride:{...(d.ride||{})},g:{...(d.g||{})},bgm:d.bgm||"",name:d.name||""});
+  if(id==="ovNextRush"&&hasNextRush){
+   const cfg=G.cfg;G.quit=true;
+   const nextR=rush.round+1,nb=rush.queue[nextR-1];
+   const pd=rush.buildDeck(nb,rush.hard);
+   const nBoss={...nb,hard:rush.hard,winKey:rush.hard?nb.id+"_hard":nb.id,quote:rush.hard?nb.hardQuote:nb.quote,name:`[R${nextR}/${rush.total}] ${rush.hard?nb.name+" [HARD]":nb.name}`};
+   const d1n=cloneD(pd);d1n.bgm=nBoss.bgm;d1n.name=nBoss.name;
+   if(nb.theme)applyTheme(nb.theme);
+   startGame({...cfg,d0:cloneD(cfg.orig0||cfg.d0),d1:d1n,orig1:cloneD(pd),boss:nBoss,rush:{...rush,round:nextR}});
+  }else if(id==="ovRematch"){
    if(isGuest()){netPushG2H({t:"rematch"});flash("🔄 ส่งคำขอแก้มือถึงโฮสต์แล้ว กำลังเริ่มเกมใหม่…");return}
    if(isHost())netSetModal(false,"");
    const cfg=G.cfg;G.quit=true;
-   startGame({...cfg,d0:clone(cfg.orig0||cfg.d0),d1:clone(cfg.orig1||cfg.d1)});
+   startGame({...cfg,d0:cloneD(cfg.orig0||cfg.d0),d1:cloneD(cfg.orig1||cfg.d1)});
   }else{
    G.quit=true;if(isOnline()){netClearSession();netClose()}
    $("#play").hidden=true;
@@ -22761,8 +23100,9 @@ function openHandTester(){
 function renderHandTester(){
  const m=$("#htModal");if(!HT||!m)return;
  const cs=HT.hand.map(no=>BY[no]).filter(Boolean);
- const gCnt=[0,0,0,0];let trigs=0,sents=0,pers=0;
- cs.forEach(c=>{gCnt[Math.min(3,Math.max(0,c.grade||0))]++;if(c.trig)trigs++;if(c.sentinel)sents++;if(HT.rideG3Name&&c.name===HT.rideG3Name)pers++});
+ const gCnt=[0,0,0,0];let trigs=0,sents=0,pers=0,ords=0;
+ cs.forEach(c=>{gCnt[Math.min(3,Math.max(0,c.grade||0))]++;if(c.trig)trigs++;if(c.sentinel)sents++;if(/Order/i.test(c.type||""))ords++;if(HT.rideG3Name&&c.name===HT.rideG3Name)pers++});
+ const verdict=trigs>=3?`<span class="chip warn">⚠️ ทริกเกอร์เยอะ ควรมัลลิแกน</span>`:(pers||sents||ords)?`<span class="chip ok">🔥 มือเปิดสวย!</span>`:`<span class="chip">✅ มือสมดุล พร้อมลุย</span>`;
  const cardsHtml=HT.hand.map((no,i)=>{
   const c=BY[no],on=HT.mul.has(i);
   return `<button class="ht-card ${on?"mul":""}" data-ht="tg" data-i="${i}">
@@ -22778,6 +23118,7 @@ function renderHandTester(){
   </div>
   <p class="note">${HT.didMul?`มัลลิแกนแล้ว · จั่วเพิ่ม ${HT.draws} ใบ (เหลือในเด็ค ${HT.deck.length} ใบ)`:"แตะการ์ดที่อยากเปลี่ยน แล้วกดปุ่มมัลลิแกน เพื่อจำลองมือเปิดจริง"}</p>
   <div class="ht-stats">
+   ${verdict}
    <span class="chip">G0: ${gCnt[0]}</span>
    <span class="chip">G1: ${gCnt[1]}</span>
    <span class="chip">G2: ${gCnt[2]}</span>
@@ -22791,7 +23132,8 @@ function renderHandTester(){
    <button data-ht="reset">🎲 สุ่มมือใหม่</button>
    <div style="display:flex;gap:6px;flex-wrap:wrap">
     ${!HT.didMul?`<button data-ht="mul" class="big">🔁 มัลลิแกน (${HT.mul.size} ใบ)</button>`:""}
-    <button data-ht="draw" ${HT.deck.length?"":"disabled"}>+ จั่ว 1 ใบ (เทิร์นถัดไป)</button>
+    <button data-ht="draw" ${HT.deck.length?"":"disabled"}>+ จั่ว 1 ใบ</button>
+    <button data-ht="draw3" ${HT.deck.length>=3?"":"disabled"}>⚡ จั่วถึง T3 (+3)</button>
    </div>
   </div>
  </div>`;
@@ -22811,6 +23153,7 @@ $("#htModal").onclick=e=>{
   for(let i=0;i<back.length&&HT.deck.length;i++)HT.hand.push(HT.deck.shift());
   shuf(HT.deck);HT.mul.clear();HT.didMul=true;renderHandTester();return;
  }
+ if(k==="draw3"){for(let i=0;i<3&&HT.deck.length;i++){HT.hand.push(HT.deck.shift());HT.draws++}renderHandTester();return}
  if(k==="draw"&&HT.deck.length){HT.hand.push(HT.deck.shift());HT.draws++;renderHandTester();return}
 };
 function shortAb(a){return a.text.replace(/^\[ACT\](\([^)]*\))?(\[1\/turn\])?:?/,"").replace(/\[COST\]/g,"").slice(0,46)}
@@ -23518,18 +23861,24 @@ const VFX=(()=>{
   camShake("sm");
  }
  function attackImpact(attS,attK,tgS,tgK,powerVal=10000,critVal=1,isHit=true,isPG=false){
+  if(!ensure())return;
   const p1=cellCenter(attS,attK),p2=cellCenter(tgS,tgK);
   const heavy=powerVal>=28000||critVal>=2;
   const ultra=powerVal>=45000||critVal>=3;
-  const col=isHit?(ultra?"#fde047":heavy?"#fb923c":"#ef4444"):(isPG?"#fde047":"#38bdf8");
+  const attU=typeof G!=="undefined"&&G&&G.p[attS]&&G.p[attS].c?G.p[attS].c[attK]:null;
+  const natCol=(attU&&cd(attU)&&NAT_COL[cd(attU).nation])||null;
+  const col=isHit?(ultra?"#fde047":heavy?(natCol||"#fb923c"):"#ef4444"):(isPG?"#fde047":"#38bdf8");
   const dirAng=Math.atan2(p2.y-p1.y,p2.x-p1.x);
-  addBeam(p1.x,p1.y,p2.x,p2.y,col,heavy?0.42:0.32,ultra?16:heavy?12:8);
+  addBeam(p1.x,p1.y,p2.x,p2.y,col,heavy?0.44:0.32,ultra?18:heavy?12:8);
   if(isHit){
-   addSlash(p2.x,p2.y,col,ultra?165:heavy?130:95,dirAng-0.55,0.38);
-   if(heavy)addSlash(p2.x,p2.y,"#ffffff",ultra?145:110,dirAng+0.55,0.34);
-   if(ultra)addBolt(p1.x,p1.y,p2.x,p2.y,"#fde047",0.36,24);
-   spawnBurst(p2.x,p2.y,ultra?"crit":"hit",ultra?58:heavy?42:26,ultra?1.55:heavy?1.25:0.95,{streak:true});
-   addRing(p2.x,p2.y,col,ultra?210:heavy?160:110,ultra?5.5:heavy?4:3,0.46,true);
+   addSlash(p2.x,p2.y,col,ultra?175:heavy?135:95,dirAng-0.55,0.40);
+   if(heavy)addSlash(p2.x,p2.y,"#ffffff",ultra?155:115,dirAng+0.55,0.36);
+   if(ultra){
+    addBolt(p1.x,p1.y,p2.x,p2.y,natCol||"#fde047",0.38,26);
+    addRune(p2.x,p2.y,natCol||"#fde047",120,0.52);
+   }
+   spawnBurst(p2.x,p2.y,ultra?"crit":"hit",ultra?64:heavy?46:26,ultra?1.6:heavy?1.3:0.95,{streak:true,shard:heavy,pal:natCol&&heavy?[natCol,"#fde047","#ffffff","#fb923c"]:undefined});
+   addRing(p2.x,p2.y,col,ultra?225:heavy?168:110,ultra?6:heavy?4.2:3,0.48,true);
    const cell=cellEl(tgS,tgK),ch=cell?cell.querySelector(".ch"):null;
    if(ch){ch.classList.remove("vfx-hit-flash");void ch.offsetWidth;ch.classList.add("vfx-hit-flash");setTimeout(()=>ch.classList.remove("vfx-hit-flash"),450)}
    if(ultra){
@@ -25724,7 +26073,74 @@ const VFX=(()=>{
  function nannaclirGarden(s){ensure();const pt=_vcPt(s);customFX.push({kind:"nannaclir",x:pt.x,y:pt.y,life:0,maxLife:1.14,burstDone:false})}
  function fantomeMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"fantome",x:pt.x,y:pt.y,life:0,maxLife:1.22,burstDone:false})}
  function veritasMoon(s){ensure();const pt=_vcPt(s);customFX.push({kind:"veritas_moon",x:pt.x,y:pt.y,life:0,maxLife:1.28,burstDone:false});rezaelFeathers(s,false)}
- return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield,veissrugrMoon,artisariaSound,nannaclirGarden,fantomeMoon,veritasMoon};
+ /* ----- v140: NEXT-GEN ANIME VFX 2.0 (Final Blow, Victory Confetti, Wave Combo Chain, Persona Burst, Divine Shockwave) ----- */
+ function finalBlow(tgS,isCrit=false){
+  if(!ensure())return;
+  const p=cellCenter(tgS,"VC"),w=window.innerWidth,h=window.innerHeight;
+  addSpeedlines(isCrit?"#fde047":"#ef4444",38,0.68);
+  addFlash(isCrit?"rgba(253,224,71,0.36)":"rgba(239,68,68,0.34)",0.42);
+  addSlash(p.x,p.y,"#fde047",230,-0.62,0.52);
+  addSlash(p.x,p.y,"#ef4444",210,0.62,0.48);
+  addSlash(p.x,p.y,"#ffffff",185,0,0.42);
+  addBolt(w*0.5,0,p.x,p.y,"#fde047",0.48,32);
+  addRing(p.x,p.y,"#fde047",280,7,0.62,true);
+  addRing(p.x,p.y,"#ef4444",210,4.5,0.52,false);
+  addRune(p.x,p.y,"#fde047",165,0.75);
+  spawnBurst(p.x,p.y,"over",82,1.8,{streak:true,shard:true,lifeScale:1.35});
+  camShake("ultra");
+  addText(p.x,p.y-34,isCrit?"⚡ CRITICAL FINISH!!":"💥 FINAL BLOW!!","#fde047",27,1.25);
+ }
+ function victoryConfetti(){
+  if(!ensure())return;
+  const w=window.innerWidth,h=window.innerHeight;
+  const pal=["#fde047","#38bdf8","#f472b6","#4ade80","#fb923c","#c084fc","#ffffff"];
+  for(const ox of[w*0.2,w*0.5,w*0.8]){
+   spawnBurst(ox,h*0.72,"over",32,1.35,{ang:-Math.PI/2,spread:1.15,gravity:240,drag:0.97,shard:true,streak:false,lifeScale:2.1,pal});
+  }
+  addFlash("rgba(253,224,71,0.22)",0.36);
+ }
+ function waveCombo(s,waveNum){
+  if(!ensure()||waveNum<4)return;
+  const p=cellCenter(s,"VC");
+  const is5=waveNum>=5;
+  const col=is5?"#fde047":"#fb923c";
+  addRing(p.x,p.y,col,is5?180:140,is5?4.8:3.5,0.46,true);
+  if(is5)addSpeedlines("#fde047",24,0.42);
+  spawnBurst(p.x,p.y,is5?"crit":"front",is5?42:26,is5?1.35:1.1,{streak:true,shard:true});
+  addText(p.x,p.y-36,is5?`⚡ ${waveNum}-WAVE OVERDRIVE!!`:`🔥 ${waveNum}-WAVE CHAIN!`,col,is5?24:20,0.95);
+ }
+ function personaBurst(s){
+  if(!ensure())return;
+  const vc=cellCenter(s,"VC"),fl=cellCenter(s,"FL"),fr=cellCenter(s,"FR");
+  addSpeedlines("#fde047",26,0.52);
+  addFlash("rgba(250,204,21,0.28)",0.34);
+  addRune(vc.x,vc.y,"#fde047",170,0.88);
+  addRing(vc.x,vc.y,"#fde047",220,5.5,0.58,true);
+  addBeam(fl.x-25,fl.y,fr.x+25,fr.y,"#fde047",0.52,14);
+  for(const pt of[fl,vc,fr]){
+   spawnBurst(pt.x,pt.y,"crit",24,1.15,{gravity:-90,streak:true,shard:true});
+   addRing(pt.x,pt.y,"#38bdf8",115,3,0.46,false);
+  }
+  camShake("lg");
+  addText(vc.x,vc.y-34,"✨ PERSONA RIDE · FRONT +10,000!","#fde047",21,1.05);
+ }
+ function divineShockwave(s,u){
+  if(!ensure())return;
+  const p=cellCenter(s,"VC");
+  const natCol=(u&&cd(u)&&NAT_COL[cd(u).nation])||"#fde047";
+  addSpeedlines(natCol,34,0.62);
+  addFlash("rgba(255,255,255,0.28)",0.34);
+  addRune(p.x,p.y,"#fde047",195,1.0);
+  addRune(p.x,p.y,natCol,145,0.88);
+  addRing(p.x,p.y,"#fde047",290,6.5,0.65,true);
+  addRing(p.x,p.y,natCol,220,4.5,0.55,true);
+  addBolt(p.x-40,0,p.x,p.y,"#fde047",0.46,28);
+  addBolt(p.x+40,0,p.x,p.y,natCol,0.46,28);
+  spawnBurst(p.x,p.y,"over",66,1.65,{streak:true,shard:true,pal:[natCol,"#fde047","#ffffff","#38bdf8"]});
+  camShake("ultra");
+  addText(p.x,p.y-42,"✦ DIVINE SKILL ACTIVATED!! ✦","#fde047",24,1.15);
+ }
+ return{ensure,spawnBurst,addRing,addBeam,addSlash,addBolt,addShield,addRune,addSpeedlines,addText,addFlash,camShake,shakeMat,hexGuardDome,guardBarrier,slamEl,rideImpact,summonCall,summonCinematic,damageHit,cellCenter,attackImpact,triggerFX,finalBlow,victoryConfetti,waveCombo,personaBurst,divineShockwave,lockSeal,unlockBurst,meteorShower,evilEye,armEquip,operateCannon,finalRush,magnoliaClaw,lianornHarmony,dragontreeBloom,greedonDevour,chronoGears,avantgardaBoost,kairiStage,overdressFlame,drajeweledBurst,gandeevaInferno,overlordBlaze,bastionSwords,thegreaEclipse,evaResearch,astroeaConstellation,orfistAbyss,plantBloom,prisonCage,alchemagicFusion,hexaorbAstrolabe,baromagnesSingularity,eugeneBarrage,flagburgBroadside,luquierCircus,maelstromVortex,minervaWings,kheiosMarionette,tamayuraFoxfire,bheroBaseBeam,blasterCrossSlash,arkhiteKaijuRoar,granfiaRoseBloom,rezaelFeathers,rezaelMiracle,vargaSlash,blangdmireZero,krysrainStage,levidrasEyes,liaelTime,aelquilibraScales,impauldioMod,lisciafaelCrown,zorgaTaboo,vyrgillaStar,aldenShield,veissrugrMoon,artisariaSound,nannaclirGarden,fantomeMoon,veritasMoon};
 })();
 
 /* =====================  v34: DECKLIST IMAGE EXPORT, DECK BGM MODAL & HOTKEYS  ===================== */
@@ -25840,7 +26256,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v139";
+const APP_VER="v140";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
