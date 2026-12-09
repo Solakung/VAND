@@ -9486,13 +9486,13 @@ function parseAbility(line){
    i=j-1;continue;
   }
  }
- if(bullets.length&&!r.usedBullets&&r.kind!=="CONT"){const asst=r.steps.find(x=>x.assist);if(asst){asst.text=(asst.text||"")+" ・"+bullets.join(" ・");r.usedBullets=true}else r.manualRest="・"+bullets.join(" ・")}
+ if(bullets.length&&!r.usedBullets&&!r.manualRest&&r.kind!=="CONT"){const asst=r.steps.find(x=>x.assist);if(asst){asst.text=(asst.text||"")+" ・"+bullets.join(" ・");r.usedBullets=true}else r.manualRest="・"+bullets.join(" ・")}
  let lastDur=r.kind==="CONT"?"cont":(r.ev&&r.ev.t&&r.ev.t.some(x=>x==="vgAttacked"||x==="attacked"||x==="gc")?"battle":"turn");
  r.steps.forEach(s=>{if(s.t==="buff"){if(!s.dur)s.dur=lastDur;else lastDur=s.dur}});
  const costOK=!r.steps.some(s=>s.t==="cost"&&s.items.some(c=>c.t==="manual"));
  r.evOK=r.kind!=="AUTO"||!!(r.ev&&r.ev.t[0]!=="unknown");
- if(r.evOK&&costOK&&!r.steps.length&&!r.hasAsk)r.steps.push({t:"noop"});
- r.auto=r.evOK&&costOK&&r.steps.length>0&&!r.hasAsk;
+ if(r.evOK&&!r.manualRest&&costOK&&!r.steps.length&&!r.hasAsk)r.steps.push({t:"noop"});
+ r.auto=r.evOK&&!r.manualRest&&costOK&&r.steps.length>0&&!r.hasAsk;
  _pc.set(key0,r);return r;
 }
 /* simple continuous abilities: "[CONT](RC):<conds>, this unit gets [Power] +N." or gets "Boost" */
@@ -19555,7 +19555,7 @@ async function runAbility0(a,i,ctx){
   did=true;render();
  }
  const stopped=a.steps.length&&!did;
- if(!G.over&&a.manualRest&&!a.auto&&!bot&&!stopped&&!gated){
+ if(!G.over&&a.manualRest&&!bot&&!stopped&&!gated){
   const costStopped=a.steps.some(x=>x.t==="cost")&&!did;
   if(!costStopped){log(`ℹ️ ${name}: ${a.manualRest.replace(/§COST\d§,?\s*/g,"[คอสต์เพิ่ม] ").slice(0,120)}`);did=true}
  }
