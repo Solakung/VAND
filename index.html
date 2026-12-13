@@ -4721,6 +4721,80 @@ body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,bod
 .ar-aim-pill.lethal rect{stroke:#fde047;fill:rgba(45,12,18,.94)}
 .ar-aim-pill text{fill:#f8fafc;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;text-anchor:middle}
 @media(max-width:600px){.hist-sum{grid-template-columns:repeat(2,1fr)}.sleeve-grid{grid-template-columns:repeat(2,1fr)}}
+/* =====================  v141: MOBILE ZERO-OVERLAP LAYOUT OVERHAUL  ===================== */
+@media(max-width:779px){
+ .lb-mid{padding:4px 8px!important;overflow:hidden!important}
+ .lb-rail{
+  display:grid!important;grid-template-columns:repeat(2,46px)!important;
+  gap:6px 6px!important;justify-items:center;align-content:center;
+ }
+ .lb-rail-ic{width:38px!important;height:38px!important;border-radius:10px!important}
+ .lb-rail-ic svg{width:18px!important;height:18px!important}
+ .lb-rail-lbl{font-size:9.5px!important}
+}
+@media(max-width:560px) and (min-height:560px){
+ .lb-hero-frame{left:36%!important;top:41%!important;width:min(44vw,182px)!important}
+ .lb-halo{left:36%!important;top:41%!important;width:min(64vw,260px)!important}
+}
+@media(max-width:560px) and (max-height:680px){
+ .lb-rail{grid-template-columns:repeat(2,42px)!important;gap:4px 5px!important}
+ .lb-rail-ic{width:34px!important;height:34px!important;border-radius:9px!important}
+ .lb-rail-ic svg{width:16px!important;height:16px!important}
+ .lb-rail-lbl{font-size:8.5px!important}
+ .lb-dock,.lb-dock-inner{gap:6px!important}
+ .lb-mode-btn,.lb-battle-btn{min-height:48px!important}
+ .lb-ace-strip{padding:6px 10px!important}
+}
+@media(max-height:559px) and (min-width:520px){
+ .lb-rail{display:grid!important;grid-template-columns:repeat(4,46px)!important;gap:4px 6px!important}
+ .lb-hero-frame{left:31%!important}
+ .lb-halo{left:31%!important}
+}
+@media(max-width:919px){
+ #pmid{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  width:100%!important;max-width:100%!important;margin:1px 0!important;z-index:8;
+ }
+ #pact{
+  flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;justify-content:flex-start!important;
+  gap:5px!important;padding:5px 8px!important;min-height:42px!important;
+ }
+ #pact::-webkit-scrollbar{display:none}
+ #pact>*{flex-shrink:0!important}
+ #pact button{min-height:34px!important;padding:5px 10px!important;font-size:12px!important;white-space:nowrap}
+ #phand-wrap{position:relative!important;padding:16px 8px max(4px,env(safe-area-inset-bottom,0px))!important}
+ #phand-cnt{
+  top:2px!important;bottom:auto!important;right:8px!important;
+  padding:1px 7px;border-radius:99px;font-size:10px!important;
+  background:rgba(7,12,22,.86);border:1px solid rgba(148,163,184,.25);color:#cbd5e1;
+ }
+ #gdResume{bottom:max(132px,calc(18dvh + 56px))!important;padding:8px 16px!important;font-size:13px!important}
+ .emote-bubble.me{bottom:136px!important;left:10px!important;max-width:calc(100vw - 20px)}
+}
+@media(max-width:640px){
+ #pbar{
+  padding:4px 5px!important;gap:3px!important;
+  justify-content:space-between!important;overflow-x:auto!important;scrollbar-width:none;
+ }
+ #pbar::-webkit-scrollbar{display:none}
+ #pbar .sp{display:none!important}
+ #pbar>*{flex-shrink:0}
+ #pbar button{padding:4px 5px!important;font-size:11px!important;min-height:28px;white-space:nowrap}
+ #pclose{padding:4px 6px!important}
+ #ptrigBtn{padding:4px 5px!important;font-size:10.5px!important}
+ #netBadge{font-size:9.5px!important;padding:2px 5px!important;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #pgearMenu,#pchatMenu{
+  position:fixed!important;top:46px!important;right:8px!important;left:auto!important;
+  max-width:calc(100vw - 16px)!important;z-index:45!important;
+ }
+ #app>header{padding:5px 6px!important;gap:4px!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+ #app>header::-webkit-scrollbar{display:none}
+ #app>header>*{flex-shrink:0}
+ #app>header h1{font-size:12.5px!important;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #app>header #testHandBtn,#app>header #voiceBtn{padding:4px 6px!important;font-size:11px!important}
+ #imgMenu{position:fixed!important;top:46px!important;right:8px!important;left:auto!important;z-index:45!important}
+}
 </style>
 </head>
 <body>
@@ -7042,6 +7116,7 @@ const EVENTS=[
  [/^When this unit attacks while boosted by a\s*$/i,()=>({t:["attack"],boostedNow:true})],
  [/^When this unit boosts a\s*$/i,()=>({t:["boost"]})],
  [/^When this card is Alchemix$/i,()=>({t:["alchemix","orderplayed"]})],
+ [/^When this unit unmoors$/i,()=>({t:["unmoor"]})],
  [/^When your vanguard is armed$/i,()=>({t:["vgArmed"]})],
  [/^When your grade (\d) or greater unit attacks from the back row center column$/i,m=>({t:["otherAttack"],attGradeGE:+m[1],centerCol:true})],
  [/^When your other rear-guard in the same column as this unit attacks$/i,()=>({t:["colAttack"],other:true})],
@@ -9590,7 +9665,7 @@ function parseDress(line){
  }
  return{x:false,alts};
 }
-const stripKw=l=>l.replace(/^(?:Operate|Dominate|\[DressBoost\]|\[RevolDress\]|\[Glitter\][^\[]*?|\[?Divine Skill\]?|Friend|Powerful|Alchemagic|White Wings(?:\s*\([^)]*\))?|Black Wings(?:\s*\([^)]*\))?)\s*[-－‐]\s*(?=\[(AUTO|ACT|CONT)\])/,"");
+const stripKw=l=>l.replace(/^(?:Operate|Dominate|\[DressBoost\]|\[RevolDress\]|\[Glitter\][^\[]*?|\[?Divine Skill\]?|\[?Fantôme Skill\]?|Unmoor|Friend|Powerful|Alchemagic|White Wings(?:\s*\([^)]*\))?|Black Wings(?:\s*\([^)]*\))?)\s*[-－‐]\s*(?=\[(AUTO|ACT|CONT)\])/,"");
 
 /* =====================  PLAY MODE (rules engine + abilities + bot)  ===================== */
 /* Rules follow Comprehensive Rules 4.45: 6.2 call, 6.3 ride (6.3.3.2.2 ride-deck discard, 6.3.8 persona ride),
@@ -9819,7 +9894,7 @@ function end(w,why){
 }
 function draw(s,n=1){for(let i=0;i<n;i++){const P=G.p[s];if(!P.deck.length){end(1-s,`${SIDE[s]}ไม่มีการ์ดในเด็ค`);return false}P.hand.push(P.deck.shift())}if(G&&G.phase!=="setup"&&n>0)SFX.draw();return true}
 function units(s){const o=[];for(const k of CIRC){const u=G.p[s].c[k];if(u&&!u.locked)o.push([k,u])}return o}
-const canBackAtk=u=>{if(!u||u.locked)return false;if(u.backAtk||u.no==="TK/Momokke")return true;const w=whereIs(u);if(w){const P=G.p[w.s];if(P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&G.turn===w.s&&P.mk[w.k])return true;if(P.c.VC&&cd(P.c.VC).name==="Sylvan Horned Beast Emperor, Magnolia Elder"&&(P.soul.some(x=>cd(x).name.includes("Magnolia"))||units(w.s).some(x=>x[0]!=="VC"&&cd(x[1]).name.includes("Magnolia"))))return true}return false};
+const canBackAtk=u=>{if(!u||u.locked)return false;if(u.backAtk||(u.canBackAtkUntil&&u.canBackAtkUntil>=G.n)||u.no==="TK/Momokke")return true;const w=whereIs(u);if(w){const P=G.p[w.s];if(P.c.VC&&cd(P.c.VC).name.includes("Magnolia Masques")&&G.turn===w.s&&P.mk[w.k])return true;if(P.c.VC&&cd(P.c.VC).name==="Sylvan Horned Beast Emperor, Magnolia Elder"&&(P.soul.some(x=>cd(x).name.includes("Magnolia"))||units(w.s).some(x=>x[0]!=="VC"&&cd(x[1]).name.includes("Magnolia"))))return true}return false};
 const anyLocked=()=>[0,1].some(t=>CIRC.some(k=>{const x=G.p[t].c[k];return x&&x.locked}));
 function lockCard(u){const w=whereIs(u);if(!w||u.locked||w.k==="VC")return false;u.locked=true;u.rest=false;log(`${cd(u).name} ถูกล็อก (คว่ำหน้า ทำอะไรไม่ได้จนกว่าจะปลดล็อก)`);render();try{if(typeof VFX!=="undefined"&&VFX.lockSeal)VFX.lockSeal(w.s,w.k)}catch(_){}return true}
 async function unlockCard(u){
@@ -10630,6 +10705,17 @@ function unitPower(u){
   if(w.k==="VC"&&G.turn===w.s&&c.name==="Destined King of Infinity, Levidras Empireo")p+=P.soul.filter(x=>cd(x).name==="Destined One of Infinity, Levidras").length*5000;
   if(w.k!=="VC"&&FRONT.includes(w.k)&&G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="One Who Walks From Zero, Blangdmire Nexus"&&P.soul.some(x=>cd(x).name==="Fated One of Zero, Blangdmire"||cd(x).name==="One Who Walks From Zero, Blangdmire Nexus"))p+=5000;
   if(G.turn===w.s&&P.c.VC&&cd(P.c.VC).name==="Miracles of the Moon, Rezael Veritas")p+=5000;
+  // v141: Meta Ace [CONT] Power Support
+  const vcN=P.c.VC?cd(P.c.VC).name:"";
+  if(G.turn===w.s&&FRONT.includes(w.k)&&vcN==="Sugary and Scary Land, Heartluru"&&P.order.filter(x=>cd(x).name==="Toys Are Made for Children").length>=3)p+=5000;
+  if(w.k!=="VC"&&u.placedTurn===G.n&&(vcN==="Astesice×Live, Kairi"||(vcN==="Astesice△Live, Kairi"&&vgGrade(1-w.s)>=3)))p+=5000;
+  if(w.k==="VC"&&G.turn===w.s&&c.name==="Silver Thorn Dragon Empress, Venus Luquier"&&P.soul.some(x=>cd(x).name==="Silver Thorn Dragon Tamer, Luquier"))p+=5000;
+  if(G.turn===w.s&&FRONT.includes(w.k)&&vcN==="Blue Storm Supreme Dragon, Glory Maelstrom"&&(P.soul.some(x=>cd(x).name==="Blue Storm Dragon, Maelstrom")||units(w.s).some(([k2,x])=>k2!=="VC"&&cd(x).name==="Blue Storm Dragon, Maelstrom")))p+=5000*P.order.filter(x=>cd(x).name.includes("Blue Storm Armada")).length;
+  if(G.turn===w.s&&vcN==='Blue Storm Karma Dragon, Maelstrom "Яeverse"')p+=5000*units(w.s).filter(([,x])=>x.locked).length;
+  if(FRONT.includes(w.k)&&P.blangFantomeTurn){const fu=(P.removed||[]).filter(x=>!x.faceDown).length;p+=5000+(fu>=10?5000:0)+(fu>=13?5000:0)}
+  if(FRONT.includes(w.k)&&P.estacionStance&&P.estacionUntil>=G.n){if((P.estacionStance==="offense"&&G.turn===w.s)||(P.estacionStance==="defense"&&G.turn!==w.s))p+=5000}
+  if(w.k!=="VC"&&G.turn===w.s&&c.name==="Brilliant Wings Star Dragon, Vyrgilla"&&P.c.VC&&(cd(P.c.VC).grade||0)>=3&&vcN.includes("Alfred"))p+=5000;
+  if(w.k!=="VC"&&c.name.includes("Fantôme")&&(c.grade||0)===3&&P.order.some(x=>cd(x).name==="Erosion Fantôme Cage")&&mkCount(P,w.k)>0)p+=5000;
   if(w.k==="VC"&&G.turn===w.s&&P.angelLadderUntil&&P.angelLadderUntil>=G.n)p+=5000;
   if(w.k!=="VC"&&P.allRgPowTurn)p+=P.allRgPowTurn;
   if(w.k==="VC"&&G.turn===w.s&&c.name.includes("Nirvana")&&units(w.s).some(([k2,x])=>FRONT.includes(k2)&&k2!=="VC"&&cd(x).name.includes("Stravairina")&&inOD(x,"x")))p+=10000;
@@ -10655,6 +10741,9 @@ function guardShield(u,s){
   if((cn==="Generous Evil Swordsman, Zaleos"||cn==="Sylvan Horned Beast, Kornms")&&u.interFromMk)sh+=5000;
   if(cn==="Mythisch of Twin Skies, Hraesvelz")sh+=10000;
   if(cn==="Pristine Dragon"&&P.c.VC&&unitGrade(P.c.VC)>=3&&vcN.includes("Rezael"))sh+=5000;
+  if(cn==="Expanding World, Wilista")sh+=Math.floor(P.drop.filter(x=>raceHas(x,"Gem")).length/2)*5000;
+  if((cd(u).grade||0)>=3&&cn.includes("Fantôme")&&P.order.some(x=>cd(x).name==="Erosion Fantôme Cage"))sh+=10000;
+  if(cn.includes("LettiaMateS")&&P.lettiaShieldBonus&&P.lettiaShieldUntil>=G.n)sh+=P.lettiaShieldBonus;
  }
  const O=G.p[1-s];
  if(O&&O.shieldMinusTrigIcons&&cd(u).trig&&O.removed.some(x=>cd(x).trig===cd(u).trig))sh=Math.max(0,sh-5000);
@@ -11775,7 +11864,7 @@ async function playTurn(s){
  P.vg3=vgGrade(s)>=3;P.alch=false;
  for(const t of[0,1])for(const[k,u]of units(t)){u.used={};u.actCount={};u.trigModTurn=false}
  G.phase="stand";SFX.turn();BGM.onTurnStart(s);pushFeed(s,"STAND / DRAW",`เทิร์น ${G.n}`);log(`— เทิร์น ${G.n}: ${SIDE[s]} —`);
- for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0;u.smithyChosenTurn=false}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.ebTurn=0;P.ecTurn=0;P.maxVgSbTurn=0;P.divineUsedTurn=false;G.p[0].divineUsedTurn=false;G.p[1].divineUsedTurn=false;P.mediellTwoDropTurn=false;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromNames=[];P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.orderDropTurn=false;P.forgeActTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.autoCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.cantPersonaTurn=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.allRgPowTurn=0;P.trigPowBonus=0;P.scBonusTurn=0;P.freeStrideTurn=false;P.domAtkTurn=false;P.smithyChosenTurn=0;P.songsSungTurn=0;P.gemsPlayedTurn=[];P.sbNamesTurn=[];P.noOrdersTurn=false;P.onlyOrderNameTurn=null;P.trickTreatCountTurn=0;P.centerAttacksTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
+ for(const[k,u]of units(s)){if(u.cantStand){u.cantStand=false;log(`${cd(u).name} ไม่สามารถสแตนด์ได้ในสแตนด์เฟสนี้!`)}else u.rest=false;u.stoodByEff=false;u.attacksThisTurn=0;u.smithyChosenTurn=false}for(const t of[0,1])for(const[,ux]of units(t)){ux.placedByAbility=false;ux.placedByVgAbility=false}P.order.forEach(u=>u.rest=false);G.p[0].ordersPlayed=0;G.p[1].ordersPlayed=0;P.maxOrders=1;P.freeSetOrder=false;P.noDropCall=false;P.noArmTurn=false;P.noPrisonCall=false;for(const[,ux]of units(s)){ux.cantMove=false;ux.cantSoulByVg=false;ux.noContTurn=false;if(ux.cantBeChosen&&ux.cantBeChosen<=G.n)ux.cantBeChosen=0}P.personaRode=false;P.personaCount=0;P.operated=false;P.extraArms=false;P.oppRet=0;P.myRet=0;P.imprisonedTurn=0;P.scTurn=0;P.ccTurn=0;P.ebTurn=0;P.ecTurn=0;P.maxVgSbTurn=0;P.divineUsedTurn=false;G.p[0].divineUsedTurn=false;G.p[1].divineUsedTurn=false;P.mediellTwoDropTurn=false;P.boostCountTurn=0;P.botDeckTurn=false;G.p[1-s].botDeckTurn=false;P.rodeThisTurn=false;P.rodeFromName=null;P.rodeFromNames=[];P.rodeFromG3=false;P.rodeG3ThisTurn=false;P.rodeByEffTurn=false;P.orderDropTurn=false;P.forgeActTurn=false;P.vgHitTurn=false;G.p[0].vgAttackedTurn=false;G.p[1].vgAttackedTurn=false;G.p[0].vgHitByOppTurn=false;G.p[1].vgHitByOppTurn=false;P.blasterRetCost=0;P.rgDrive=false;P.nullTrigIcons=false;P.shieldMinusTrigIcons=false;P.noBlitzTurn=false;P.atkBackRow=false;P.moveSameRow=false;P.actCBRed=0;P.autoCBRed=0;P.attachedThisTurn=false;P.cantRide=false;P.cantPersonaTurn=false;P.fromSoulCountTurn=0;P.placedFromDropTurn=false;P.rcToSoulCountTurn=0;P.vermilionMulti=false;P.bindOnHit=false;P.noRgFrontPow=0;P.allRgPowTurn=0;P.blangFantomeTurn=false;P.extraBattlePhase=false;P.trigPowBonus=0;P.scBonusTurn=0;P.freeStrideTurn=false;P.domAtkTurn=false;P.smithyChosenTurn=0;P.songsSungTurn=0;P.gemsPlayedTurn=[];P.sbNamesTurn=[];P.noOrdersTurn=false;P.onlyOrderNameTurn=null;P.trickTreatCountTurn=0;P.centerAttacksTurn=0;G.p[0].battles=0;G.p[1].battles=0;sweep();render();await pause(.7);if(dead())return;
  G.phase="draw";if(!draw(s,1))return;pushFeed(s,"DRAW 1",`${SIDE[s]}จั่วการ์ด`);log(`${SIDE[s]}จั่ว 1 ใบ`);render();await pause(.55);if(dead())return;
  G.phase="ride";showPhaseBanner("RIDE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);
  if(G.isDZ&&P.hasEnergyGen)energyCharge(s,3);
@@ -11794,16 +11883,21 @@ async function playTurn(s){
    G.rewind=false;G.phase="main";G.sel=null;showPhaseBanner("MAIN PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
    if(bot)await botMain(s);else await waitNext();if(dead())return;
    if(G.rewind)continue;
-   G.phase="battle";G.sel=null;G.mode=null;if(G.n>1)showPhaseBanner("BATTLE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
-   if(G.n===1){log("เทิร์นแรกของผู้เล่นที่ไปก่อน โจมตีไม่ได้");await pause(.6)}
-   else{
-    await fireAll(s,"battlestart");if(dead())return;
-    if(bot)await botBattle(s);
+   let bpLoop=0;
+   do{
+    P.extraBattlePhase=false;
+    G.phase="battle";G.sel=null;G.mode=null;if(G.n>1)showPhaseBanner(bpLoop?"EXTRA BATTLE PHASE!":"BATTLE PHASE",`เทิร์น ${G.n} · ${SIDE[s]}`);render();
+    if(G.n===1){log("เทิร์นแรกของผู้เล่นที่ไปก่อน โจมตีไม่ได้");await pause(.6)}
     else{
-     if(!CIRC.some(k=>{const y=G.p[s].c[k];return y&&!y.rest&&!y.locked&&!y.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(y))}))log("ตีครบแล้ว · กดจบเทิร์นเมื่อพร้อม");
-     await waitNext();
+     await fireAll(s,"battlestart");if(dead())return;
+     if(bot)await botBattle(s);
+     else{
+      if(!CIRC.some(k=>{const y=G.p[s].c[k];return y&&!y.rest&&!y.locked&&!y.cantAtkTurn&&(FRONT.includes(k)||canBackAtk(y))}))log("ตีครบแล้ว · กดจบเทิร์นเมื่อพร้อม");
+      await waitNext();
+     }
     }
-   }
+    bpLoop++;
+   }while(P.extraBattlePhase&&!G.rewind&&!dead()&&bpLoop<2);
   }while(G.rewind&&!dead());
   G.snap=null;P=G.p[s];
  }
@@ -11868,6 +11962,7 @@ function canRide(s,u){
  if(P.crest==="Alter Ego Messiah"&&(c.grade||0)>=3&&!c.name.includes("Messiah"))return false;
  if(P.crest==='Demon Stealth Dragon, Shiranui "Oboro"'&&(c.grade||0)>=3&&!c.name.includes("Shiranui"))return false;
  if(P.crest==="Dragheart, Luard"&&(c.grade||0)>=3&&!c.name.includes("Luard"))return false;
+ if(P.order.some(x=>cd(x).name==="Erosion Fantôme Cage")&&(c.grade||0)>=3&&c.name!=='Great Magick Caster of the Crimson Moon, Zerith "Mirazh"')return false;
  const vNames=cardAliases(v,true),cNames=cardAliases(c,false);
  // VG-side ride locks (e.g. Blond Ezel, Sephirogila)
  for(const vl of v.body){
@@ -11898,17 +11993,19 @@ async function doRide(s,u,from,disc,opts){
  const persona=!opts.superior&&from==="hand"&&crossPersona(oc,c);
  P[from].splice(P[from].indexOf(u),1);
  if(from==="ride"&&disc){P.hand.splice(P.hand.indexOf(disc),1);P.drop.push(disc)}
- P.soul.push(old);resetUnit(old);resetUnit(u);P.c.VC=u;if(opts.rest)u.rest=true;if(opts.driveDelta)u.dr+=opts.driveDelta;
+ const bindRebuild=c.name==='Youthberk "Skyfall Arms: Rebuild"'&&(oc.grade||0)===3&&oc.name.includes("RevolForm");
+ if(bindRebuild){resetUnit(old);P.removed.push(old);log(`⚡ ${c.name}: ไบนด์ ${oc.name} แทนการเข้าโซล!`)}else{P.soul.push(old);resetUnit(old)}
+ resetUnit(u);P.c.VC=u;if(opts.rest)u.rest=true;if(opts.driveDelta)u.dr+=opts.driveDelta;
  for(const x of P.arms.slice()){const a=armSide(x);if(!a||!cardAliases(c).includes(a.name))moveCard(x,"drop")}
  P.rodeThisTurn=true;if(opts.superior)P.rodeByEffTurn=true;P.rodeFromName=oc.name;P.rodeFromNames=oldAlias?[oc.name,oldAlias]:[oc.name];if((oc.grade||0)===3)P.rodeFromG3=true;if((c.grade||0)>=3)P.rodeG3ThisTurn=true;
- pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`:" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
+ pushFeed(s,persona?"PERSONA RIDE":"RIDE",c.name,u.no);log(`${SIDE[s]}ไรด์ ${c.name} (G${c.grade})${opts.superior?` ด้วยสกิล${opts.by==="revol"?" RevolDress":""}`:from==="ride"?(opts.bySB?" จากไรด์เด็ค (Soul-Blast 1)":` จากไรด์เด็ค ทิ้ง ${disc?cd(disc).name:"-"}`):" จากมือ"}${opts.driveDelta?` (ไดรฟ์ ${opts.driveDelta})`:""}`);
  const vRide=VOICE.speakAction(persona?"persona":(opts.by==="revol"?"revol":"ride"),c.name);
  if(persona){const oathV=P.order.some(x=>cd(x).name==="Oath of Vengeance, Thegrea")&&c.name.includes("Thegrea");draw(s,oathV?2:1);P.persona=true;P.personaCount=(P.personaCount||0)+1;P.personaRode=true;if(G.stats)G.stats.persona[s]++;SFX.epic();try{if(typeof VFX!=="undefined"&&VFX.personaBurst)VFX.personaBurst(s);if(isOnline()&&!isGuest()&&!isSpectator())netPushFX({kind:"vfx2",fn:"personaBurst",args:[s]})}catch(_){}showSummonCutin(u,`PERSONA RIDE! · จั่ว ${oathV?2:1} / แถวหน้า +${oathV?"15,000":"10,000"}`,false,null);log(`${SIDE[s]} Persona Ride (x${P.personaCount}): จั่ว ${oathV?2:1} ใบ ยูนิตแถวหน้า +${oathV?15000:10000} จนจบเทิร์น`)}else if(opts.by==="revol"){SFX.epic();const isZeth=/(?:Zeth|Zest)/i.test(c.name);const fm=isZeth?"zest":/Gust/i.test(c.name)?"gust":/Tempest/i.test(c.name)?"tempest":"full";showArchFX("revol",{form:fm,side:s,immediate:true});BGM.triggerClimax(s,"RevolDress");{const g0=G,lead=Math.round((fm==="full"?1050:920)*fxK());FXQ.ciUntil=Math.max(FXQ.ciUntil||0,performance.now()+lead);fxHold(lead+Math.round(1820*fxK())+450);setTimeout(()=>{if(G===g0&&!G.quit)showSummonCutin(u,"REVOLDRESS!",false,null)},lead)}}else if(/Griphogila/i.test(c.name)){SFX.calamity?SFX.calamity("ride"):SFX.epic();showArchFX("dragontree",{side:s,mode:"ride",vartex:/Vartex/i.test(c.name)});showSummonCutin(u,/Vartex/i.test(c.name)?"VARTEX — WORLD CALAMITY!":"DRAGONTREE CALAMITY RIDE!")}else if(c.name.includes("Thegrea")&&oc.name.includes("Thegrea")){SFX.epic();showArchFX("thegrea");showSummonCutin(u,"LIGHT & DARK RIDE!")}else if(c.name.includes("Masques")){SFX.epic();showSummonCutin(u,"MASQUES RIDE!")}else if((c.grade||0)>=3){SFX.epic();showSummonCutin(u,"VANGUARD RIDE!")}else SFX.ride();
  if((c.grade||0)>=3&&typeof triggerGroupBFX==="function")triggerGroupBFX(s,u,{phase:"ride",persona});
  render();try{VFX.rideImpact(s,c.grade||0,persona?"persona":opts.by==="revol"?"revol":/Griphogila/i.test(c.name)?"masques":c.name.includes("Masques")?"masques":(c.grade||0)>=3?"g3":"normal")}catch(e){}
  await Promise.all([pause(.5),vRide]);
  if(from==="ride"&&disc)await fire("discarded",s,disc,{where:"Drop",phase:"ride"});
- await fire("rode",s,old,{where:"Soul",by:u});remind(s,old,"rodeUpon");
+ await fire("rode",s,old,{where:bindRebuild?"Bind":"Soul",by:u});remind(s,old,"rodeUpon");
  const preRevol=new Set();
  if(opts.by==="revol")for(const[k,x]of units(s)){if(G.over)break;if(k!=="VC"&&whereIs(x)&&abilitiesOf(x).some(({a})=>a.kind==="AUTO"&&a.ev&&a.ev.t.includes("vgRevol")&&a.steps.some(st=>st.t==="driveTo"))){preRevol.add(x);await fire("vgRevol",s,x,{where:"RC",k})}}
  await fire("place_vc",s,u,{where:"VC",k:"VC",from,old,by:opts.by||null,rodeFromG:oc.grade||0,rodeFromName:oc.name,phase:G.phase});
@@ -11925,20 +12022,26 @@ async function humanRide(s=0){
  const rd=P.ride.find(u=>cd(u).grade===g+1&&canRide(s,u));
  const hs=P.hand.filter(u=>canRide(s,u));
  const freeGranfia=rd&&vc.name==="Genius Wise Wolf, Granfia"&&cd(rd).name.includes("Granfia")&&units(s).some(x=>x[1].no==="TK/Plant")&&P.soul.some(x=>cd(x).name==="Future Suzerain, Granfia");
- const rdOK=rd&&(freeGranfia||P.hand.length>=1);
+ const vyrgSB=rd&&vc.name==="Rising Star, Vyrgilla"&&P.soul.length>=1;
+ const rdOK=rd&&(freeGranfia||vyrgSB||P.hand.length>=1);
  if(!rdOK&&!hs.length){log(`${SIDE[s]}ไม่มีการ์ดที่ไรด์ได้ ข้ามเฟสไรด์`);await pause(.8);return}
  const isP=u=>crossPersona(vc,cd(u));
  const html=`<h3>เฟสไรด์ (${SIDE[s]})</h3>
- ${rdOK?`<p>ไรด์เด็ค: ใบถัดไปคือ <b>${esc(cd(rd).name)}</b> (G${cd(rd).grade}) ${freeGranfia?"(ฟรี! ไม่ต้องทิ้งการ์ดด้วยสกิล Granfia)":"ต้องทิ้งการ์ดจากมือ 1 ใบ"}</p><div class="mrow">${mcard(rd,freeGranfia?"ไรด์ฟรี (Granfia)":"ไรด์จากไรด์เด็ค").replace('data-m="tg"','data-m="rd"')}</div>`:(rd?`<p class="note">มือว่าง จึงไรด์จากไรด์เด็คไม่ได้ (ต้องทิ้งการ์ด 1 ใบ)</p>`:"")}
+ ${rdOK?`<p>ไรด์เด็ค: ใบถัดไปคือ <b>${esc(cd(rd).name)}</b> (G${cd(rd).grade}) ${freeGranfia?"(ฟรี! ไม่ต้องทิ้งการ์ดด้วยสกิล Granfia)":vyrgSB?"(ใช้ SB1 แทนการทิ้งมือได้ด้วยสกิล Vyrgilla!)":"ต้องทิ้งการ์ดจากมือ 1 ใบ"}</p><div class="mrow">${mcard(rd,freeGranfia?"ไรด์ฟรี (Granfia)":vyrgSB?"ไรด์ (SB1 / ทิ้งมือ)":"ไรด์จากไรด์เด็ค").replace('data-m="tg"','data-m="rd"')}</div>`:(rd?`<p class="note">มือว่าง จึงไรด์จากไรด์เด็คไม่ได้ (ต้องทิ้งการ์ด 1 ใบ)</p>`:"")}
  ${hs.length?`<p>ไรด์จากมือ (ไม่ต้องทิ้งการ์ด):</p><div class="mrow">${hs.map(u=>mcard(u,isP(u)?"Persona Ride":(cd(u).grade===g?"เกรดเท่าเดิม":"")).replace('data-m="tg"','data-m="h"')).join("")}</div>`:""}
  <div class="mbtn"><button data-m="skip">ไม่ไรด์</button></div>`;
  const pick=await ask(html,b=>{const k=b.dataset.m;if(k==="rd")return"rd";if(k==="skip")return"skip";if(k==="h")return hs.find(u=>u.id===+b.dataset.id)});
  if(!pick||pick==="skip"||G.over){if(pick==="skip")log(`${SIDE[s]}ไม่ไรด์`);return}
  if(pick==="rd"){
-  if(freeGranfia){await doRide(s,rd,"ride",null)}else{
-  const d=await chooseHandCard(s,`ไรด์ ${cd(rd).name}: เลือกการ์ดที่จะทิ้ง 1 ใบ`,true);
-  if(G.over)return;if(!d||d==="back")return humanRide(s);
-  await doRide(s,rd,"ride",d);}
+  if(freeGranfia){await doRide(s,rd,"ride",null)}
+  else if(vyrgSB&&(!P.hand.length||await askYN("Rising Star, Vyrgilla","เลือกวิธีจ่ายคอสต์ไรด์จากไรด์เด็ค:\n• [Soul-Blast 1] (เก็บมือไว้!)\n• ทิ้งการ์ดจากมือ 1 ใบ","ใช้ Soul-Blast 1","ทิ้งการ์ดจากมือ"))){
+   await payCost([{t:"sb",n:1}],{s,u:P.c.VC});
+   await doRide(s,rd,"ride",null,{bySB:true});
+  }else{
+   const d=await chooseHandCard(s,`ไรด์ ${cd(rd).name}: เลือกการ์ดที่จะทิ้ง 1 ใบ`,true);
+   if(G.over)return;if(!d||d==="back")return humanRide(s);
+   await doRide(s,rd,"ride",d);
+  }
  }else await doRide(s,pick,"hand");
  await pause(.4);
 }
@@ -12026,7 +12129,11 @@ async function doCall(s,u,circ,from){
  if(from==="drop"&&P.noDropCall){log(`${cd(u).name}: เทิร์นนี้ไม่สามารถคอลการ์ดจากดรอปได้`);return false}
  const idx=P[from].indexOf(u);if(idx<0)return false;
  if(from==="deck"&&cd(u).body.some(l=>/When this card would be called from deck to \(RC\), put it into hand/i.test(l))){moveCard(u,"hand");log(`${cd(u).name}: ถูกคอลจากเด็ค → นำขึ้นมือแทน!`);render();return true}
- const old=P.c[circ];if(old){log(`${cd(old).name} ถูกรีไทร์เพราะคอลทับ`);moveCard(old,"drop")}
+ const old=P.c[circ];if(old){
+  if(G.abd>0&&G.abdSrc==="VC"&&P.c.VC&&cd(P.c.VC).name==="Destined One of Protection, Alden"&&!P.c.VC.noContTurn){
+   log(`🛡️ Destined One of Protection, Alden: ${cd(old).name} ถูกคอลทับ → กลับขึ้นมือแทนลงดรอป!`);moveCard(old,"hand");
+  }else{log(`${cd(old).name} ถูกรีไทร์เพราะคอลทับ`);moveCard(old,"drop")}
+ }
  P[from].splice(idx,1);resetUnit(u);u.placedTurn=G.n;if(G.phase==="battle")u.placedBattle=G.n;if(G.abd>0){u.placedByAbility=true;if(G.abdSrc==="VC")u.placedByVgAbility=true}if(from==="soul")P.fromSoulCountTurn=(P.fromSoulCountTurn||0)+1;if(from==="drop")P.placedFromDropTurn=true;P.c[circ]=u;
  const vCall=VOICE.speakAction("call",cd(u).name);
  SFX.call();pushFeed(s,`CALL (${circ})`,cd(u).name,u.no);log(`${SIDE[s]}คอล ${cd(u).name} ที่ ${circ}`);render();try{VFX.summonCall(s,circ,cd(u).grade||0,cd(u).nation)}catch(e){}
@@ -12305,6 +12412,7 @@ async function doAttack(a,ak,tk,useBoost=true){
   if(ak!=="VC"&&an==="Spinning Knight, Gwendolen"&&PA.personaRode)B.guardMin=Math.max(B.guardMin,2);
   if(ak!=="VC"&&an==="Aurora Battle Princess, Penetrate Aquas"&&prisonCount(a)>=2)B.guardMin=Math.max(B.guardMin,2);
   if(ak==="VC"&&an==="Demonic Lord of Hades Blaze, Baphormedes"&&PA.soul.filter(y=>(cd(y).grade||0)===3).length>=6)B.guardMin=Math.max(B.guardMin,3);
+  if(tk!=="VC"&&an==="Dragonic Overlord"){B.noHandGuard=true;log(`🔥 Dragonic Overlord: โจมตีเรียร์การ์ด — อีกฝ่ายไม่สามารถคอลการ์ดจากมือลง (GC) ได้!`)}
  }
  if(att.od&&att.od.length){const kCnt=att.od.filter(ox=>cd(ox).name==="Blazing Heavenly Break Equip Dragon, Kalmodak").length;if(kCnt){const bonus=kCnt*2000*vgGrade(d);if(bonus){att.bpw+=bonus;log(`Kalmodak: ${cd(att).name} +${bonus} จนจบแบทเทิลนี้!`)}}}
  const fin=()=>{for(const t of[0,1])for(const[k,u]of units(t)){u.bpw=0;u.bcr=0;u.bsh=0;u.nohit=false}PD.guard.forEach(u=>{resetUnit(u);PD.drop.push(u)});PD.guard=[];G.battle=null;G.busy=false;render()};
@@ -13145,6 +13253,7 @@ async function botRide(s){
  }
  // 3. Ride Deck progression (prefer ride deck over hand to preserve hand advantage)
  u=P.ride.find(x=>cd(x).grade===g+1&&canRide(s,x));
+ if(u&&vc.name==="Rising Star, Vyrgilla"&&P.soul.length>=1){await payCost([{t:"sb",n:1}],{s,u:vg});await doRide(s,u,"ride",null,{bySB:true});await pause(.55);return}
  if(u&&P.hand.length>=1){await doRide(s,u,"ride",botDiscard(s));await pause(.55);return}
  const h=P.hand.filter(x=>isUnit(x)&&cd(x).grade===g+1&&canRide(s,x)).sort((a,b)=>(cd(a).trig?1:0)-(cd(b).trig?1:0));
  if(h.length){await doRide(s,h[0],"hand");await pause(.55)}
@@ -16341,8 +16450,55 @@ const CARD_SCRIPTS={
    log(`👁️ ✦ DIVINE SKILL ${name}: วาง Infinity Eyes Marker ฝั่งละ 1 ช่อง (${myK}/${opK}) และ VG +10000 / Crit +1!!`);render();return true;
   }
  }],
- // DZ-BT08/004: One Who Walks From Zero, Blangdmire Nexus (inherits Blangdmire Divine Skill from soul)
+ // DZ-BT08/004: One Who Walks From Zero, Blangdmire Nexus (full ACT + inherited Blangdmire Divine Skill)
  "DZ-BT08/004":[{
+  match:/Bind four cards from soul face down/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](VC)[1/Turn]:[COST][Bind 4 from soul face down OR bind 1 G3+ "Blangdmire" from soul face down], opp binds 2 RGs face down, VG +5000 per 2 face-down cards in bind zone; reveal up to 1 face-down card from bind zone and call it if G3-, else draw 1.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],O=G.p[1-s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const blangInSoul=P.soul.filter(x=>(cd(x).grade||0)>=3&&cd(x).name.includes("Blangdmire"));
+   const can4=P.soul.length>=4,canAlt=blangInSoul.length>=1;
+   if(!can4&&!canAlt)return false;
+   let useAlt=false;
+   if(canAlt&&can4){
+    useAlt=bot?(P.soul.length<6||blangInSoul.length>=2):await askYN(name,"เลือกคอสต์ Blangdmire Nexus:\n• ไบนด์คว่ำ Blangdmire G3+ จากโซล 1 ใบ\n• ไบนด์คว่ำการ์ดจากโซล 4 ใบ","ไบนด์ Blangdmire 1 ใบ","ไบนด์โซล 4 ใบ");
+   }else useAlt=canAlt;
+   if(useAlt){
+    const pk=bot?blangInSoul[0]:((await chooseCards(`${name}: เลือก Blangdmire G3+ จากโซล 1 ใบเพื่อไบนด์คว่ำ`,blangInSoul,1,"",{min:1,max:1}))||[])[0];
+    if(!pk)return false;
+    moveCard(pk,"removedDown");
+   }else{
+    const pks=bot?botPickSoul(s,P.soul,4):await chooseCards(`${name}: เลือกการ์ดจากโซล 4 ใบเพื่อไบนด์คว่ำ`,P.soul,4,"",{min:4,max:4});
+    if(!pks||pks.length<4)return false;
+    for(const x of pks)moveCard(x,"removedDown");
+   }
+   const oppRgs=units(1-s).filter(([k])=>k!=="VC");
+   const obCnt=Math.min(2,oppRgs.length);
+   if(obCnt){
+    const obPks=G.cfg.bots[1-s]?oppRgs.slice(0,obCnt).map(x=>x[1]):await (async()=>{const r=[];for(let i=0;i<obCnt;i++){const av=units(1-s).filter(([k])=>k!=="VC");if(!av.length)break;const q=await chooseUnit(1-s,`${name}: เลือกเรียร์การ์ดฝั่งคุณเพื่อไบนด์คว่ำ (${i+1}/${obCnt})`,av);if(q){moveCard(q,"removedDown");r.push(q)}}return r})();
+    if(G.cfg.bots[1-s])for(const x of obPks)moveCard(x,"removedDown");
+   }
+   const fd=P.removed.filter(x=>x.faceDown);
+   const add=Math.floor(fd.length/2)*5000;
+   if(add)u.pw+=add;
+   let revealed=false;
+   if(fd.length){
+    const wantCall=bot?fd.some(x=>isUnit(x)&&(cd(x).grade||0)<=3&&!cd(x).trig):await askYN(name,`เปิดการ์ดคว่ำในไบนด์โซน 1 ใบเพื่อคอล (G3 หรือต่ำกว่า) หรือไม่เปิดแล้วจั่ว 1 ใบ?`,"เปิดไบนด์เพื่อคอล","ไม่เปิด (จั่ว 1 ใบ)");
+    if(wantCall){
+     const pk=bot?(fd.find(x=>isUnit(x)&&(cd(x).grade||0)<=3&&!cd(x).trig)||fd[0]):((await chooseCards(`${name}: เลือกการ์ดคว่ำในไบนด์ 1 ใบเพื่อเปิด`,fd,1,"",{min:0,max:1}))||[])[0];
+     if(pk){
+      revealed=true;pk.faceDown=false;
+      if(isUnit(pk)&&(cd(pk).grade||0)<=3)await callTo(s,pk,"removed");
+      else log(`🌑 ${name}: เปิด ${cd(pk).name} (ไม่ใช่ยูนิต G3- จึงอยู่ในไบนด์โซนหงายหน้า)`);
+     }
+    }
+   }
+   if(!revealed)draw(s,1);
+   log(`🌑 ${name}: พลัง +${add.toLocaleString()} (ไบนด์คว่ำ ${fd.length} ใบ)${revealed?" และเปิดคอลจากไบนด์":" และจั่ว 1 ใบ"}!`);render();return true;
+  }
+ },{
   extra:true,divine:true,
   kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
   ev:{t:["attack"]},conds:[],steps:[],
@@ -16791,6 +16947,649 @@ const CARD_SCRIPTS={
    await doRide(s,hit,"drop",null,{by:"eff"});
    if(P.c.VC){P.c.VC.rest=false;P.c.VC.dr-=1}
    log(`⏳ ✦ DIVINE SKILL ${name}: ไรด์ ${name} จากดรอปในสภาพ [Stand] (Drive -1)!`);render();await VOICE.speakAction("stand",name);return true;
+  }
+ }],
+ // =====================  v141: GROUP 1 DZ META & FANTÔME ACES FULL SCRIPTS  =====================
+ // DZ-BT06/002: Scarlet Flame Ash Dragon, Gandeeva Masques (Copy removed Gandeeva ACT without cost + Crit +1)
+ "DZ-BT06/002":[{
+  match:/Remove a card with "Gandeeva"/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](VC)[1/Turn]:[COST][Remove a different "Gandeeva" from hand/soul/drop], activate its original [ACT] (retire opp RGs matching top 5 grades; if ≤1 retired, draw 1 & bind 1 from drop face down) without paying cost, and [Critical] +1 until end of turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const cands=[...P.hand,...P.soul,...P.drop].filter(x=>cd(x).name.includes("Gandeeva")&&cd(x).name!==name);
+   if(!cands.length)return false;
+   const pk=bot?(cands.find(x=>P.drop.includes(x))||cands.find(x=>P.soul.includes(x))||cands[0]):((await chooseCards(`${name}: เลือกการ์ด "Gandeeva" ชื่ออื่น 1 ใบ (มือ/โซล/ดรอป) เพื่อ Remove`,cands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"exile");
+   // Execute Marshal Dragon Gandeeva's original [ACT] without paying CB1
+   const oppRgs=units(1-s).filter(([k])=>k!=="VC");
+   const chosen=[];const usedG=new Set();
+   for(const [,rg]of oppRgs){const gr=cd(rg).grade||0;if(!usedG.has(gr)&&chosen.length<5){usedG.add(gr);chosen.push(rg)}}
+   const top5=P.deck.slice(0,5);
+   const revGrades=new Set(top5.map(x=>cd(x).grade||0));
+   let retCnt=0;
+   for(const rg of chosen){if(revGrades.has(cd(rg).grade||0)&&whereIs(rg)){moveCard(rg,"drop");retCnt++;P.oppRet=(P.oppRet||0)+1}}
+   shuf(P.deck);
+   if(retCnt<=1){
+    draw(s,1);
+    if(P.drop.length){
+     const bd=bot?P.drop[0]:((await chooseCards(`${name}: รีไทร์ ≤ 1 ตัว — เลือกการ์ดจากดรอป 1 ใบไบนด์คว่ำ`,P.drop,1,"",{min:0,max:1}))||[])[0];
+     if(bd)moveCard(bd,"removedDown");
+    }
+   }
+   u.cr+=1;
+   log(`🔥 ${name}: Remove ${cd(pk).name} → เปิดท็อป 5 รีไทร์อีกฝ่าย ${retCnt} ตัว${retCnt<=1?" (จั่ว 1 + ไบนด์คว่ำ 1)":""} และ Crit +1!`);render();return true;
+  }
+ }],
+ // DZ-BT06/018: Blue Storm Supreme Dragon, Glory Maelstrom (inherits Blue Storm Dragon, Maelstrom ACT)
+ "DZ-BT06/018":[{
+  extra:true,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](VC)[1/Turn] (ยืมจาก Blue Storm Dragon, Maelstrom):[COST][Discard 1], คอลยูนิตจากโซล 1 ใบลง (RC) พร้อมสกิลลุกเองเมื่อโจมตีเป็นแบทเทิลแรก (CB1) และกลับเข้าโซลเมื่อจบเทิร์น`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const hasMael=P.soul.some(x=>cd(x).name==="Blue Storm Dragon, Maelstrom")||units(s).some(([k,x])=>k!=="VC"&&cd(x).name==="Blue Storm Dragon, Maelstrom");
+   const soulUnits=P.soul.filter(x=>isUnit(x));
+   if(!hasMael||!P.hand.length||!soulUnits.length)return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล [ACT] ที่ยืมจาก Blue Storm Dragon, Maelstrom (ทิ้งมือ 1 ใบ → คอลยูนิตจากโซล 1 ตัว พร้อมสกิล Stand แบทเทิลแรก)?","ใช้สกิล","ไม่ใช้")))return false;
+   const dc=bot?botDiscard(s,P.hand):await chooseHandCard(s,`${name}: เลือกทิ้งการ์ดจากมือ 1 ใบ`,false,P.hand);
+   if(!dc||dc==="back")return false;
+   moveCard(dc,"drop");
+   const avail=P.soul.filter(x=>isUnit(x));
+   if(!avail.length)return true;
+   const pk=bot?(avail.sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]):((await chooseCards(`${name}: เลือกยูนิตจากโซล 1 ใบคอลลง (RC)`,avail,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return true;
+   const ok=await callTo(s,pk,"soul");
+   if(ok){
+    pk.granted=pk.granted||[];
+    pk.granted.push('[AUTO](RC):When this unit attacks, if your opponent\'s vanguard is grade 3 or greater, and it is the first battle of this turn, [COST][Counter-Blast 1], and [Stand] this unit.');
+    G.laterTurn=G.laterTurn||[];
+    G.laterTurn.push({fn:async()=>{if(whereIs(pk))moveCard(pk,"soul")}});
+    log(`🌊 ${name}: คอล ${cd(pk).name} จากโซล (ได้สกิล Stand แบทเทิลแรก และกลับโซลเมื่อจบเทิร์น)!`);
+   }
+   render();return true;
+  }
+ }],
+ // DZ-BT07/007: Keeper of the Moon Gate, Veissrugr (SB2 -> activate Moon Gate ACT without cost!)
+ "DZ-BT07/007":[{
+  match:/choose a "Moon Gate" from your order zone/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"sb",n:2}]}],
+  text:`[ACT](VC)[1/Turn]:[COST][Soul-Blast 2], activate "Moon Gate"'s [ACT] without cost: look at top 7, choose up to 3 "Mythisch" units (grade ≤ VG), call up to 1 to (RC), put the rest into Order Zone, shuffle.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(!P.order.some(x=>cd(x).name==="Moon Gate")||!canPay([{t:"sb",n:2}],ctx)||!P.deck.length)return false;
+   if(!bot&&!(await askYN(name,'ใช้สกิล Veissrugr (SB2): เปิดใช้สกิล Moon Gate ฟรี (ดูท็อป 7 เลือก Mythisch สูงสุด 3 ใบ คอล 1 ใบ ที่เหลือเข้า Order Zone)?',"เปิดประตูจันทรา!","ไม่ใช้")))return false;
+   await payCost([{t:"sb",n:2}],ctx);
+   const vg=vgGrade(s);
+   const top7=P.deck.slice(0,7);
+   const cands=top7.filter(x=>isUnit(x)&&cd(x).name.includes("Mythisch")&&(cd(x).grade||0)<=vg);
+   if(cands.length){
+    const chosen=bot?cands.slice(0,3):(await chooseCards(`${name} × Moon Gate: ดู 7 ใบบนสุด — เลือก Mythisch ≤G${vg} สูงสุด 3 ใบ`,cands,3,"",{min:0,max:3}))||[];
+    if(chosen.length){
+     const toCall=bot?chosen[0]:((await chooseCards(`${name}: เลือกสูงสุด 1 ใบที่จะคอลลง (RC) (ที่เหลือเข้า Order Zone)`,chosen,1,"",{min:0,max:1}))||[])[0];
+     for(const x of chosen){
+      if(x===toCall&&P.deck.includes(x))await callTo(s,x,"deck");
+      else if(P.deck.includes(x))moveCard(x,"order");
+     }
+     log(`🌙 ${name}: เปิดใช้ Moon Gate! คอล ${toCall?cd(toCall).name:"—"} และส่ง Mythisch เข้า Order Zone ${chosen.length-(toCall?1:0)} ใบ!`);
+    }
+   }else log(`🌙 ${name}: ดู 7 ใบบนสุดไม่พบ Mythisch ≤G${vg}`);
+   shuf(P.deck);if(typeof VFX!=="undefined"&&VFX.veissrugrMoon)VFX.veissrugrMoon(s);render();return true;
+  }
+ }],
+ // DZ-BT11/016: Fated One of Ever-changing, Krysrain Cadenza (Distinct-name 1 / 2 / ALL 4 choice engine)
+ "DZ-BT11/016":[{
+  match:/choose any number of your units, and perform one of the following/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[ACT](VC)[1/Turn]:[COST][CB1], count distinct unit names on board (≤3: pick 1; 4: pick 2; 5+: ALL 4): Draw 1 & EC3 / Unit +15000 / VG Crit +1 / RG end-of-turn bounce.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   if(!canPay([{t:"cb",n:1}],ctx))return false;
+   const allU=units(s);
+   const diffN=new Set(allU.map(([,x])=>cd(x).name)).size;
+   const pickCnt=diffN>=5?4:(diffN===4?2:1);
+   if(!bot&&!(await askYN(name,`ใช้สกิล Krysrain Cadenza (CB1): ชื่อยูนิตไม่ซ้ำ ${diffN} ตัว → เลือกเอฟเฟกต์ได้ ${pickCnt===4?"ทั้งหมด 4 อย่าง!!":pickCnt+" อย่าง"}`,"ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const opts=[
+    {id:"draw",lbl:"🃏 จั่ว 1 ใบ & Energy-Charge 3"},
+    {id:"pow",lbl:"⚔ ยูนิต 1 ตัว +15,000"},
+    {id:"crit",lbl:"★ แวนการ์ด Critical +1"},
+    {id:"bounce",lbl:"↩ เรียร์การ์ด 1 ตัวเด้งขึ้นมือตอนจบเทิร์น"}
+   ];
+   let picks=[];
+   if(pickCnt===4)picks=opts.map(o=>o.id);
+   else if(bot){
+    picks=pickCnt===2?["draw","crit"]:(G.p[1-s].damage.length>=3?["crit"]:["draw"]);
+   }else{
+    const rem=opts.slice();
+    for(let i=0;i<pickCnt&&rem.length;i++){
+     const html=`<h3>${esc(name)} — เลือกเอฟเฟกต์ (${i+1}/${pickCnt})</h3><div class="mbtn" style="flex-direction:column">${rem.map(o=>`<button data-m="${o.id}">${o.lbl}</button>`).join("")}</div>`;
+     const ch=await ask(html,b=>b.dataset.m);
+     const idx=rem.findIndex(o=>o.id===ch);
+     if(idx>=0){picks.push(rem[idx].id);rem.splice(idx,1)}
+    }
+   }
+   for(const p of picks){
+    if(p==="draw"){draw(s,1);if(G.isDZ)energyCharge(s,3)}
+    else if(p==="pow"){
+     const us=units(s);
+     const tg=bot?(us.find(([k])=>k==="FL")||us.find(([k])=>k==="FR")||us[0])[1]:await chooseUnit(s,`${name}: เลือกยูนิต 1 ตัวรับ +15,000`,us);
+     if(tg)tg.pw+=15000;
+    }else if(p==="crit"){u.cr+=1}
+    else if(p==="bounce"){
+     const rgs=units(s).filter(([k])=>k!=="VC");
+     if(rgs.length){
+      const tg=bot?rgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ด 1 ตัวที่จะเด้งขึ้นมือตอนจบเทิร์น`,rgs);
+      if(tg){G.laterTurn=G.laterTurn||[];G.laterTurn.push({fn:async()=>{if(whereIs(tg))moveCard(tg,"hand")}})}
+     }
+    }
+   }
+   if(typeof VFX!=="undefined"&&VFX.krysrainStage)VFX.krysrainStage(s);
+   log(`✨ ${name}: ชื่อไม่ซ้ำ ${diffN} ตัว → ทำงาน ${picks.length} เอฟเฟกต์ (${picks.join(", ")})!`);render();return true;
+  }
+ }],
+ // DZ-BT13/008: Savant of Taboo, Zorga "Fantôme" (Alchemix attack + Fantôme Skill call from drop)
+ "DZ-BT13/008":[{
+  match:/Alchemix all of the chosen/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO](VC):When attacks, [COST][CB1], choose 2+ diff-named RGs to Alchemix into an Ubermensch token (stands token & triggers Alchemix skills); 1+/3+ Crimson Moon in bind -> token & VC +5000/+10000.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const tkPair=units(s).find(([k,x])=>k!=="VC"&&cd(x).name.includes("Ubermensch"));
+   const otherRgs=units(s).filter(([k,x])=>k!=="VC"&&(!tkPair||x!==tkPair[1]));
+   if(!tkPair||otherRgs.length<2||!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Zorga \"Fantôme\" (CB1): รวมร่าง Alchemix เรียร์การ์ด 2+ ตัวชื่อไม่ซ้ำเข้ากับ Ubermensch token (สแตนด์ Token + บัฟพลัง)?","Alchemix!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const chosen=[];const seenN=new Set();
+   for(const [,rg]of otherRgs){if(!seenN.has(cd(rg).name)){seenN.add(cd(rg).name);chosen.push(rg)}}
+   const [tkK,tk]=tkPair;
+   tk.od=tk.od||[];
+   for(const x of chosen){
+    const w=whereIs(x);if(w)P.c[w.k]=null;
+    tk.od.push(x);
+    if(cd(x).name==="Creation Demonic Beast, Cranial Wring"){tk.cr+=1;log(`🩸 Cranial Wring (Alchemix): Ubermensch Crit +1!`)}
+    if(cd(x).name==="Creation Demonic Beast, Bite Engraver"){tk.pw+=10000;log(`🩸 Bite Engraver (Alchemix): Ubermensch +10,000!`)}
+   }
+   tk.rest=false;
+   if(BACK.includes(tkK)){
+    const fk={BL:"FL",BR:"FR"}[tkK];
+    if(fk&&!P.c[fk]){P.c[fk]=tk;P.c[tkK]=null;log(`🩸 Ubermensch: ขยับขึ้นแถวหน้า ${fk} ในสภาพ [Stand]!`)}
+   }
+   const cmCnt=P.removed.filter(x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""))).length;
+   const add=cmCnt>=3?10000:(cmCnt>=1?5000:0);
+   if(add){tk.pw+=add;u.pw+=add}
+   log(`🩸 ${name}: Alchemix ${chosen.length} ตัวเข้าสู่ Ubermensch!${add?` (Crimson Moon ${cmCnt} ใบ → +${add.toLocaleString()})`:""}`);render();return true;
+  }
+ },{
+  match:/Bind a Crimson Moon card/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card from hand/soul/drop], call up to N units from drop (N = Crimson Moon cards in bind zone).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands.find(x=>P.soul.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบ (มือ/โซล/ดรอป) เพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const cmCnt=P.removed.filter(isCM).length;
+   for(let i=0;i<cmCnt;i++){
+    const pool=P.drop.filter(x=>isUnit(x));if(!pool.length)break;
+    const cu=bot?pool[0]:((await chooseCards(`${name}: คอลยูนิตจากดรอป (${i+1}/${cmCnt})`,pool,1,"",{min:0,max:1}))||[])[0];
+    if(!cu)break;
+    await callTo(s,cu,"drop");
+   }
+   log(`🩸 [Fantôme Skill] ${name}: ไบนด์ ${cd(pk).name} (Crimson Moon ${cmCnt} ใบ) และคอลจากดรอป!`);render();return true;
+  }
+ }],
+ // DZ-BT13/011: Zero of Salvation, Blangdmire "Fantôme" (ACT temp CONT + attack bind call + Fantôme Skill)
+ "DZ-BT13/011":[{
+  match:/bind four cards from drop/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[ACT](VC)[1/Turn]:[COST][CB1 & bind 4 from drop], until end of turn front row +5000 (+10000 at 10+ face-up bind, +15000 at 13+) and on VC attack call 1 face-up bind card to (RC).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(!canPay([{t:"cb",n:1}],ctx)||P.drop.length<4)return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Blangdmire \"Fantôme\" (CB1 & ไบนด์ 4 ใบจากดรอป): บัฟแถวหน้า +5k/+10k/+15k ตามการ์ดหงายในไบนด์ และตอนแวนตีคอลจากไบนด์ 1 ใบ?","ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const pks=bot?P.drop.slice(0,4):await chooseCards(`${name}: เลือกการ์ดจากดรอป 4 ใบเพื่อไบนด์หงายหน้า`,P.drop,4,"",{min:4,max:4});
+   if(!pks||pks.length<4)return false;
+   for(const x of pks)moveCard(x,"removed");
+   P.blangFantomeTurn=true;
+   log(`🩸 ${name}: ไบนด์หงาย 4 ใบจากดรอป! แถวหน้ารับบัฟตามจำนวนไบนด์หงายและปลดล็อกคอลจากไบนด์ตอนโจมตี!`);render();return true;
+  }
+ },{
+  extra:true,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[],
+  text:`[AUTO](VC) (จากสกิล ACT):เมื่อโจมตี คอลการ์ดหงายหน้าในไบนด์โซน 1 ใบลง (RC)`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   if(!P.blangFantomeTurn)return false;
+   const fu=P.removed.filter(x=>!x.faceDown&&isUnit(x));
+   if(!fu.length)return false;
+   const pk=bot?(fu.sort((a,b)=>(cd(b).power||0)-(cd(a).power||0))[0]):((await chooseCards(`${name}: เลือกการ์ดหงายหน้าในไบนด์โซน 1 ใบคอลลง (RC)`,fu,1,"",{min:1,max:1}))||[])[0];
+   if(pk)await callTo(s,pk,"removed");
+   render();return true;
+  }
+ },{
+  match:/bind a total of two or more, up to four Crimson Moon/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][EB3 & bind 2–4 Crimson Moon cards from hand/soul/drop], 2+: call 1 from drop; 4+: VG Crit +1 (and heal 1 if Persona Rode).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if((P.energy||0)<3||cmCands.length<2)return false;
+   if(!bot&&!(await askYN(name,"ใช้ [Fantôme Skill] (EB3 & ไบนด์ Crimson Moon 2–4 ใบ): 2+ คอลจากดรอป 1 ใบ / 4+ VG Crit +1 และฮีล 1 (ถ้า Persona Ride)?","Fantôme Skill!","ไม่ใช้")))return false;
+   const pks=bot?cmCands.slice(0,Math.min(4,cmCands.length)):await chooseCards(`${name}: เลือก Crimson Moon 2–4 ใบเพื่อไบนด์`,cmCands,4,"",{min:2,max:Math.min(4,cmCands.length)});
+   if(!pks||pks.length<2)return false;
+   if(!energyBlast(s,3))return false;
+   for(const x of pks)moveCard(x,"removed");
+   const cmCnt=P.removed.filter(isCM).length;
+   if(cmCnt>=2){
+    const pool=P.drop.filter(x=>isUnit(x));
+    if(pool.length){
+     const cu=bot?pool[0]:((await chooseCards(`${name}: เลือกยูนิตจากดรอป 1 ใบคอลลง (RC)`,pool,1,"",{min:0,max:1}))||[])[0];
+     if(cu)await callTo(s,cu,"drop");
+    }
+   }
+   if(cmCnt>=4){
+    u.cr+=1;
+    if(P.personaRode&&P.damage.length){const hd=P.damage.pop();resetUnit(hd);P.drop.push(hd);log(`💚 ${name}: Persona Ride ฮีลดาเมจ 1 ใบ!`)}
+   }
+   log(`🩸 [Fantôme Skill] ${name}: Crimson Moon ในไบนด์ ${cmCnt} ใบ${cmCnt>=4?" → Crit +1!":""}`);render();return true;
+  }
+ }],
+ // DZ-BT16/004: Steam Diva, Artisaria "Fantôme" (ACT Sound System + Fantôme Skill Extra Battle Phase!)
+ "DZ-BT16/004":[{
+  match:/choose a Sound System card/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](VC)[1/Turn]:[COST][Rest 1 RG], put a Sound System card from hand/soul/drop into Order Zone; if from hand, draw 1.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const standRgs=units(s).filter(([k,x])=>k!=="VC"&&!x.rest&&!x.locked);
+   const ssPool=[...P.hand,...P.soul,...P.drop].filter(x=>raceHas(x,"Sound System"));
+   if(!standRgs.length||!ssPool.length)return false;
+   const rg=bot?standRgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ด 1 ตัวเพื่อ [Rest]`,standRgs);
+   if(!rg)return false;
+   rg.rest=true;
+   const pk=bot?(ssPool.find(x=>P.hand.includes(x))||ssPool[0]):((await chooseCards(`${name}: เลือก Sound System 1 ใบวางใน Order Zone`,ssPool,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return true;
+   const fromHand=P.hand.includes(pk);
+   moveCard(pk,"order");
+   if(fromHand)draw(s,1);
+   log(`🎵 ${name}: วาง Sound System "${cd(pk).name}" ลง Order Zone${fromHand?" (จากมือ → จั่ว 1 ใบ!)":""}`);render();return true;
+  }
+ },{
+  match:/additional battle phase/i,
+  kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["endatk"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[Fantôme Skill] - [AUTO](VC)[1/Turn]:End of battle attacked, if all front row units are [Rest], [COST][CB1 & bind 1 Crimson Moon], perform an additional Battle Phase!`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const allFrontRest=FRONT.every(k=>!P.c[k]||P.c[k].rest);
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!allFrontRest||!canPay([{t:"cb",n:1}],ctx)||!cmCands.length)return false;
+   if(!bot&&!(await askYN(name,"ใช้ [Fantôme Skill] (CB1 & ไบนด์ Crimson Moon 1 ใบ): รับ Battle Phase เพิ่มอีก 1 รอบหลังจบ Battle Phase นี้!","EXTRA BATTLE PHASE!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   P.extraBattlePhase=true;
+   log(`🩸 [Fantôme Skill] ${name}: เปิดใช้งาน EXTRA BATTLE PHASE!!`);render();return true;
+  }
+ }],
+ // DZ-BT16/011: Seraphic Notes, Lianorn "Fantôme" (Attack stand Left/Right Seraphic Notes + column power + Fantôme Skill)
+ "DZ-BT16/011":[{
+  match:/if all of your rear-guards are \[Rest\]/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO](VC):When attacks, if all RGs are [Rest], [COST][CB1], stand 1 "Seraphic Notes" (or 1 each from Left & Right columns if opp VG G3+), add column RG power, grant resist & back-row attack.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const rgs=units(s).filter(([k])=>k!=="VC");
+   if(!rgs.length||rgs.some(([,x])=>!x.rest)||!canPay([{t:"cb",n:1}],ctx))return false;
+   const isSN=x=>cd(x).name.includes("Seraphic Notes");
+   const leftSN=["FL","BL"].filter(k=>P.c[k]&&isSN(P.c[k])).map(k=>[k,P.c[k]]);
+   const rightSN=["FR","BR"].filter(k=>P.c[k]&&isSN(P.c[k])).map(k=>[k,P.c[k]]);
+   if(!leftSN.length&&!rightSN.length)return false;
+   if(!bot&&!(await askYN(name,`ใช้สกิล Lianorn "Fantôme" (CB1): สแตนด์ Seraphic Notes ${vgGrade(1-s)>=3?"ฝั่งซ้ายและขวาฝั่งละ 1 ตัว":"1 ตัว"} + บวกพลังเพื่อนร่วมคอลัมน์ + โจมตีจากแถวหลังได้?`,"ใช้สกิล","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   const picks=[];
+   if(vgGrade(1-s)>=3){
+    if(leftSN.length){const chL=bot?leftSN[0][1]:await chooseUnit(s,`${name}: เลือก Seraphic Notes คอลัมน์ซ้าย 1 ตัว`,leftSN);const hL=leftSN.find(([,x])=>x===chL)||leftSN[0];picks.push(hL)}
+    if(rightSN.length){const chR=bot?rightSN[0][1]:await chooseUnit(s,`${name}: เลือก Seraphic Notes คอลัมน์ขวา 1 ตัว`,rightSN);const hR=rightSN.find(([,x])=>x===chR)||rightSN[0];picks.push(hR)}
+   }else{
+    const both=[...leftSN,...rightSN];
+    const ch=bot?both[0][1]:await chooseUnit(s,`${name}: เลือก Seraphic Notes (ไม่ใช่อยู่กลาง) 1 ตัว`,both);
+    const hit=both.find(([,x])=>x===ch);if(hit)picks.push(hit);
+   }
+   for(const [k]of picks){
+    const u=P.c[k];if(!u)continue;
+    const otherK={FL:"BL",BL:"FL",FR:"BR",BR:"FR"}[k];
+    const addPow=otherK&&P.c[otherK]?unitPower(P.c[otherK]):0;
+    u.rest=false;u.stoodByEff=true;if(addPow)u.pw+=addPow;
+    u.cantBeChosen=G.n+1;u.canBackAtkUntil=G.n+1;
+    log(`🎶 ${name}: สแตนด์ ${cd(u).name} (${k})${addPow?` +${addPow.toLocaleString()}`:""} พร้อมกันเป้าสกิลและตีจากแถวหลังได้!`);
+   }
+   render();return true;
+  }
+ },{
+  match:/search your deck or drop for up to one unit card with "Seraphic Notes"/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card], search deck/drop for up to N "Seraphic Notes" units (N = Crimson Moon in bind), call them with +5000.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const cmCnt=P.removed.filter(isCM).length;
+   let searchedDeck=false;
+   for(let i=0;i<cmCnt;i++){
+    const pool=[...P.drop,...P.deck].filter(x=>isUnit(x)&&cd(x).name.includes("Seraphic Notes"));
+    if(!pool.length)break;
+    const cu=bot?pool[0]:((await chooseCards(`${name}: เลือก Seraphic Notes จากดรอป/เด็ค (${i+1}/${cmCnt})`,pool,1,"",{min:0,max:1}))||[])[0];
+    if(!cu)break;
+    const from=P.drop.includes(cu)?"drop":"deck";
+    if(from==="deck")searchedDeck=true;
+    const ok=await callTo(s,cu,from);
+    if(ok)cu.pw+=5000;
+   }
+   if(searchedDeck)shuf(P.deck);
+   log(`🩸 [Fantôme Skill] ${name}: เรียก Seraphic Notes (+5,000) ตามจำนวน Crimson Moon (${cmCnt} ใบ)!`);render();return true;
+  }
+ }],
+ // DZ-BT16/014: Legend of the Highest Peak, Estacion "Galloping Pergola" (ACT call/play Blast + Offense/Defense stance!)
+ "DZ-BT16/014":[{
+  match:/play it without paying the cost if it is a normal order with "Blast"/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[ACT](VC)[1/Turn]:[COST][SB1 G3+ "Estacion"], choose 1 card from drop: call it if unit, or play it free if "Blast" Normal Order.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const sbCands=P.soul.filter(x=>(cd(x).grade||0)>=3&&cd(x).name.includes("Estacion"));
+   const dropCands=P.drop.filter(x=>isUnit(x)||(cd(x).type==="Normal Order"&&cd(x).name.includes("Blast")&&(P.ordersPlayed||0)<(P.maxOrders||1)));
+   if(!sbCands.length||!dropCands.length)return false;
+   const sb=bot?sbCands[0]:((await chooseCards(`${name}: เลือก Estacion G3+ จากโซล 1 ใบเพื่อ SB`,sbCands,1,"",{min:1,max:1}))||[])[0];
+   if(!sb)return false;
+   moveCard(sb,"drop");
+   const pool=P.drop.filter(x=>isUnit(x)||(cd(x).type==="Normal Order"&&cd(x).name.includes("Blast")&&(P.ordersPlayed||0)<(P.maxOrders||1)));
+   const pk=bot?(pool.find(x=>cd(x).name.includes("Blast"))||pool[0]):((await chooseCards(`${name}: เลือกการ์ดจากดรอป 1 ใบ (คอลยูนิต หรือเล่นออเดอร์ Blast ฟรี)`,pool,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return true;
+   if(isUnit(pk)){await callTo(s,pk,"drop")}
+   else{
+    const oa=orderAbility(cd(pk));P.ordersPlayed=(P.ordersPlayed||0)+1;
+    if(oa){const freeA={...oa,steps:(oa.steps||[]).filter(st=>st.t!=="cost")};await runAbility0(freeA,0,{s,u:pk,where:"Drop",from:"drop",freePlay:true})}
+    log(`🌿 ${name}: เล่นออเดอร์ "${cd(pk).name}" จากดรอปฟรี!`);
+   }
+   render();return true;
+  }
+ },{
+  match:/declare either Offense or Defense/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:false,evOK:true,
+  ev:{t:["battlestart"]},conds:[],steps:[],
+  text:`[AUTO](VC):Beginning of battle phase, declare Offense (your turn front row +5000) or Defense (opp turn front row +5000) until end of opp next turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const pickOff=bot?(G.p[1-s].damage.length>=3||P.damage.length<4):await askYN(name,"ประกาศรูปแบบการรบ (อยู่จนจบเทิร์นถัดไปของอีกฝ่าย):\n• ⚔️ Offense: เทิร์นเรา แถวหน้า +5,000\n• 🛡️ Defense: เทิร์นอีกฝ่าย แถวหน้า +5,000","⚔️ ประกาศ Offense (+5k ตี)","🛡️ ประกาศ Defense (+5k กัน)");
+   P.estacionStance=pickOff?"offense":"defense";
+   P.estacionUntil=G.n+1;
+   log(`🌿 ${name}: ประกาศโหมด ${pickOff?"⚔️ OFFENSE (แถวหน้า +5,000 เทิร์นเรา)":"🛡️ DEFENSE (แถวหน้า +5,000 เทิร์นอีกฝ่าย)"}!`);render();return true;
+  }
+ }],
+ // DZ-BT16/015: Blitz Fleet Admiral, Welstra "Fantôme" (Unmoor battle start + column swap attack + Fantôme Skill)
+ "DZ-BT16/015":[{
+  match:/rear-guards with the Unmoor ability/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["battlestart"]},conds:[],steps:[],
+  text:`[AUTO](VC):Beginning of battle phase, [COST][SB up to opp VG grade], unmoor that many of your RGs with the Unmoor ability.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const unmRgs=units(s).filter(([k,x])=>k!=="VC"&&cd(x).body.some(l=>/Unmoor\s*-/i.test(l)));
+   const maxN=Math.min(vgGrade(1-s),P.soul.length,unmRgs.length);
+   if(maxN<1)return false;
+   if(!bot&&!(await askYN(name,`ใช้สกิล Welstra "Fantôme": Soul-Blast สูงสุด ${maxN} ใบ เพื่อสั่ง Unmoor เรียร์การ์ดจำนวนเท่ากัน?`,"สั่ง Unmoor!","ไม่ใช้")))return false;
+   const sbs=bot?botPickSoul(s,P.soul,maxN):await chooseCards(`${name}: เลือก Soul-Blast 1–${maxN} ใบเพื่อ Unmoor`,P.soul,maxN,"",{min:1,max:maxN});
+   if(!sbs||!sbs.length)return false;
+   for(const x of sbs)moveCard(x,"drop");
+   const targets=bot?unmRgs.slice(0,sbs.length):await (async()=>{const r=[];const pool=unmRgs.slice();for(let i=0;i<sbs.length&&pool.length;i++){const ch=await chooseUnit(s,`${name}: เลือกเรียร์การ์ด Unmoor (${i+1}/${sbs.length})`,pool);const idx=pool.findIndex(([,u])=>u===ch);if(idx>=0){r.push(pool[idx]);pool.splice(idx,1)}}return r})();
+   for(const [k,rg]of targets){
+    log(`⚓ ${name}: สั่ง Unmoor ${cd(rg).name} (${k})!`);
+    await fire("unmoor",s,rg,{where:"RC",k});
+   }
+   render();return true;
+  }
+ },{
+  match:/switch all of your rear-guards in the chosen columns/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"]},conds:[],steps:[{t:"cost",items:[{t:"cb",n:1}]}],
+  text:`[AUTO](VC):When attacks, [COST][CB1], choose up to 2 columns with 2 RGs and swap front/back rows; if opp VG G3+, front row +5000.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const fullCols=["L","R"].filter(col=>P.c["F"+col]&&P.c["B"+col]);
+   if(!fullCols.length||!canPay([{t:"cb",n:1}],ctx))return false;
+   if(!bot&&!(await askYN(name,"ใช้สกิล Welstra \"Fantôme\" (CB1): สลับหน้า-หลังสูงสุด 2 คอลัมน์ (หากอีกฝ่าย G3+ แถวหน้า +5,000)?","สลับคอลัมน์!","ไม่ใช้")))return false;
+   await payCost([{t:"cb",n:1}],ctx);
+   for(const col of fullCols){
+    const want=bot?(P.c["F"+col].rest&&!P.c["B"+col].rest):await askYN(name,`สลับหน้า-หลังคอลัมน์${col==="L"?"ซ้าย (FL⇄BL)":"ขวา (FR⇄BR)"} หรือไม่?`,"สลับคอลัมน์นี้","ไม่สลับ");
+    if(want)doSwap(s,col);
+   }
+   if(vgGrade(1-s)>=3){for(const fk of FRONT)if(P.c[fk])P.c[fk].pw+=5000;log(`⚓ ${name}: อีกฝ่าย G3+ → แถวหน้า +5,000!`)}
+   render();return true;
+  }
+ },{
+  match:/Bind a Crimson Moon card/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card from hand/soul/drop], call 1 unit from drop to (RC).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const pool=P.drop.filter(x=>isUnit(x));
+   if(pool.length){
+    const cu=bot?pool[0]:((await chooseCards(`${name}: เลือกยูนิตจากดรอป 1 ใบคอลลง (RC)`,pool,1,"",{min:0,max:1}))||[])[0];
+    if(cu)await callTo(s,cu,"drop");
+   }
+   log(`🩸 [Fantôme Skill] ${name}: ไบนด์ ${cd(pk).name} และคอลยูนิตจากดรอป!`);render();return true;
+  }
+ }],
+ // DZ-BT13/001: Piercing Thunder Dragon, Alphard "Fantôme"
+ "DZ-BT13/001":[{
+  match:/bind a total of one or more Crimson Moon cards/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attack"],tgtGrade:3},conds:[],steps:[],
+  text:`[Fantôme Skill] - [AUTO](VC):When attacks G3+, [COST][bind 1+ Crimson Moon cards], Crit +1; if bound 4+, also +10000/Crit +1/drive +1; if Persona Rode, opp cannot call Sentinels.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   if(!bot&&!(await askYN(name,`ใช้ [Fantôme Skill] ${name}: ไบนด์ Crimson Moon 1–${Math.min(4,cmCands.length)} ใบ (Crit +1 / ไบนด์ 4 ใบรับ +10k/Crit+1/Drive+1 + Persona Ride ผนึก PG)?`,"Fantôme Skill!","ไม่ใช้")))return false;
+   const maxN=Math.min(4,cmCands.length);
+   const pks=bot?cmCands.slice(0,maxN):await chooseCards(`${name}: เลือก Crimson Moon 1–${maxN} ใบเพื่อไบนด์`,cmCands,maxN,"",{min:1,max:maxN});
+   if(!pks||!pks.length)return false;
+   for(const x of pks)moveCard(x,"removed");
+   u.bcr+=1;
+   if(pks.length>=4){u.bpw+=10000;u.bcr+=1;u.dr+=1}
+   if(P.personaRode&&G.battle)G.battle.noSentGuard=true;
+   log(`🩸 [Fantôme Skill] ${name}: ไบนด์ Crimson Moon ${pks.length} ใบ → Crit +${pks.length>=4?2:1}${pks.length>=4?" / +10k / Drive +1":""}${P.personaRode?" / ห้ามใช้ Sentinel!":""}`);render();return true;
+  }
+ }],
+ // DZ-BT13/017: LettiaMateS, Magnolia "Fantôme"
+ "DZ-BT13/017":[{
+  match:/return them to hand\. Until end of your opponent's next turn/i,
+  kind:"AUTO",zones:["VC"],row:null,once:false,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["endturn"]},conds:[],steps:[],
+  text:`[Fantôme Skill] - [AUTO](VC):End of turn, [COST][bind 1–2 Crimson Moon cards], bounce up to that many non-sentinel RGs, and all "LettiaMateS" get Shield +5000 (or +10000 if bound 2) until end of opp next turn.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   const maxN=Math.min(2,cmCands.length);
+   if(!bot&&!(await askYN(name,`ใช้ [Fantôme Skill] ${name}: ไบนด์ Crimson Moon 1–${maxN} ใบ เพื่อเด้งเรียร์ขึ้นมือและเพิ่ม Shield ให้ LettiaMateS +${maxN*5000}?`,"Fantôme Skill!","ไม่ใช้")))return false;
+   const pks=bot?cmCands.slice(0,maxN):await chooseCards(`${name}: เลือก Crimson Moon 1–${maxN} ใบเพื่อไบนด์`,cmCands,maxN,"",{min:1,max:maxN});
+   if(!pks||!pks.length)return false;
+   for(const x of pks)moveCard(x,"removed");
+   for(let i=0;i<pks.length;i++){
+    const rgs=units(s).filter(([k,x])=>k!=="VC"&&!cd(x).sentinel);
+    if(!rgs.length)break;
+    const tg=bot?rgs[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์ที่ไม่ใช่ Sentinel เด้งขึ้นมือ (${i+1}/${pks.length})`,rgs);
+    if(!tg)break;
+    moveCard(tg,"hand");
+   }
+   P.lettiaShieldBonus=pks.length>=2?10000:5000;
+   P.lettiaShieldUntil=G.n+1;
+   log(`🩸 [Fantôme Skill] ${name}: ไบนด์ ${pks.length} ใบ → เด้งเรียร์ขึ้นมือและ LettiaMateS ทั้งหมดได้ Shield +${P.lettiaShieldBonus.toLocaleString()}!`);render();return true;
+  }
+ }],
+ // DZ-BT16/001: Moonflower Stealth Princess, Lisciafael "Fantôme"
+ "DZ-BT16/001":[{
+  match:/choose any number of cards each with "Moonflower"/i,
+  kind:"AUTO",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:{t:["attacked"]},conds:[],steps:[],
+  text:`[Fantôme Skill] - [AUTO](VC)[1/Turn]:When attacked, [COST][bind 1 Crimson Moon card], call any number of diff-named "Moonflower" cards from soul to (GC).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   const mfSoul=P.soul.filter(x=>cd(x).name.includes("Moonflower"));
+   if(!cmCands.length||!mfSoul.length||!G.battle)return false;
+   if(!bot&&!(await askYN(name,`ใช้ [Fantôme Skill] ${name}: ไบนด์ Crimson Moon 1 ใบ แล้วคอล "Moonflower" ชื่อไม่ซ้ำจากโซลลง (GC)?`,"เรียกการ์ดจากโซล!","ไม่ใช้")))return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const seen=new Set();const uniq=P.soul.filter(x=>{if(!cd(x).name.includes("Moonflower")||seen.has(cd(x).name))return false;seen.add(cd(x).name);return true});
+   const chosen=bot?uniq:(await chooseCards(`${name}: เลือก Moonflower ชื่อไม่ซ้ำจากโซลลง (GC)`,uniq,uniq.length,"",{min:0,max:uniq.length}))||[];
+   for(const x of chosen){
+    moveCard(x,"guard");const sh=guardShield(x,s);G.battle.shield+=sh;
+   }
+   log(`🩸 [Fantôme Skill] ${name}: คอล Moonflower ${chosen.length} ใบจากโซลลง (GC)!`);render();return true;
+  }
+ }],
+ // DZ-BT16/018: Saint Almajestar, Astroea=Unica "Fantôme"
+ "DZ-BT16/018":[{
+  match:/face down order zone cards, and turn them face up/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card], turn up to 3 face-down Order Zone cards face up; if 3 turned face up, return up to 1 face-down Order Zone card to deck & shuffle.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   const fdOrds=P.order.filter(x=>x.faceDown);
+   if(!cmCands.length||!fdOrds.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const toFlip=fdOrds.slice(0,3);
+   for(const x of toFlip)x.faceDown=false;
+   if(toFlip.length>=3){
+    const remFd=P.order.filter(x=>x.faceDown);
+    if(remFd.length){moveCard(remFd[0],"deckBottom");shuf(P.deck)}
+   }
+   log(`🩸 [Fantôme Skill] ${name}: พลิกการ์ดใน Order Zone หงาย ${toFlip.length} ใบ!`);render();return true;
+  }
+ }],
+ // DZ-BT17/007: Malefics, Ominagruzio "Fantôme"
+ "DZ-BT17/007":[{
+  match:/they cannot intercept, and cannot \[Stand\] during the stand phase/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card], stun N opp RGs (cannot intercept or stand next turn; N = Crimson Moon in bind) & front row +5000 (or +10000 at 3+ Crimson Moon).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const cmCnt=P.removed.filter(isCM).length;
+   const oppRgs=units(1-s).filter(([k])=>k!=="VC");
+   const stunCnt=Math.min(cmCnt,oppRgs.length);
+   for(let i=0;i<stunCnt;i++){
+    const av=oppRgs.filter(([,x])=>!x.cantStand);if(!av.length)break;
+    const tg=bot?av[0][1]:await chooseUnit(s,`${name}: เลือกเรียร์การ์ดอีกฝ่ายเพื่อผนึก (ห้าม Intercept & ห้าม Stand) (${i+1}/${stunCnt})`,av);
+    if(tg){tg.cantStand=true;tg.noIntUntil=G.n+1}
+   }
+   const add=cmCnt>=3?10000:5000;
+   for(const fk of FRONT)if(P.c[fk])P.c[fk].pw+=add;
+   log(`🩸 [Fantôme Skill] ${name}: ผนึกเรียร์อีกฝ่าย ${stunCnt} ตัว และแถวหน้า +${add.toLocaleString()}!`);render();return true;
+  }
+ }],
+ // DZ-BT17/012: Rishium Dragon of Infinity, Levidras "Fantôme"
+ "DZ-BT17/012":[{
+  match:/look at the same number of cards from the top of your deck as the number of Crimson Moon/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][Bind 1 Crimson Moon card], scry top N cards (N = Crimson Moon in bind): keep up to 2 on top, rest on bottom; if opp VG G3+, buff +5000 per bottomed card.`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],bot=G.cfg.bots[s],name=cd(ctx.u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmCands=[...P.hand,...P.soul,...P.drop].filter(isCM);
+   if(!cmCands.length||!P.deck.length)return false;
+   const pk=bot?(cmCands.find(x=>P.drop.includes(x))||cmCands[0]):((await chooseCards(`${name}: เลือก Crimson Moon 1 ใบเพื่อไบนด์`,cmCands,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   moveCard(pk,"removed");
+   const cmCnt=Math.min(P.deck.length,P.removed.filter(isCM).length);
+   const topN=P.deck.splice(0,cmCnt);
+   const keepTop=bot?topN.filter(x=>cd(x).trig).slice(0,2):(await chooseCards(`${name}: ดูท็อป ${cmCnt} ใบ — เลือกสูงสุด 2 ใบวางบนเด็ค (ที่เหลือลงใต้เด็ค)`,topN,2,"",{min:0,max:2}))||[];
+   const putBot=topN.filter(x=>!keepTop.includes(x));
+   for(let i=keepTop.length-1;i>=0;i--)P.deck.unshift(keepTop[i]);
+   for(const x of putBot)P.deck.push(x);
+   if(vgGrade(1-s)>=3&&putBot.length){
+    const us=units(s);
+    for(let i=0;i<putBot.length&&us.length;i++){
+     const tg=bot?(us.find(([k])=>k==="FL")||us[0])[1]:await chooseUnit(s,`${name}: เลือกยูนิต +5,000 (${i+1}/${putBot.length})`,us);
+     if(tg)tg.pw+=5000;
+    }
+   }
+   log(`🩸 [Fantôme Skill] ${name}: ดูท็อป ${cmCnt} ใบ (เก็บไว้บนเด็ค ${keepTop.length}, ลงใต้เด็ค ${putBot.length})${vgGrade(1-s)>=3&&putBot.length?` → บัฟ +5,000 x${putBot.length}!`:""}`);render();return true;
+  }
+ }],
+ // DZ-BT17/015: Great Magick Caster of the Crimson Moon, Zerith "Mirazh"
+ "DZ-BT17/015":[{
+  match:/put a Crimson Moon card from the bind zone on a \(RC\)/i,
+  kind:"ACT",zones:["VC"],row:null,once:true,gb:0,auto:true,hasCost:true,evOK:true,
+  ev:null,conds:[],steps:[],
+  text:`[Fantôme Skill] - [ACT](VC)[1/Turn]:[COST][EB3 & put 1 Crimson Moon card from bind zone onto an (RC) as a Crimson Moon marker], VG +5000 (and drive +1 if opp VG G3+).`,
+  async customRun(ctx){
+   const s=ctx.s,P=G.p[s],u=ctx.u,bot=G.cfg.bots[s],name=cd(u).name;
+   const isCM=x=>/Crimson Moon/i.test(cd(x).name+" "+(cd(x).race||""));
+   const cmBind=P.removed.filter(isCM);
+   const openMk=["FL","FR","BL","BC","BR"].filter(k=>!mkCount(P,k));
+   if((P.energy||0)<3||!cmBind.length||!openMk.length)return false;
+   if(!energyBlast(s,3))return false;
+   const pk=bot?cmBind[0]:((await chooseCards(`${name}: เลือก Crimson Moon ในไบนด์ 1 ใบวางเป็น Crimson Moon Marker`,cmBind,1,"",{min:1,max:1}))||[])[0];
+   if(!pk)return false;
+   const mkK=bot?(openMk.find(k=>FRONT.includes(k))||openMk[0]):((await chooseCircle(s,`${name}: เลือกช่อง (RC) วาง Crimson Moon Marker`,openMk))||openMk[0]);
+   const idx=P.removed.indexOf(pk);if(idx>=0)P.removed.splice(idx,1);
+   P.mk[mkK]=(P.mk[mkK]||0)+1;
+   u.pw+=5000;
+   if(vgGrade(1-s)>=3)u.dr+=1;
+   log(`🩸 [Fantôme Skill] ${name}: วาง Crimson Moon Marker ที่ ${mkK} → VG +5,000${vgGrade(1-s)>=3?" & Drive +1!":""}`);render();return true;
   }
  }]
 };
@@ -26270,7 +27069,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v140";
+const APP_VER="v141";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
