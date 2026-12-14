@@ -11395,7 +11395,7 @@ function condSync(c,ctx){
   case"ritualGE":return ritualCount(s)>=c.n;
   case"notRevealed":return !ctx.revealed;
   case"gzUpGE":return P.gz.filter(x=>!x.down).length>=c.n;
-  case"putSoulGE":return (ctx.soulPutCount||ctx.varCount||(ctx.putCards?ctx.putCards.length:0)||0)>=c.n;
+  case"putSoulGE":return (ctx.soulPutCount!=null?ctx.soulPutCount:(ctx.varCount||(ctx.putCards?ctx.putCards.length:0)||0))>=c.n;
   case"didPutSoul":return !!(ctx.putSoul||ctx.didPutSoul||ctx.soulPutCount>0||(ctx.it&&ctx.it.length&&ctx.lastTo==="soul"));
   case"didPutHand":return !!(ctx.putHand||ctx.didPutHand||(ctx.it&&ctx.it.length&&ctx.lastTo==="hand"));
   case"didPutFromHand":return !!(ctx.fromZone==="hand"||ctx.putFromHand);
@@ -20837,7 +20837,7 @@ const DEST={hand:"ขึ้นมือ",call:"คอลลงสนาม",call
 
 function buildSearchFilter(text,s,u,ctx){
  const P=G.p[s],t=text.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/,\s*,/g,",");
- const segs=[...t.matchAll(/(?:search your [^\.,]+? for|choose|reveal(?=\s+(?:up to )?(?:one|two|three|four|a|an|any)\b)) ([\s\S]*?)(?:,(?!\s*(?:or|and)\s+(?:up to\s+)?(?:one|two|three|four|a|an|Product|card|unit|set order|normal|blitz|grade|"|<))| from among them| and (?:reveal|put|call|discard|bind|shuffle)|$)/gi)].map(m=>m[1]);
+ const segs=[...t.matchAll(/(?:search your [^\.,]+? for|choose|put all(?: of the)?|reveal(?=\s+(?:up to )?(?:one|two|three|four|a|an|any)\b)) ([\s\S]*?)(?:,(?!\s*(?:or|and)\s+(?:up to\s+)?(?:one|two|three|four|a|an|Product|card|unit|set order|normal|blitz|grade|"|<))| from among them| into (?:your |the )?(?:soul|hand|drop|order zone|bind zone)| and (?:reveal|put|call|discard|bind|shuffle)|$)/gi)].map(m=>m[1]);
  const branches=(segs.length?segs:[t]).flatMap(cl=>cl.split(/(?:,\s*)?\b(?:or|and)\s+(?:up to (?:one|two|three|four|a|an)\s+)?(?=(?:card|unit|normal|trigger|set|blitz|order|grade|Product|World|Meteorite|Arms|Prison|Research|Calamity|Prayer|Base|Strategy|Monster|Gem|Song|"|<))/i));
  const mkBranch=seg=>{
   const fns=[],tags=[];
@@ -20938,7 +20938,10 @@ function parseLookSpec(stText,fullText,nCards,ctx){
  if(restDest==="top"&&/if you did not (?:call|put|choose)[^.]*into (?:your )?drop/i.test(raw))restDest="drop";
  // 3. Strict maxPick & minPick
  let maxPick=0,optional=false;
- if(/any number/i.test(pickPart)||/top\s+or\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickPart)){
+ const putAll=/\bput\s+all\b/i.test(pickPart)&&pickDests.length===1;
+ if(putAll){
+  maxPick=nCards;optional=false;
+ }else if(/any number/i.test(pickPart)||/top\s+or\s+bottom\s+of\s+(?:your\s+|the\s+)?deck/i.test(pickPart)){
   maxPick=nCards;optional=true;
  }else{
   const ms=[...pickPart.matchAll(/(?:choose|reveal|call|put|discard|bind)\s+(up to\s+)?(one|two|three|four|five|a|an|\d+)\b/gi)];
@@ -20954,9 +20957,9 @@ function parseLookSpec(stText,fullText,nCards,ctx){
  }
  const isTopBotOnly=pickDests.length>0&&pickDests.every(d=>d==="top"||d==="bottom");
  if(isTopBotOnly){maxPick=nCards;optional=true}
- const perDestMax=(pickDests.length>1&&!isTopBotOnly&&maxPick<=pickDests.length)?1:maxPick;
+ const perDestMax=putAll?nCards:((pickDests.length>1&&!isTopBotOnly&&maxPick<=pickDests.length)?1:maxPick);
  const minPick=(pickDests.length===0||optional||isTopBotOnly)?0:maxPick;
- return{pickDests,restDest,mustShuf,maxPick,minPick,perDestMax,isTopBotOnly};
+ return{pickDests,restDest,mustShuf,maxPick,minPick,perDestMax,isTopBotOnly,putAll};
 }
 async function assistLoop(s,title,text,getCards,zone,ctx_ref,opts={}){
  const tx=(text||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
@@ -21780,15 +21783,18 @@ async function runStep(st,ctx,a){
    const sf=buildSearchFilter(st.text,s,u,ctx);
    const spec=parseLookSpec(st.text,a&&a.text,cards.length,ctx);
    const eligIds=new Set(cards.filter(x=>!sf.hasFilter||sf.fn(x)).map(x=>x.id));
-   const effMin=Math.min(spec.minPick,eligIds.size);
+   const putAllDest=(spec.putAll&&spec.pickDests.length===1)?spec.pickDests[0]:null;
+   const effMin=putAllDest?eligIds.size:Math.min(spec.minPick,eligIds.size);
    const restKey=spec.restDest; // "shuf" | "bottom" | "drop" | "soul" | "top"
    const D_LBL={top:"▲ บนเด็ค",bottom:"▼ ใต้เด็ค",shuf:"🔀 คืนเด็ค (สับ)",hand:"✋ ขึ้นมือ",call:"⚔ คอล",drop:"⬇ ดรอป",soul:"🔮 โซล",order:"📜 ออเดอร์",bind:"⚡ ไบนด์",bindDown:"🌑 ไบนด์คว่ำ"};
    const D_BTN={top:"▲ บน",bottom:"▼ ใต้",shuf:"🔀 คืนเด็ค",hand:"✋ ขึ้นมือ",call:"⚔ คอล",drop:"⬇ ดรอป",soul:"🔮 โซล",order:"📜 ออเดอร์",bind:"⚡ ไบนด์",bindDown:"🌑 ไบนด์คว่ำ"};
-   const plan=new Map(cards.map(x=>[x.id,restKey]));
-   const topOrd=restKey==="top"?cards.map(x=>x.id):[];
+   const plan=new Map(cards.map(x=>[x.id,(putAllDest&&eligIds.has(x.id)&&(putAllDest!=="call"||isUnit(x)))?putAllDest:restKey]));
+   const topOrd=restKey==="top"?cards.filter(x=>plan.get(x.id)==="top").map(x=>x.id):[];
    if(bot){
     // Smart Bot AI 3.0: stack triggers on top for top/bottom scry, and pick highest-value cards legally!
-    if(spec.isTopBotOnly){
+    if(putAllDest){
+     // Mandatory put-all already assigned every eligible card to putAllDest and the rest to restKey
+    }else if(spec.isTopBotOnly){
      const canTop=spec.pickDests.includes("top")||restKey==="top";
      const canBot=spec.pickDests.includes("bottom")||restKey==="bottom";
      const ranked=[...cards].sort((p,q)=>botCardWantScore(s,q,"deckTop")-botCardWantScore(s,p,"deckTop"));
@@ -21845,7 +21851,9 @@ async function runStep(st,ctx,a){
      });
      const stEl=m.querySelector("#scryStatus"),okBtn=m.querySelector('button[data-m="ok"]');
      if(stEl){
-      if(spec.pickDests.length===0){
+      if(putAllDest){
+       stEl.innerHTML=`กติกาการ์ดนี้: ส่งการ์ดที่ตรงเงื่อนไข<b>ทุกใบ</b> (<b>${pickedN}</b> ใบ) → <b>${D_LBL[putAllDest]||putAllDest}</b> อัตโนมัติ · ที่เหลือ → <b>${D_LBL[restKey]}</b>`;
+      }else if(spec.pickDests.length===0){
        stEl.innerHTML=`กติกาการ์ดนี้: ดูการ์ดบนเด็คแล้ววางกลับที่เดิม (${D_LBL[restKey]})`;
       }else if(spec.isTopBotOnly){
        stEl.innerHTML=`กติกาการ์ดนี้: เลือกวาง <b>▲ บนเด็ค</b> หรือ <b>▼ ใต้เด็ค</b> เท่านั้น`;
@@ -21868,7 +21876,9 @@ async function runStep(st,ctx,a){
      <div class="scry-grid">${cards.map(x=>{
       const ok=eligIds.has(x.id),c0=cd(x);
       let btnsHtml="";
-      if(!ok||spec.pickDests.length===0){
+      if(putAllDest&&ok&&(putAllDest!=="call"||isUnit(x))){
+       btnsHtml=`<div class="scry-lock" style="grid-column:1/-1;font-size:10px;text-align:center;padding:4px 3px;border-radius:5px;background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.55);font-weight:700">✓ ${D_LBL[putAllDest]||putAllDest}</div>`;
+      }else if(!ok||spec.pickDests.length===0){
        btnsHtml=`<div class="scry-lock" style="grid-column:1/-1;font-size:10px;text-align:center;padding:4px 3px;border-radius:5px;background:rgba(15,23,42,.72);color:#94a3b8;border:1px solid rgba(148,163,184,.2)">🔒 ${D_LBL[restKey]}</div>`;
       }else if(spec.isTopBotOnly){
        const opts=spec.pickDests.length>=2?spec.pickDests:["top","bottom"];
@@ -21923,14 +21933,15 @@ async function runStep(st,ctx,a){
     const res=await actP;if(!res||G.over)return true;
    }
    ctx.lookedCards=cards.slice();
+   ctx.soulPutCount=0;
    const toCall=[],tops=[];
    for(const x of cards){
     const d=plan.get(x.id)||restKey;
     if(d==="top"||d==="shuf")tops.push(x);
     else if(d==="bottom"){moveCard(x,"deckBottom");(ctx.putCards=ctx.putCards||[]).push(x);ctx.bottomGrade=cd(x).grade;log(`${name}: ${cd(x).name} → ใต้เด็ค`)}
-    else if(d==="hand"){moveCard(x,"hand");ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → ขึ้นมือ`)}
+    else if(d==="hand"){moveCard(x,"hand");ctx.revealed=true;ctx.putHand=true;ctx.didPutHand=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → ขึ้นมือ`)}
     else if(d==="drop"){moveCard(x,"drop");ctx.lastPicked=x;(ctx.putCards=ctx.putCards||[]).push(x);log(`${name}: ${cd(x).name} → ดรอป`)}
-    else if(d==="soul"){moveCard(x,"soul");ctx.lastPicked=x;(ctx.putCards=ctx.putCards||[]).push(x);log(`${name}: ${cd(x).name} → โซล`)}
+    else if(d==="soul"){moveCard(x,"soul");ctx.soulPutCount++;ctx.putSoul=true;ctx.didPutSoul=true;ctx.lastPicked=x;(ctx.putCards=ctx.putCards||[]).push(x);log(`${name}: ${cd(x).name} → โซล`)}
     else if(d==="order"){moveCard(x,"order");ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);log(`${name}: ${cd(x).name} → โซนออเดอร์`);await fireOrderPut(s,x,{byVgAbility:ctx.where==="VC"})}
     else if(d==="bind"||d==="bindDown"){moveCard(x,d==="bindDown"?"removedDown":"removed");ctx.revealed=true;ctx.lastPicked=x;(ctx.boundCards=ctx.boundCards||[]).push(x);log(`${name}: ${cd(x).name} → ${d==="bindDown"?"ไบนด์คว่ำ":"ไบนด์"}`)}
     else if(d==="call"){toCall.push(x);ctx.revealed=true;ctx.lastPicked=x;(ctx.pickedCards=ctx.pickedCards||[]).push(x);(ctx.calledCards=ctx.calledCards||[]).push(x)}
@@ -29405,7 +29416,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v144";
+const APP_VER="v145";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
