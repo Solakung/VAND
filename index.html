@@ -4795,26 +4795,963 @@ body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,bod
  #app>header #testHandBtn,#app>header #voiceBtn{padding:4px 6px!important;font-size:11px!important}
  #imgMenu{position:fixed!important;top:46px!important;right:8px!important;left:auto!important;z-index:45!important}
 }
+
+/* =====================  v143: DEAR DAYS / ANIME ESPORTS CONSOLE VISUAL OVERHAUL  ===================== */
+:root{
+ --dd-navy-0:#040814;
+ --dd-navy-1:#081124;
+ --dd-navy-2:#0d1a34;
+ --dd-navy-3:#142547;
+ --dd-gold-hi:#fef3c7;
+ --dd-gold:#f5c542;
+ --dd-gold-mid:#e0a31a;
+ --dd-gold-lo:#9a6708;
+ --dd-gold-bdr:rgba(245,197,66,.42);
+ --dd-gold-soft:rgba(245,197,66,.16);
+ --dd-sapphire:#38bdf8;
+ --dd-crimson:#f43f5e;
+}
+
+/* Shared Metallic Gold Specular Sheen Keyframes */
+@keyframes ddSheen{
+ 0%,72%{transform:translateX(-140%) skewX(-24deg)}
+ 100%{transform:translateX(260%) skewX(-24deg)}
+}
+@keyframes ddAuraPulse{
+ 0%,100%{opacity:.78;transform:translate(-50%,-50%) scale(1)}
+ 50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+}
+@keyframes ddDmgWarn{
+ 0%,100%{box-shadow:0 0 6px rgba(244,63,94,.7);transform:rotate(45deg) scale(1)}
+ 50%{box-shadow:0 0 14px rgba(251,191,36,.95);transform:rotate(45deg) scale(1.18)}
+}
+
+/* ---------- 1. TITLE GATE (#titleGate) — SACRED GOLD & DEEP NAVY ---------- */
+#titleGate{
+ background:
+  radial-gradient(ellipse 68% 54% at 50% 45%,rgba(245,197,66,.16) 0%,rgba(23,46,96,.48) 38%,rgba(4,8,20,.98) 78%),
+  linear-gradient(180deg,#030712 0%,#071126 50%,#03060f 100%)!important;
+}
+#titleGate::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+  linear-gradient(135deg,rgba(245,197,66,.07) 0%,transparent 35%,transparent 65%,rgba(56,189,248,.07) 100%);
+}
+.tg-rings{
+ width:min(78vw,520px)!important;opacity:.62!important;
+ filter:drop-shadow(0 0 22px rgba(245,197,66,.26));
+}
+.tg-r1{transform-origin:120px 120px!important;animation:tgSpin 40s linear infinite!important}
+.tg-r2{transform-origin:120px 120px!important;animation:tgSpinRev 26s linear infinite!important}
+.tg-eyebrow{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ letter-spacing:.32em!important;color:var(--dd-gold-hi)!important;
+}
+.tg-logo{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ font-style:italic;letter-spacing:.12em!important;
+ background:linear-gradient(180deg,#ffffff 0%,#fef3c7 38%,#f5c542 68%,#c9830a 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ filter:drop-shadow(0 0 28px rgba(245,197,66,.46)) drop-shadow(0 6px 18px rgba(0,0,0,.92))!important;
+}
+.tg-sub{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ padding:5px 20px!important;border-radius:4px!important;
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+ background:linear-gradient(90deg,rgba(14,32,68,.9),rgba(28,48,92,.85))!important;
+ border:1px solid rgba(245,197,66,.48)!important;
+ color:#fde68a!important;letter-spacing:.2em!important;
+ box-shadow:0 6px 24px rgba(0,0,0,.55);
+}
+.tg-tap{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+ border-radius:0!important;padding:12px 36px!important;
+ background:linear-gradient(180deg,#ffe07d 0%,#f5b625 52%,#c97a08 100%)!important;
+ border:0!important;color:#0a0f1c!important;
+ box-shadow:0 0 34px rgba(245,197,66,.48)!important;
+}
+.tg-tap-en{color:#cbd5e1!important;opacity:.85}
+
+/* ---------- 2. LOBBY (#lobby) — CONSOLE ESPORTS HOME HUB + ZERO OVERLAP ---------- */
+#lobby{
+ background:
+  radial-gradient(ellipse 80% 60% at 50% 40%,color-mix(in srgb,var(--lb-c,#38bdf8) 18%,#0b1732) 0%,#040814 78%)!important;
+}
+.lb-stage{
+ background:
+  radial-gradient(ellipse 64% 52% at 50% 41%,color-mix(in srgb,var(--lb-c,#38bdf8) 32%,#102042) 0%,rgba(6,12,26,.92) 56%,#040814 86%)!important;
+}
+.lb-stage::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:
+  linear-gradient(115deg,color-mix(in srgb,var(--lb-c,#38bdf8) 12%,transparent) 0%,transparent 38%,transparent 62%,rgba(245,197,66,.09) 100%);
+}
+.lb-halo{
+ opacity:.62!important;
+ animation:none!important;
+ filter:drop-shadow(0 0 20px color-mix(in srgb,var(--lb-c,#f5c542) 55%,transparent))!important;
+}
+.lb-halo-outer{transform-origin:120px 120px;animation:tgSpin 44s linear infinite}
+.lb-halo-inner{transform-origin:120px 120px;animation:tgSpinRev 28s linear infinite}
+.lb-hero-frame{
+ border:2px solid color-mix(in srgb,var(--dd-gold) 82%,#fff)!important;
+ box-shadow:
+  0 26px 64px rgba(0,0,0,.86),
+  0 0 42px color-mix(in srgb,var(--lb-c,#f5c542) 48%,transparent),
+  0 0 0 1px rgba(255,255,255,.22) inset!important;
+}
+.lb-hero-frame::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+ background:linear-gradient(112deg,transparent 25%,rgba(255,255,255,.22) 48%,rgba(254,243,199,.18) 54%,transparent 72%);
+ animation:ddSheen 5.8s ease-in-out infinite;
+}
+.lb-scrim{
+ background:
+  linear-gradient(180deg,rgba(4,8,20,.78) 0%,rgba(4,8,20,.16) 18%,rgba(4,8,20,0) 38%,rgba(4,8,20,0) 60%,rgba(4,8,20,.74) 80%,rgba(4,8,20,.97) 96%)!important;
+}
+/* Top HUD: Deep Navy + Metallic Gold Chamfered Glass */
+.lb-prof{
+ background:linear-gradient(135deg,rgba(12,24,48,.94),rgba(7,14,29,.92))!important;
+ border-left:4px solid var(--dd-gold)!important;
+ border-top:1px solid rgba(245,197,66,.35)!important;
+ border-bottom:1px solid rgba(56,189,248,.18)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);
+ backdrop-filter:blur(10px);
+}
+.lb-av{
+ background:radial-gradient(circle at 32% 28%,#1c335c,#091326 75%)!important;
+ border:2px solid var(--dd-gold)!important;
+ box-shadow:0 0 14px rgba(245,197,66,.35),inset 0 0 8px rgba(245,197,66,.22);
+ font-family:"Chakra Petch","Prompt",sans-serif;
+}
+.lb-status-pill{
+ background:linear-gradient(135deg,rgba(10,20,40,.9),rgba(6,12,25,.9))!important;
+ border-left:3px solid var(--lb-c,var(--dd-gold))!important;
+ border-top:1px solid rgba(245,197,66,.22)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.45);
+ backdrop-filter:blur(8px);
+}
+.lb-sqbtn{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ letter-spacing:.04em;
+ background:linear-gradient(180deg,rgba(14,26,52,.92),rgba(8,16,32,.92))!important;
+ border:1px solid rgba(245,197,66,.3)!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);
+ backdrop-filter:blur(8px);
+}
+.lb-sqbtn:hover,.lb-sqbtn.on{
+ background:linear-gradient(180deg,rgba(245,197,66,.24),rgba(180,120,16,.2))!important;
+ border-color:var(--dd-gold)!important;color:#fef3c7!important;
+ box-shadow:0 0 18px rgba(245,197,66,.32);
+}
+.lb-op-mini{
+ background:rgba(8,16,34,.92)!important;
+ border:1px solid rgba(245,197,66,.4)!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.5);
+ backdrop-filter:blur(8px);
+}
+/* Right Floating Command Rail: Zero-Overlap 2-Column Esports Grid on Desktop! */
+.lb-rail-ic{
+ background:linear-gradient(180deg,rgba(15,28,54,.92),rgba(8,15,31,.94))!important;
+ border:1px solid rgba(245,197,66,.28)!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ backdrop-filter:blur(8px);
+}
+.lb-rail-btn:hover .lb-rail-ic,.lb-rail-btn:active .lb-rail-ic{
+ border-color:var(--dd-gold)!important;
+ background:linear-gradient(180deg,rgba(32,54,96,.96),rgba(14,26,50,.96))!important;
+ color:#fef3c7!important;
+ box-shadow:0 0 20px rgba(245,197,66,.36),0 8px 20px rgba(0,0,0,.6)!important;
+}
+.lb-rail-lbl{font-family:"Prompt",sans-serif;letter-spacing:.02em}
+
+/* Bottom Ace Strip + Chamfered Gold BATTLE START + Console Dock */
+.lb-ace-strip{
+ background:linear-gradient(135deg,rgba(12,24,48,.94),rgba(7,14,28,.95))!important;
+ border-left:4px solid var(--lb-c,var(--dd-gold))!important;
+ border-top:1px solid rgba(245,197,66,.32)!important;
+ border-right:1px solid rgba(148,163,184,.18)!important;
+ border-bottom:1px solid rgba(148,163,184,.14)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09);
+ backdrop-filter:blur(10px);
+}
+.lb-ace-kicker{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ color:var(--lb-c,var(--dd-gold))!important;
+ letter-spacing:.12em!important;
+}
+.lb-switch-btn{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ background:linear-gradient(180deg,rgba(24,39,72,.92),rgba(12,21,42,.95))!important;
+ border:1.5px solid rgba(245,197,66,.78)!important;
+ color:#fef3c7!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.lb-switch-btn:hover{
+ background:linear-gradient(180deg,rgba(245,197,66,.26),rgba(180,120,16,.24))!important;
+ box-shadow:0 0 18px rgba(245,197,66,.32);
+}
+.lb-mode-btn{
+ background:linear-gradient(180deg,rgba(14,26,52,.94),rgba(8,15,31,.96))!important;
+ border:1.5px solid rgba(245,197,66,.72)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+ font-family:"Chakra Petch","Prompt",sans-serif;
+}
+.lb-mode-btn:hover{
+ border-color:#fef3c7!important;
+ box-shadow:0 0 20px rgba(245,197,66,.35);
+}
+.lb-battle-btn{
+ position:relative;overflow:hidden;
+ background:linear-gradient(180deg,#ffe48a 0%,#f5be2e 48%,#cc7f0a 100%)!important;
+ box-shadow:0 10px 30px rgba(245,182,37,.44),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+.lb-battle-btn::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 72%);
+ animation:ddSheen 3.6s ease-in-out infinite;
+}
+.lb-battle-btn b{font-family:"Chakra Petch","Prompt",sans-serif;letter-spacing:.08em!important}
+.lb-bnav{
+ background:linear-gradient(180deg,rgba(10,19,38,.96),rgba(5,10,22,.99))!important;
+ border-top:1px solid rgba(245,197,66,.34)!important;
+ box-shadow:0 -10px 30px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);
+ backdrop-filter:blur(12px);
+}
+.lb-bnav button{position:relative;font-family:"Prompt",sans-serif}
+.lb-bnav button:hover{color:#fef3c7!important}
+.lb-bnav button::after{
+ content:"";position:absolute;left:22%;right:22%;bottom:0;height:2px;border-radius:99px;
+ background:var(--dd-gold);opacity:0;transform:scaleX(.4);transition:opacity .16s,transform .16s;
+}
+.lb-bnav button:hover::after{opacity:1;transform:scaleX(1)}
+
+/* Desktop Lobby Proportions: Zero Overlap between .lb-hud-top, .lb-rail, .lb-hero-frame, and .lb-dock */
+@media(min-width:780px) and (min-height:560px){
+ .lb-hero-frame{
+  width:clamp(176px,min(20vw,30dvh),256px)!important;
+  top:41%!important;
+ }
+ .lb-halo{
+  width:clamp(290px,min(34vw,47dvh),440px)!important;
+  top:41%!important;
+ }
+ .lb-mid{
+  align-items:center!important;
+  padding-top:8px!important;padding-bottom:8px!important;
+ }
+ .lb-rail{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(62px,auto))!important;
+  gap:clamp(8px,1.2vh,13px) clamp(10px,1vw,14px)!important;
+  justify-items:center!important;align-content:center!important;
+ }
+ .lb-rail-ic{
+  width:clamp(46px,min(3.8vw,6vh),58px)!important;
+  height:clamp(46px,min(3.8vw,6vh),58px)!important;
+  border-radius:13px!important;
+ }
+ .lb-rail-ic svg{width:clamp(21px,1.7vw,26px)!important;height:clamp(21px,1.7vw,26px)!important}
+ .lb-rail-lbl{font-size:clamp(10.5px,.88vw,12.5px)!important}
+ .lb-dock{gap:clamp(8px,1vh,12px)!important}
+ .lb-dock-inner{width:clamp(500px,44vw,650px)!important;gap:clamp(8px,1vh,11px)!important}
+ .lb-mode-btn,.lb-battle-btn{min-height:clamp(54px,6vh,68px)!important}
+ .lb-bnav{
+  border-left:1px solid rgba(245,197,66,.28)!important;
+  border-right:1px solid rgba(245,197,66,.28)!important;
+ }
+}
+
+/* ---------- 3. DECK BUILDER (#app) — DEAR DAYS ESPORTS DECK LAB ---------- */
+#app{
+ background:
+  radial-gradient(ellipse 80% 55% at 12% 0%,rgba(56,189,248,.11) 0%,transparent 55%),
+  radial-gradient(ellipse 75% 55% at 88% 100%,rgba(245,197,66,.1) 0%,transparent 55%),
+  linear-gradient(180deg,#040814 0%,#081124 100%)!important;
+ grid-template-columns:minmax(0,1.48fr) minmax(355px,1fr)!important;
+}
+#app>header{
+ background:linear-gradient(180deg,rgba(10,19,38,.98),rgba(6,12,26,.95))!important;
+ border-bottom:1px solid rgba(245,197,66,.28)!important;
+ box-shadow:0 6px 24px rgba(0,0,0,.48)!important;
+ padding:7px max(14px,env(safe-area-inset-left,0px))!important;
+}
+#app>header h1{letter-spacing:.08em!important;color:#fef3c7!important}
+#app>header h1::before{
+ background:linear-gradient(135deg,#f5c542,#d97706)!important;color:#080e1c!important;
+ box-shadow:0 2px 12px rgba(245,197,66,.45)!important;
+}
+#app>header button:not(.big){
+ background:linear-gradient(180deg,rgba(17,30,56,.9),rgba(10,19,38,.92))!important;
+ border:1px solid rgba(148,163,184,.24)!important;
+}
+#app>header button:not(.big):hover{
+ border-color:var(--dd-gold)!important;color:#fef3c7!important;
+ background:rgba(24,42,76,.95)!important;
+}
+/* Imperial Gold Primary CTA (.big) across Deck Lab & Battle Setup */
+.big{
+ position:relative;overflow:hidden;
+ background:linear-gradient(180deg,#ffe07d 0%,#f5b625 52%,#cc7f0a 100%)!important;
+ color:#090f1d!important;border:0!important;font-weight:900!important;
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+ border-radius:4px!important;
+ box-shadow:0 6px 22px rgba(245,182,37,.38),inset 0 1px 0 rgba(255,255,255,.6)!important;
+}
+.big:hover:not(:disabled){
+ box-shadow:0 8px 28px rgba(245,197,66,.56),inset 0 1px 0 rgba(255,255,255,.75)!important;
+ filter:brightness(1.06);
+}
+#app>header #playBtn{padding:7px 22px!important;font-size:13.5px!important;letter-spacing:.06em}
+#hdrFmtBtn{
+ border-color:rgba(245,197,66,.6)!important;color:#fde68a!important;
+ background:linear-gradient(180deg,rgba(120,68,14,.55),rgba(78,38,8,.55))!important;
+}
+
+/* Streamlined Deck Builder Filter Bar (hide redundant #fNat since #natPills is right underneath!) */
+#left{
+ background:rgba(5,10,22,.48)!important;
+ border-right:1px solid rgba(245,197,66,.18)!important;
+}
+.filters{
+ background:linear-gradient(180deg,rgba(11,20,38,.92),rgba(8,15,30,.88))!important;
+ border-bottom:1px solid rgba(148,163,184,.14)!important;
+ padding:7px 12px!important;gap:6px!important;
+}
+.filters #fNat{display:none!important}
+.filters input[type=search]{
+ flex:1 1 240px!important;
+ background:rgba(5,10,22,.94)!important;
+ border:1px solid rgba(245,197,66,.26)!important;
+ padding:6px 11px!important;font-size:12.5px!important;
+}
+.filters input[type=search]:focus{
+ border-color:var(--dd-gold)!important;
+ box-shadow:0 0 0 2px rgba(245,197,66,.18)!important;
+}
+.filters select{
+ background:rgba(11,20,38,.92)!important;
+ border:1px solid rgba(148,163,184,.22)!important;
+ padding:5px 7px!important;font-size:12px!important;
+}
+.filters select:focus{border-color:var(--dd-gold)!important;box-shadow:0 0 0 2px rgba(245,197,66,.16)!important}
+.filters #viewTog{
+ background:rgba(18,32,60,.9)!important;border-color:rgba(245,197,66,.32)!important;
+ color:#fde68a!important;padding:5px 10px!important;font-size:12px!important;
+}
+
+/* Nation Emblem Pills */
+.nat-pills{
+ padding:6px 12px!important;gap:6px!important;
+ background:rgba(6,12,26,.82)!important;
+ border-bottom:1px solid rgba(245,197,66,.16)!important;
+}
+.nat-pill{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ padding:4px 11px!important;border-radius:6px!important;font-size:11.5px!important;
+ background:rgba(14,24,46,.86)!important;
+ border:1px solid rgba(148,163,184,.2)!important;
+ transition:all .15s ease;
+}
+.nat-pill:hover{
+ border-color:var(--nc,var(--dd-gold))!important;
+ transform:translateY(-1px);
+}
+.nat-pill.on{
+ background:color-mix(in srgb,var(--nc,var(--dd-gold)) 24%,rgba(10,19,38,.96))!important;
+ border-color:var(--nc,var(--dd-gold))!important;
+ box-shadow:0 0 14px color-mix(in srgb,var(--nc,var(--dd-gold)) 38%,transparent)!important;
+}
+
+/* Upgraded Full-Art Visual Card Grid Tiles */
+.grid.imgmode{grid-template-columns:repeat(auto-fill,minmax(144px,1fr))!important;gap:10px!important;padding:10px 12px!important}
+.tile.vtile{
+ background:linear-gradient(180deg,rgba(16,28,52,.94),rgba(8,14,28,.98))!important;
+ border:1px solid rgba(148,163,184,.18)!important;
+ border-top:2.5px solid var(--nc,var(--dd-gold))!important;
+ border-radius:10px!important;padding:5px!important;gap:5px!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.tile.vtile:hover{
+ transform:translateY(-3px)!important;
+ border-color:color-mix(in srgb,var(--nc,var(--dd-gold)) 78%,#fff)!important;
+ box-shadow:0 12px 26px rgba(0,0,0,.64),0 0 18px color-mix(in srgb,var(--nc,var(--dd-gold)) 28%,transparent)!important;
+}
+.tile.vtile.in-deck{
+ border-color:rgba(245,197,66,.78)!important;
+ box-shadow:0 8px 24px rgba(245,197,66,.22),inset 0 0 0 1px rgba(245,197,66,.3)!important;
+}
+.tile.vtile .vbadge{
+ background:linear-gradient(135deg,#ffe07d,#f59e0b)!important;
+ color:#0a0f1d!important;font-weight:900!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.75)!important;
+}
+.tile.vtile .vbot{gap:4px!important;padding:0 2px 1px}
+.tile.vtile .vnm{font-size:11px!important;color:#f1f5f9!important}
+.tile.vtile .vctrl{
+ background:rgba(5,10,22,.88)!important;
+ border:1px solid rgba(148,163,184,.2)!important;
+ padding:2px!important;border-radius:99px!important;
+}
+.tile.vtile:not(.in-deck) .vctrl b{color:#64748b}
+.tile.vtile.in-deck .vctrl{border-color:rgba(245,197,66,.5)!important}
+.tile.vtile.in-deck .vctrl b{color:#fde68a}
+.tile.vtile .vctrl button,.tile .cnt button,.li .cnt button{
+ width:22px!important;height:22px!important;
+ background:rgba(22,36,64,.94)!important;color:#e2e8f0!important;
+}
+.tile.vtile .vctrl button:hover,.tile .cnt button:hover,.li .cnt button:hover{
+ background:var(--dd-gold)!important;color:#080e1c!important;
+}
+
+/* Right Deck Builder Panel — Telemetry & Clean Hierarchy */
+#right{
+ background:linear-gradient(180deg,rgba(10,18,36,.95),rgba(5,10,22,.98))!important;
+}
+.deckbar{
+ padding:8px 11px!important;gap:5px!important;
+ background:linear-gradient(180deg,rgba(14,25,48,.9),rgba(10,18,36,.88))!important;
+ border-bottom:1px solid rgba(245,197,66,.2)!important;
+}
+.deckbar button{
+ background:rgba(19,32,58,.9)!important;border-color:rgba(148,163,184,.22)!important;
+ font-size:11.5px!important;padding:5px 9px!important;
+}
+.deckbar button:hover{border-color:var(--dd-gold)!important;color:#fef3c7!important}
+.tabs{
+ background:rgba(6,12,26,.9)!important;padding:5px 10px 0!important;
+ border-bottom:1px solid rgba(245,197,66,.2)!important;
+}
+.tabs button[aria-selected=true]{
+ background:linear-gradient(180deg,rgba(245,197,66,.16),rgba(245,197,66,.04))!important;
+ color:#fef3c7!important;border-bottom-color:var(--dd-gold)!important;
+}
+.chips{
+ padding:6px 11px!important;gap:4px!important;
+ background:rgba(7,13,27,.72)!important;
+ border-bottom:1px solid rgba(148,163,184,.12)!important;
+}
+.chip{
+ font-size:10.5px!important;padding:2px 8px!important;
+ border-radius:6px!important;background:rgba(15,26,48,.88)!important;
+}
+/* Luminous Gold-to-Sapphire Grade Curve Telemetry */
+.hist{
+ height:56px!important;padding:14px 14px 2px!important;gap:8px!important;
+ background:
+  repeating-linear-gradient(180deg,transparent 0,transparent 12px,rgba(148,163,184,.08) 12px,rgba(148,163,184,.08) 13px),
+  rgba(6,11,24,.68)!important;
+}
+.hist div{
+ background:linear-gradient(180deg,#ffe07d 0%,#f5b625 45%,#0ea5e9 100%)!important;
+ border-radius:4px 4px 0 0!important;
+ box-shadow:0 0 12px rgba(245,197,66,.28),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+.histlbl{
+ padding:3px 14px 6px!important;gap:8px!important;
+ background:rgba(6,11,24,.68)!important;color:#cbd5e1!important;
+ border-bottom:1px solid rgba(245,197,66,.14)!important;
+}
+#deckAnalytics{
+ padding:6px 11px!important;gap:4px!important;
+ background:rgba(8,15,30,.75)!important;
+ border-bottom:1px solid rgba(148,163,184,.12)!important;
+}
+.da-b{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ font-size:10.5px!important;border-radius:6px!important;
+ background:rgba(14,25,48,.86)!important;
+ border:1px solid rgba(148,163,184,.2)!important;
+}
+.li{
+ background:rgba(13,22,42,.82)!important;
+ border:1px solid rgba(148,163,184,.14)!important;
+ border-left:3.5px solid var(--nc,var(--dd-gold))!important;
+}
+.li:hover{
+ background:rgba(20,35,66,.92)!important;
+ border-color:rgba(245,197,66,.48)!important;
+}
+.li .g{
+ background:rgba(245,197,66,.16)!important;color:#fde68a!important;
+ border:1px solid rgba(245,197,66,.3);
+}
+.foot{
+ background:linear-gradient(180deg,rgba(8,15,30,.96),rgba(5,10,22,.99))!important;
+ border-top:1px solid rgba(245,197,66,.24)!important;
+ gap:5px!important;padding:8px 11px max(8px,env(safe-area-inset-bottom,0px))!important;
+}
+.foot button{
+ background:rgba(17,30,56,.9)!important;border-color:rgba(148,163,184,.24)!important;
+ font-size:11.5px!important;padding:5px 9px!important;
+}
+.foot button:hover{border-color:var(--dd-gold)!important;color:#fef3c7!important}
+.foot #imp{
+ background:linear-gradient(180deg,rgba(245,197,66,.26),rgba(180,120,16,.24))!important;
+ border-color:rgba(245,197,66,.65)!important;color:#fef3c7!important;font-weight:700;
+}
+
+/* ---------- 4. BATTLE SETUP (#psetup) — ANIME ESPORTS VS SCREEN ---------- */
+#psetup{
+ background:
+  radial-gradient(ellipse 70% 52% at 20% 18%,rgba(56,189,248,.16) 0%,transparent 55%),
+  radial-gradient(ellipse 70% 52% at 80% 18%,rgba(244,63,94,.16) 0%,transparent 55%),
+  radial-gradient(ellipse 60% 45% at 50% 88%,rgba(245,197,66,.12) 0%,transparent 58%),
+  #040814!important;
+}
+.sbox{
+ max-width:920px!important;
+ background:linear-gradient(180deg,rgba(12,22,44,.96),rgba(7,13,27,.98))!important;
+ border:1px solid rgba(245,197,66,.32)!important;
+ box-shadow:0 24px 68px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.sbox-hd{border-bottom:1px solid rgba(245,197,66,.2)!important}
+.sbox-hd h2{color:#fef3c7!important;letter-spacing:.06em!important}
+.vs-stage{
+ background:
+  radial-gradient(circle at 50% 50%,rgba(245,197,66,.18) 0%,transparent 44%),
+  linear-gradient(115deg,rgba(14,165,233,.2) 0%,rgba(8,15,32,.9) 44%,rgba(8,15,32,.9) 56%,rgba(244,63,94,.2) 100%)!important;
+ border:1px solid rgba(245,197,66,.38)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.vs-card{
+ background:rgba(6,12,26,.84)!important;
+ border:1px solid rgba(148,163,184,.22)!important;
+ border-left:4px solid var(--vc,#38bdf8)!important;
+}
+.vs-card.opp{
+ border-left:1px solid rgba(148,163,184,.22)!important;
+ border-right:4px solid var(--vc,#f43f5e)!important;
+}
+.vs-meta b{
+ white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ line-height:1.22!important;
+}
+.vs-badge{
+ font-size:clamp(22px,3.2vw,34px)!important;
+ color:#fef08a!important;
+ text-shadow:0 0 22px rgba(245,197,66,.75),0 3px 6px rgba(0,0,0,.95)!important;
+}
+/* Symmetrical 4x2 Mode Grid on Desktop — Zero Orphan Cell! */
+@media(min-width:760px){
+ .mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+}
+.mode-btn{
+ background:linear-gradient(180deg,rgba(14,25,48,.92),rgba(9,16,33,.95))!important;
+ border:1px solid rgba(148,163,184,.22)!important;
+ padding:9px 10px!important;
+}
+.mode-btn:hover{
+ border-color:rgba(245,197,66,.65)!important;
+ background:rgba(22,38,70,.95)!important;
+}
+.mode-btn.on{
+ background:linear-gradient(135deg,rgba(245,197,66,.22),rgba(14,32,68,.92))!important;
+ border-color:var(--dd-gold)!important;
+ box-shadow:0 0 0 1px rgba(245,197,66,.38),0 8px 20px rgba(245,197,66,.18)!important;
+}
+.mode-btn.on .m-tx b{color:#fef3c7!important}
+
+/* ---------- 5. BATTLE ARENA (#play) — DEAR DAYS PLAYMAT, MAGIC CIRCLES & HUD ---------- */
+#play{
+ background:
+  radial-gradient(ellipse 60% 42% at 50% 82%,color-mix(in srgb,var(--me-nc,#38bdf8) 16%,transparent) 0%,transparent 65%),
+  radial-gradient(ellipse 60% 42% at 50% 18%,color-mix(in srgb,var(--opp-nc,#f43f5e) 15%,transparent) 0%,transparent 65%),
+  radial-gradient(ellipse at 50% 50%,#0c1730 0%,#050b18 68%,#03060f 100%)!important;
+}
+/* Arena Topbar (#pbar) */
+#pbar{
+ background:linear-gradient(180deg,rgba(10,19,38,.98),rgba(6,12,26,.96))!important;
+ border-bottom:1px solid rgba(245,197,66,.28)!important;
+ box-shadow:0 6px 22px rgba(0,0,0,.55)!important;
+}
+.ar-brand{gap:7px!important}
+.ar-brand .ar-word{display:inline-flex;align-items:baseline;gap:0;letter-spacing:.08em}
+.ar-brand b{
+ color:#f5c542!important;font-size:17px!important;
+ text-shadow:0 0 12px rgba(245,197,66,.55);
+}
+.ar-brand small{
+ padding:1px 6px;border-radius:4px;
+ background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.32);
+ color:#fde68a!important;font-size:9.5px!important;letter-spacing:.12em!important;
+}
+#pphasebar .phstep{
+ background:rgba(11,21,42,.72)!important;
+ border:1px solid rgba(148,163,184,.18)!important;
+ color:#64748b!important;
+}
+#pphasebar .phstep.on{
+ background:linear-gradient(180deg,#ffe48a 0%,#f5b625 60%,#d98a0b 100%)!important;
+ color:#080e1c!important;border-color:#fef3c7!important;
+ box-shadow:0 0 18px rgba(245,197,66,.6),0 2px 10px rgba(0,0,0,.55)!important;
+}
+#pbar button:hover{border-color:var(--dd-gold)!important;color:#fef3c7!important}
+
+/* Playmat Container — Crisp Vertical Fit, Nation Rim Glow & Energy Center Divider */
+#pboard{gap:5px!important;padding:2px 0}
+#pboard::before{
+ content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;z-index:2;pointer-events:none;
+ background:linear-gradient(90deg,transparent 0%,rgba(245,197,66,.55) 22%,rgba(254,243,199,.85) 50%,rgba(245,197,66,.55) 78%,transparent 100%);
+ box-shadow:0 0 14px rgba(245,197,66,.55);
+}
+.ar-mat{
+ width:min(100%,calc((100dvh - 154px) * 0.96))!important;
+ border-radius:11px!important;
+ border:1.5px solid color-mix(in srgb,var(--me-nc,#f5c542) 52%,rgba(245,197,66,.45))!important;
+ box-shadow:
+  0 10px 30px rgba(0,0,0,.78),
+  0 0 22px color-mix(in srgb,var(--me-nc,#38bdf8) 18%,transparent),
+  inset 0 0 0 1px rgba(255,255,255,.1)!important;
+}
+.ar-mat.opp{
+ border-color:color-mix(in srgb,var(--opp-nc,#f43f5e) 52%,rgba(245,197,66,.35))!important;
+ box-shadow:
+  0 10px 30px rgba(0,0,0,.78),
+  0 0 22px color-mix(in srgb,var(--opp-nc,#f43f5e) 18%,transparent),
+  inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+/* Living Dear Days Magic Circles on Active VC & Combat Circles even on Default Playmat! */
+.ar-mat.def-mat .ar-layer .cell[data-circ="VC"] .rune{
+ display:block!important;width:142%!important;opacity:.48!important;
+ --rc:var(--me-nc,#f5c542);
+ filter:drop-shadow(0 0 8px var(--me-nc,#f5c542))!important;
+ animation:ddSpin 34s linear infinite!important;
+}
+.ar-mat.opp.def-mat .ar-layer .cell[data-circ="VC"] .rune{
+ --rc:var(--opp-nc,#f43f5e);
+ filter:drop-shadow(0 0 8px var(--opp-nc,#f43f5e))!important;
+}
+.ar-mat.def-mat .ar-layer .cell.hl .rune,
+.ar-mat.def-mat .ar-layer .cell.can-atk .rune{
+ display:block!important;width:136%!important;opacity:.78!important;
+ --rc:#f5c542;
+ filter:drop-shadow(0 0 10px rgba(245,197,66,.85))!important;
+ animation:ddSpin 8s linear infinite!important;
+}
+.ar-layer .cell.hl{
+ background:rgba(245,197,66,.22)!important;
+ box-shadow:0 0 0 2.5px #f5c542,0 0 24px rgba(245,197,66,.85)!important;
+}
+
+/* FIX 1: Obsidian-Gold Recessed Damage Zone Tray (Eliminates Flat Light-Gray Paper Boxes!) */
+.ar-slot-dmg{
+ background:linear-gradient(180deg,rgba(7,12,24,.94),rgba(11,19,36,.95))!important;
+ border:1px solid rgba(245,197,66,.36)!important;
+ border-radius:7px!important;
+ box-shadow:inset 0 2px 12px rgba(0,0,0,.82),0 4px 14px rgba(0,0,0,.55)!important;
+}
+.ar-slot-dmg .ar-dmgitem:not(.filled){
+ border:1px solid rgba(245,197,66,.2)!important;
+ background:linear-gradient(135deg,rgba(15,27,52,.78),rgba(8,14,28,.88))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+ display:flex;align-items:flex-start;justify-content:flex-end;padding:2px 6px 0 0;
+}
+.ar-slot-dmg .ar-dmgitem:not(.filled) .dmg-idx{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:clamp(8px,.9vw,10px);font-weight:800;letter-spacing:.08em;line-height:1;
+ color:rgba(245,197,66,.38);user-select:none;
+}
+.ar-mat.opp .ar-slot-dmg .ar-dmgitem:not(.filled){
+ align-items:flex-end;justify-content:flex-start;padding:0 0 2px 6px;
+}
+.ar-slot-dmg .ar-dmgitem.filled{
+ border:1.5px solid rgba(245,197,66,.65)!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.88)!important;
+}
+.ar-slot-dmg .ar-dmgitem.filled:hover{
+ border-color:#fef3c7!important;
+ box-shadow:0 0 16px rgba(245,197,66,.6),0 6px 16px rgba(0,0,0,.9)!important;
+}
+.ar-dmg-badge{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ background:linear-gradient(180deg,rgba(14,25,48,.95),rgba(7,13,27,.96))!important;
+ border:1px solid rgba(245,197,66,.46)!important;color:#fde68a!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.7);
+}
+.ar-dmg-badge:hover{border-color:#fef3c7!important;color:#fff!important}
+
+/* FIX 2: Reposition Micro-Zone Dock (ORD/BIND/Energy/G/Crest) Below Vanguard Logo — ZERO OVERLAP! */
+.ar-dzone{
+ left:16.2%!important;top:20.4%!important;width:8.7%!important;gap:2.5px!important;
+}
+.ar-mat.opp .ar-dzone{
+ left:auto!important;right:16.2%!important;top:auto!important;bottom:20.4%!important;
+}
+.ar-dzone .ar-mz{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ font-weight:800;letter-spacing:.03em;
+ background:linear-gradient(180deg,rgba(12,22,44,.94),rgba(7,13,27,.96))!important;
+ border:1px solid rgba(245,197,66,.32)!important;color:#e2e8f0!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.7);
+}
+.ar-dzone .ar-mz:hover{border-color:var(--dd-gold)!important;color:#fef3c7!important}
+
+/* Deck / Drop / Ride Slot Polish (Preserve .dd-back Card Back / Custom Sleeve Artwork!) */
+.ar-slot-tl,.ar-slot-deck,.ar-slot-drop{
+ border:1.5px solid rgba(245,197,66,.38)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.68);
+}
+.ar-slot-tl:not(.dd-back),.ar-slot-deck:not(.dd-back),.ar-slot-drop:not(.dd-back){
+ background:linear-gradient(180deg,rgba(10,18,36,.86),rgba(5,10,22,.9))!important;
+}
+.ar-slot-tl:hover,.ar-slot-deck:hover,.ar-slot-drop:hover{
+ border-color:var(--dd-gold)!important;
+ box-shadow:0 0 16px rgba(245,197,66,.4);
+}
+.ar-slot-tl .pl-lbl,.ar-slot-deck .pl-lbl,.ar-slot-drop .pl-lbl{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ background:rgba(4,9,20,.92)!important;color:#fde68a!important;
+ border-top:1px solid rgba(245,197,66,.26);
+}
+
+/* Power / Crit / Soul Pills */
+.ar-statpill{
+ background:linear-gradient(180deg,rgba(10,18,36,.96),rgba(5,10,22,.98))!important;
+ border:1px solid rgba(245,197,66,.52)!important;color:#f8fafc!important;
+}
+.ar-statpill.up{
+ border-color:#fde047!important;color:#fef08a!important;
+ background:linear-gradient(180deg,rgba(16,46,32,.96),rgba(8,26,18,.98))!important;
+ box-shadow:0 0 12px rgba(250,204,21,.4),0 3px 10px rgba(0,0,0,.9)!important;
+}
+.ar-soulpill{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ background:linear-gradient(180deg,rgba(12,22,44,.95),rgba(7,13,27,.96))!important;
+ border:1px solid rgba(56,189,248,.45)!important;color:#bae6fd!important;
+}
+
+/* ---------- 6. ARENA SIDEBARS, 6-PIP DAMAGE GAUGE & CARD INSPECTOR ---------- */
+.ar-turnbox{
+ position:relative;overflow:hidden;
+ background:linear-gradient(135deg,rgba(14,30,62,.95),rgba(7,14,30,.96))!important;
+ border:1px solid rgba(245,197,66,.42)!important;
+ border-left:4px solid var(--dd-gold)!important;
+}
+.ar-turnbox::before{
+ content:"";position:absolute;top:0;left:0;right:0;height:2px;
+ background:linear-gradient(90deg,var(--dd-gold),#38bdf8,transparent);
+}
+.ar-turnbox.opp{
+ background:linear-gradient(135deg,rgba(56,14,30,.94),rgba(20,7,18,.96))!important;
+ border-color:rgba(244,63,94,.5)!important;border-left-color:#f43f5e!important;
+}
+.ar-turnbox.opp::before{background:linear-gradient(90deg,#f43f5e,var(--dd-gold),transparent)}
+.ar-turnbox .tb-top{font-family:"Chakra Petch","Prompt",sans-serif;color:#fde68a!important}
+.ar-turnbox.opp .tb-top{color:#fda4af!important}
+.ar-turnbox .tb-ph{
+ font-family:"Chakra Petch","Prompt",sans-serif!important;
+ letter-spacing:.08em!important;
+ text-shadow:0 0 16px rgba(245,197,66,.32),0 2px 10px rgba(0,0,0,.8)!important;
+}
+
+/* Always-Rich Card Inspector in #arLeft */
+.ar-cinfo{
+ background:linear-gradient(180deg,rgba(12,22,44,.94),rgba(7,13,27,.96))!important;
+ border:1px solid rgba(245,197,66,.32)!important;
+ border-top:2.5px solid var(--nc,var(--dd-gold))!important;
+}
+.ar-cinfo-kicker{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+ color:#fde68a;display:flex;align-items:center;justify-content:space-between;
+ padding-bottom:4px;border-bottom:1px solid rgba(245,197,66,.16);
+}
+.ar-cinfo-kicker small{color:#94a3b8;font-size:9px;letter-spacing:.06em}
+.ar-cinfo-hd img{border:1.5px solid rgba(245,197,66,.45)!important;box-shadow:0 4px 14px rgba(0,0,0,.7)}
+.ar-cinfo-st{display:flex;flex-wrap:wrap;gap:4px!important}
+.ar-cinfo-st span{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ padding:1px 6px;border-radius:4px;background:rgba(245,197,66,.12);
+ border:1px solid rgba(245,197,66,.26);color:#fef3c7;font-size:10.5px;white-space:nowrap;
+}
+
+/* Player & Opponent HUD Panels with 6-Pip Damage Gauge */
+.ar-hud{
+ background:linear-gradient(135deg,rgba(12,24,48,.95),rgba(7,14,29,.96))!important;
+ border:1px solid rgba(245,197,66,.34)!important;
+ border-left:4px solid var(--nc,#38bdf8)!important;
+ gap:6px!important;
+}
+.ar-hud.opp{
+ background:linear-gradient(135deg,rgba(42,13,26,.94),rgba(18,8,18,.96))!important;
+ border-color:rgba(244,63,94,.45)!important;
+ border-left:4px solid var(--nc,#f43f5e)!important;
+}
+.ar-hud-top b{font-family:"Chakra Petch","Prompt",sans-serif;letter-spacing:.04em}
+.ar-hud-top .tag.nat-tag{
+ background:color-mix(in srgb,var(--nc,#38bdf8) 18%,rgba(8,14,28,.9));
+ border:1px solid color-mix(in srgb,var(--nc,#38bdf8) 55%,transparent);
+ color:#f8fafc;
+}
+.ar-dmgpips{
+ display:flex;align-items:center;gap:6px;padding:3px 0 1px;
+}
+.ar-dmgpips .dp-lbl{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ font-size:9px;font-weight:800;letter-spacing:.1em;color:#94a3b8;
+}
+.ar-dmgpips .dp-row{display:flex;align-items:center;gap:7px;flex:1}
+.ar-dmgpips .dp-pip{
+ width:10px;height:10px;border-radius:2px;transform:rotate(45deg);
+ background:rgba(15,27,52,.9);border:1.5px solid rgba(148,163,184,.35);
+ transition:all .22s ease;
+}
+.ar-dmgpips .dp-pip.on{
+ background:linear-gradient(135deg,#fde047,#ef4444);
+ border-color:#fef3c7;
+ box-shadow:0 0 10px rgba(244,63,94,.75);
+}
+.ar-dmgpips.crit .dp-pip.on{animation:ddDmgWarn 1.2s ease-in-out infinite}
+.ar-hud-stats{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;
+}
+.ar-hud-stats>span{
+ background:rgba(5,10,22,.65);border:1px solid rgba(148,163,184,.14);
+ border-radius:6px;padding:3px 5px;text-align:center;font-size:9.5px!important;
+}
+.ar-hud-stats>span b{display:block;font-size:12.5px!important;color:#fef3c7!important;line-height:1.15}
+
+/* Right Action Feed & Imperial Gold Primary Battle CTA */
+.ar-feed-item{
+ background:linear-gradient(135deg,rgba(12,22,44,.88),rgba(7,13,27,.9))!important;
+ border:1px solid rgba(148,163,184,.16)!important;
+}
+.ar-feed-item.me{border-left:3px solid var(--dd-gold)!important}
+#arCtrl button{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ background:linear-gradient(180deg,rgba(16,28,54,.94),rgba(9,17,34,.96))!important;
+ border:1px solid rgba(245,197,66,.3)!important;
+}
+#arCtrl button:hover:not(:disabled){
+ border-color:var(--dd-gold)!important;color:#fef3c7!important;
+ background:rgba(24,42,76,.96)!important;
+}
+#arCtrl button.primary{
+ position:relative;overflow:hidden;
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+ border-radius:4px!important;border:0!important;
+ background:linear-gradient(180deg,#ffe48a 0%,#f5b625 52%,#cc7f0a 100%)!important;
+ color:#080e1c!important;font-weight:900!important;letter-spacing:.05em;
+ box-shadow:0 8px 24px rgba(245,182,37,.4),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+#arCtrl button.primary::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.48) 48%,transparent 72%);
+ animation:ddSheen 4.2s ease-in-out infinite;
+}
+
+/* Hand Dock (#phand-wrap & #phand) — Dear Days Spring Lift & Gold Rim */
+#phand-wrap{
+ background:linear-gradient(180deg,rgba(8,15,32,.72),rgba(3,7,17,.99))!important;
+ border-top:1px solid rgba(245,197,66,.32)!important;
+ box-shadow:0 -10px 30px rgba(0,0,0,.62),inset 0 1px 0 rgba(245,197,66,.12)!important;
+}
+#phand .ch{
+ border:1px solid rgba(255,255,255,.16);
+ box-shadow:0 6px 18px rgba(0,0,0,.85)!important;
+ transition:transform .18s cubic-bezier(.2,.95,.3,1),box-shadow .18s ease,border-color .18s ease!important;
+}
+#phand .ch:hover{
+ transform:translateY(-18px) scale(1.1)!important;
+ border-color:var(--dd-gold)!important;
+ box-shadow:0 14px 28px rgba(0,0,0,.85),0 0 18px rgba(245,197,66,.55)!important;
+}
+#phand .ch.sel{
+ transform:translateY(-22px) scale(1.12)!important;
+ border-color:#fef3c7!important;
+ box-shadow:0 14px 32px rgba(245,197,66,.55),0 0 0 2.5px var(--dd-gold)!important;
+}
+#phand-cnt{
+ background:linear-gradient(180deg,rgba(14,25,48,.94),rgba(7,13,27,.96))!important;
+ border:1px solid rgba(245,197,66,.4)!important;color:#fde68a!important;
+}
+
+/* Phase Sweep Banner, Live Clash & Guard Barrier */
+.pb-strip{
+ background:linear-gradient(90deg,transparent 0%,rgba(6,13,28,.94) 18%,rgba(14,28,56,.96) 50%,rgba(6,13,28,.94) 82%,transparent 100%)!important;
+ border-top:1.5px solid rgba(245,197,66,.65)!important;
+ border-bottom:1.5px solid rgba(245,197,66,.65)!important;
+ box-shadow:0 0 36px rgba(245,197,66,.22);
+}
+.pb-strip small{color:#fde68a!important;font-family:"Chakra Petch","Prompt",sans-serif;letter-spacing:.18em!important}
+.pb-strip b{
+ font-family:"Chakra Petch","Prompt",sans-serif;
+ background:linear-gradient(180deg,#ffffff 0%,#fef3c7 55%,#f5c542 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent!important;
+ filter:drop-shadow(0 3px 12px rgba(0,0,0,.9));
+}
+.dd-clash{
+ background:linear-gradient(115deg,rgba(14,28,56,.96),rgba(7,14,29,.98))!important;
+ border:1.5px solid rgba(245,197,66,.58)!important;
+}
+.dd-clash .cl-vs{color:#fef08a!important;text-shadow:0 0 12px rgba(245,197,66,.65)}
+.ar-gbarrier{
+ background:linear-gradient(180deg,rgba(12,26,52,.94),rgba(7,14,29,.96))!important;
+ border:1.5px solid rgba(56,189,248,.62)!important;
+}
+.ar-gbarrier.pg{border-color:var(--dd-gold)!important;box-shadow:0 0 24px rgba(245,197,66,.45)}
+
+/* Unified Modals — Dear Days Metallic Navy-Gold Trim */
+.mbox{
+ background:linear-gradient(180deg,rgba(13,23,44,.98),rgba(6,11,24,.99))!important;
+ border:1px solid rgba(245,197,66,.34)!important;
+}
+.mc.on{
+ border-color:var(--dd-gold)!important;outline-color:var(--dd-gold)!important;
+ background:rgba(245,197,66,.16)!important;
+ box-shadow:0 0 18px rgba(245,197,66,.35)!important;
+}
+
+/* Mobile Preservation: Keep v141 Zero-Overlap Rules Crisp */
+@media(max-width:919px){
+ .ar-mat{width:100%!important}
+ .ar-dzone{width:11.8%!important;top:20%!important;left:16.2%!important}
+ .ar-mat.opp .ar-dzone{bottom:20%!important;right:16.2%!important;top:auto!important;left:auto!important}
+ #pboard::before{display:none}
+}
+@media(max-width:640px){
+ .filters input[type=search]{flex:1 1 100%!important}
+}
 </style>
 </head>
 <body>
 <div id="titleGate" role="button" tabindex="0" aria-label="แตะหน้าจอเพื่อเข้าสู่เกม">
  <div class="tg-rings" aria-hidden="true">
-  <svg viewBox="0 0 200 200">
+  <svg viewBox="0 0 240 240">
+   <defs>
+    <linearGradient id="tgGold" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0%" stop-color="#fef3c7"/>
+     <stop offset="50%" stop-color="#f5c542"/>
+     <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="tgBlue" x1="0" y1="1" x2="1" y2="0">
+     <stop offset="0%" stop-color="#38bdf8"/>
+     <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+   </defs>
    <g class="tg-r1">
-    <circle cx="100" cy="100" r="92" fill="none" stroke="#f5c542" stroke-width="1.3" stroke-dasharray="10 6"/>
-    <polygon points="100,12 176,144 24,144" fill="none" stroke="#f87171" stroke-width="1" opacity=".6"/>
+    <circle cx="120" cy="120" r="112" fill="none" stroke="url(#tgGold)" stroke-width="1.3" stroke-dasharray="14 6 3 6"/>
+    <circle cx="120" cy="120" r="103" fill="none" stroke="url(#tgGold)" stroke-width=".6" opacity=".55"/>
+    <polygon points="120,16 210,172 30,172" fill="none" stroke="url(#tgGold)" stroke-width="1.1" opacity=".62"/>
+    <polygon points="120,224 30,68 210,68" fill="none" stroke="url(#tgBlue)" stroke-width="1" opacity=".55"/>
+    <circle cx="120" cy="8" r="2.5" fill="#fde68a"/><circle cx="120" cy="232" r="2.5" fill="#fde68a"/>
+    <circle cx="8" cy="120" r="2.5" fill="#38bdf8"/><circle cx="232" cy="120" r="2.5" fill="#38bdf8"/>
    </g>
    <g class="tg-r2">
-    <circle cx="100" cy="100" r="74" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 7" opacity=".7"/>
-    <polygon points="100,188 24,56 176,56" fill="none" stroke="#fde047" stroke-width="1" opacity=".55"/>
+    <circle cx="120" cy="120" r="84" fill="none" stroke="url(#tgBlue)" stroke-width="1.1" stroke-dasharray="5 7" opacity=".78"/>
+    <rect x="61" y="61" width="118" height="118" fill="none" stroke="url(#tgGold)" stroke-width=".9" opacity=".48"/>
+    <rect x="61" y="61" width="118" height="118" fill="none" stroke="url(#tgBlue)" stroke-width=".9" transform="rotate(45 120 120)" opacity=".48"/>
+    <circle cx="120" cy="120" r="56" fill="none" stroke="url(#tgGold)" stroke-width=".8" stroke-dasharray="2 5" opacity=".5"/>
    </g>
   </svg>
  </div>
  <div class="tg-core">
-  <div class="tg-eyebrow">CARDFIGHT!! STANDARD D-SERIES</div>
+  <div class="tg-eyebrow">CARDFIGHT!! STANDARD D &amp; DIVINEZ</div>
   <div class="tg-logo">VANGUARD</div>
-  <div class="tg-sub">D-LAB · OVERDRESS &amp; WILL+DRESS</div>
+  <div class="tg-sub">D-LAB · OVERDRESS &amp; DIVINEZ</div>
  </div>
  <div class="tg-prompt">
   <div class="tg-tap">✦ แตะหน้าจอเพื่อเข้าสู่เกม ✦</div>
@@ -4852,11 +5789,20 @@ body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,bod
  <div class="lb-cray"></div>
  <div class="lb-stage" id="lbStage">
   <div class="lb-hero-amb" id="lbHeroAmb" aria-hidden="true"></div>
-  <svg class="lb-halo" viewBox="0 0 200 200" aria-hidden="true">
-   <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 6"/>
-   <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="1" opacity=".65"/>
-   <polygon points="100,16 172,142 28,142" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
-   <polygon points="100,184 28,58 172,58" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+  <svg class="lb-halo" viewBox="0 0 240 240" aria-hidden="true">
+   <g class="lb-halo-outer">
+    <circle cx="120" cy="120" r="113" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="14 6 3 6"/>
+    <circle cx="120" cy="120" r="104" fill="none" stroke="#f5c542" stroke-width=".9" opacity=".72"/>
+    <polygon points="120,14 212,173 28,173" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".52"/>
+    <polygon points="120,226 28,67 212,67" fill="none" stroke="#f5c542" stroke-width="1.1" opacity=".52"/>
+    <circle cx="120" cy="7" r="2.6" fill="#fde68a"/><circle cx="120" cy="233" r="2.6" fill="#fde68a"/>
+    <circle cx="7" cy="120" r="2.6" fill="currentColor"/><circle cx="233" cy="120" r="2.6" fill="currentColor"/>
+   </g>
+   <g class="lb-halo-inner">
+    <circle cx="120" cy="120" r="85" fill="none" stroke="#f5c542" stroke-width="1" stroke-dasharray="5 6" opacity=".68"/>
+    <rect x="61" y="61" width="118" height="118" fill="none" stroke="currentColor" stroke-width=".9" opacity=".46"/>
+    <rect x="61" y="61" width="118" height="118" fill="none" stroke="#f5c542" stroke-width=".9" transform="rotate(45 120 120)" opacity=".46"/>
+   </g>
   </svg>
   <div class="lb-hero-frame" id="lbCover" title="แตะเพื่อดูรายละเอียดการ์ดเอซ"></div>
  </div>
@@ -5054,7 +6000,7 @@ body.lite .mbox,body.lite #pbar,body.lite .lb-prof,body.lite .lb-status-pill,bod
 
 <div id="play" hidden>
  <div id="pbar">
-  <span class="ar-brand"><b>V</b>ANGUARD <small>D-LAB</small></span>
+  <span class="ar-brand"><span class="ar-word"><b>V</b>ANGUARD</span><small>D-LAB</small></span>
   <span id="netBadge" class="chip ok" hidden></span>
   <button id="pclose">← เด็ค</button>
   <span class="sp"></span>
@@ -24955,7 +25901,7 @@ function matHTML(s){
  const dmgSlots=Array.from({length:6},(_,idx)=>{
   const u=P.damage[isOpp?(5-idx):idx];
   const topPct=(idx*11.5).toFixed(1),zIdx=isOpp?(6-idx):(idx+1);
-  if(!u)return `<div class="ar-dmgitem" style="top:${topPct}%;z-index:${zIdx}" data-z="damage" data-s="${s}"></div>`;
+  if(!u)return `<div class="ar-dmgitem" style="top:${topPct}%;z-index:${zIdx}" data-z="damage" data-s="${s}"><span class="dmg-idx">${isOpp?(6-idx):(idx+1)}</span></div>`;
   const inner=u.down?`<span class="cb-tag">CB</span>`:(IMG[u.no]?`<img src="${IMG[u.no]}" alt="">`:`<span class="cb-tag">${esc(cd(u).name.slice(0,10))}</span>`);
   return `<div class="ar-dmgitem filled ${u.down?"down dd-back":""}" style="top:${topPct}%;z-index:${zIdx}" data-id="${u.id}" data-z="damage" data-s="${s}" title="${esc(cd(u).name)}">${inner}</div>`;
  }).join("");
@@ -24997,15 +25943,22 @@ const PH={stand:"STAND",draw:"DRAW",ride:"RIDE",main:"MAIN",battle:"BATTLE",end:
 // v118: ensureImgs() unified with Lazy LRU Image Loader above
 function peekShow(id){
  const box=$("#arCardInfo");if(!box)return;
- const f=id?(G?findCard(id):null):null;
+ let f=id?(G?findCard(id):null):null;
+ let isDefaultVG=false;
  if(!f||((f.u.down||f.u.locked)&&(f.z==="field"||f.z==="damage"))||(f.s===1&&G.cfg.bots[1]&&["hand","deck","ride"].includes(f.z))){
-  if(!G||!G.sel)box.innerHTML="";
-  return;
+  if(G&&!G.sel){
+   const meS=isOnline()?mySide():0;
+   const vg=G.p[meS]&&G.p[meS].c&&G.p[meS].c.VC;
+   if(vg&&!vg.down){f={u:vg,s:meS,z:"field"};isDefaultVG=true}
+   else{box.innerHTML="";return}
+  }else return;
  }
  const c=cd(f.u),img=IMG[f.u.no];
+ const nc=_natColorHex(c.nation);
  const pw=f.z==="field"?unitPower(f.u):(c.power||0);
  const tx=(c.body||[]).filter(l=>l&&l.length>2&&!/^(Power|Critical|Shield)\b/.test(l)).slice(0,6).map(formatBodyLine).join("");
- box.innerHTML=`<div class="ar-cinfo">
+ box.innerHTML=`<div class="ar-cinfo" style="--nc:${nc}">
+  <div class="ar-cinfo-kicker"><span>${isDefaultVG?"✦ ACTIVE VANGUARD":"◈ CARD INSPECTOR"}</span><small>${esc(c.no||"")}</small></div>
   <div class="ar-cinfo-hd">
    ${img?`<img src="${img}" alt="" data-zoom="${f.u.no}">`:""}
    <div class="ar-cinfo-meta">
@@ -25020,8 +25973,10 @@ function peekShow(id){
 function renderHud(s){
  const P=G.p[s],vc=P.c.VC?cd(P.c.VC):null;
  const md=maxDmg(s);
+ const nc=vc&&vc.nation?_natColorHex(vc.nation):(s===1?"#f43f5e":"#38bdf8");
  const hasDivReady=G.isDZ&&!P.divineUsed&&P.c.VC&&(!!(vc&&vc.text&&/\[Divine Skill\]/i.test(vc.text))||abilitiesOf(P.c.VC).some(x=>x.a&&x.a.divine));
  const egMax=G.isDZ&&P.hasEnergyGen&&(P.energy||0)>=10;
+ const pips=Array.from({length:Math.max(6,md)},(_,i)=>`<span class="dp-pip ${i<P.damage.length?"on":""}"></span>`).join("");
  const badges=[
   P.persona?`<span class="stglow">Persona +${(P.personaCount||1)*10000}</span>`:"",
   hasMoonGate(P)?`<span class="stglow moon">🌙 Moon Gate</span>`:"",
@@ -25033,9 +25988,10 @@ function renderHud(s){
   worldOf(s)?`<span class="stglow cy">${worldOf(s)}</span>`:"",
   P.heart.length?`<span class="tag">ฮาร์ต: ${esc(cd(P.heart[0]).name.slice(0,18))}</span>`:""
  ].filter(Boolean).join("");
- return `<div class="ar-hud ${s===1?"opp":""}">
-  <div class="ar-hud-top"><b>${SIDE[s]}</b>${G.cfg.bots[s]?`<span class="tag">${G.cfg.dummy?"DUMMY":"BOT"}</span>`:""}${vc&&vc.nation?`<span class="tag">${esc(vc.nation)}</span>`:""}</div>
-  <div class="ar-hud-stats"><span>DMG <b>${P.damage.length}/${md}</b></span><span>HAND <b>${P.hand.length}</b></span><span>DECK <b>${P.deck.length}</b></span></div>
+ return `<div class="ar-hud ${s===1?"opp":""}" style="--nc:${nc}">
+  <div class="ar-hud-top"><b>${SIDE[s]}</b>${G.cfg.bots[s]?`<span class="tag">${G.cfg.dummy?"DUMMY":"BOT"}</span>`:""}${vc&&vc.nation?`<span class="tag nat-tag">${esc(vc.nation)}</span>`:""}</div>
+  <div class="ar-dmgpips ${P.damage.length>=md-1?"crit":""}" title="ความเสียหาย ${P.damage.length}/${md}"><span class="dp-lbl">DMG</span><span class="dp-row">${pips}</span></div>
+  <div class="ar-hud-stats"><span>DMG<b>${P.damage.length}/${md}</b></span><span>HAND<b>${P.hand.length}</b></span><span>DECK<b>${P.deck.length}</b></span></div>
   ${badges?`<div class="ar-hud-badges">${badges}</div>`:""}
  </div>`;
 }
@@ -25043,6 +25999,13 @@ function render(){
  if(!G||G.quit||$("#pgame").hidden)return;
  setTimeout(ensureImgs,0);
  const meS=isOnline()?mySide():0,oppS=1-meS;
+ const plEl=$("#play");
+ if(plEl){
+  const meVc=G.p[meS]&&G.p[meS].c&&G.p[meS].c.VC?cd(G.p[meS].c.VC):null;
+  const oppVc=G.p[oppS]&&G.p[oppS].c&&G.p[oppS].c.VC?cd(G.p[oppS].c.VC):null;
+  plEl.style.setProperty("--me-nc",meVc&&meVc.nation?_natColorHex(meVc.nation):"#38bdf8");
+  plEl.style.setProperty("--opp-nc",oppVc&&oppVc.nation?_natColorHex(oppVc.nation):"#f43f5e");
+ }
  $("#sOpp").innerHTML=matHTML(oppS);$("#sMe").innerHTML=matHTML(meS);checkPowerPopups();
  const hs=actSide();
  // Top Phase Stepper
@@ -28396,7 +29359,7 @@ async function exportDeckImage(){
 $("#expImg").onclick=exportDeckImage;
 
 /* =====================  v35: MOBILE AUTO-UPDATE & CACHE BUSTER  ===================== */
-const APP_VER="v142";
+const APP_VER="v143";
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
 }
